@@ -1,0 +1,153 @@
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  Search,
+} from 'lucide-react';
+import presetsData from '../data/presets.json';
+
+const CATEGORIES = ['All', 'Exam', 'Government ID', 'International'];
+
+/**
+ * Reusable searchable & filterable portal grid shared by HomePage and ExamKitsPage.
+ */
+export function PortalDirectory() {
+  const [query, setQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('All');
+
+  const presets = presetsData.presets;
+
+  const filteredPresets = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return presets.filter((preset) => {
+      const matchesCategory =
+        selectedCategory === 'All' || preset.category === selectedCategory;
+      if (!matchesCategory) return false;
+      if (!q) return true;
+      return (
+        preset.name.toLowerCase().includes(q) ||
+        preset.fullName.toLowerCase().includes(q) ||
+        preset.category.toLowerCase().includes(q) ||
+        preset.slug.toLowerCase().includes(q)
+      );
+    });
+  }, [presets, query, selectedCategory]);
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Portal categories">
+          {CATEGORIES.map((category) => {
+            const active = selectedCategory === category;
+            return (
+              <button
+                key={category}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setSelectedCategory(category)}
+                className={`min-h-[38px] rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  active
+                    ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                {category}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="relative w-full sm:w-72">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            aria-hidden="true"
+          />
+          <label htmlFor="portal-search" className="sr-only">
+            Search exam or ID portals
+          </label>
+          <input
+            id="portal-search"
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search TNPSC, UPSC, IBPS, PAN..."
+            className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500"
+          />
+        </div>
+      </div>
+
+      {filteredPresets.length === 0 ? (
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600 shadow-sm">
+          No portals matched &ldquo;{query}&rdquo;. Try another keyword or use{' '}
+          <Link to="/custom-kb-resizer" className="font-semibold text-indigo-600 hover:underline">
+            Custom KB Resizer
+          </Link>
+          .
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredPresets.map((preset) => {
+            const isVerified = preset.verificationStatus === 'verified';
+            return (
+              <Link
+                key={preset.slug}
+                to={`/exam-kits/${preset.slug}`}
+                className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors hover:border-indigo-300"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
+                      {preset.category}
+                    </span>
+                    {isVerified ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800">
+                        <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                        Verified
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-800">
+                        <AlertCircle className="h-3 w-3" aria-hidden="true" />
+                        Unverified
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <h3 className="text-base font-semibold text-slate-900 group-hover:text-indigo-700">
+                      {preset.name}
+                    </h3>
+                    <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">
+                      {preset.fullName}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {preset.slots.map((slot) => (
+                      <span
+                        key={slot.id}
+                        className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] text-slate-700"
+                      >
+                        {slot.documentType}: {slot.widthPx}&times;{slot.heightPx} ({slot.minKB}&ndash;{slot.maxKB} KB)
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-semibold text-indigo-600">
+                  <span>Open Kit</span>
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

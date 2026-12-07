@@ -1,0 +1,407 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  Archive,
+  CheckCircle2,
+  Download,
+  Layers,
+  Trash2,
+  Upload,
+} from 'lucide-react';
+import { createBatchZipBlob, runBatchResize } from '../utils/batchProcessor.js';
+import { triggerBlobDownload } from '../utils/download.js';
+import { formatBytesToKb } from '../utils/validation.js';
+
+/**
+ * Batch Image Resizer UI.
+ * Processes multiple images sequentially with common pixel & KB limits,
+ * displays individual progress/previews/sizes, handles failures per-item,
+ * and packages successful outputs into a ZIP using lazy-loaded JSZip.
+ */
+export function BatchResizerTool() {
+  const inputId = useId();
+  const itemsRef = useRef([]);
+  const abortControllerRef = useRef(null);
+  const [items, setItems] = useState([]); // Array<{ id, file, name, originalSize, status, error, output }>
+
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+      itemsRef.current.forEach((i) => {
+        if (i.output?.previewUrl) URL.revokeObjectURL(i.output.previewUrl);
+      });
+    };
+  }, []);
+  const [widthPx, setWidthPx] = useState(413);
+  const [heightPx, setHeightPx] = useState(531);
+  const [minKB, setMinKB] = useState(10);
+  const [maxKB, setMaxKB] = useState(50);
+  const [running, setRunning] = useState(false);
+  const [zipBusy, setZipBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleFilesSelected = (event) => {
+    const selected = Array.from(event.target.files || []);
+    event.target.value = '';
+    if (selected.length === 0) return;
+
+    setError('');
+    const next = selected.map((file) => ({
+      id: `${file.name}-${file.size}-${Math.random().toString(36).slice(2, 8)}`,
+      file,
+      name: file.name,
+      originalSize: file.size,
+      status: 'pending', // 'pending' | 'processing' | 'done' | 'error'
+      error: '',
+      output: null,
+    }));
+    setItems((prev) => [...prev, ...next]);
+  };
+
+  const updateItem = (id, patch) => {
+    setItems((prev) =>
+      prev.map((entry) => {
+        if (entry.id !== id) return entry;
+        if (patch.output?.previewUrl && entry.output?.previewUrl) {
+          URL.revokeObjectURL(entry.output.previewUrl);
+        }
+        return { ...entry, ...patch };
+      })
+    );
+  };
+
+  const removeItem = (id) => {
+    setItems((prev) => {
+      const target = prev.find((i) => i.id === id);
+      if (target?.output?.previewUrl) URL.revokeObjectURL(target.output.previewUrl);
+      return prev.filter((i) => i.id !== id);
+    });
+  };
+
+  const clearAll = () => {
+    items.forEach((i) => {
+      if (i.output?.previewUrl) URL.revokeObjectURL(i.output.previewUrl);
+    });
+    setItems([]);
+    setError('');
+  };
+
+  const handleRunBatch = async () => {
+    if (items.length === 0) {
+      setError('Upload at least one image to start batch resizing.');
+      return;
+    }
+    if (widthPx <= 0 || heightPx <= 0 || maxKB <= 0 || minKB < 0 || minKB > maxKB) {
+      setError('Please enter valid dimensions and KB target bounds.');
+      return;
+    }
+
+    setRunning(true);
+    setError('');
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    try {
+      await runBatchResize(
+        items,
+        {
+          targetWidthPx: widthPx,
+          targetHeightPx: heightPx,
+          minKB,
+          maxKB,
+        },
+        updateItem,
+        { signal: controller.signal }
+      );
+    } finally {
+      abortControllerRef.current = null;
+      setRunning(false);
+    }
+  };
+
+  const handleCancelBatch = () => {
+    abortControllerRef.current?.abort();
+  };
+
+  const handleDownloadZip = async () => {
+    setZipBusy(true);
+    setError('');
+    try {
+      const zipRes = await createBatchZipBlob(items);
+      triggerBlobDownload(zipRes.blob, `examsnap-batch-${widthPx}x${heightPx}.zip`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create ZIP archive.');
+    } finally {
+      setZipBusy(false);
+    }
+  };
+
+  const completedCount = items.filter((i) => i.status === 'done' || i.status === 'error').length;
+  const successCount = items.filter((i) => i.status === 'done').length;
+  const failedCount = items.filter((i) => i.status === 'error').length;
+  const progressPct = items.length > 0 ? Math.round((completedCount / items.length) * 100) : 0;
+
+  return (
+    <div className="space-y-6">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h2 className="text-base font-semibold text-slate-900">
+              Batch Dimensions &amp; KB Settings
+            </h2>
+            <p className="mt-1 text-xs text-slate-600">
+              Applies common pixel size and KB target limits to every image locally. Failed files do not stop the batch.
+            </p>
+          </div>
+          {items.length > 0 ? (
+            <button
+              type="button"
+              disabled={running}
+              onClick={clearAll}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 disabled:opacity-50"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Clear Batch ({items.length})
+            </button>
+          ) : null}
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label htmlFor="batch-w" className="block text-xs font-medium text-slate-700">
+              Width (px)
+            </label>
+            <input
+              id="batch-w"
+              type="number"
+              min={10}
+              max={6000}
+              value={widthPx}
+              onChange={(e) => setWidthPx(Math.max(1, Number(e.target.value) || 1))}
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+            />
+          </div>
+          <div>
+            <label htmlFor="batch-h" className="block text-xs font-medium text-slate-700">
+              Height (px)
+            </label>
+            <input
+              id="batch-h"
+              type="number"
+              min={10}
+              max={6000}
+              value={heightPx}
+              onChange={(e) => setHeightPx(Math.max(1, Number(e.target.value) || 1))}
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+            />
+          </div>
+          <div>
+            <label htmlFor="batch-min-kb" className="block text-xs font-medium text-slate-700">
+              Minimum KB
+            </label>
+            <input
+              id="batch-min-kb"
+              type="number"
+              min={0}
+              max={5000}
+              value={minKB}
+              onChange={(e) => setMinKB(Math.max(0, Number(e.target.value) || 0))}
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+            />
+          </div>
+          <div>
+            <label htmlFor="batch-max-kb" className="block text-xs font-medium text-slate-700">
+              Maximum KB
+            </label>
+            <input
+              id="batch-max-kb"
+              type="number"
+              min={1}
+              max={10000}
+              value={maxKB}
+              onChange={(e) => setMaxKB(Math.max(1, Number(e.target.value) || 1))}
+              className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+            />
+          </div>
+        </div>
+
+        <input
+          id={inputId}
+          type="file"
+          multiple
+          accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif"
+          onChange={handleFilesSelected}
+          className="sr-only"
+        />
+
+        {error ? (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
+            <span>{error}</span>
+          </div>
+        ) : null}
+
+        <label
+          htmlFor={inputId}
+          className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-8 text-center transition-colors hover:border-indigo-400 hover:bg-indigo-50/30"
+        >
+          <Upload className="h-6 w-6 text-indigo-600" aria-hidden="true" />
+          <p className="mt-2.5 text-sm font-semibold text-slate-900">
+            Select multiple images for batch resize
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            JPG, PNG, WebP, or HEIC/HEIF. Processed sequentially on your device.
+          </p>
+        </label>
+
+        {items.length > 0 ? (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                disabled={running}
+                onClick={handleRunBatch}
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
+              >
+                <Layers className="h-4 w-4" aria-hidden="true" />
+                <span>
+                  {running
+                    ? `Processing (${completedCount}/${items.length})...`
+                    : `Process Batch (${items.length} file${items.length === 1 ? '' : 's'})`}
+                </span>
+              </button>
+
+              {running ? (
+                <button
+                  type="button"
+                  onClick={handleCancelBatch}
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-rose-300 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-100"
+                >
+                  Stop Batch
+                </button>
+              ) : null}
+
+              {successCount > 0 ? (
+                <button
+                  type="button"
+                  disabled={zipBusy || running}
+                  onClick={handleDownloadZip}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-indigo-600 bg-white px-5 py-2.5 text-sm font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-60"
+                >
+                  <Archive className="h-4 w-4" aria-hidden="true" />
+                  <span>
+                    {zipBusy
+                      ? 'Building ZIP...'
+                      : `Download All as ZIP (${successCount})`}
+                  </span>
+                </button>
+              ) : null}
+            </div>
+
+            {(running || completedCount > 0) ? (
+              <div className="space-y-1.5">
+                <div className="flex justify-between text-xs text-slate-600">
+                  <span>
+                    Progress: {completedCount} / {items.length} ({successCount} done, {failedCount} failed)
+                  </span>
+                  <span className="font-mono">{progressPct}%</span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                  <div
+                    className="h-full bg-indigo-600 transition-all"
+                    style={{ width: `${progressPct}%` }}
+                  />
+                </div>
+              </div>
+            ) : null}
+
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {items.map((item) => (
+                <li
+                  key={item.id}
+                  className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3.5"
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white">
+                      {item.output?.previewUrl ? (
+                        <img
+                          src={item.output.previewUrl}
+                          alt={`Output preview for ${item.name}`}
+                          className="max-h-full max-w-full object-contain"
+                        />
+                      ) : (
+                        <span className="text-[10px] font-medium uppercase text-slate-400">
+                          {item.status}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-semibold text-slate-900">{item.name}</p>
+                      <p className="text-[11px] text-slate-500">
+                        Input: {formatBytesToKb(item.originalSize)}
+                      </p>
+
+                      {item.status === 'done' && item.output ? (
+                        <div className="mt-1 space-y-0.5 text-[11px]">
+                          <p
+                            className={`inline-flex items-center gap-1 font-semibold ${
+                              item.output.inRange ? 'text-emerald-700' : 'text-amber-700'
+                            }`}
+                          >
+                            {item.output.inRange ? (
+                              <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                            ) : (
+                              <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                            )}
+                            {item.output.actualKB} KB ({item.output.width}&times;{item.output.height})
+                          </p>
+                          {!item.output.inRange ? (
+                            <p className="text-amber-700">{item.output.message}</p>
+                          ) : null}
+                        </div>
+                      ) : null}
+
+                      {item.status === 'error' ? (
+                        <p className="mt-1 text-[11px] font-medium text-rose-700">{item.error}</p>
+                      ) : null}
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={running}
+                      onClick={() => removeItem(item.id)}
+                      aria-label={`Remove ${item.name}`}
+                      className="text-slate-400 hover:text-rose-600 disabled:opacity-40"
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  {item.status === 'done' && item.output ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        triggerBlobDownload(item.output.blob, item.output.outputFileName)
+                      }
+                      className="inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                      Download JPG
+                    </button>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </section>
+    </div>
+  );
+}

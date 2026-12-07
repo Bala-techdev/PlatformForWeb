@@ -1,0 +1,139 @@
+import { useEffect, useRef, useState } from 'react';
+import { Camera, CheckCircle2, Fingerprint, PenTool } from 'lucide-react';
+import { ImageEditorPanel, createInitialSlotState } from './ImageEditorPanel.jsx';
+
+const MODE_ICONS = {
+  photo: Camera,
+  signature: PenTool,
+  thumb: Fingerprint,
+};
+
+/**
+ * Reusable ExamKitWorkspace supporting Photo, Signature, and Left Thumb Impression slots
+ * backed by a single unified image processing engine.
+ */
+export function ExamKitWorkspace({ preset }) {
+  const [activeSlotId, setActiveSlotId] = useState(preset.slots[0]?.id || 'photo');
+  const [slotStates, setSlotStates] = useState(() => {
+    const initial = {};
+    preset.slots.forEach((slot) => {
+      initial[slot.id] = createInitialSlotState(slot);
+    });
+    return initial;
+  });
+
+  // Reset slot states cleanly when navigating between different exam presets or unmounting
+  const slotStatesRef = useRef(slotStates);
+  useEffect(() => {
+    slotStatesRef.current = slotStates;
+  }, [slotStates]);
+
+  useEffect(() => {
+    return () => {
+      Object.values(slotStatesRef.current).forEach((entry) => {
+        if (entry?.source?.revoke) entry.source.revoke();
+        if (entry?.output?.previewUrl) URL.revokeObjectURL(entry.output.previewUrl);
+      });
+    };
+  }, []);
+
+  useEffect(() => {
+    setActiveSlotId(preset.slots[0]?.id || 'photo');
+    setSlotStates((prev) => {
+      Object.values(prev).forEach((entry) => {
+        if (entry?.source?.revoke) entry.source.revoke();
+        if (entry?.output?.previewUrl) URL.revokeObjectURL(entry.output.previewUrl);
+      });
+      const next = {};
+      preset.slots.forEach((slot) => {
+        next[slot.id] = createInitialSlotState(slot);
+      });
+      return next;
+    });
+  }, [preset.slug]);
+
+  const activeSlot =
+    preset.slots.find((slot) => slot.id === activeSlotId) || preset.slots[0];
+  const activeState = slotStates[activeSlot.id] || createInitialSlotState(activeSlot);
+
+  const updateActiveSlotState = (patch) => {
+    setSlotStates((prev) => ({
+      ...prev,
+      [activeSlot.id]: {
+        ...(prev[activeSlot.id] || createInitialSlotState(activeSlot)),
+        ...patch,
+      },
+    }));
+  };
+
+  const verifiedCount = preset.slots.filter((slot) => {
+    const st = slotStates[slot.id];
+    return (
+      st?.output?.inRange &&
+      st.output.width === slot.widthPx &&
+      st.output.height === slot.heightPx
+    );
+  }).length;
+
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Document modes">
+          {preset.slots.map((slot) => {
+            const Icon = MODE_ICONS[slot.documentType] || Camera;
+            const isActive = slot.id === activeSlot.id;
+            const slotState = slotStates[slot.id];
+            const isVerified =
+              slotState?.output?.inRange &&
+              slotState.output.width === slot.widthPx &&
+              slotState.output.height === slot.heightPx;
+
+            return (
+              <button
+                key={slot.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveSlotId(slot.id)}
+                className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <Icon className="h-4 w-4" aria-hidden="true" />
+                <span>{slot.label}</span>
+                {isVerified ? (
+                  <CheckCircle2
+                    className="h-4 w-4 text-emerald-600"
+                    aria-label="Verified"
+                  />
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+
+        <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600">
+          {verifiedCount} / {preset.slots.length} verified
+        </span>
+      </div>
+
+      <ImageEditorPanel
+        title={activeSlot.label}
+        documentType={activeSlot.documentType}
+        targetWidthPx={activeSlot.widthPx}
+        targetHeightPx={activeSlot.heightPx}
+        minKB={activeSlot.minKB}
+        maxKB={activeSlot.maxKB}
+        dpi={activeSlot.dpi}
+        requiresNameDate={activeSlot.requiresNameDate}
+        allowStamp={activeSlot.documentType === 'photo'}
+        notes={activeSlot.notes}
+        filePrefix={`${preset.slug}-${activeSlot.documentType}`}
+        state={activeState}
+        onStateChange={updateActiveSlotState}
+      />
+    </section>
+  );
+}

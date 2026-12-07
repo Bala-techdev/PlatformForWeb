@@ -1,0 +1,1006 @@
+{
+  "schemaVersion": "1.1.0",
+  "presets": [
+    {
+      "slug": "tnpsc",
+      "name": "TNPSC",
+      "fullName": "Tamil Nadu Public Service Commission (TNPSC)",
+      "category": "Exam",
+      "officialSourceUrl": "https://www.tnpsc.gov.in/",
+      "notificationYear": 2026,
+      "lastVerified": "2026-12-07",
+      "verificationStatus": "unverified",
+      "verificationNote": "Marked unverified: pixel dimensions can vary across TNPSC OTR/notification cycles; verify with the active notification on tnpsc.gov.in.",
+      "slots": [
+        {
+          "id": "photo",
+          "label": "Passport Photograph",
+          "documentType": "photo",
+          "widthPx": 276,
+          "heightPx": 354,
+          "minKB": 20,
+          "maxKB": 50,
+          "dpi": 200,
+          "requiresNameDate": true,
+          "outputFormat": "JPG",
+          "notes": "3.5 cm x 4.5 cm light background with printed candidate name and date at the bottom."
+        },
+        {
+          "id": "signature",
+          "label": "Signature",
+          "documentType": "signature",
+          "widthPx": 230,
+          "heightPx": 75,
+          "minKB": 10,
+          "maxKB": 20,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "Black or blue ink signature on plain white paper (approx. 6.0 cm x 2.0 cm)."
+        }
+      ],
+      "guideSteps": [
+        "Upload a clear recent studio photograph against a plain light background.",
+        "Enable the Name & Date Stamper with your full name in uppercase and the photo date in DD-MM-YYYY format.",
+        "Crop to the 3.5:4.5 frame and download the verified 20–50 KB JPG.",
+        "Scan your running-hand signature on unruled white paper, crop tightly, and export within 10–20 KB."
+      ],
+      "FAQs": [
+        {
+          "question": "Does TNPSC require name and date on the photograph?",
+          "answer": "Recent TNPSC notifications commonly instruct applicants to include their name and the date the photograph was taken on a white strip at the bottom. Check your specific notification instructions."
+        },
+        {
+          "question": "Are capital-letter signatures accepted by TNPSC?",
+          "answer": "No. Sign in normal running handwriting using black or blue ink on plain white paper."
+        }
+      ]
+    },
+    {
+      "slug": "upsc",
+      "name": "UPSC",
+      "fullName": "Union Public Service Commission (UPSC OTR & Exams)",
+      "category": "Exam",
+      "officialSourceUrl": "https://upsconline.nic.in/",
+      "notificationYear": 2026,
+      "lastVerified": "2026-12-07",
+      "verificationStatus": "unverified",
+      "verificationNote": "Marked unverified: UPSC uses a 350–1000 px photo range and specific triple-signature rules; always check the current exam notice on upsconline.nic.in.",
+      "slots": [
+        {
+          "id": "photo",
+          "label": "Passport Photograph",
+          "documentType": "photo",
+          "widthPx": 400,
+          "heightPx": 500,
+          "minKB": 20,
+          "maxKB": 200,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "UPSC accepts 350–1000 px sides (20–200 KB); portals may also capture a live webcam photo."
+        },
+        {
+          "id": "signature",
+          "label": "Signature (Triple Signature)",
+          "documentType": "signature",
+          "widthPx": 400,
+          "heightPx": 400,
+          "minKB": 20,
+          "maxKB": 100,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "350–500 px range; recent UPSC notices require signing three times vertically in black ink on plain white paper."
+        }
+      ],
+      "guideSteps": [
+        "Capture a plain-background frontal passport photograph with both ears clearly visible.",
+        "Crop within the 400 x 500 px preset and verify the file stays between 20 KB and 200 KB.",
+        "For UPSC OTR/recent notifications, sign three times vertically in black ink on unruled white paper before scanning."
+      ],
+      "FAQs": [
+        {
+          "question": "Does UPSC require live photograph capture?",
+          "answer": "Yes, recent UPSC OTR and examination forms pair your uploaded JPG photo with a live webcam/mobile capture during submission."
+        },
+        {
+          "question": "What is the UPSC triple signature guideline?",
+          "answer": "Candidates sign three times one below another in black ink on plain white paper and upload the combined image within 20–100 KB."
+        }
+      ]
+    },
+    {
+      "slug": "ssc-cgl",
+      "name": "SSC CGL",
+      "fullName": "Staff Selection Commission — Combined Graduate Level (SSC CGL)",
+      "category": "Exam",
+      "officialSourceUrl": "https://ssc.gov.in/",
+      "notificationYear": 2026,
+      "lastVerified": "2026-12-07",
+      "verificationStatus": "unverified",
+      "verificationNote": "Marked unverified: SSC.gov.in uses live camera capture for photos and specifies signature size in cm (6.0 x 2.0 cm) rather than fixed pixels.",
+      "slots": [
+        {
+          "id": "photo",
+          "label": "Reference Photograph",
+          "documentType": "photo",
+          "widthPx": 350,
+          "heightPx": 450,
+          "minKB": 20,
+          "maxKB": 50,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "ssc.gov.in primarily uses live webcam/app photo capture; this slot provides a 3.5 x 4.5 cm reference export."
+        },
+        {
+          "id": "signature",
+          "label": "Signature",
+          "documentType": "signature",
+          "widthPx": 472,
+          "heightPx": 157,
+          "minKB": 10,
+          "maxKB": 20,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "6.0 cm x 2.0 cm horizontal signature in black/blue ink on white paper (10–20 KB), no capital letters."
+        }
+      ],
+      "guideSteps": [
+        "Sign horizontally in dark ink on plain white paper so the signature fills about 80% of the frame.",
+        "Crop tightly to the 3:1 (6.0 x 2.0 cm) box and compress to 10–20 KB.",
+        "Use the SSC portal's live camera tool on ssc.gov.in when prompted for the live photograph."
+      ],
+      "FAQs": [
+        {
+          "question": "Why does SSC CGL ask for a live photo?",
+          "answer": "The ssc.gov.in portal uses live webcam or mobile QR capture for photographs while still requiring a scanned 10–20 KB signature upload."
+        },
+        {
+          "question": "Will miniature or blurry signatures be rejected?",
+          "answer": "Yes. Ensure the signature is crisp, horizontal, non-capitalized, and fills most of the box."
+        }
+      ]
+    },
+    {
+      "slug": "ssc-chsl",
+      "name": "SSC CHSL",
+      "fullName": "Staff Selection Commission — Combined Higher Secondary Level (SSC CHSL)",
+      "category": "Exam",
+      "officialSourceUrl": "https://ssc.gov.in/",
+      "notificationYear": 2026,
+      "lastVerified": "2026-12-07",
+      "verificationStatus": "unverified",
+      "verificationNote": "Marked unverified: SSC.gov.in specifies live photo capture and 6.0 x 2.0 cm signature without fixed pixel mandates.",
+      "slots": [
+        {
+          "id": "photo",
+          "label": "Reference Photograph",
+          "documentType": "photo",
+          "widthPx": 350,
+          "heightPx": 450,
+          "minKB": 20,
+          "maxKB": 50,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "ssc.gov.in captures photos live via webcam/mobile; keep this 3.5 x 4.5 cm export only if an upload field is shown."
+        },
+        {
+          "id": "signature",
+          "label": "Signature",
+          "documentType": "signature",
+          "widthPx": 472,
+          "heightPx": 157,
+          "minKB": 10,
+          "maxKB": 20,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "10–20 KB JPG, ~6.0 cm x 2.0 cm in running handwriting."
+        }
+      ],
+      "guideSteps": [
+        "Prepare your scanned signature on unruled white paper using black or dark blue ink.",
+        "Crop to 472 x 157 px and verify the final JPG falls between 10 KB and 20 KB."
+      ],
+      "FAQs": [
+        {
+          "question": "Are SSC CHSL signature specs identical to SSC CGL?",
+          "answer": "Both run on the unified ssc.gov.in portal with 10–20 KB JPG signature uploads and live camera photo capture."
+        }
+      ]
+    },
+    {
+      "slug": "ssc-gd",
+      "name": "SSC GD",
+      "fullName": "Staff Selection Commission — Constable (GD)",
+      "category": "Exam",
+      "officialSourceUrl": "https://ssc.gov.in/",
+      "notificationYear": 2026,
+      "lastVerified": "2026-12-07",
+      "verificationStatus": "unverified",
+      "verificationNote": "Marked unverified: SSC.gov.in uses live photo capture and physical cm dimensions (6.0 x 2.0 cm) for signature.",
+      "slots": [
+        {
+          "id": "photo",
+          "label": "Reference Photograph",
+          "documentType": "photo",
+          "widthPx": 350,
+          "heightPx": 450,
+          "minKB": 20,
+          "maxKB": 50,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "ssc.gov.in captures the photo live during application; reference dimensions provided."
+        },
+        {
+          "id": "signature",
+          "label": "Signature",
+          "documentType": "signature",
+          "widthPx": 472,
+          "heightPx": 157,
+          "minKB": 10,
+          "maxKB": 20,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "10–20 KB JPG, crisp non-capitalized signature on white paper."
+        }
+      ],
+      "guideSteps": [
+        "Sign clearly on plain white paper without shadows or ruled lines.",
+        "Crop to the 3:1 signature box and verify output size is 10–20 KB."
+      ],
+      "FAQs": [
+        {
+          "question": "Can I wear glasses or a cap in my SSC GD photo?",
+          "answer": "No. Caps, hats, and dark or reflective glasses are rejected in SSC live photo capture."
+        }
+      ]
+    },
+    {
+      "slug": "ibps-po",
+      "name": "IBPS PO",
+      "fullName": "Institute of Banking Personnel Selection — Probationary Officer (IBPS PO)",
+      "category": "Exam",
+      "officialSourceUrl": "https://www.ibps.in/",
+      "notificationYear": 2026,
+      "lastVerified": "2026-12-07",
+      "verificationStatus": "verified",
+      "verificationNote": "Verified against IBPS CRP annexure guidelines (200x230 photo, 140x60 signature, 240x240 left thumb impression at 200 DPI).",
+      "slots": [
+        {
+          "id": "photo",
+          "label": "Passport Photograph",
+          "documentType": "photo",
+          "widthPx": 200,
+          "heightPx": 230,
+          "minKB": 20,
+          "maxKB": 50,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "200 x 230 px preferred (4.5 x 3.5 cm), 20–50 KB JPG. Portal may also require live photo capture."
+        },
+        {
+          "id": "signature",
+          "label": "Signature",
+          "documentType": "signature",
+          "widthPx": 140,
+          "heightPx": 60,
+          "minKB": 10,
+          "maxKB": 20,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "140 x 60 px preferred, 10–20 KB JPG, black ink on white paper (no capital letters)."
+        },
+        {
+          "id": "thumb",
+          "label": "Left Thumb Impression",
+          "documentType": "thumb",
+          "widthPx": 240,
+          "heightPx": 240,
+          "minKB": 20,
+          "maxKB": 50,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "240 x 240 px at 200 DPI (3 cm x 3 cm), 20–50 KB JPG, black or blue ink on white paper."
+        }
+      ],
+      "guideSteps": [
+        "Upload your passport photo, crop to 200 x 230 px, and verify the output JPG is 20–50 KB.",
+        "Switch to the Signature tab, upload your black-ink signature, and export 140 x 60 px at 10–20 KB.",
+        "Switch to the Left Thumb tab, crop your clear thumb impression to 240 x 240 px, and save within 20–50 KB."
+      ],
+      "FAQs": [
+        {
+          "question": "Which ink color is allowed for the IBPS PO signature and thumb impression?",
+          "answer": "IBPS specifies black ink on white paper for the signature (and handwritten declaration), and black or blue ink on white paper for the left thumb impression."
+        },
+        {
+          "question": "What if my left thumb is injured or unavailable?",
+          "answer": "IBPS guidelines permit using the right thumb impression only if the left thumb is unavailable."
+        }
+      ]
+    },
+    {
+      "slug": "ibps-clerk",
+      "name": "IBPS Clerk",
+      "fullName": "Institute of Banking Personnel Selection — Clerk (IBPS CSA)",
+      "category": "Exam",
+      "officialSourceUrl": "https://www.ibps.in/",
+      "notificationYear": 2026,
+      "lastVerified": "2026-12-07",
+      "verificationStatus": "verified",
+      "verificationNote": "Verified against IBPS CRP annexure guidelines (200x230 photo, 140x60 signature, 240x240 left thumb impression at 200 DPI).",
+      "slots": [
+        {
+          "id": "photo",
+          "label": "Passport Photograph",
+          "documentType": "photo",
+          "widthPx": 200,
+          "heightPx": 230,
+          "minKB": 20,
+          "maxKB": 50,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "200 x 230 px preferred, 20–50 KB JPG."
+        },
+        {
+          "id": "signature",
+          "label": "Signature",
+          "documentType": "signature",
+          "widthPx": 140,
+          "heightPx": 60,
+          "minKB": 10,
+          "maxKB": 20,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "140 x 60 px preferred, 10–20 KB JPG, black ink on white paper."
+        },
+        {
+          "id": "thumb",
+          "label": "Left Thumb Impression",
+          "documentType": "thumb",
+          "widthPx": 240,
+          "heightPx": 240,
+          "minKB": 20,
+          "maxKB": 50,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "240 x 240 px at 200 DPI, 20–50 KB JPG."
+        }
+      ],
+      "guideSteps": [
+        "Prepare your 200 x 230 px photograph within 20–50 KB.",
+        "Prepare your 140 x 60 px black-ink signature within 10–20 KB.",
+        "Prepare your 240 x 240 px left thumb impression within 20–50 KB."
+      ],
+      "FAQs": [
+        {
+          "question": "Does IBPS Clerk also require a handwritten declaration?",
+          "answer": "Yes, IBPS Clerk applications require a handwritten declaration (typically 800 x 400 px, 50–100 KB), which you can resize using the Custom KB Resizer."
+        }
+      ]
+    },
+    {
+      "slug": "rrb-ntpc",
+      "name": "RRB NTPC",
+      "fullName": "Railway Recruitment Board — Non-Technical Popular Categories (RRB NTPC)",
+      "category": "Exam",
+      "officialSourceUrl": "https://www.rrbapply.gov.in/",
+      "notificationYear": 2026,
+      "lastVerified": "2026-12-07",
+      "verificationStatus": "unverified",
+      "verificationNote": "Marked unverified: recent CEN notices use live camera capture on rrbapply.gov.in for photos and specify minimum 140x60 px (30–49 KB) for signatures.",
+      "slots": [
+        {
+          "id": "photo",
+          "label": "Reference Photograph",
+          "documentType": "photo",
+          "widthPx": 320,
+          "heightPx": 400,
+          "minKB": 30,
+          "maxKB": 70,
+          "dpi": 150,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "Recent RRB forms use live webcam/mobile photo capture; verify whether your CEN requires file upload or live capture."
+        },
+        {
+          "id": "signature",
+          "label": "Signature",
+          "documentType": "signature",
+          "widthPx": 280,
+          "heightPx": 120,
+          "minKB": 30,
+          "maxKB": 49,
+          "dpi": 100,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "Minimum 140 x 60 px at min 100 DPI; current RRB portals enforce 30–49 KB JPG in black ink running hand."
+        }
+      ],
+      "guideSteps": [
+        "Sign in cursive/running handwriting using a black ink pen on unruled white paper.",
+        "Crop cleanly and compress to strictly 30–49 KB (minimum 140 x 60 px; preset exports 280 x 120 px for crispness).",
+        "Follow the rrbapply.gov.in live photo instructions against a plain white background."
+      ],
+      "FAQs": [
+        {
+          "question": "Why is the RRB NTPC signature range 30 KB to 49 KB?",
+          "answer": "Recent RRB centralized employment notifications validate uploaded signature JPGs between 30 KB and 49 KB, rejecting files under 30 KB or 50 KB and above."
+        }
+      ]
+    },
+    {
+      "slug": "rrb-group-d",
+      "name": "RRB Group D",
+      "fullName": "Railway Recruitment Board — Level 1 (RRB Group D)",
+      "category": "Exam",
+      "officialSourceUrl": "https://www.rrbapply.gov.in/",
+      "notificationYear": 2026,
+      "lastVerified": "2026-12-07",
+      "verificationStatus": "unverified",
+      "verificationNote": "Marked unverified: confirm exact KB/pixel bounds in the active Level-1 CEN PDF on rrbapply.gov.in.",
+      "slots": [
+        {
+          "id": "photo",
+          "label": "Reference Photograph",
+          "documentType": "photo",
+          "widthPx": 320,
+          "heightPx": 400,
+          "minKB": 30,
+          "maxKB": 70,
+          "dpi": 150,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "Recent RRB notifications capture photos live via webcam/mobile on rrbapply.gov.in."
+        },
+        {
+          "id": "signature",
+          "label": "Signature",
+          "documentType": "signature",
+          "widthPx": 280,
+          "heightPx": 120,
+          "minKB": 30,
+          "maxKB": 49,
+          "dpi": 100,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "30–49 KB JPG in black ink running handwriting (no capital letters)."
+        }
+      ],
+      "guideSteps": [
+        "Scan your black-ink running signature on white paper.",
+        "Crop and export as JPG between 30 KB and 49 KB."
+      ],
+      "FAQs": [
+        {
+          "question": "Are block capital signatures allowed in RRB Group D?",
+          "answer": "No. RRB strictly rejects signatures written in capital/block letters."
+        }
+      ]
+    },
+    {
+      "slug": "neet-ug",
+      "name": "NEET UG",
+      "fullName": "National Eligibility cum Entrance Test — UG (NTA NEET UG)",
+      "category": "Exam",
+      "officialSourceUrl": "https://neet.nta.nic.in/",
+      "notificationYear": 2026,
+      "lastVerified": "2026-12-07",
+      "verificationStatus": "unverified",
+      "verificationNote": "Marked unverified: NTA bulletin gives physical cm/inch sizes and wide KB limits; confirm current bulletin name/date rules on neet.nta.nic.in.",
+      "slots": [
+        {
+          "id": "photo",
+          "label": "Passport Photograph",
+          "documentType": "photo",
+          "widthPx": 413,
+          "heightPx": 531,
+          "minKB": 10,
+          "maxKB": 200,
+          "dpi": 300,
+          "requiresNameDate": true,
+          "outputFormat": "JPG",
+          "notes": "3.5 cm x 4.5 cm (~413 x 531 px at 300 DPI), 10–200 KB JPG, 80% face coverage, white background. Toggle Name & Date if mandated by current bulletin."
+        },
+        {
+          "id": "signature",
+          "label": "Signature",
+          "documentType": "signature",
+          "widthPx": 350,
+          "heightPx": 150,
+          "minKB": 4,
+          "maxKB": 30,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "4–30 KB JPG in black ink running handwriting on white paper."
+        },
+        {
+          "id": "thumb",
+          "label": "Left & Right Hand Fingers / Thumb Impressions",
+          "documentType": "thumb",
+          "widthPx": 600,
+          "heightPx": 400,
+          "minKB": 10,
+          "maxKB": 200,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "10–200 KB JPG using blue or black stamp pad on white paper."
+        }
+      ],
+      "guideSteps": [
+        "Upload your white-background passport photo showing 80% face coverage with ears visible.",
+        "If required by the current NTA bulletin, enable Name & Date stamping before exporting within 10–200 KB.",
+        "Crop your black-ink signature (4–30 KB) and hand/thumb impression sheet (10–200 KB)."
+      ],
+      "FAQs": [
+        {
+          "question": "Does NEET UG also ask for a postcard-size (4x6 inch) photograph?",
+          "answer": "Yes, NTA NEET UG typically asks for both passport (10–200 KB) and 4x6 inch postcard (10–200 KB) photographs. You can use Custom KB Resizer for a 4x6 aspect ratio."
+        }
+      ]
+    },
+    {
+      "slug": "jee-main",
+      "name": "JEE Main",
+      "fullName": "Joint Entrance Examination — Main (NTA JEE Main)",
+      "category": "Exam",
+      "officialSourceUrl": "https://jeemain.nta.nic.in/",
+      "notificationYear": 2026,
+      "lastVerified": "2026-12-07",
+      "verificationStatus": "unverified",
+      "verificationNote": "Marked unverified: confirm session-specific upper KB bounds (200 KB vs 300 KB) and live webcam requirements on jeemain.nta.nic.in.",
+      "slots": [
+        {
+          "id": "photo",
+          "label": "Passport Photograph",
+          "documentType": "photo",
+          "widthPx": 413,
+          "heightPx": 531,
+          "minKB": 10,
+          "maxKB": 200,
+          "dpi": 300,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "3.5 cm x 4.5 cm, 10–200 KB JPG, plain white background, 80% face visibility."
+        },
+        {
+          "id": "signature",
+          "label": "Signature",
+          "documentType": "signature",
+          "widthPx": 350,
+          "heightPx": 150,
+          "minKB": 10,
+          "maxKB": 100,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "10–100 KB JPG in black ink on white background."
+        }
+      ],
+      "guideSteps": [
+        "Upload a plain-white-background photograph with ears clearly visible and no mask.",
+        "Export within 10–200 KB and upload your black-ink signature within 10–100 KB.",
+        "Use the Image to PDF tool for Class 10 or category certificates (typically 50–300 KB PDF)."
+      ],
+      "FAQs": [
+        {
+          "question": "What PDF limit applies to JEE Main certificates?",
+          "answer": "NTA bulletins generally specify 50 KB to 300 KB PDF for uploaded certificates; use the 200 KB preset or custom KB target in ExamSnap Image to PDF."
+        }
+      ]
+    },
+    {
+      "slug": "india-post-gds",
+      "name": "India Post GDS",
+      "fullName": "India Post — Gramin Dak Sevak (GDS)",
+      "category": "Exam",
+      "officialSourceUrl": "https://indiapostgdsonline.gov.in/",
+      "notificationYear": 2026,
+      "lastVerified": "2026-12-07",
+      "verificationStatus": "unverified",
+      "verificationNote": "Marked unverified: verify latest GDS user manual pixel and KB bounds on indiapostgdsonline.gov.in.",
+      "slots": [
+        {
+          "id": "photo",
+          "label": "Passport Photograph",
+          "documentType": "photo",
+          "widthPx": 320,
+          "heightPx": 400,
+          "minKB": 30,
+          "maxKB": 100,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "320 x 400 px (4:5 ratio), 30–100 KB JPG, plain light/white background."
+        },
+        {
+          "id": "signature",
+          "label": "Signature",
+          "documentType": "signature",
+          "widthPx": 300,
+          "heightPx": 120,
+          "minKB": 20,
+          "maxKB": 50,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "300 x 120 px (5:2 ratio), 20–50 KB JPG on plain white paper."
+        }
+      ],
+      "guideSteps": [
+        "Upload a non-selfie frontal photograph against a plain light background and crop to 320 x 400 px (30–100 KB).",
+        "Crop your black or blue ink signature to 300 x 120 px and export within 20–50 KB."
+      ],
+      "FAQs": [
+        {
+          "question": "Are selfies accepted for India Post GDS?",
+          "answer": "No. Use a straight frontal passport-style photo covering 70–80% of the frame."
+        }
+      ]
+    },
+    {
+      "slug": "pan-nsdl",
+      "name": "PAN NSDL",
+      "fullName": "PAN Card — Protean (formerly NSDL e-Gov)",
+      "category": "Government ID",
+      "officialSourceUrl": "https://www.proteantech.in/",
+      "notificationYear": 2026,
+      "lastVerified": "2026-12-07",
+      "verificationStatus": "verified",
+      "verificationNote": "Verified against Protean (NSDL) e-Sign upload guidelines: 3.5 x 2.5 cm photo at 200 DPI (max 20 KB) and 2 x 4.5 cm signature at 200 DPI (max 10 KB).",
+      "slots": [
+        {
+          "id": "photo",
+          "label": "PAN Photograph",
+          "documentType": "photo",
+          "widthPx": 197,
+          "heightPx": 276,
+          "minKB": 5,
+          "maxKB": 20,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "2.5 cm wide x 3.5 cm high at 200 DPI (197 x 276 px), color JPG up to 20 KB."
+        },
+        {
+          "id": "signature",
+          "label": "PAN Signature",
+          "documentType": "signature",
+          "widthPx": 354,
+          "heightPx": 157,
+          "minKB": 2,
+          "maxKB": 10,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "4.5 cm wide x 2.0 cm high at 200 DPI (354 x 157 px), JPG up to 10 KB."
+        }
+      ],
+      "guideSteps": [
+        "Crop your color photograph to 197 x 276 px (2.5 x 3.5 cm at 200 DPI) and compress under 20 KB.",
+        "Crop your signature to 354 x 157 px (4.5 x 2.0 cm at 200 DPI) and compress strictly under 10 KB."
+      ],
+      "FAQs": [
+        {
+          "question": "Why is the PAN NSDL signature max size only 10 KB?",
+          "answer": "Protean's e-Sign scanned image upload route enforces a 10 KB ceiling for signatures and 20 KB for photographs (some e-Sign routes allow up to 50 KB)."
+        }
+      ]
+    },
+    {
+      "slug": "pan-utiitsl",
+      "name": "PAN UTIITSL",
+      "fullName": "PAN Card — UTIITSL Portal",
+      "category": "Government ID",
+      "officialSourceUrl": "https://www.pan.utiitsl.com/",
+      "notificationYear": 2026,
+      "lastVerified": "2026-12-07",
+      "verificationStatus": "unverified",
+      "verificationNote": "Marked unverified: verify exact DPI/pixel validation rules directly on pan.utiitsl.com during document upload.",
+      "slots": [
+        {
+          "id": "photo",
+          "label": "PAN Photograph",
+          "documentType": "photo",
+          "widthPx": 213,
+          "heightPx": 213,
+          "minKB": 5,
+          "maxKB": 30,
+          "dpi": 300,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "Square 213 x 213 px (300 DPI), color JPG strictly under 30 KB."
+        },
+        {
+          "id": "signature",
+          "label": "PAN Signature",
+          "documentType": "signature",
+          "widthPx": 400,
+          "heightPx": 200,
+          "minKB": 5,
+          "maxKB": 60,
+          "dpi": 600,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "400 x 200 px (2:1 aspect ratio), JPG strictly under 60 KB."
+        }
+      ],
+      "guideSteps": [
+        "Crop your color photo to the 1:1 square (213 x 213 px) and compress under 30 KB.",
+        "Crop your black-ink signature to 400 x 200 px and compress under 60 KB."
+      ],
+      "FAQs": [
+        {
+          "question": "Why is UTIITSL photo square while NSDL is rectangular?",
+          "answer": "UTIITSL validates a 213 x 213 px square image at 300 DPI, whereas Protean (NSDL) uses a 2.5 x 3.5 cm vertical rectangle."
+        }
+      ]
+    },
+    {
+      "slug": "passport-seva",
+      "name": "Passport Seva",
+      "fullName": "Passport Seva Kendra — Ministry of External Affairs",
+      "category": "Government ID",
+      "officialSourceUrl": "https://www.passportindia.gov.in/",
+      "notificationYear": 2026,
+      "lastVerified": "2026-12-07",
+      "verificationStatus": "unverified",
+      "verificationNote": "Marked unverified: Passport Seva photo upload modules can vary between 3.5x4.5 cm (630x810 px) and square formats; check your application form instructions.",
+      "slots": [
+        {
+          "id": "photo",
+          "label": "Passport Photograph",
+          "documentType": "photo",
+          "widthPx": 630,
+          "heightPx": 810,
+          "minKB": 10,
+          "maxKB": 200,
+          "dpi": 300,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "3.5 cm x 4.5 cm ICAO-style pure white background JPG (10–200 KB)."
+        },
+        {
+          "id": "signature",
+          "label": "Signature",
+          "documentType": "signature",
+          "widthPx": 400,
+          "heightPx": 160,
+          "minKB": 5,
+          "maxKB": 50,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "Clean black-ink signature on pure white background (5–50 KB JPG)."
+        }
+      ],
+      "guideSteps": [
+        "Ensure a pure white background with even lighting and neutral expression.",
+        "Crop to 630 x 810 px and download within 10–200 KB."
+      ],
+      "FAQs": [
+        {
+          "question": "Do all Passport Seva applicants upload photos online?",
+          "answer": "Most applicants have photos captured at the PSK counter, though specific online/minor/document-upload flows require uploading compliant JPG files."
+        }
+      ]
+    },
+    {
+      "slug": "tnea",
+      "name": "TNEA",
+      "fullName": "Tamil Nadu Engineering Admissions (TNEA)",
+      "category": "Exam",
+      "officialSourceUrl": "https://www.tneaonline.org/",
+      "notificationYear": 2026,
+      "lastVerified": "2026-12-07",
+      "verificationStatus": "unverified",
+      "verificationNote": "Marked unverified: verify current academic-year TNEA upload dimensions and certificate PDF limits on tneaonline.org.",
+      "slots": [
+        {
+          "id": "photo",
+          "label": "Passport Photograph",
+          "documentType": "photo",
+          "widthPx": 200,
+          "heightPx": 230,
+          "minKB": 20,
+          "maxKB": 50,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "Light/white background JPG, 20–50 KB."
+        },
+        {
+          "id": "signature",
+          "label": "Signature",
+          "documentType": "signature",
+          "widthPx": 140,
+          "heightPx": 60,
+          "minKB": 10,
+          "maxKB": 20,
+          "dpi": 200,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "Black or blue pen signature on white paper, 10–20 KB JPG."
+        }
+      ],
+      "guideSteps": [
+        "Crop your photograph to 200 x 230 px and export within 20–50 KB.",
+        "Crop your signature to 140 x 60 px within 10–20 KB.",
+        "Use the Image to PDF tool to combine mark sheets or certificates into compressed PDFs."
+      ],
+      "FAQs": [
+        {
+          "question": "Can I prepare TNEA certificates as PDFs here?",
+          "answer": "Yes. Use the Image to PDF tool to merge scanned certificate images into A4 PDFs under 100 KB, 200 KB, or 500 KB."
+        }
+      ]
+    },
+    {
+      "slug": "us-ds-160",
+      "name": "US DS-160",
+      "fullName": "United States Nonimmigrant Visa (DS-160 Digital Photo)",
+      "category": "International",
+      "officialSourceUrl": "https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos.html",
+      "notificationYear": 2026,
+      "lastVerified": "2026-12-07",
+      "verificationStatus": "verified",
+      "verificationNote": "Verified against travel.state.gov digital photo specs: square 600x600 to 1200x1200 px, JPEG <= 240 KB, head height 50%–69%, no eyeglasses.",
+      "slots": [
+        {
+          "id": "photo",
+          "label": "US Visa Digital Photograph (Square)",
+          "documentType": "photo",
+          "widthPx": 600,
+          "heightPx": 600,
+          "minKB": 20,
+          "maxKB": 240,
+          "dpi": 300,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "600 x 600 px minimum (up to 1200 x 1200 px), JPEG <= 240 KB, plain white/off-white background, no eyeglasses."
+        }
+      ],
+      "guideSteps": [
+        "Use a recent (within 6 months) color photograph taken against a plain white or off-white background without eyeglasses.",
+        "Crop to the 1:1 square frame so your head height covers 50%–69% of the image height.",
+        "Generate and verify the 600 x 600 px JPEG output stays at or below 240 KB."
+      ],
+      "FAQs": [
+        {
+          "question": "Are eyeglasses allowed in US DS-160 visa photos?",
+          "answer": "No. The U.S. Department of State prohibits eyeglasses in visa photos except in rare, medically documented circumstances."
+        },
+        {
+          "question": "Can I print physical 2x2 inch copies from this photo?",
+          "answer": "Yes. Use the Passport Photo Sheet Maker with a 50.8 x 50.8 mm (2x2 inch) photo size at 300 DPI."
+        }
+      ]
+    },
+    {
+      "slug": "uk-passport",
+      "name": "UK Passport",
+      "fullName": "United Kingdom Digital Passport Photo (GOV.UK)",
+      "category": "International",
+      "officialSourceUrl": "https://www.gov.uk/photos-for-passports",
+      "notificationYear": 2026,
+      "lastVerified": "2026-12-07",
+      "verificationStatus": "verified",
+      "verificationNote": "Verified against GOV.UK digital passport photo requirements: minimum 600 px wide x 750 px tall, 50 KB to 10 MB JPEG, plain light-coloured background.",
+      "slots": [
+        {
+          "id": "photo",
+          "label": "UK Digital Passport Photograph",
+          "documentType": "photo",
+          "widthPx": 600,
+          "heightPx": 750,
+          "minKB": 50,
+          "maxKB": 2000,
+          "dpi": 300,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "Minimum 600 x 750 px, 50 KB – 10 MB JPEG (capped at 2000 KB here for fast uploads). Include head, shoulders, and upper body; avoid over-cropping."
+        }
+      ],
+      "guideSteps": [
+        "Take a photo against a plain light-grey or cream background with clear contrast and neutral expression (mouth closed).",
+        "Keep head, shoulders, and upper body visible (GOV.UK advises letting the portal crop tightly for you).",
+        "Export and verify the JPEG is at least 600 x 750 px and at least 50 KB."
+      ],
+      "FAQs": [
+        {
+          "question": "Should I apply filters or retouching for a UK passport photo?",
+          "answer": "No. GOV.UK requires an unaltered color photograph with no filters, retouching, or digital background replacement."
+        }
+      ]
+    },
+    {
+      "slug": "schengen-visa",
+      "name": "Schengen Visa",
+      "fullName": "Schengen Visa Biometric Photograph (35 x 45 mm ICAO)",
+      "category": "International",
+      "officialSourceUrl": "https://home-affairs.ec.europa.eu/policies/schengen/visa-policy_en",
+      "notificationYear": 2026,
+      "lastVerified": "2026-12-07",
+      "verificationStatus": "unverified",
+      "verificationNote": "Marked unverified for universal digital KB limits: Schengen consulates share 35 x 45 mm ICAO proportions (413 x 531 px at 300 DPI), but background shade and digital KB limits vary by destination country and VFS portal.",
+      "slots": [
+        {
+          "id": "photo",
+          "label": "Schengen Biometric Photo (35 x 45 mm)",
+          "documentType": "photo",
+          "widthPx": 413,
+          "heightPx": 531,
+          "minKB": 20,
+          "maxKB": 500,
+          "dpi": 300,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "35 x 45 mm (413 x 531 px at 300 DPI), face covering 70%–80% of height; light grey/off-white background recommended."
+        }
+      ],
+      "guideSteps": [
+        "Use a plain light-grey or off-white background (avoid stark pure white if applying to consulates like Germany).",
+        "Crop so the head/face occupies 70%–80% of the 35 x 45 mm frame with neutral closed-mouth expression.",
+        "Use the Passport Photo Sheet Maker (35 x 45 mm at 300 DPI) if your VFS appointment requires printed photos."
+      ],
+      "FAQs": [
+        {
+          "question": "Do all Schengen countries have identical digital upload rules?",
+          "answer": "No. While 35 x 45 mm ICAO biometric proportions are standard for printed visa photos, digital upload availability, background shade preferences, and KB limits vary by individual member state consulate."
+        }
+      ]
+    },
+    {
+      "slug": "canada-ircc",
+      "name": "Canada IRCC",
+      "fullName": "Canada IRCC Digital Visa & PR Card Photograph",
+      "category": "International",
+      "officialSourceUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/services/new-immigrants/pr-card/apply-renew-replace/photo.html",
+      "notificationYear": 2026,
+      "lastVerified": "2026-12-07",
+      "verificationStatus": "verified",
+      "verificationNote": "Verified against canada.ca PR digital photo guidelines (715 x 1000 px minimum up to 2000 x 2800 px, JPEG <= 4 MB). Temporary resident portals accept >= 420 x 540 px.",
+      "slots": [
+        {
+          "id": "photo",
+          "label": "IRCC Digital Photograph",
+          "documentType": "photo",
+          "widthPx": 715,
+          "heightPx": 1000,
+          "minKB": 60,
+          "maxKB": 4096,
+          "dpi": 300,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "715 x 1000 px (PR minimum; meets >= 420 x 540 px temporary visa minimum), 60 KB – 4 MB JPEG, unaltered photo on plain white/light background."
+        }
+      ],
+      "guideSteps": [
+        "Use an unaltered original digital photo against a plain white or light-colored background (do not photograph a printed photo).",
+        "Crop to 715 x 1000 px with neutral expression and closed mouth.",
+        "Verify the output JPEG is at least 60 KB and free of compression artifacts."
+      ],
+      "FAQs": [
+        {
+          "question": "Does Canada IRCC have different sizes for PR vs Visitor Visa?",
+          "answer": "Yes. Permanent Resident portals require 715 x 1000 px to 2000 x 2800 px, whereas temporary resident (visitor/study/work) forms accept at least 420 x 540 px."
+        }
+      ]
+    }
+  ]
+}
