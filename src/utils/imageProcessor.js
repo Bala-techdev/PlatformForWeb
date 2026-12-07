@@ -5,7 +5,12 @@
  * Strictly separated from React UI components.
  */
 
-import { formatDateToDdMmYyyy, validateImageFileWithContent } from './validation.js';
+import {
+  formatDateToDdMmYyyy,
+  readBinaryBytes,
+  validateImageFileWithContent,
+} from './validation.js';
+import { patchJpegDpi } from './jpegDpi.js';
 
 /**
  * Check whether the current browser environment supports 2D Canvas rendering.
@@ -574,6 +579,63 @@ export async function processImageToTargetJpg({
   targetHeightPx,
   minKB = 0,
   maxKB,
+  dpi = null,
+  stamp = { enabled: false },
+  encoder = null,
+}) {
+  const canvas = await renderProcessedCanvas({
+    imageSrc,
+    cropAreaPixels,
+    rotationDeg,
+    targetWidthPx,
+    targetHeightPx,
+    stamp,
+  });
+
+  const baseEncode = encoder ?? ((c, mime, q) => canvasToBlob(c, mime, q));
+  const validDpi = typeof dpi === 'number' && Number.isInteger(dpi) && dpi >= 72 && dpi <= 1200;
+
+  const dpiAwareEncoder = validDpi
+    ? async (c, mime, q) => {
+        const rawBlob = await baseEncode(c, mime, q);
+        const bytes = await readBinaryBytes(rawBlob);
+        // Only patch if header is a valid JPEG (passes through synthetic test blobs safely)
+        if (bytes.length >= 4 && bytes[0] === 0xff && bytes[1] === 0xd8) {
+          const patched = patchJpegDpi(bytes, dpi);
+          return new Blob([patched], { type: 'image/jpeg' });
+        }
+        return rawBlob;
+      }
+    : baseEncode;
+
+  const compression = await compressCanvasToTargetKb(canvas, {
+    minKB,
+    maxKB,
+    encoder: dpiAwareEncoder,
+  });
+
+  return {
+    ...compression,
+    width: canvas.width,
+    height: canvas.height,
+    dpi: validDpi ? dpi : null,
+    format: 'image/jpeg',
+    canvas,
+  };
+}
+
+/**
+ * Render exact pixels + optional Name & Date stamp as lossless PNG
+ * and measure actual output KB against optional [minKB, maxKB] bounds.
+ */
+export async function processImageToPng({
+  imageSrc,
+  cropAreaPixels = null,
+  rotationDeg = 0,
+  targetWidthPx,
+  targetHeightPx,
+  minKB = 0,
+  maxKB = 10000,
   stamp = { enabled: false },
 }) {
   const canvas = await renderProcessedCanvas({
@@ -585,13 +647,34 @@ export async function processImageToTargetJpg({
     stamp,
   });
 
-  const compression = await compressCanvasToTargetKb(canvas, { minKB, maxKB });
+  const blob = await canvasToBlob(canvas, 'image/png', 1);
+  const actualKB = Number((blob.size / 1024).toFixed(2));
+  const minBytes = Math.round(minKB * 1024);
+  const maxBytes = Math.round(maxKB * 1024);
+  const inRange = blob.size >= minBytes && blob.size <= maxBytes;
+
+  let status = 'in_range';
+  let message = `Verified PNG at ${actualKB} KB (within ${minKB}–${maxKB} KB).`;
+  if (!inRange) {
+    status = blob.size < minBytes ? 'below_min' : 'above_max';
+    message = `Lossless PNG is ${actualKB} KB, outside the ${minKB}–${maxKB} KB range (PNG does not support JPEG quality compression).`;
+  }
 
   return {
-    ...compression,
+    blob,
+    sizeBytes: blob.size,
+    actualKB,
+    minKB,
+    maxKB,
+    inRange,
+    status,
+    qualityUsed: 1,
+    iterations: 1,
+    message,
     width: canvas.width,
     height: canvas.height,
-    format: 'image/jpeg',
+    dpi: null,
+    format: 'image/png',
     canvas,
   };
 }

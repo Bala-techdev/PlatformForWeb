@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  ChevronDown,
   ClipboardCheck,
   Columns2,
   Eraser,
@@ -22,6 +24,29 @@ import { useLanguage } from '../hooks/useLanguage.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
 
 const PILLAR_ICONS = [Lock, ShieldCheck, Smartphone];
+
+const HOME_FAQS = [
+  {
+    question: 'Are my photos, signatures, or PDFs uploaded to any server?',
+    answer:
+      'No. ExamSnap runs 100% locally inside your browser using HTML5 Canvas, ImageData, PDF-Lib, and JSZip. Your files remain in your device memory and are never transmitted over the network.',
+  },
+  {
+    question: 'Does ExamSnap really set 200 or 300 DPI metadata in JPG files?',
+    answer:
+      'Yes. Both the JPEG DPI Changer and Exam Kits patch the JPEG JFIF APP0 header (units = pixels/inch, X/Y density = 200 or 300) and verify the output bytes directly without changing pixel dimensions.',
+  },
+  {
+    question: 'Why do TNPSC, UPSC, or IBPS forms reject photos below the minimum KB?',
+    answer:
+      'Examination portals validate both minimum and maximum file size bounds to reject low-detail or corrupted scans. ExamSnap uses adaptive binary search and reports honestly if a dimension or photo cannot reach the minimum KB.',
+  },
+  {
+    question: 'Can I use ExamSnap on my Android or iPhone mobile browser?',
+    answer:
+      'Yes. Every workspace is built mobile-first with touch-friendly crop/zoom controls, sequential memory-safe batch processing, and local HEIC/HEIF decoding for iPhone photos.',
+  },
+];
 
 const STUDIO_TOOLS = [
   {
@@ -83,6 +108,7 @@ const STUDIO_TOOLS = [
 export default function HomePage() {
   const { t } = useLanguage();
   const page = t.pages.home;
+  const [openFaqIndex, setOpenFaqIndex] = useState(0);
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -202,6 +228,63 @@ export default function HomePage() {
                 </div>
               </Link>
             ))}
+          </div>
+        </section>
+
+        <section
+          aria-labelledby="privacy-band-heading"
+          className="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-6 sm:p-8"
+        >
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-indigo-200 bg-white text-indigo-600 shadow-xs">
+              <ShieldCheck className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <div className="space-y-1">
+              <h2 id="privacy-band-heading" className="text-lg font-bold text-slate-900">
+                Your Documents Stay Yours.
+              </h2>
+              <p className="max-w-3xl text-sm leading-relaxed text-slate-600">
+                Every crop, KB compression, Name &amp; Date stamp, JFIF DPI update, and PDF merge runs locally inside your browser using HTML5 Canvas and client-side JavaScript. Zero server uploads, zero file tracking, and instant results even on slow mobile networks.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="home-faq-heading" className="mx-auto max-w-3xl space-y-4">
+          <h2
+            id="home-faq-heading"
+            className="text-center text-xl font-bold tracking-tight text-slate-900 sm:text-2xl"
+          >
+            Frequently Asked Questions
+          </h2>
+          <div className="space-y-3">
+            {HOME_FAQS.map((faq, idx) => {
+              const isOpen = openFaqIndex === idx;
+              return (
+                <div
+                  key={faq.question}
+                  className="rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-xs"
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaqIndex(isOpen ? -1 : idx)}
+                    className="flex w-full items-center justify-between gap-3 text-left text-sm font-semibold text-slate-900 hover:text-indigo-700"
+                  >
+                    <span>{faq.question}</span>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  {isOpen ? (
+                    <p className="mt-2.5 text-sm leading-relaxed text-slate-600">{faq.answer}</p>
+                  ) : null}
+                </div>
+              );
+            })}
           </div>
         </section>
 

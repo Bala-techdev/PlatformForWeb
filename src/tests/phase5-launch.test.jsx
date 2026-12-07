@@ -5,6 +5,10 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { LanguageProvider } from '../context/LanguageContext.jsx';
 import { Layout } from '../components/Layout.jsx';
+import { Navbar } from '../components/Navbar.jsx';
+import { processImageToPng, processImageToTargetJpg } from '../utils/imageProcessor.js';
+import { readJpegDpiMetadata } from '../utils/jpegDpi.js';
+import { readBinaryBytes } from '../utils/validation.js';
 
 import HomePage from '../pages/HomePage.jsx';
 import ExamKitsPage from '../pages/ExamKitsPage.jsx';
@@ -141,5 +145,109 @@ describe('Phase 5 Launch Audit: All Routes, SEO Titles, Landmarks & Console Erro
     }
 
     expect(errorSpy).not.toHaveBeenCalled();
+  });
+
+  it('auto-patches JFIF DPI in processImageToTargetJpg, exports PNG in processImageToPng, and supports Tools dropdown & HomePage FAQ', async () => {
+    const OriginalImage = globalThis.Image;
+    try {
+      vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => ({
+        fillStyle: '#FFFFFF',
+        imageSmoothingEnabled: true,
+        imageSmoothingQuality: 'high',
+        fillRect: vi.fn(),
+        translate: vi.fn(),
+        rotate: vi.fn(),
+        drawImage: vi.fn(),
+      }));
+      globalThis.Image = class MockImg {
+        constructor() {
+          this.naturalWidth = 400;
+          this.naturalHeight = 500;
+        }
+        set src(_v) {
+          queueMicrotask(() => this.onload?.());
+        }
+      };
+
+      // Construct a minimal JPEG header + padded payload sized ~25 KB
+      const encoder = async (_canvas, _mime, quality) => {
+        const len = Math.round(12000 + quality * 30000);
+        const bytes = new Uint8Array(len);
+        bytes.set([
+          0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00,
+          0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0xff, 0xda,
+        ]);
+        return new Blob([bytes], { type: 'image/jpeg' });
+      };
+
+      const jpgRes = await processImageToTargetJpg({
+        imageSrc: 'blob:test',
+        targetWidthPx: 200,
+        targetHeightPx: 230,
+        minKB: 20,
+        maxKB: 40,
+        dpi: 300,
+        encoder,
+      });
+
+      expect(jpgRes.inRange).toBe(true);
+      expect(jpgRes.dpi).toBe(300);
+      const dpiMeta = readJpegDpiMetadata(await readBinaryBytes(jpgRes.blob));
+      expect(dpiMeta.units).toBe(1);
+      expect(dpiMeta.xDensity).toBe(300);
+      expect(dpiMeta.yDensity).toBe(300);
+
+      // PNG preset mode
+      vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((cb, mime) => {
+        cb(new Blob([new Uint8Array(18 * 1024)], { type: mime }));
+      });
+      const pngRes = await processImageToPng({
+        imageSrc: 'blob:test',
+        targetWidthPx: 300,
+        targetHeightPx: 400,
+        minKB: 10,
+        maxKB: 50,
+      });
+      expect(pngRes.format).toBe('image/png');
+      expect(pngRes.width).toBe(300);
+      expect(pngRes.height).toBe(400);
+      expect(pngRes.inRange).toBe(true);
+
+      // Navbar Tools dropdown + HomePage Privacy Band & FAQ
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+      const root = createRoot(container);
+
+      await act(async () => {
+        root.render(
+          <HelmetProvider>
+            <LanguageProvider>
+              <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                <Navbar />
+                <HomePage />
+              </MemoryRouter>
+            </LanguageProvider>
+          </HelmetProvider>
+        );
+      });
+
+      const toolsBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+        b.textContent.includes('Tools')
+      );
+      expect(toolsBtn).toBeTruthy();
+      await act(async () => {
+        toolsBtn.click();
+      });
+      expect(container.querySelector('[role="menu"]')).not.toBeNull();
+      expect(container.textContent).toContain('Signature Background Cleaner');
+      expect(container.textContent).toContain('Your Documents Stay Yours.');
+      expect(container.textContent).toContain('Frequently Asked Questions');
+
+      await act(async () => {
+        root.unmount();
+      });
+    } finally {
+      globalThis.Image = OriginalImage;
+    }
   });
 });

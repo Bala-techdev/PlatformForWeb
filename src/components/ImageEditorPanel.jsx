@@ -13,6 +13,7 @@ import {
 import {
   decodeImageToSource,
   getEffectivePhotoAspect,
+  processImageToPng,
   processImageToTargetJpg,
 } from '../utils/imageProcessor.js';
 import { triggerBlobDownload } from '../utils/download.js';
@@ -50,6 +51,7 @@ export function ImageEditorPanel({
   minKB = 0,
   maxKB,
   dpi = 200,
+  outputFormat = 'JPG',
   requiresNameDate = false,
   allowStamp = true,
   notes = '',
@@ -62,6 +64,9 @@ export function ImageEditorPanel({
   const fileInputRef = useRef(null);
   const opTokenRef = useRef(0);
   const [localBusy, setLocalBusy] = useState(false);
+  const [decodingHint, setDecodingHint] = useState('');
+  const normalizedFormat = String(outputFormat || 'JPG').toUpperCase() === 'PNG' ? 'PNG' : 'JPG';
+  const fileExt = normalizedFormat === 'PNG' ? 'png' : 'jpg';
 
   const effectiveAspect = getEffectivePhotoAspect(
     Math.max(1, targetWidthPx),
@@ -87,6 +92,10 @@ export function ImageEditorPanel({
     event.target.value = '';
     if (!file) return;
 
+    const isHeic = /\.(heic|heif)$/i.test(file.name) || /image\/hei[cf]/i.test(file.type || '');
+    setDecodingHint(
+      isHeic ? 'Loading local HEIC decoder & converting...' : 'Decoding image locally...'
+    );
     setLocalBusy(true);
     onStateChange({ error: '' });
 
@@ -158,7 +167,8 @@ export function ImageEditorPanel({
     opTokenRef.current = token;
     onStateChange({ processing: true, error: '' });
     try {
-      const result = await processImageToTargetJpg({
+      const processor = normalizedFormat === 'PNG' ? processImageToPng : processImageToTargetJpg;
+      const result = await processor({
         imageSrc: state.source.previewUrl,
         cropAreaPixels: state.croppedAreaPixels,
         rotationDeg: state.rotation,
@@ -166,6 +176,7 @@ export function ImageEditorPanel({
         targetHeightPx: Math.round(targetHeightPx),
         minKB,
         maxKB,
+        dpi,
         stamp: allowStamp ? state.stamp : { enabled: false },
       });
 
@@ -188,6 +199,8 @@ export function ImageEditorPanel({
           previewUrl: outputPreviewUrl,
           width: result.width,
           height: result.height,
+          dpi: result.dpi,
+          formatLabel: normalizedFormat,
           actualKB: result.actualKB,
           sizeBytes: result.sizeBytes,
           inRange: result.inRange,
@@ -210,7 +223,8 @@ export function ImageEditorPanel({
 
   const handleDownload = () => {
     if (!state.output?.blob) return;
-    triggerBlobDownload(state.output.blob, `${filePrefix}.jpg`);
+    const ext = state.output.formatLabel === 'PNG' ? 'png' : 'jpg';
+    triggerBlobDownload(state.output.blob, `${filePrefix}.${ext}`);
   };
 
   const exactPixelsVerified =
@@ -229,7 +243,7 @@ export function ImageEditorPanel({
             {' '}&bull;{' '}
             <span className="font-semibold text-slate-800">{minKB}&ndash;{maxKB} KB</span>
             {' '}&bull;{' '}
-            <span>{dpi} DPI &bull; Output .jpg</span>
+            <span>{dpi} DPI &bull; Output .{fileExt}</span>
           </p>
           {notes ? <p className="mt-1 text-xs text-slate-500">{notes}</p> : null}
         </div>
@@ -284,7 +298,7 @@ export function ImageEditorPanel({
             <Upload className="h-6 w-6" aria-hidden="true" />
           </div>
           <p className="mt-3 text-sm font-semibold text-slate-900">
-            {localBusy ? 'Decoding image locally...' : `Upload ${documentType} image`}
+            {localBusy ? decodingHint || 'Decoding image locally...' : `Upload ${documentType} image`}
           </p>
           <p className="mt-1 text-xs text-slate-500">
             Supports JPG, JPEG, PNG, WebP, and HEIC/HEIF. Processed 100% on your device.
@@ -394,7 +408,9 @@ export function ImageEditorPanel({
                 onClick={handleProcess}
                 className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {state.processing ? 'Compressing & Verifying...' : 'Generate & Preview JPG'}
+                {state.processing
+                  ? 'Compressing & Verifying...'
+                  : `Generate & Preview ${normalizedFormat}`}
               </button>
 
               {state.output ? (
@@ -440,11 +456,14 @@ export function ImageEditorPanel({
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[11px] opacity-75">Format</dt>
-                        <dd className="font-semibold">JPG</dd>
+                        <dt className="text-[11px] opacity-75">Format &amp; DPI</dt>
+                        <dd className="font-semibold">
+                          {state.output.formatLabel || 'JPG'}
+                          {state.output.dpi ? ` • ${state.output.dpi} DPI` : ''}
+                        </dd>
                       </div>
                       <div>
-                        <dt className="text-[11px] opacity-75">JPEG Quality</dt>
+                        <dt className="text-[11px] opacity-75">Quality</dt>
                         <dd className="font-semibold">{Math.round(state.output.qualityUsed * 100)}%</dd>
                       </div>
                     </dl>
@@ -453,7 +472,9 @@ export function ImageEditorPanel({
               ) : (
                 <div className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-10 text-center text-xs text-slate-500">
                   Adjust crop, zoom, rotation, or Name &amp; Date strip, then click{' '}
-                  <span className="font-semibold text-slate-700">Generate &amp; Preview JPG</span>{' '}
+                  <span className="font-semibold text-slate-700">
+                    Generate &amp; Preview {normalizedFormat}
+                  </span>{' '}
                   to verify file size before downloading.
                 </div>
               )}
@@ -466,7 +487,9 @@ export function ImageEditorPanel({
                 className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-indigo-600 bg-white px-4 py-2.5 text-sm font-semibold text-indigo-700 shadow-sm transition-colors hover:bg-indigo-50"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
-                <span>Download {filePrefix}.jpg</span>
+                <span>
+                  Download {filePrefix}.{state.output.formatLabel === 'PNG' ? 'png' : 'jpg'}
+                </span>
               </button>
             ) : null}
           </div>

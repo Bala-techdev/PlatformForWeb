@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, CheckCircle2, Fingerprint, PenTool } from 'lucide-react';
+import { Archive, Camera, CheckCircle2, Fingerprint, PenTool } from 'lucide-react';
 import { ImageEditorPanel, createInitialSlotState } from './ImageEditorPanel.jsx';
+import { createBatchZipBlob } from '../utils/batchProcessor.js';
+import { triggerBlobDownload } from '../utils/download.js';
 
 const MODE_ICONS = {
   photo: Camera,
@@ -14,6 +16,7 @@ const MODE_ICONS = {
  */
 export function ExamKitWorkspace({ preset }) {
   const [activeSlotId, setActiveSlotId] = useState(preset.slots[0]?.id || 'photo');
+  const [zipBusy, setZipBusy] = useState(false);
   const [slotStates, setSlotStates] = useState(() => {
     const initial = {};
     preset.slots.forEach((slot) => {
@@ -75,6 +78,31 @@ export function ExamKitWorkspace({ preset }) {
     );
   }).length;
 
+  const readyOutputs = preset.slots
+    .map((slot) => {
+      const out = slotStates[slot.id]?.output;
+      if (!out?.blob) return null;
+      const ext = out.formatLabel === 'PNG' ? 'png' : 'jpg';
+      return {
+        output: {
+          blob: out.blob,
+          outputFileName: `${preset.slug}-${slot.documentType}.${ext}`,
+        },
+      };
+    })
+    .filter(Boolean);
+
+  const handleDownloadKitZip = async () => {
+    if (readyOutputs.length === 0) return;
+    setZipBusy(true);
+    try {
+      const zipRes = await createBatchZipBlob(readyOutputs);
+      triggerBlobDownload(zipRes.blob, `${preset.slug}-exam-kit.zip`);
+    } finally {
+      setZipBusy(false);
+    }
+  };
+
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -114,9 +142,22 @@ export function ExamKitWorkspace({ preset }) {
           })}
         </div>
 
-        <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600">
-          {verifiedCount} / {preset.slots.length} verified
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600">
+            {verifiedCount} / {preset.slots.length} verified
+          </span>
+          {readyOutputs.length >= 2 ? (
+            <button
+              type="button"
+              disabled={zipBusy}
+              onClick={handleDownloadKitZip}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-60"
+            >
+              <Archive className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{zipBusy ? 'Zipping...' : `Download Kit ZIP (${readyOutputs.length})`}</span>
+            </button>
+          ) : null}
+        </div>
       </div>
 
       <ImageEditorPanel

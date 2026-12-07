@@ -437,6 +437,7 @@ export function PresetBuilderTool() {
             minKB={activePreset.minKB}
             maxKB={activePreset.maxKB}
             dpi={activePreset.dpi}
+            outputFormat={activePreset.outputFormat}
             requiresNameDate={activePreset.requiresNameDate}
             allowStamp
             notes={`Background rule: ${activePreset.backgroundRequirement} (Configured format: ${activePreset.outputFormat})`}
