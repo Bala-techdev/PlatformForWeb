@@ -17,13 +17,13 @@ const guidesData = JSON.parse(
 
 // Locate built SSR entry cleanly (handles standard .ssr-tmp/entry-server.js or hashed assets fallback)
 function findSsrEntryFile() {
-  const direct = path.join(ssrDir, 'entry-server.js');
-  if (fs.existsSync(direct)) return direct;
   const assetsDir = path.join(ssrDir, 'assets');
   if (fs.existsSync(assetsDir)) {
     const match = fs.readdirSync(assetsDir).find((f) => /^entry-server.*\.js$/.test(f));
     if (match) return path.join(assetsDir, match);
   }
+  const direct = path.join(ssrDir, 'entry-server.js');
+  if (fs.existsSync(direct)) return direct;
   throw new Error(`Unable to locate SSR entry bundle in ${ssrDir}`);
 }
 
