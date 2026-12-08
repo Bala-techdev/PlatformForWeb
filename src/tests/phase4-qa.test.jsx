@@ -174,6 +174,7 @@ describe('Phase 4 QA: Stress, Edge Cases, Security, Legal & AdSense Checks', () 
           <LanguageProvider>
             <MemoryRouter>
               <AdSlot label="Advertisement" />
+              <AdSlot label="Advertisement" clientOverride="ca-pub-test" />
               <DisclaimerPage />
               <PrivacyPolicyPage />
               <ContactPage />
@@ -184,7 +185,10 @@ describe('Phase 4 QA: Stress, Edge Cases, Security, Legal & AdSense Checks', () 
       );
     });
 
-    const adEl = container.querySelector('aside[aria-label="Advertisement"]');
+    // When VITE_ADSENSE_CLIENT is unset, default AdSlot renders nothing; when set, aside has no click traps
+    const adEls = container.querySelectorAll('aside[aria-label="Advertisement"]');
+    expect(adEls.length).toBe(1);
+    const adEl = adEls[0];
     expect(adEl).not.toBeNull();
     // AdSlot must contain zero buttons, links, or inputs (no fake ads / click traps)
     expect(adEl.querySelectorAll('a, button, input').length).toBe(0);
@@ -193,6 +197,7 @@ describe('Phase 4 QA: Stress, Edge Cases, Security, Legal & AdSense Checks', () 
     expect(text).toContain('not affiliated with, endorsed by, sponsored by');
     expect(text).toContain('Notification Verification Disclaimer');
     expect(text).toContain('100% Client-Side File Processing');
+    expect(text).toContain('DoubleClick');
     expect(text).toContain('Terms and Conditions');
     expect(text).toContain('Contact Us');
 

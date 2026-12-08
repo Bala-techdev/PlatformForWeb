@@ -6,7 +6,7 @@ import {
   CheckCircle2,
   Search,
 } from 'lucide-react';
-import presetsData from '../data/presets.json';
+import { EXAMS } from '../data/exams.js';
 
 const CATEGORIES = ['All', 'Exam', 'Government ID', 'International'];
 
@@ -17,7 +17,7 @@ export function PortalDirectory() {
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
 
-  const presets = presetsData.presets;
+  const presets = EXAMS;
 
   const filteredPresets = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -48,10 +48,10 @@ export function PortalDirectory() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedCategory(category)}
-                className={`min-h-[38px] rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                className={`min-h-[42px] rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                   active
-                    ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                 }`}
               >
                 {category}
@@ -73,16 +73,16 @@ export function PortalDirectory() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search TNPSC, UPSC, IBPS, PAN..."
-            className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500"
+            placeholder="Search TNPSC, UPSC, SBI, GATE..."
+            className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
           />
         </div>
       </div>
 
       {filteredPresets.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600 shadow-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
           No portals matched &ldquo;{query}&rdquo;. Try another keyword or use{' '}
-          <Link to="/custom-kb-resizer" className="font-semibold text-indigo-600 hover:underline">
+          <Link to="/custom-kb-resizer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
             Custom KB Resizer
           </Link>
           .
@@ -94,21 +94,21 @@ export function PortalDirectory() {
             return (
               <Link
                 key={preset.slug}
-                to={`/exam-kits/${preset.slug}`}
-                className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors hover:border-indigo-300"
+                to={preset.canonicalPath}
+                className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-700"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
+                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                       {preset.category}
                     </span>
                     {isVerified ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
                         <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                         Verified
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-800">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-800 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-300">
                         <AlertCircle className="h-3 w-3" aria-hidden="true" />
                         Unverified
                       </span>
@@ -116,10 +116,10 @@ export function PortalDirectory() {
                   </div>
 
                   <div>
-                    <h3 className="text-base font-semibold text-slate-900 group-hover:text-indigo-700">
+                    <h3 className="text-base font-semibold text-slate-900 group-hover:text-indigo-700 dark:text-white dark:group-hover:text-indigo-400">
                       {preset.name}
                     </h3>
-                    <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">
+                    <p className="mt-0.5 line-clamp-2 text-xs text-slate-600 dark:text-slate-300">
                       {preset.fullName}
                     </p>
                   </div>
@@ -128,7 +128,7 @@ export function PortalDirectory() {
                     {preset.slots.map((slot) => (
                       <span
                         key={slot.id}
-                        className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] text-slate-700"
+                        className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
                       >
                         {slot.documentType}: {slot.widthPx}&times;{slot.heightPx} ({slot.minKB}&ndash;{slot.maxKB} KB)
                       </span>
@@ -136,7 +136,7 @@ export function PortalDirectory() {
                   </div>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-semibold text-indigo-600">
+                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-semibold text-indigo-600 dark:border-slate-800 dark:text-indigo-400">
                   <span>Open Kit</span>
                   <ArrowRight
                     className="h-4 w-4 transition-transform group-hover:translate-x-0.5"

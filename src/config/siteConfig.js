@@ -1,14 +1,25 @@
 /**
- * Central site configuration for custom domain and contact readiness.
- * Override via Vite environment variables (VITE_SITE_URL, VITE_CONTACT_EMAIL)
- * in Cloudflare Pages project settings before deploying to a custom domain.
+ * Central site configuration for domain, legal contact, consent-gated analytics,
+ * and AdSense deployment controls.
+ * Override via Vite environment variables in Cloudflare dashboard before launch.
  */
 
 const rawOrigin =
-  (typeof import.meta !== 'undefined' && import.meta.env?.VITE_SITE_URL) ||
+  (typeof import.meta !== 'undefined' &&
+    (import.meta.env?.VITE_SITE_URL || import.meta.env?.SITE_URL)) ||
   'https://examsnap.pages.dev';
 
 export const SITE_ORIGIN = String(rawOrigin).replace(/\/+$/, '');
+export const SITE_URL = SITE_ORIGIN;
 
 export const CONTACT_EMAIL =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_CONTACT_EMAIL) || '';
+
+export const ADSENSE_CLIENT =
+  (typeof import.meta !== 'undefined' && import.meta.env?.VITE_ADSENSE_CLIENT) || '';
+
+export const CF_ANALYTICS_TOKEN =
+  (typeof import.meta !== 'undefined' && import.meta.env?.VITE_CF_ANALYTICS_TOKEN) || '';
+
+export const PLAUSIBLE_DOMAIN =
+  (typeof import.meta !== 'undefined' && import.meta.env?.VITE_PLAUSIBLE_DOMAIN) || '';

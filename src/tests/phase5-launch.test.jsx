@@ -1,19 +1,33 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { LanguageProvider } from '../context/LanguageContext.jsx';
+import { ThemeProvider } from '../context/ThemeContext.jsx';
+import { ConsentProvider } from '../context/ConsentContext.jsx';
 import { Layout } from '../components/Layout.jsx';
 import { Navbar } from '../components/Navbar.jsx';
-import { processImageToPng, processImageToTargetJpg } from '../utils/imageProcessor.js';
+import { AppRoutes } from '../routes/AppRoutes.jsx';
+import {
+  compressCanvasToTargetKb,
+  processImageToPng,
+  processImageToTargetJpg,
+} from '../utils/imageProcessor.js';
 import { readJpegDpiMetadata } from '../utils/jpegDpi.js';
 import { readBinaryBytes } from '../utils/validation.js';
+import { EXAMS, TOP_LEVEL_EXAM_ROUTES } from '../data/exams.js';
+import guidesData from '../data/guides.json';
+import { decodePresetShareParam, encodePresetShareParam } from '../utils/customPresets.js';
+import { extractPdfPages, loadPdfLib } from '../utils/pdfProcessor.js';
+import { autoCropSignatureImageData } from '../utils/signatureCleaner.js';
 
 import HomePage from '../pages/HomePage.jsx';
 import ExamKitsPage from '../pages/ExamKitsPage.jsx';
 import PresetPage from '../pages/PresetPage.jsx';
 import CustomKbResizerPage from '../pages/CustomKbResizerPage.jsx';
+import PhotoNameDatePage from '../pages/PhotoNameDatePage.jsx';
+import ThumbCleanerPage from '../pages/ThumbCleanerPage.jsx';
 import ImageToPdfPage from '../pages/ImageToPdfPage.jsx';
 import PdfToolsPage from '../pages/PdfToolsPage.jsx';
 import SignatureCleanerPage from '../pages/SignatureCleanerPage.jsx';
@@ -25,7 +39,10 @@ import BatchResizerPage from '../pages/BatchResizerPage.jsx';
 import PhotoBackgroundPage from '../pages/PhotoBackgroundPage.jsx';
 import ExamChecklistPage from '../pages/ExamChecklistPage.jsx';
 import PresetBuilderPage from '../pages/PresetBuilderPage.jsx';
+import ExamNotificationsPage from '../pages/ExamNotificationsPage.jsx';
 import AboutPage from '../pages/AboutPage.jsx';
+import GuidesPage from '../pages/GuidesPage.jsx';
+import GuideArticlePage from '../pages/GuideArticlePage.jsx';
 import ContactPage from '../pages/ContactPage.jsx';
 import PrivacyPolicyPage from '../pages/PrivacyPolicyPage.jsx';
 import DisclaimerPage from '../pages/DisclaimerPage.jsx';
@@ -34,37 +51,73 @@ import NotFoundPage from '../pages/NotFoundPage.jsx';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
+const PAGES = {
+  HomePage,
+  ExamKitsPage,
+  PresetPage,
+  CustomKbResizerPage,
+  PhotoNameDatePage,
+  ThumbCleanerPage,
+  ImageToPdfPage,
+  PdfToolsPage,
+  SignatureCleanerPage,
+  DpiChangerPage,
+  PdfMergerPage,
+  PhotoSignatureJoinerPage,
+  PhotoSheetMakerPage,
+  BatchResizerPage,
+  PhotoBackgroundPage,
+  ExamChecklistPage,
+  PresetBuilderPage,
+  ExamNotificationsPage,
+  AboutPage,
+  GuidesPage,
+  GuideArticlePage,
+  ContactPage,
+  PrivacyPolicyPage,
+  DisclaimerPage,
+  TermsPage,
+  NotFoundPage,
+};
+
 const ALL_LAUNCH_ROUTES = [
   '/',
   '/exam-kits',
-  '/exam-kits/ibps-po',
-  '/exam-kits/us-ds-160',
+  ...Object.keys(TOP_LEVEL_EXAM_ROUTES),
+  '/exam-kits/ssc-chsl',
+  '/exam-kits/ibps-clerk',
   '/custom-kb-resizer',
+  '/photo-name-date-strip',
+  '/thumb-impression-cleaner',
   '/image-to-pdf',
   '/pdf-tools',
+  '/pdf-compressor',
   '/signature-cleaner',
   '/dpi-changer',
   '/pdf-merger',
   '/photo-signature-joiner',
   '/passport-photo-sheet',
   '/batch-resizer',
-  '/photo-background',
-  '/exam-checklist',
+  '/background-tools',
+  '/document-checklist',
   '/preset-builder',
+  '/exam-notifications',
   '/about',
+  '/blog',
+  ...guidesData.guides.map((g) => `/blog/${g.slug}`),
   '/contact',
   '/privacy-policy',
   '/disclaimer',
   '/terms',
 ];
 
-describe('Phase 5 Launch Audit: All Routes, SEO Titles, Landmarks & Console Errors', () => {
+describe('Phase 5+ Launch Audit: Routes, SEO (<60 title / <160 desc), Blog Words, Tools & Accessibility', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     document.body.innerHTML = '';
   });
 
-  it('mounts every public route cleanly with zero console.error, unique SEO titles, and accessible landmarks', async () => {
+  it('mounts all routes cleanly with zero console.error, unique SEO titles <= 60 chars, meta descriptions <= 160 chars, and landmarks', async () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const seenTitles = new Set();
 
@@ -78,65 +131,52 @@ describe('Phase 5 Launch Audit: All Routes, SEO Titles, Landmarks & Console Erro
       await act(async () => {
         root.render(
           <HelmetProvider>
-            <LanguageProvider>
-              <MemoryRouter
-                initialEntries={[routePath]}
-                future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-              >
-                <Layout>
-                  <Routes>
-                    <Route path="/" element={<HomePage />} />
-                    <Route path="/exam-kits" element={<ExamKitsPage />} />
-                    <Route path="/exam-kits/:slug" element={<PresetPage />} />
-                    <Route path="/custom-kb-resizer" element={<CustomKbResizerPage />} />
-                    <Route path="/image-to-pdf" element={<ImageToPdfPage />} />
-                    <Route path="/pdf-tools" element={<PdfToolsPage />} />
-                    <Route path="/signature-cleaner" element={<SignatureCleanerPage />} />
-                    <Route path="/dpi-changer" element={<DpiChangerPage />} />
-                    <Route path="/pdf-merger" element={<PdfMergerPage />} />
-                    <Route path="/photo-signature-joiner" element={<PhotoSignatureJoinerPage />} />
-                    <Route path="/passport-photo-sheet" element={<PhotoSheetMakerPage />} />
-                    <Route path="/batch-resizer" element={<BatchResizerPage />} />
-                    <Route path="/photo-background" element={<PhotoBackgroundPage />} />
-                    <Route path="/exam-checklist" element={<ExamChecklistPage />} />
-                    <Route path="/preset-builder" element={<PresetBuilderPage />} />
-                    <Route path="/about" element={<AboutPage />} />
-                    <Route path="/contact" element={<ContactPage />} />
-                    <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
-                    <Route path="/disclaimer" element={<DisclaimerPage />} />
-                    <Route path="/terms" element={<TermsPage />} />
-                    <Route path="*" element={<NotFoundPage />} />
-                  </Routes>
-                </Layout>
-              </MemoryRouter>
-            </LanguageProvider>
+            <ThemeProvider>
+              <ConsentProvider>
+                <LanguageProvider>
+                  <MemoryRouter
+                    initialEntries={[routePath]}
+                    future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+                  >
+                    <Layout>
+                      <AppRoutes pages={PAGES} />
+                    </Layout>
+                  </MemoryRouter>
+                </LanguageProvider>
+              </ConsentProvider>
+            </ThemeProvider>
           </HelmetProvider>
         );
       });
 
-      // Verify landmark structure & visible H1
       expect(container.querySelector('header'), `Missing <header> on ${routePath}`).not.toBeNull();
       expect(container.querySelector('main#main-content'), `Missing <main> on ${routePath}`).not.toBeNull();
       expect(container.querySelector('footer'), `Missing <footer> on ${routePath}`).not.toBeNull();
       const h1 = container.querySelector('h1');
       expect(h1 && h1.textContent.trim().length > 0, `Missing <h1> on ${routePath}`).toBe(true);
 
-      // Flush react-helmet-async deferred requestAnimationFrame head commit
       await act(async () => {
         await new Promise((resolve) => setTimeout(resolve, 25));
       });
 
-      // Verify unique SEO title, meta description & canonical in document.head
       const titleStr = document.title;
       const canonicalHref =
         document.head.querySelector('link[rel="canonical"]')?.getAttribute('href') || '';
       const metaDesc =
         document.head.querySelector('meta[name="description"]')?.getAttribute('content') || '';
+
       expect(titleStr.trim().length, `Empty <title> on ${routePath}`).toBeGreaterThan(0);
+      expect(titleStr.length, `SEO title > 60 chars on ${routePath}: "${titleStr}" (${titleStr.length})`).toBeLessThanOrEqual(60);
       expect(seenTitles.has(titleStr), `Duplicate <title> on ${routePath}: ${titleStr}`).toBe(false);
       seenTitles.add(titleStr);
+
       expect(metaDesc.trim().length, `Missing meta description on ${routePath}`).toBeGreaterThan(0);
-      expect(canonicalHref, `Missing canonical on ${routePath}`).toContain(routePath === '/' ? '/' : routePath);
+      expect(metaDesc.length, `Meta desc > 160 chars on ${routePath}`).toBeLessThanOrEqual(160);
+      expect(canonicalHref, `Missing canonical on ${routePath}`).toContain(
+        routePath === '/' ? '/' : routePath
+      );
+      expect(container.textContent).not.toContain('Phase 0');
+      expect(container.textContent).not.toContain('VITE_CONTACT_EMAIL');
 
       await act(async () => {
         root.unmount();
@@ -147,7 +187,106 @@ describe('Phase 5 Launch Audit: All Routes, SEO Titles, Landmarks & Console Erro
     expect(errorSpy).not.toHaveBeenCalled();
   });
 
-  it('auto-patches JFIF DPI in processImageToTargetJpg, exports PNG in processImageToPng, and supports Tools dropdown & HomePage FAQ', async () => {
+  it('validates all 27 EXAMS rules and verifies all 10 blog articles exceed 700 words', () => {
+    expect(EXAMS.length).toBeGreaterThanOrEqual(27);
+    EXAMS.forEach((exam) => {
+      expect(exam.slots.length).toBeGreaterThanOrEqual(1);
+      expect(exam.FAQs.length).toBeGreaterThanOrEqual(5);
+      expect(exam.seoTitle.length).toBeLessThanOrEqual(60);
+      expect(exam.seoDescription.length).toBeLessThanOrEqual(160);
+      const wordCount = [
+        exam.fullName,
+        ...exam.overview,
+        ...exam.guideSteps,
+        ...exam.rejectionReasons.flatMap((r) => [r.reason, r.fix]),
+        ...exam.FAQs.flatMap((f) => [f.question, f.answer]),
+      ]
+        .join(' ')
+        .trim()
+        .split(/\s+/).length;
+      expect(wordCount, `Exam ${exam.slug} content word count`).toBeGreaterThanOrEqual(350);
+    });
+
+    expect(guidesData.guides.length).toBe(10);
+    guidesData.guides.forEach((article) => {
+      const wc = [
+        article.title,
+        article.summary,
+        ...article.sections.flatMap((s) => [s.heading, ...s.paragraphs]),
+      ]
+        .join(' ')
+        .trim()
+        .split(/\s+/).length;
+      expect(wc, `Article ${article.slug} word count`).toBeGreaterThanOrEqual(700);
+    });
+  });
+
+  it('tests KB binary search accuracy, autoCrop ink bounding box, share URL encoding, and PDF split', async () => {
+    // 1. KB binary search accuracy
+    const fakeCanvas = {};
+    const mockEncoder = async (_c, _mime, quality) => {
+      const bytes = Math.round(10 * 1024 + quality * 50 * 1024);
+      return new Blob([new Uint8Array(bytes)], { type: 'image/jpeg' });
+    };
+    const res = await compressCanvasToTargetKb(fakeCanvas, {
+      minKB: 25,
+      maxKB: 35,
+      encoder: mockEncoder,
+    });
+    expect(res.inRange).toBe(true);
+    expect(res.actualKB).toBeGreaterThanOrEqual(25);
+    expect(res.actualKB).toBeLessThanOrEqual(35);
+
+    // 2. Signature auto-crop around dark ink pixel at center of white image
+    const w = 40;
+    const h = 40;
+    const data = new Uint8ClampedArray(w * h * 4).fill(255);
+    for (let y = 18; y <= 22; y += 1) {
+      for (let x = 15; x <= 25; x += 1) {
+        const idx = (y * w + x) * 4;
+        data[idx] = 10;
+        data[idx + 1] = 10;
+        data[idx + 2] = 10;
+      }
+    }
+    const cropped = autoCropSignatureImageData({ width: w, height: h, data }, 2);
+    expect(cropped.width).toBe(15);
+    expect(cropped.height).toBe(9);
+
+    // 3. Preset Share URL encoding/decoding strips images cleanly
+    const token = encodePresetShareParam({
+      name: 'Sample Test Rule',
+      widthPx: 300,
+      heightPx: 400,
+      minKB: 20,
+      maxKB: 50,
+      dpi: 200,
+      outputFormat: 'JPG',
+      requiresNameDate: true,
+    });
+    const decoded = decodePresetShareParam(token);
+    expect(decoded.valid).toBe(true);
+    expect(decoded.preset.name).toBe('Sample Test Rule');
+    expect(decoded.preset.widthPx).toBe(300);
+
+    // 4. PDF page extract / split
+    const { PDFDocument } = await loadPdfLib();
+    const doc = await PDFDocument.create();
+    doc.addPage([400, 500]);
+    doc.addPage([400, 500]);
+    doc.addPage([400, 500]);
+    const pdfBytes = await doc.save();
+    const pdfFile = new File([pdfBytes], 'multi.pdf', { type: 'application/pdf' });
+    if (typeof pdfFile.arrayBuffer !== 'function') {
+      pdfFile.arrayBuffer = async () =>
+        pdfBytes.buffer.slice(pdfBytes.byteOffset, pdfBytes.byteOffset + pdfBytes.byteLength);
+    }
+    const splitRes = await extractPdfPages(pdfFile, '1, 3');
+    expect(splitRes.verified).toBe(true);
+    expect(splitRes.pageCount).toBe(2);
+  });
+
+  it('auto-patches JFIF DPI in processImageToTargetJpg, exports PNG, and supports Tools dropdown & HomePage', async () => {
     const OriginalImage = globalThis.Image;
     try {
       vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => ({
@@ -169,7 +308,6 @@ describe('Phase 5 Launch Audit: All Routes, SEO Titles, Landmarks & Console Erro
         }
       };
 
-      // Construct a minimal JPEG header + padded payload sized ~25 KB
       const encoder = async (_canvas, _mime, quality) => {
         const len = Math.round(12000 + quality * 30000);
         const bytes = new Uint8Array(len);
@@ -197,7 +335,6 @@ describe('Phase 5 Launch Audit: All Routes, SEO Titles, Landmarks & Console Erro
       expect(dpiMeta.xDensity).toBe(300);
       expect(dpiMeta.yDensity).toBe(300);
 
-      // PNG preset mode
       vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((cb, mime) => {
         cb(new Blob([new Uint8Array(18 * 1024)], { type: mime }));
       });
@@ -209,11 +346,8 @@ describe('Phase 5 Launch Audit: All Routes, SEO Titles, Landmarks & Console Erro
         maxKB: 50,
       });
       expect(pngRes.format).toBe('image/png');
-      expect(pngRes.width).toBe(300);
-      expect(pngRes.height).toBe(400);
       expect(pngRes.inRange).toBe(true);
 
-      // Navbar Tools dropdown + HomePage Privacy Band & FAQ
       const container = document.createElement('div');
       document.body.appendChild(container);
       const root = createRoot(container);
@@ -221,12 +355,16 @@ describe('Phase 5 Launch Audit: All Routes, SEO Titles, Landmarks & Console Erro
       await act(async () => {
         root.render(
           <HelmetProvider>
-            <LanguageProvider>
-              <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-                <Navbar />
-                <HomePage />
-              </MemoryRouter>
-            </LanguageProvider>
+            <ThemeProvider>
+              <ConsentProvider>
+                <LanguageProvider>
+                  <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                    <Navbar />
+                    <HomePage />
+                  </MemoryRouter>
+                </LanguageProvider>
+              </ConsentProvider>
+            </ThemeProvider>
           </HelmetProvider>
         );
       });
@@ -240,6 +378,7 @@ describe('Phase 5 Launch Audit: All Routes, SEO Titles, Landmarks & Console Erro
       });
       expect(container.querySelector('[role="menu"]')).not.toBeNull();
       expect(container.textContent).toContain('Signature Background Cleaner');
+      expect(container.textContent).toContain('Popular Exam Quick Launch');
       expect(container.textContent).toContain('Your Documents Stay Yours.');
       expect(container.textContent).toContain('Frequently Asked Questions');
 

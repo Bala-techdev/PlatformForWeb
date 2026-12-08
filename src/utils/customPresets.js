@@ -175,3 +175,54 @@ export function parseImportedPresetsJson(jsonText) {
 
   return { valid: true, presets: imported };
 }
+
+/**
+ * Serialize a sanitized custom preset into a compact URL-safe query token.
+ * Strictly strips images/personal files via sanitizeCustomPreset.
+ */
+export function encodePresetShareParam(rawPreset) {
+  const check = sanitizeCustomPreset(rawPreset);
+  if (!check.valid) {
+    throw new Error(check.error || 'Invalid preset for sharing.');
+  }
+  const payload = {
+    name: check.preset.name,
+    widthPx: check.preset.widthPx,
+    heightPx: check.preset.heightPx,
+    minKB: check.preset.minKB,
+    maxKB: check.preset.maxKB,
+    dpi: check.preset.dpi,
+    outputFormat: check.preset.outputFormat,
+    requiresNameDate: check.preset.requiresNameDate,
+    backgroundRequirement: check.preset.backgroundRequirement,
+  };
+  const json = JSON.stringify(payload);
+  const bytes = new TextEncoder().encode(json);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 1) {
+    bin += String.fromCharCode(bytes[i]);
+  }
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/**
+ * Decode and strictly validate a shared ?preset= URL parameter.
+ */
+export function decodePresetShareParam(token) {
+  if (!token || typeof token !== 'string') {
+    return { valid: false, error: 'Empty preset share token.' };
+  }
+  try {
+    const b64 = token.replace(/-/g, '+').replace(/_/g, '/');
+    const padLen = (4 - (b64.length % 4)) % 4;
+    const bin = atob(b64 + '='.repeat(padLen));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    const parsed = JSON.parse(new TextDecoder().decode(bytes));
+    return sanitizeCustomPreset(parsed);
+  } catch {
+    return { valid: false, error: 'Shared preset link is malformed or corrupted.' };
+  }
+}

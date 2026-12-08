@@ -10,10 +10,36 @@
 
   body {
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    overflow-x: hidden;
   }
 
   :focus-visible {
     outline: 2px solid #4f46e5;
     outline-offset: 2px;
+  }
+
+  .dark :focus-visible {
+    outline-color: #818cf8;
+  }
+}
+
+/* Print styles for Exam Document Checklist printable view */
+@media print {
+  header,
+  footer,
+  nav,
+  aside,
+  [data-no-print='true'] {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
   }
 }

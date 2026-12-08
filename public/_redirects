@@ -1,0 +1,3 @@
+# Cloudflare Pages / Workers SPA fallback rule
+# Serves pre-rendered static HTML when /route/index.html exists, otherwise /index.html
+/*    /index.html   200

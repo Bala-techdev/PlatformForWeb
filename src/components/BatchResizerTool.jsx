@@ -12,11 +12,34 @@ import { createBatchZipBlob, runBatchResize } from '../utils/batchProcessor.js';
 import { triggerBlobDownload } from '../utils/download.js';
 import { formatBytesToKb } from '../utils/validation.js';
 
+const BATCH_SETTINGS_KEY = 'examsnap.batch.settings.v1';
+
+function loadSavedBatchSettings() {
+  if (typeof window === 'undefined') {
+    return { widthPx: 413, heightPx: 531, minKB: 10, maxKB: 50 };
+  }
+  try {
+    const raw = window.localStorage.getItem(BATCH_SETTINGS_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      return {
+        widthPx: Number(p.widthPx) > 0 ? Number(p.widthPx) : 413,
+        heightPx: Number(p.heightPx) > 0 ? Number(p.heightPx) : 531,
+        minKB: Number(p.minKB) >= 0 ? Number(p.minKB) : 10,
+        maxKB: Number(p.maxKB) > 0 ? Number(p.maxKB) : 50,
+      };
+    }
+  } catch {
+    // Ignore storage issues
+  }
+  return { widthPx: 413, heightPx: 531, minKB: 10, maxKB: 50 };
+}
+
 /**
  * Batch Image Resizer UI.
  * Processes multiple images sequentially with common pixel & KB limits,
  * displays individual progress/previews/sizes, handles failures per-item,
- * and packages successful outputs into a ZIP using lazy-loaded JSZip.
+ * remembers settings locally, and packages outputs into a ZIP using lazy-loaded JSZip.
  */
 export function BatchResizerTool() {
   const inputId = useId();
@@ -36,18 +59,28 @@ export function BatchResizerTool() {
       });
     };
   }, []);
-  const [widthPx, setWidthPx] = useState(413);
-  const [heightPx, setHeightPx] = useState(531);
-  const [minKB, setMinKB] = useState(10);
-  const [maxKB, setMaxKB] = useState(50);
+  const savedCfg = loadSavedBatchSettings();
+  const [widthPx, setWidthPx] = useState(savedCfg.widthPx);
+  const [heightPx, setHeightPx] = useState(savedCfg.heightPx);
+  const [minKB, setMinKB] = useState(savedCfg.minKB);
+  const [maxKB, setMaxKB] = useState(savedCfg.maxKB);
   const [running, setRunning] = useState(false);
   const [zipBusy, setZipBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const handleFilesSelected = (event) => {
-    const selected = Array.from(event.target.files || []);
-    event.target.value = '';
-    if (selected.length === 0) return;
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        BATCH_SETTINGS_KEY,
+        JSON.stringify({ widthPx, heightPx, minKB, maxKB })
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }, [widthPx, heightPx, minKB, maxKB]);
+
+  const queueFiles = (selected) => {
+    if (!selected || selected.length === 0) return;
 
     setError('');
     const next = selected.map((file) => ({
@@ -60,6 +93,12 @@ export function BatchResizerTool() {
       output: null,
     }));
     setItems((prev) => [...prev, ...next]);
+  };
+
+  const handleFilesSelected = (event) => {
+    const selected = Array.from(event.target.files || []);
+    event.target.value = '';
+    queueFiles(selected);
   };
 
   const updateItem = (id, patch) => {
@@ -249,14 +288,20 @@ export function BatchResizerTool() {
 
         <label
           htmlFor={inputId}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            const dropped = Array.from(e.dataTransfer?.files || []);
+            if (dropped.length > 0) queueFiles(dropped);
+          }}
           className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-8 text-center transition-colors hover:border-indigo-400 hover:bg-indigo-50/30"
         >
           <Upload className="h-6 w-6 text-indigo-600" aria-hidden="true" />
           <p className="mt-2.5 text-sm font-semibold text-slate-900">
-            Select multiple images for batch resize
+            Drop or select multiple images for batch resize
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            JPG, PNG, WebP, or HEIC/HEIF. Processed sequentially on your device.
+            JPG, PNG, WebP, or HEIC/HEIF. Settings are remembered locally on your device.
           </p>
         </label>
 

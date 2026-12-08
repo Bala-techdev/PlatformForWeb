@@ -1,58 +1,59 @@
-import { ShieldCheck } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
-import { AdSlot } from '../components/AdSlot.jsx';
+import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { ExamChecklistTool } from '../components/ExamChecklistTool.jsx';
-import { RelatedToolsBar } from '../components/RelatedToolsBar.jsx';
-import { useLanguage } from '../hooks/useLanguage.js';
+import toolContent from '../data/toolContent.json';
+import { SITE_ORIGIN } from '../config/siteConfig.js';
 
-export default function ExamChecklistPage() {
-  const { t } = useLanguage();
-
+export default function ExamChecklistPage({ canonicalPath = '/exam-checklist' }) {
   return (
     <>
       <SeoHead
-        title="Exam Document Checklist Generator & PDF Export | ExamSnap"
-        description="Track required exam photos, signatures, formats, KB limits, official source links, and verification dates, and download your checklist as a PDF."
-        path="/exam-checklist"
+        title="Exam Document Checklist & PDF | ExamSnap"
+        description="Track required exam photos, signatures, formats, KB caps, official portal links, and download a printable A4 checklist PDF."
+        path={canonicalPath}
+        structuredData={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'Exam Document Checklist',
+              item: `${SITE_ORIGIN}${canonicalPath}`,
+            },
+          ],
+        }}
       />
-      <div className="space-y-6">
-        <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            {t.privacy.badge}
-          </span>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Exam Document Checklist Generator
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-slate-600">
-            Select an exam or visa portal to review file specifications, verification status, and official source links, track your readiness, and export a PDF checklist.
-          </p>
-        </header>
-
-        <AdSlot label="Exam Checklist Advertisement (Reserved)" />
-
+      <ToolPageLayout
+        toolId="exam-checklist"
+        canonicalPath={canonicalPath}
+        backTo="/exam-kits"
+        backLabel="All Exam Kits"
+        badgeCategory="Application Prep"
+        title="Exam Document Checklist Generator"
+        subtitle="Review exact portal specs, track document completion offline in your browser, open a clean printable view, or download an A4 checklist PDF."
+        toolEditorial={toolContent.examChecklist}
+        relatedToolLinks={[
+          {
+            to: '/exam-notifications',
+            label: 'Exam Notifications Directory',
+            description: 'Browse official recruitment portals and cycle reminders',
+          },
+          {
+            to: '/exam-kits',
+            label: 'Exam & Visa Kits',
+            description: 'Launch interactive image & signature workspaces per portal',
+          },
+          {
+            to: '/preset-builder',
+            label: 'Custom Preset Builder',
+            description: 'Build reusable custom specifications for any new form',
+          },
+        ]}
+      >
         <ExamChecklistTool />
-
-        <RelatedToolsBar
-          links={[
-            {
-              to: '/exam-kits',
-              label: 'Exam & Visa Kits',
-              description: 'Prepare each required photo, signature, and thumb impression',
-            },
-            {
-              to: '/image-to-pdf',
-              label: 'Image to PDF & Compressor',
-              description: 'Convert certificates into compressed A4 PDFs',
-            },
-            {
-              to: '/pdf-merger',
-              label: 'PDF Merger',
-              description: 'Combine multiple supporting PDFs into one file',
-            },
-          ]}
-        />
-      </div>
+      </ToolPageLayout>
     </>
   );
 }

@@ -1,0 +1,771 @@
+{
+  "editorialVerificationNote": "How we verify: Every guide in the ExamSnap Blog is written and reviewed by the ExamSnap Team against publicly published recruitment brochures (TNPSC, UPSC, SSC, IBPS, NTA, Passport Seva) and tested directly against HTML5 Canvas, JFIF APP0 byte headers, and PDF-Lib output behavior. Because examination boards update specifications between cycles, always confirm final upload numbers in your current official notification PDF.",
+  "guides": [
+    {
+      "slug": "reduce-photo-to-50kb",
+      "aliases": [],
+      "title": "How to Reduce a Passport Photo to 20–50 KB Without Losing Facial Clarity",
+      "summary": "Step-by-step guide to hitting strict 20–50 KB Indian exam photo limits using pixel resizing and adaptive JPEG binary search without blurry faces.",
+      "category": "Image Compression",
+      "author": "ExamSnap Team",
+      "publishedAt": "2026-12-08",
+      "readingTime": "6 min read",
+      "relatedTools": [
+        {
+          "to": "/custom-kb-resizer",
+          "label": "Custom KB Resizer"
+        },
+        {
+          "to": "/tnpsc-photo-resizer",
+          "label": "TNPSC Photo Resizer"
+        },
+        {
+          "to": "/ibps-po-clerk-kit",
+          "label": "IBPS Photo Kit"
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Why Indian Examination Portals Reject Both Oversized and Tiny Photos",
+          "paragraphs": [
+            "Modern smartphone cameras shoot 12-megapixel to 50-megapixel images that routinely weigh 3 MB to 8 MB per photograph. When you upload those raw images into Indian recruitment portals such as TNPSC, SSC, IBPS, SBI, or Railway Recruitment Boards (RRB), the upload form almost always refuses the file with an error such as file size must be between 20 KB and 50 KB.",
+            "Equally surprising to first-time applicants is the minimum threshold. If you blindly crush a photograph down to 8 KB using an aggressive chat-app screenshot or low-quality online compressor, portals block the upload because files under 15 KB or 20 KB frequently strip out iris clarity, skin edge detail, and readable facial landmarks required during biometric verification on exam day.",
+            "Solving the 20 KB to 50 KB rule reliably is not about dragging a blind quality slider until things look pixelated. It requires combining the right pixel dimensions with binary-search JPEG encoding so every single kilobyte goes toward preserving sharp facial features rather than wasted mega-pixel wallpaper."
+          ]
+        },
+        {
+          "heading": "Step 1: Resize Pixel Dimensions Before Compressing Quality",
+          "paragraphs": [
+            "A raw phone portrait at 3000 by 4000 pixels contains 12 million pixels. Trying to cram 12 million pixels below 50 KB forces the JPEG encoder to drop quality to near zero, turning your eyes, hair, and shirt collar into blocky compression squares.",
+            "Instead, match your pixel box to the recruitment board guideline first. Most Indian passport-sized portal slots operate smoothly between 200 x 230 pixels (standard in IBPS and SBI annexures), 276 x 354 pixels (commonly seen in 3.5 x 4.5 cm workflows at 200 DPI), or 350 x 450 pixels (frequent in NTA portals).",
+            "At 276 x 354 pixels, a photograph contains roughly 97,700 pixels—over one hundred times fewer than an uncropped smartphone photo. Because pixel count drops first, JPEG quality stays remarkably high, often around 82% to 92%, while easily landing around 28 KB to 42 KB."
+          ]
+        },
+        {
+          "heading": "Step 2: Crop Around Head and Shoulders Properly",
+          "paragraphs": [
+            "Before compressing, crop away empty doorway space above your head or excess torso below your chest. Recruitment portals generally expect your face and upper shoulders to occupy 60% to 75% of the photograph height, centered horizontally with both ears visible.",
+            "Keep a small cushion of background above your hair so rounded oval preview masks on admit cards never slice your forehead. Framing tightly before resizing ensures every available pixel inside 200 x 230 px or 276 x 354 px carries actual facial definition rather than empty wall space."
+          ]
+        },
+        {
+          "heading": "Step 3: Use Adaptive Binary Search Instead of Single-Step Quality",
+          "paragraphs": [
+            "Fixed percentage export—such as saving every portrait at 60% quality—fails unpredictably because image complexity dramatically affects JPEG byte size. A portrait wearing a plain white shirt against an untextured light grey wall might weigh 16 KB (too small, triggering a portal minimum error), while a candidate wearing a patterned striped shirt outdoors might weigh 64 KB at the exact same 60% setting.",
+            "ExamSnap runs an adaptive binary search directly against the encoded Blob byte count in your browser. It tests JPEG quality boundaries first to catch impossible pixel/target combinations early, then narrows quality iteratively inside [minKB, maxKB] to choose the highest crisp quality that remains strictly under the maximum byte ceiling while staying safely above the minimum KB floor."
+          ]
+        },
+        {
+          "heading": "Step 4: Watch Out for Below-Minimum KB Traps on White Backgrounds",
+          "paragraphs": [
+            "One common edge case happens when a photograph has a pure #FFFFFF studio wall and very small pixel dimensions like 200 x 230 px. Even at 98% maximum JPEG quality, clean flat areas compress remarkably efficiently and might total only 17 KB when the portal demands 20–50 KB.",
+            "In that situation, never fake file size by padding garbage bytes inside the JPEG trailer, as strict portals sanitize or strip trailing data on upload. Instead, slightly increase dimensions within the allowed range (for instance 276 x 354 px or 320 x 400 px where permitted), include natural shoulder/clothing texture rather than over-cropping to forehead-only, or choose 300 DPI print framing when allowed by your notification."
+          ]
+        },
+        {
+          "heading": "Step 5: Verify Format Headers and Pixel Count Before Portal Submission",
+          "paragraphs": [
+            "Never rename a PNG, WebP, or iPhone HEIC photo to .jpg using Windows File Explorer or Android Files. Exam validation scripts inspect internal file magic bytes (FF D8 FF for true JPEG) and reject disguised files immediately or show blank previews inside the application draft.",
+            "Always download a true re-encoded JPEG file, open the properties sheet or use ExamSnap output verification panel to confirm three values match your official notification PDF: exact width and height in pixels, verified byte weight strictly inside minKB–maxKB, and 200 or 300 DPI metadata when specified. Everything runs cleanly inside your device browser without transmitting personal photos to third-party servers."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "ssc-signature-size-rules",
+      "aliases": [],
+      "title": "Signature Size Rules for SSC CGL, CHSL, MTS & GD Uploads (Complete Guide)",
+      "summary": "Avoid blurred signature rejections on ssc.gov.in by getting aspect ratio, 10–20 KB file weight, black ink contrast, and clean paper right.",
+      "category": "Exam Signatures",
+      "author": "ExamSnap Team",
+      "publishedAt": "2026-12-08",
+      "readingTime": "6 min read",
+      "relatedTools": [
+        {
+          "to": "/ssc-photo-signature",
+          "label": "SSC Photo & Signature Kit"
+        },
+        {
+          "to": "/signature-cleaner",
+          "label": "Signature Background Cleaner"
+        },
+        {
+          "to": "/custom-kb-resizer",
+          "label": "Custom KB Resizer"
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Why Signature Rejections Are So Frequent on SSC Portals",
+          "paragraphs": [
+            "The Staff Selection Commission (SSC) regularly publishes application status notices disqualifying or warning candidates over blurred, miniature, sideways, or cropped signatures across SSC CGL, CHSL, MTS, Selection Post, and GD Constable drives. Even after SSC moved to its new OTR registration workflow at ssc.gov.in with live webcam portrait capture, the handwritten signature remains an uploaded JPEG asset subject to automated and manual screening.",
+            "Unlike photographs, signatures contain thin high-contrast pen strokes on light paper. Whenever candidates snap a dimly lit photo with a phone camera at an angle, shadow gradients confuse JPEG encoders, turning thin cursive loops gray or blowing the file past the 20 KB upper cap."
+          ]
+        },
+        {
+          "heading": "Standard SSC Signature Dimensions, Aspect Ratio & KB Bounds",
+          "paragraphs": [
+            "Historically, SSC recruitment notices have specified roughly 4.0 cm width by 2.0 cm height (a 2:1 horizontal landscape proportion, or approximately 472 x 189 px / 400 x 200 px depending on DPI), saved strictly in JPG/JPEG format between 10 KB and 20 KB.",
+            "Because exact pixel tolerances can vary slightly per recruitment notification or portal upgrade, treat these dimensions as a practical starting point and verify the exact figure inside the active Notice of Examination PDF downloaded from ssc.gov.in. Crucially, never upload a portrait-oriented 9:16 mobile screenshot of a tiny signature sitting in the middle of a giant white screen — that shrinks your actual handwriting down to unreadable hairlines during preview scaling."
+          ]
+        },
+        {
+          "heading": "Running Handwriting vs Block Capitals: What SSC Rules Say",
+          "paragraphs": [
+            "One of the most cited clauses in SSC examination notices states that signatures written in BLOCK CAPITAL LETTERS are not acceptable and may lead to rejection at application scrutiny or document verification stages.",
+            "Write your normal, natural running-hand signature smoothly in a single stroke flow using black or dark blue ballpoint ink—avoid gel pens that bleed through cheap paper or pale sky-blue refills that disappear under threshold compression. Keep the same consistent signature you will reproduce on the physical attendance sheet inside the examination hall."
+          ]
+        },
+        {
+          "heading": "Preparing Crisp White Paper Scans Without Grey Casts",
+          "paragraphs": [
+            "Place an unruled bright white A4 sheet (never lined notebook paper or faint dotted registers) near indirect daylight by a window rather than directly under a ceiling bulb that casts your hand shadow onto the ink.",
+            "Sign cleanly across a horizontal area about 4 cm wide, hold the camera lens parallel above the paper to avoid perspective skew, and open the photo inside ExamSnap Signature Background Cleaner. With one slider adjustment, ExamSnap estimates paper brightness, pushes uneven grey shadows cleanly to pure #FFFFFF white, and strengthens thin dark strokes without jagged pixelated gaps."
+          ]
+        },
+        {
+          "heading": "Cropping, Rotating & Compressing into 10–20 KB Safely",
+          "paragraphs": [
+            "If your phone saved the photo sideways (common with EXIF orientation quirks on mobile cameras), rotate it horizontally right away inside ExamSnap SSC Photo & Signature Kit so text reads left-to-right.",
+            "Tighten the crop rectangle closely around the outermost signature ascenders and descenders while leaving roughly 8% to 10% quiet white margin on all four edges so strokes never look chopped off. Export through adaptive compression so output falls squarely between 12 KB and 18 KB—safely away from both the 10 KB lower edge and 20 KB upper ceiling."
+          ]
+        },
+        {
+          "heading": "Troubleshooting Signatures That Compress Below 10 KB",
+          "paragraphs": [
+            "Just like white-background portraits, ultra-clean black strokes on pure #FFFFFF paper occasionally compress down to 6 KB or 8 KB at 400 x 200 px, causing the SSC portal to complain that the file is smaller than 10 KB.",
+            "If ExamSnap warns that your cleaned signature sits below 10 KB, increase pixel dimensions modestly inside permitted proportions (such as 472 x 189 px or 500 x 250 px) or dial Cleaning Strength slightly down to retain delicate authentic paper tone texture just around the strokes so natural JPEG entropy lands between 12 KB and 18 KB without degrading visual legibility."
+          ]
+        },
+        {
+          "heading": "Final Check Before Locking Your SSC OTR Form",
+          "paragraphs": [
+            "Once uploaded on the portal preview step, inspect the signature box at 100% browser zoom. Can you read every letter loop clearly against white without grey blotches, notebook lines, or cropped tails? If the stroke looks washed out, return to Signature Cleaner, dial up Ink Preservation, export again locally, and replace the file cleanly before fee payment."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "why-exam-photos-get-rejected",
+      "aliases": [],
+      "title": "9 Reasons Indian Exam Forms Reject Photos (And How to Fix Each One)",
+      "summary": "Checklist covering spectacles glare, background clutter, missing date strips, wrong dimensions, and masked face rejections across Indian portals.",
+      "category": "Application Tips",
+      "author": "ExamSnap Team",
+      "publishedAt": "2026-12-08",
+      "readingTime": "7 min read",
+      "relatedTools": [
+        {
+          "to": "/photo-background",
+          "label": "Photo Background Tools"
+        },
+        {
+          "to": "/photo-name-date-strip",
+          "label": "Name & Date Photo Stamper"
+        },
+        {
+          "to": "/exam-kits",
+          "label": "All Exam Photo Kits"
+        }
+      ],
+      "sections": [
+        {
+          "heading": "How Exam Boards Screen Millions of Application Photos",
+          "paragraphs": [
+            "Every major Indian recruitment cycle—from UPSC and SSC to TNPSC, IBPS, NEET UG, and RRB—processes hundreds of thousands to millions of applicant uploads. Because manual checking of every file during registration is impossible, portals run automated pre-checks during upload followed by batch AI face-quality screening and manual admit-card audits later.",
+            "A file might upload cleanly today only to trigger a provisional rejection status two weeks later. Understanding all nine classic rejection triggers lets you fix your photograph proactively in five minutes before locking final submission."
+          ]
+        },
+        {
+          "heading": "1. Glare or Reflections on Eyeglasses",
+          "paragraphs": [
+            "Almost every notification permits normal transparent prescription glasses only if your eyes remain unmistakably visible with zero white flash reflections across the lenses. Tinted lenses, sunglasses, thick reflections hiding your pupils, or half-rim shadows frequently fail biometric verification.",
+            "The cleanest fix is removing spectacles completely when taking a fresh studio or home portrait—having slightly clearer facial symmetry matters far more than matching everyday eyewear."
+          ]
+        },
+        {
+          "heading": "2. Dark, Outdoor, or Distracting Backgrounds",
+          "paragraphs": [
+            "Snapshots taken in front of curtains, patterned wallpaper, wooden cupboards, parked bikes, or outdoor greenery regularly appear in defective application lists across GATE, NTA NEET/JEE, and state PSC portals. Light, plain white or soft neutral studio backgrounds are universally preferred.",
+            "If you have no crisp white wall available, capture your portrait in flat daylight in front of the lightest matte painted wall in your home, then refine any uneven off-white tint smoothly using ExamSnap Photo Background Tools."
+          ]
+        },
+        {
+          "heading": "3. Incorrect Name & Date Strip Formatting (Where Required)",
+          "paragraphs": [
+            "Certain portals and cycles—most notably TNPSC and specific paramilitary or state recruitments—instruct applicants to display their full name in capitals plus the exact date the photograph was captured cleanly along the lower margin.",
+            "Avoid floating tiny yellow comic fonts directly over your shirt collar. Use ExamSnap Photo with Name & Date Strip, which reserves a pure white lower band separated by a thin hairline border in bold black sans-serif lettering in DD-MM-YYYY format without distorting portrait proportions above it."
+          ]
+        },
+        {
+          "heading": "4. Outdated Photos or Heavy Mobile Beauty Filters",
+          "paragraphs": [
+            "Applying smartphone skin-smoothing filters, ring-light sparkle effects, or uploading a high-school photo from five years ago creates genuine mismatches during Aadhaar or hall-ticket face verification at the exam centre.",
+            "Use an unfiltered rear-camera portrait taken in the last three months under even front lighting."
+          ]
+        },
+        {
+          "heading": "5. Wrong Aspect Ratio Causing Stretched Faces",
+          "paragraphs": [
+            "Resizing a 16:9 wide portrait or 1:1 square crop blindly into a 200 x 230 px box without maintaining aspect ratio squishes or elongates cheeks unnaturally. Always crop interactively to the locked target ratio inside ExamSnap before encoding final pixels."
+          ]
+        },
+        {
+          "heading": "6. Hidden Ears, Caps, Headphones, or Low Headroom",
+          "paragraphs": [
+            "NTA and UPSC instructions specifically require both ears and the full crown of the hair to be clearly visible facing straight ahead. Tilted head poses, side selfies, baseball caps, scarves covering facial contours (except bona fide religious attire keeping forehead-to-chin clear), or tight crops slicing through hair are classic rejection flags."
+          ]
+        },
+        {
+          "heading": "7. Extreme Pixel Under-Sizing or Oversized Files",
+          "paragraphs": [
+            "Tiny thumbnails under 100 pixels wide or blurry WhatsApp-forwarded portraits pixelate severely on admit card PDFs. Always start from your camera original and let adaptive JPEG binary search hit 20–50 KB cleanly."
+          ]
+        },
+        {
+          "heading": "8. Disguised File Extensions (PNG/HEIC Renamed to .jpg)",
+          "paragraphs": [
+            "Changing a filename extension manually leaves PNG or iPhone HEIC bytes untouched inside the header. Portal validators detect format mismatch and reject the submission silently or with vague invalid-format warnings."
+          ]
+        },
+        {
+          "heading": "9. Uploaded Photograph Placed in the Signature Slot (or Vice Versa)",
+          "paragraphs": [
+            "When rushing near midnight portal deadlines, candidates occasionally accidentally upload their signature into the photo slot or upload a white paper photo instead of left thumb impression. Organize clearly named outputs (`tnpsc-photo.jpg`, `tnpsc-signature.jpg`, `ibps-thumb.jpg`) with ExamSnap one-click kit exports before opening the form, and verify each thumbnail visually on the final portal preview screen."
+          ]
+        },
+        {
+          "heading": "Pre-Submission Visual Audit Checklist Before Clicking Upload",
+          "paragraphs": [
+            "Before saving your final cropped photograph, zoom to 100% and check lighting symmetry on both cheeks: harsh side shadows from a window on one shoulder can trigger uneven exposure warnings on portal face detectors. Shoot evenly front-lit indoors away from bright backlight windows.",
+            "Check clothing and accessories too: collared shirts or plain tops look clear against white backdrops without blending your neckline into empty paper. Finally, always save your prepared portrait using a clear filename (such as ssc-photo-verified.jpg) inside a dedicated exam folder so you never accidentally pick a raw 4 MB camera duplicate."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "scan-signature-on-phone",
+      "aliases": [],
+      "title": "How to Photograph & Clean a Signature on Your Phone Without Gray Shadows",
+      "summary": "Turn a dim mobile camera snapshot of pen ink on paper into a bright #FFFFFF white background exam signature scan completely in your browser.",
+      "category": "Mobile Workflow",
+      "author": "ExamSnap Team",
+      "publishedAt": "2026-12-08",
+      "readingTime": "6 min read",
+      "relatedTools": [
+        {
+          "to": "/signature-cleaner",
+          "label": "Signature Background Cleaner"
+        },
+        {
+          "to": "/thumb-impression-cleaner",
+          "label": "Thumb Impression Cleaner"
+        },
+        {
+          "to": "/photo-signature-joiner",
+          "label": "Photo + Signature Joiner"
+        }
+      ],
+      "sections": [
+        {
+          "heading": "You Do Not Need a Cyber Cafe Flatbed Scanner Anymore",
+          "paragraphs": [
+            "Candidates routinely pay cyber cafes solely to scan a signature on white paper because ordinary smartphone pictures look dingy brown, yellow, or muddy grey when uploaded directly into IBPS, UPSC, GATE, or state portals.",
+            "In reality, a modern phone rear camera has more than enough optical sharpness to capture crisp ink edges—the only missing piece is controlled lighting plus pixel-level tonal cleanup. With the right shooting angle and Canvas ImageData cleanup inside ExamSnap, your smartphone produces scanner-grade clean ink scans at zero cost and zero privacy exposure."
+          ]
+        },
+        {
+          "heading": "Step 1: Choose Ink and Paper That Photograph Cleanly",
+          "paragraphs": [
+            "Take a fresh, uncreased sheet of plain unruled printer paper (70–80 GSM A4). Avoid lined notebooks, graph pads, translucent thin bill paper, or faint dotted registers where stray lines confuse thresholding filters.",
+            "Write your signature cleanly using a reliable black or deep blue ballpoint pen with moderate pressure—ultra-fine 0.4 mm tips sometimes leave thin broken lines when pushed far down in KB size, so a smooth 0.7 mm or 1.0 mm black pen usually photographs best."
+          ]
+        },
+        {
+          "heading": "Step 2: Shoot Next to Soft Window Daylight — Never Use Flash",
+          "paragraphs": [
+            "Turn OFF your smartphone flash completely. Onboard LED flash creates a bright white glare spot in the middle of glossy ink and dark vignettes in the corners, making automated paper leveling uneven.",
+            "Instead, lay the paper flat on a desk next to an open window during daytime or under diffused overhead light. Hold the phone lens about 25 cm straight parallel above the sheet (do not tilt diagonally, otherwise your signature trapezoid-warps) and wait half a second for camera tap-to-focus to lock onto the pen ink texture before tapping capture."
+          ]
+        },
+        {
+          "heading": "Step 3: Clean Uneven Paper Brightness Using Signature Cleaner",
+          "paragraphs": [
+            "Open ExamSnap Signature Background Cleaner on your phone or laptop and load or paste the photo directly. Behind the scenes, Canvas extracts luminance histograms to detect where your off-white paper brightness sits while protecting ink ridges.",
+            "Adjust sliders gently while watching Split Before/After live so you never accidentally erase fine cursive flourishes or dots."
+          ]
+        },
+        {
+          "heading": "Understanding Threshold, Contrast & Thin-Ink Preservation",
+          "paragraphs": [
+            "Cleaning Strength and Threshold shift dim grey paper tones smoothly to pure #FFFFFF white without requiring slow cloud uploads. Contrast deepens blue or black pen core strokes so faded pen trails look bold and uniform.",
+            "Most importantly, keep Ink Preservation around 60–80% so anti-aliased edge pixels along fine handwriting curves keep subtle shading instead of snapping into harsh broken dots. You can also click Auto-Crop to Ink to trim wide empty paper margins automatically and export either crisp white JPG background or transparent PNG when preparing composite documents."
+          ]
+        },
+        {
+          "heading": "Adapting the Same Workflow for Left Thumb Impressions & Handwritten Declarations",
+          "paragraphs": [
+            "Banking exams like IBPS PO, Clerk, SBI, and LIC also require a Left Thumb Impression (often 240 x 240 px, 20–50 KB) and an ink handwritten declaration. Roll your thumb evenly once onto clean white paper using an unsmudged blue or black ink pad—press gently without twisting so ridges remain distinct rather than forming a solid black blob.",
+            "Run your thumb scan through ExamSnap Thumb Impression Cleaner at moderate cleaning strength (40–50) with high ridge preservation, then crop cleanly to a square box."
+          ]
+        },
+        {
+          "heading": "Step 4: Resize Exact Pixels and Verify Legibility Under Zoom",
+          "paragraphs": [
+            "Once your cleaned ink scan looks crisp on pure white, pass it directly into your target Exam Kit or Custom KB Resizer (for example, 140 x 60 px within 10–20 KB for IBPS/SBI, or 400 x 400 px for UPSC triple signature).",
+            "Always preview the downloaded JPG output before closing ExamSnap: verify strokes stay sharp and dark without smudged grey haloes, ruled marks, or missing crossbars before submitting your online application."
+          ]
+        },
+        {
+          "heading": "Checklist for Common Signature Scanning Mistakes on Budget Phones",
+          "paragraphs": [
+            "If your phone camera produces noisy grain in dim evening rooms, step closer to soft daylight or place a plain white LED desk lamp diagonally above the sheet out of reflection angle. Avoid zooming in 3x digitally on the camera app—instead move the lens smoothly closer until the sheet fills three-quarters of your viewfinder.",
+            "Finally, check file dimensions and rotation before leaving the portal upload widget: vertical orientation or mirrored front-camera signatures (if you accidentally shot with selfie mode!) render text backwards. Always shoot signatures with the primary rear camera and confirm normal left-to-right readability inside ExamSnap."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "make-pdf-under-200kb",
+      "aliases": [
+        "pdf-compression-and-a4-certificates"
+      ],
+      "title": "How to Compress Scanned Certificate PDFs Under 200 KB Without Unreadable Text",
+      "summary": "Learn why phone-scanned certificate PDFs hit 5 MB+ and how controlled A4 downsampling + grayscale clarity hits 100 KB–200 KB portal rules cleanly.",
+      "category": "PDF & Certificates",
+      "author": "ExamSnap Team",
+      "publishedAt": "2026-12-08",
+      "readingTime": "6 min read",
+      "relatedTools": [
+        {
+          "to": "/pdf-tools",
+          "label": "PDF Compressor & Split/Rotate"
+        },
+        {
+          "to": "/image-to-pdf",
+          "label": "Image to PDF Converter"
+        },
+        {
+          "to": "/pdf-merger",
+          "label": "PDF Merger"
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Why Portal Certificate PDF Limits Keep Getting Stricter",
+          "paragraphs": [
+            "Whether you are uploading SSLC mark sheets, degree certificates, community certificates, income certificates, PwD/EWS proof, or PAN supporting forms, Indian portals routinely enforce tight caps like 100 KB, 200 KB, 300 KB, or 500 KB per uploaded PDF.",
+            "Modern camera scanner apps often export single pages at 300 DPI uncompressed RGB bitmaps wrapped inside PDF objects, inflating a single birth certificate photo to 4.5 MB. Dropping quality blindly without lowering megapixel resolution creates illegible fuzz where roll numbers, official seals, and QR verification barcodes become unreadable."
+          ]
+        },
+        {
+          "heading": "The Two Levers Controlling Certificate PDF Size",
+          "paragraphs": [
+            "Inside scanned image-based PDFs, over 95% of file weight lives inside embedded page raster streams rather than PDF font or page wrapper metadata. Two clean adjustments determine both text readability and final kilobytes: page image resolution (maximum pixel longest side, e.g. 1400 px vs 950 px) and JPEG chroma compression quality.",
+            "An A4 mark sheet scaled cleanly to roughly 1050 px tall at crisp mid-high JPEG quality keeps 10-point printed numbers, embossed watermarks, signatures, and dates easily legible while shrinking total embedded PDF weight by 85–92% compared to raw camera exports."
+          ]
+        },
+        {
+          "heading": "Choosing the Right Page Size & Margins Before Exporting PDFs",
+          "paragraphs": [
+            "For formal exam verification portals, standard A4 (210 x 297 mm) with clean small margins ensures university verification portals display certificates uniformly without clipping stamps near the edge.",
+            "Inside ExamSnap Image to PDF, you can select A4, Letter, or Fit-to-Image layouts along with zero or narrow margins so both wide horizontal certificates and tall portrait transcripts fit proportionally without manual distortion."
+          ]
+        },
+        {
+          "heading": "How ExamSnap Hits Exact PDF KB Targets Automatically",
+          "paragraphs": [
+            "When converting certificate JPG/PNG scans into a PDF inside ExamSnap Image to PDF or PDF Compressor, the engine builds your complete document through lazy-loaded `pdf-lib` and measures exact final `Blob.size` bytes—including A4 page wrappers and object stream tables.",
+            "If the assembled PDF exceeds your chosen limit (100 KB, 200 KB, 500 KB, or any custom KB ceiling), adaptive search steps carefully down a calibrated resolution ladder (`1400 → 1050 → 800 → 600 → 450 px`) and binary-searches JPEG quality at the highest readable resolution that stays strictly below your target byte limit."
+          ]
+        },
+        {
+          "heading": "Pro Tips Before Merging Multi-Page Certificates Under 200 KB",
+          "paragraphs": [
+            "Combine only pages requested for that specific slot rather than dumping ten unrelated pages into one 200 KB field. A 1-page or 2-page PDF fits cleanly under 150 KB with crisp readability; cramming 12 scanned mark sheets under 150 KB leaves barely 11 KB per page, which physically limits legibility regardless of software.",
+            "Always crop out dark wooden table margins around the paper certificate before creating the PDF. A tightly cropped edge-to-edge document scan reserves every kilobyte for printed words instead of table shadows and floor tiles."
+          ]
+        },
+        {
+          "heading": "Checking Final Output Legibility and Integrity",
+          "paragraphs": [
+            "After downloading your compressed PDF from ExamSnap, open it locally and zoom into critical fields—candidate name spelling, roll number, registration ID, date of issue, and gazetted attestation seal—at 100% view. ExamSnap reports honestly if a multi-page batch cannot physically drop below your target KB threshold instead of silently producing corrupted or unreadable pages."
+          ]
+        },
+        {
+          "heading": "Choosing Color vs Clean Contrast Scans for Legible 150 KB PDFs",
+          "paragraphs": [
+            "Heavy shadow gradients across crumpled paper waste massive amounts of JPEG bitrate inside certificate PDFs. Flatten creased caste or income certificates carefully under a clean glass sheet or smooth textbook for an hour before photographing in bright indirect daylight.",
+            "For black-and-white text mark sheets, cropping right to the printed paper perimeter reduces wasted border pixels immediately, letting ExamSnap allocate all available kilobytes to serif numerals, QR verification squares, and official gazetted signature stamps. Never force eight full A4 sheets into a 100 KB limit when the exam only asks for your provisional degree page.",
+            "When handling multi-page category, income, or experience certificates under a tight 200 KB cap, remember that scanning directly in bright natural light dramatically shrinks file size compared to dim tungsten room lamps because clean flat white background noise compresses effortlessly inside JPEG DCT blocks.",
+            "If a portal allows splitting optional documents into separate slots instead of bundling ten pages together, keep each PDF slot strictly limited to the exact pages requested so printed seals, QR verification blocks, and handwritten registrar remarks stay crystal clear on every screen."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "difference-between-dpi-and-pixels",
+      "aliases": [
+        "pixels-vs-dpi-explained"
+      ],
+      "title": "Difference Between DPI and Pixels Explained (What Exam Portals Actually Check)",
+      "summary": "Demystifying 200 DPI, 300 DPI, pixel dimensions, and JFIF APP0 headers so you never stretch or distort photos when notifications mention DPI.",
+      "category": "Technical Fundamentals",
+      "author": "ExamSnap Team",
+      "publishedAt": "2026-12-08",
+      "readingTime": "6 min read",
+      "relatedTools": [
+        {
+          "to": "/dpi-changer",
+          "label": "JPEG DPI Changer (200 / 300)"
+        },
+        {
+          "to": "/passport-photo-sheet",
+          "label": "Passport Photo Sheet Maker"
+        },
+        {
+          "to": "/custom-kb-resizer",
+          "label": "Custom KB Resizer"
+        }
+      ],
+      "sections": [
+        {
+          "heading": "The Biggest Myth About DPI in Online Exam Forms",
+          "paragraphs": [
+            "One of the most persistent points of confusion among exam applicants happens when a notification asks for a photograph scanned at 200 DPI (or 300 DPI for UTIITSL PAN cards) alongside pixel or centimeter measurements like 200 x 230 px or 3.5 x 4.5 cm.",
+            "Many candidates assume raising DPI from 72 to 300 increases pixel resolution or sharpens an already blurry image. That is false. Changing DPI metadata inside a digital file alters zero image pixels—only a pair of print-density tags sitting inside the JPEG file header."
+          ]
+        },
+        {
+          "heading": "Pixels vs Physical Print Units (DPI / PPI)",
+          "paragraphs": [
+            "Pixels are absolute digital grid dimensions: a 276 x 354 px portrait literally contains 276 columns and 354 rows of color dots regardless of screen or printer settings. On web browsers, digital forms, and screen previews, pixel counts alone dictate display clarity.",
+            "DPI (Dots Per Inch, or PPI Pixels Per Inch for displays) is simply a physical scaling multiplier telling desktop printers how tightly those existing pixels should sit on paper: Print Width (inches) = Pixel Width ÷ DPI.",
+            "For example, 276 pixels divided by 200 DPI equals 1.38 inches (approximately 3.5 cm). Similarly, 354 pixels divided by 200 DPI equals 1.77 inches (approximately 4.5 cm). That exact mathematical relationship is why recruitment circulars state '3.5 cm x 4.5 cm at 200 DPI'."
+          ]
+        },
+        {
+          "heading": "Why Do Some Government Portals Still Fail Without 200 or 300 DPI Metadata?",
+          "paragraphs": [
+            "Most web browsers export HTML5 Canvas JPEGs with default uncalibrated JFIF headers (units = 0, aspect ratio 1:1) or 96 DPI Windows system defaults. Certain legacy portals—notably older banking, state PSC, and PAN card validation scripts—open the uploaded JPEG binary stream, inspect bytes 11 through 15 inside the JFIF APP0 segment, and assert that Density Units equal 1 (pixels/inch) and X/Y Density equal 200 or 300.",
+            "If metadata stays untouched at 72 or 96 DPI, an otherwise sharp 213 x 213 px portrait can be rejected on strict validation scripts."
+          ]
+        },
+        {
+          "heading": "How Windows Properties vs Online Checkers Read DPI",
+          "paragraphs": [
+            "When you right-click a JPEG on Windows and open Properties → Details, Windows displays Horizontal resolution and Vertical resolution reading either the JFIF APP0 segment or optional EXIF tags. Some simple screenshot tools strip JFIF headers completely, leaving blank resolution values.",
+            "ExamSnap reads raw JFIF APP0 headers directly and verifies SOF pixel width/height separately from X/Y density tags so you can prove to yourself that DPI changed without shrinking a single pixel."
+          ]
+        },
+        {
+          "heading": "Lossless Binary JFIF Header Patching vs Re-Encoding",
+          "paragraphs": [
+            "Many desktop editors force you to open and re-save a compressed JPEG just to change its DPI property, which slightly degrades image detail and unpredictably shifts the final KB weight outside tight 20–50 KB exam bounds.",
+            "ExamSnap JPEG DPI Changer takes a cleaner approach: it parses JPEG binary header markers directly in browser memory, locates the JFIF APP0 block (or inserts a compliant 18-byte JFIF APP0 segment right after the SOI marker if absent), and writes density units (`0x01`) plus exact 16-bit X and Y density values (200, 300, or custom DPI) while leaving all compressed image scan data untouched."
+          ]
+        },
+        {
+          "heading": "Quick Reference Formula for Any Exam Notification",
+          "paragraphs": [
+            "Whenever a new exam circular lists dimensions only in centimeters plus a target DPI (for example, 3.5 cm x 4.5 cm at 200 DPI), multiply `(cm ÷ 2.54) × DPI` to compute exact pixel dimensions reliably. Configure those numbers inside ExamSnap Custom KB Resizer with automatic DPI metadata patching enabled, and confirm both dimensions and JFIF DPI readout before uploading."
+          ]
+        },
+        {
+          "heading": "Practical Scenarios: When to Use 200 DPI vs 300 DPI Metadata",
+          "paragraphs": [
+            "Use 200 DPI JFIF metadata whenever Indian exam forms like TNPSC OTR, IBPS PO/Clerk, SBI, LIC, or PAN Protean/NSDL quote centimeter dimensions alongside 200 DPI rules. Selecting 200 DPI inside ExamSnap writes units = 1 and X/Y density = 200 cleanly without modifying visual compression.",
+            "Choose 300 DPI when preparing UTIITSL PAN uploads, high-clarity passport studio prints, or Passport Photo Sheet Maker printouts where 3.5 x 4.5 cm prints cleanly at 413 x 531 pixels on photographic glossy paper without softness."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "passport-photo-size-pixels-and-cm",
+      "aliases": [],
+      "title": "Passport Photo Size in Pixels, cm & Inches at 200 and 300 DPI (Reference Guide)",
+      "summary": "Exact conversion chart connecting Indian exam centimeters (3.5x4.5 cm, 4.5x3.5 cm, 2x2 inch) to pixels at 200 DPI and 300 DPI plus printable sheets.",
+      "category": "Dimensions Reference",
+      "author": "ExamSnap Team",
+      "publishedAt": "2026-12-08",
+      "readingTime": "6 min read",
+      "relatedTools": [
+        {
+          "to": "/passport-photo-sheet",
+          "label": "Passport Photo Sheet Maker"
+        },
+        {
+          "to": "/visa-photo-resizer",
+          "label": "International Visa Photo Kits"
+        },
+        {
+          "to": "/passport-seva-photo",
+          "label": "Passport Seva Tool"
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Why Studio Prints and Online Forms Use Different Measurements",
+          "paragraphs": [
+            "Traditional photo studios work in physical paper rulers—centimeters, millimeters, and inches—while exam websites operate strictly in screen pixels and kilobytes. Knowing how standard passport photo templates convert across 200 DPI and 300 DPI prevents accidental aspect-ratio cropping errors whether you are submitting digitally or printing sheets at home or a local print shop."
+          ]
+        },
+        {
+          "heading": "Indian 3.5 x 4.5 cm Standard (TNPSC, SSC, NTA, Schengen, India Post)",
+          "paragraphs": [
+            "Across dozens of Indian applications and European Schengen visas, 3.5 cm width by 4.5 cm height is the classic upright passport proportion (aspect ratio 7:9 or ~0.778):",
+            "• At 200 DPI: approximately 276 x 354 pixels (used widely across online portals with 20–50 KB ceilings).\n• At 300 DPI: approximately 413 x 531 pixels (commonly preferred for high-clarity studio printing and ICAO Schengen physical applications).\nAlways confirm whether your portal specifies exact pixel tolerances or allows natural 3.5:4.5 proportional variants."
+          ]
+        },
+        {
+          "heading": "IBPS, SBI & Banking Portrait Box (200 x 230 px)",
+          "paragraphs": [
+            "Notice how IBPS PO, Clerk, SBI, and LIC Annexures commonly mention 4.5 cm x 3.5 cm in prose while explicitly demanding 200 x 230 pixels (~0.87 aspect ratio) for the digital file. Pay careful attention to which dimension is width and which is height so your face stays natural and never squished vertically or horizontally."
+          ]
+        },
+        {
+          "heading": "2 x 2 Inch Square Standard (51 x 51 mm — US DS-160 & PAN/Passport Variants)",
+          "paragraphs": [
+            "United States DS-160 visa portals and certain Indian consular/PAN requirements use an exact 1:1 square or near-square frame:",
+            "• At 300 DPI (2 x 2 inches): 600 x 600 pixels (the minimum US State Department digital threshold, up to 1200 x 1200 px at sRGB color <= 240 KB).\n• PAN Protean/NSDL & UTIITSL 3.5 x 2.5 cm format: roughly 213 x 213 pixels when targeting square crop variants.\nWhen printing 2 x 2 inch photos onto 4 x 6 photo lab paper, each sheet holds 4 crisp copies cleanly."
+          ]
+        },
+        {
+          "heading": "UK Passport & Canada IRCC Specifications",
+          "paragraphs": [
+            "United Kingdom online passport applications check for a portrait at least 600 px wide by 750 px tall (50 KB to 10 MB) on a plain cream or light grey backdrop—not bright glossy white—without harsh shadows. Canada IRCC typically asks for at least 420 x 540 px between 60 KB and 240 KB. ExamSnap includes dedicated presets for all four international formats so you never guess pixel math."
+          ]
+        },
+        {
+          "heading": "Printing Clean Passport Sheets on 4x6 or A4 Glossy Paper",
+          "paragraphs": [
+            "If you need physical passport copies to paste on exam admit cards, physical verification slips, or offline forms, open ExamSnap Passport Photo Sheet Maker. Select either 4x6 inch postcard photo paper or standard A4 sheet, set orientation, configure exact photo size in millimeters (e.g., 35 x 45 mm or 51 x 51 mm), choose the number of copies, enable thin corner cut guides, and export a 300 DPI print-ready PDF that preserves true aspect ratio without stretching your photo."
+          ]
+        },
+        {
+          "heading": "Aspect Ratio Checklist & Common Print Trimming Mistakes",
+          "paragraphs": [
+            "Never manually stretch a 35 x 45 mm upright portrait into a 51 x 51 mm square frame—always re-crop evenly around your face so oval facial geometry matches biometric reality. Keep at least 15% breathing room above your crown and 10% under your chin.",
+            "When sending ExamSnap Passport Photo Sheet PDFs to a local shop or home inkjet printer, instruct the print dialog to print at 100% Actual Size rather than Fit-to-Page Shrink, otherwise corner cut guides shrink physical dimensions down by 4%–6% around paper margins.",
+            "Another frequent pitfall involves aspect-ratio rounding when cropping rectangular 3.5 x 4.5 cm files inside mobile photo galleries: most phones only offer preset 3:4 or 4:5 ratios rather than exact 7:9. Cropping with 4:5 shaves slightly too much width while 3:4 leaves extra empty margins.",
+            "Using ExamSnap interactive cropper automatically locks your selection frame cleanly to the target width-over-height ratio (such as 276:354, 413:531, or 600:600), and prints corner crop tick marks directly on downloadable 4x6 and A4 sheets so cutting with scissors or a trimmer yields exact studio dimensions."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "change-photo-background-to-white",
+      "aliases": [],
+      "title": "How to Change a Passport Photo Background to Clean White Locally in Your Browser",
+      "summary": "Practical guide to cleaning off-white, pale yellow, or shadowed bedroom walls into bright passport white or light blue without uploading your face.",
+      "category": "Photo Editing",
+      "author": "ExamSnap Team",
+      "publishedAt": "2026-12-08",
+      "readingTime": "6 min read",
+      "relatedTools": [
+        {
+          "to": "/photo-background",
+          "label": "Photo Background Tools"
+        },
+        {
+          "to": "/custom-kb-resizer",
+          "label": "Custom KB Resizer"
+        },
+        {
+          "to": "/passport-photo-sheet",
+          "label": "Passport Photo Sheet Maker"
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Why Background Uploads Should Never Leave Your Device",
+          "paragraphs": [
+            "Most online white-background converters immediately upload full-resolution front portraits of your face to unknown external servers just to mask behind your shoulders. Keeping identity photographs—especially images bound for Aadhaar, Passport Seva, PAN cards, and government recruitments—strictly inside your browser protects biometric privacy completely."
+          ]
+        },
+        {
+          "heading": "How Border-Seeded Local Segmentation Works",
+          "paragraphs": [
+            "ExamSnap Photo Background Tools inspects pixel colors along the upper and side edges of your frame directly inside Canvas ImageData, computes backdrop uniformity, and runs a border-seeded soft-feathered flood fill inward only across contiguous backdrop regions—meaning bright highlights on white shirts, teeth, or eye whites inside your silhouette stay untouched unless physically connected to the outer border.",
+            "Just as importantly, ExamSnap evaluates backdrop color variance honestly: if a photograph was captured against busy floral curtains, bookshelves, or heavy outdoor shadows, it shows a clear confidence warning rather than pretending jagged edge cutouts are studio-grade."
+          ]
+        },
+        {
+          "heading": "Best Shooting Habits Before Replacing a Background",
+          "paragraphs": [
+            "You achieve studio-clean edges consistently when you follow three straightforward lighting habits:",
+            "1. Stand roughly half a meter forward away from a plain matte white, cream, or light grey wall so your shoulders do not cast heavy dark shadows onto the wall behind you.\n2. Face a soft window or diffused room light evenly so left and right halves of the wall look uniform rather than bright on one side and dim brown on the other.\n3. Wear a contrasting dark or medium-toned shirt (navy blue, maroon, slate grey, dark green) instead of a white collar against a white wall so the border flood-fill cleanly distinguishes collar from backdrop."
+          ]
+        },
+        {
+          "heading": "Refining Hair Edges With Tolerance, Feathering & Touch-Up Brush",
+          "paragraphs": [
+            "Start with Tolerance around 30–38 and Edge Feather around 40–50. If stray grey pockets remain near shoulders or ears, nudge Tolerance gently higher while inspecting Preview Split mode. If the fill starts creeping slightly into pale hair highlights or light clothing, lower Tolerance and select the Manual Restore / Erase touch-up brush right over the preview canvas to paint back crisp foreground pixels or erase isolated backdrop patches.",
+            "Choose Pure White (#FFFFFF) for Indian NEET/UPSC/GATE/PAN portals, Light Grey (#E2E8F0) for Schengen visa rules, Studio Sky Blue (#DBEAFE / #93C5FD) if requested by institutional ID cards, or export Transparent PNG."
+          ]
+        },
+        {
+          "heading": "Final Resizing & KB Compression After Cleanup",
+          "paragraphs": [
+            "Once your backdrop looks evenly clean without ragged haloes around your hair or shoulders, download the cleaned image and open it immediately in your target Exam Kit or Custom KB Resizer to crop exact 3.5 x 4.5 cm or 200 x 230 px dimensions and verify it hits 20–50 KB cleanly."
+          ]
+        },
+        {
+          "heading": "Troubleshooting Stubborn Shadows, Flyaway Hair & Edge Haloes",
+          "paragraphs": [
+            "When light walls behind dark curly hair contain textured paint bumps, increasing Tolerance aggressively can erode thin hair curls. Instead, lower Tolerance two notches back to preserve natural hair outline and enable higher Edge Feathering (around 50–65) so transition pixels blend organically into pure white.",
+            "For any stubborn grey corner spots far behind your elbows or a dark plug socket along the wall border, switch cleanly to the Manual Erase Brush mode directly on the canvas and swipe smoothly across those background patches—leaving your collar, ears, and glasses completely crisp without touching cloud upload queues.",
+            "Once satisfied, always test uploading your final resized JPG inside a calm draft form well ahead of closing deadlines so every facial proportion and white margin looks spotless under official portal thumbnail previews.",
+            "After downloading your cleaned white-backdrop photo, check the top hairline corners and collar edges carefully against both dark mode and bright backgrounds in Chrome or your phone gallery viewer to catch any overlooked stray grey pixels.",
+            "If you are applying to portals like Schengen Visa or UK Passport that explicitly warn against pure artificial bright-white cutbacks or halo rings, pick our Soft Off-White or Light Grey (Schengen) backdrop option and keep feathering moderate so natural shoulder edges remain authentic and compliant with ICAO facial inspection rules.",
+            "Remember that pixel-based background cleanup works best on photos taken in soft frontal light without harsh overhead shadows behind the ears; shooting cleanly near an open window gives crisp edges without aggressive eraser touch-ups."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "merge-pdfs-for-exam-uploads",
+      "aliases": [],
+      "title": "How to Order, Clean & Merge Multi-Page Certificates Into One Exam PDF",
+      "summary": "Combine 10th/12th mark sheets, semester transcripts, category certificates, and self-attested scans into one ordered PDF locally.",
+      "category": "PDF Workflows",
+      "author": "ExamSnap Team",
+      "publishedAt": "2026-12-08",
+      "readingTime": "6 min read",
+      "relatedTools": [
+        {
+          "to": "/pdf-merger",
+          "label": "PDF Merger"
+        },
+        {
+          "to": "/pdf-tools",
+          "label": "PDF Tools (Split, Rotate, Compress)"
+        },
+        {
+          "to": "/image-to-pdf",
+          "label": "Image to PDF Converter"
+        }
+      ],
+      "sections": [
+        {
+          "heading": "When Recruitment Forms Ask for Combined Single-PDF Uploads",
+          "paragraphs": [
+            "While early registration steps focus on passport photographs and signatures, detailed application forms, counselling portals (such as TNEA, JoSAA, NEET counselling, PAN NSDL supporting documents, and TNPSC Certificate Verification uploads) routinely ask you to combine multiple related sheets—such as front and back of a community certificate or all eight semester B.E./B.Tech mark sheets—into one single PDF file.",
+            "Uploading sideways scans, upside-down reverse endorsements, or misplaced pages causes frustrating delays and defect queries during verification rounds."
+          ]
+        },
+        {
+          "heading": "Recommended Document Ordering for Verification Panels",
+          "paragraphs": [
+            "Organize pages the exact way a human verification officer expects when scrolling smoothly from top to bottom:",
+            "• For academic degrees: Place the Consolidated Mark Sheet or Provisional/Degree Certificate on Page 1, followed chronologically from Semester 1 through the final semester.\n• For two-sided certificates (Community, Nativity, Experience, Caste Validity): Place the front stamped side upright on Page 1 and the reverse verification endorsement upright on Page 2.\n• For self-attested copies: Sign clearly in blue or black ink at a blank bottom margin before scanning, and never crop off official issue dates, QR codes, or seal stamps."
+          ]
+        },
+        {
+          "heading": "Fixing Sideways Scans, Unwanted Blank Pages & Restriction Locks",
+          "paragraphs": [
+            "Before merging files together, inspect individual pages inside ExamSnap PDF Tools. Rotate any 90-degree sideways page cleanly upright, remove stray blank trailing sheets exported by college portals, or extract only specific required pages using the Split / Extract range control (`1-3, 5`).",
+            "If an official portal or DigiLocker download includes owner-level edit/print flags without an open password, ExamSnap loads permitted page streams in browser memory and saves a clean, unlocked merged output. (Files encrypted with a user open password still require unlocking in your local reader before uploading.)"
+          ]
+        },
+        {
+          "heading": "Dragging Pages Into Exact Order Inside ExamSnap PDF Merger",
+          "paragraphs": [
+            "Open ExamSnap PDF Merger, drop your local PDF files together (up to 50 MB each), check per-file page counts immediately, and drag rows smoothly into the exact order needed—or use accessible Move Up and Move Down controls on touch devices.",
+            "Click Merge PDF and lazy-loaded `pdf-lib` copies every page tree locally in device RAM, outputs the combined PDF, and automatically re-parses the finished bytes to verify total page count and valid `%PDF` structure before download."
+          ]
+        },
+        {
+          "heading": "Keeping Combined Certificate PDFs Within Portal Size Limits",
+          "paragraphs": [
+            "If your source documents came from raw camera photos and the combined PDF exceeds 300 KB or 1 MB, start with your original certificate JPG/PNG scans inside ExamSnap Image to PDF first, choose A4 page layout with small margins and your exact target KB cap (such as 200 KB or 500 KB), and download an optimized verification-ready PDF that uploads swiftly even over mobile data connections."
+          ]
+        },
+        {
+          "heading": "Pre-Upload Verification & Troubleshooting Encrypted or Scanned Files",
+          "paragraphs": [
+            "Always click your finished merged PDF locally in Chrome, Edge, or Preview to page through every single sheet sequentially from Page 1 to the end before submitting on a government recruitment portal. Confirm there are zero blank pages, rotated degrees, or unreadable fuzzy barcodes.",
+            "If merging two existing PDFs throws a warning because one file came encrypted with a mandatory opening password from a bank or university portal, open that single PDF with its password first, choose Print → Save as PDF locally on your device, and drop the freshly saved unlocked PDF straight into ExamSnap PDF Merger safely offline.",
+            "Remember to label combined documents neatly (for example, degree-sem1-to-8-merged.pdf and community-cert-front-back.pdf) so choosing the matching file inside timed portal forms takes two seconds without hesitation.",
+            "Because PDF-Lib executes strictly inside your device JavaScript runtime without server queues, merging even a 20-page mark-sheet bundle completes in under a second on modern laptops and mid-range Android devices without burning mobile cellular upload data.",
+            "Once downloaded, keep an archival folder on local storage containing both original single-page scans and the verified final merged PDF so you never waste time re-scanning certificates for subsequent state PSC, banking, or university counselling rounds.",
+            "Finally, verify each merged PDF opens cleanly without missing fonts or rotated portrait tables on both desktop and phone PDF viewers so official upload scripts validate your submission on the very first attempt."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "exam-application-document-checklist",
+      "aliases": [
+        "indian-exam-photo-signature-rules"
+      ],
+      "title": "Complete Pre-Upload Document Checklist Before Filling Indian Exam Forms",
+      "summary": "Save hours and beat portal session timeouts by preparing verified JPGs, signatures, thumb impressions, declarations, and PDFs before opening registration.",
+      "category": "Preparation Strategy",
+      "author": "ExamSnap Team",
+      "publishedAt": "2026-12-08",
+      "readingTime": "7 min read",
+      "relatedTools": [
+        {
+          "to": "/document-checklist",
+          "label": "Exam Document Checklist Generator"
+        },
+        {
+          "to": "/exam-notifications",
+          "label": "Exam Notifications Directory"
+        },
+        {
+          "to": "/preset-builder",
+          "label": "Custom Preset Builder"
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Why Preparing Documents First Prevents Application Timeouts",
+          "paragraphs": [
+            "During peak registration windows for TNPSC, SSC, UPSC, IBPS, or NTA entrance tests, official application portals routinely enforce 15-minute to 20-minute inactivity session timers while handling massive concurrent applicant traffic. If you start hunting for photos, renaming extensions, and struggling with JPEG KB bounds mid-session, pages expire cleanly back to login—risking duplicate payment flags or lost drafts.",
+            "Creating a dedicated verified folder containing every image and PDF asset 24 hours before opening the registration portal lets you submit complete applications calmly in under ten minutes."
+          ]
+        },
+        {
+          "heading": "Step 1: Read the Active Notification Annexure Word for Word",
+          "paragraphs": [
+            "Never rely blindly on last year's specifications or viral social media forwards. Download the active year's Notice / Information Bulletin PDF directly from the exam body's official site (`tnpsc.gov.in`, `upsconline.nic.in`, `ssc.gov.in`, `ibps.in`, `nta.ac.in`) and jump straight to the Annexure covering 'Guidelines for Scanning and Upload of Photograph, Signature and Documents'.",
+            "Note exact width and height tolerances, minimum and maximum KB ranges, format requirements (`.jpg` vs `.pdf`), DPI stipulations (200 or 300 DPI), Name & Date strip clauses, and required ink colors."
+          ]
+        },
+        {
+          "heading": "Step 2: Prepare All Four Core Media Assets in One Local Folder",
+          "paragraphs": [
+            "Save clearly labeled files inside one local folder named after the exam and notification year:",
+            "1. Recent Passport Photograph (.jpg): Centered frontal portrait against a plain light/white wall, zero glasses glare, exact pixel bounds + verified KB + optional uppercase Name & DD-MM-YYYY Date strip.\n2. Running Ink Signature (.jpg): Black or dark blue ink on unruled white paper, grey camera shadows cleaned with Signature Background Cleaner, normal cursive handwriting (never block capitals).\n3. Left Thumb Impression / Handwritten Declaration (required in banking & medical exams such as IBPS, SBI, LIC, NEET): Clean unsmudged thumb ridge scan or black-ink handwritten declaration on unruled A4 paper.\n4. Supporting Certificate PDFs (.pdf): SSLC/Birth proof, Degree mark sheets, Community/EWS/PSTM/PwD certificates compressed below portal KB caps."
+          ]
+        },
+        {
+          "heading": "Step 3: Keep Essential IDs & Academic Numbers Beside Your Keyboard",
+          "paragraphs": [
+            "Having scanned media ready saves half the battle; typing mismatched certificate numbers causes the rest. Keep these details handy on paper or offline notes beside you:",
+            "• Aadhaar Card, PAN, Voter ID, or Passport number matching your SSLC certificate name spelling.\n• Class 10, Class 12, and Degree roll numbers, board/university names, passing months/years, and exact marks percentages.\n• Community / Nativity / Income / PSTM / EWS certificate serial numbers, issuing authority office name, and date of issue."
+          ]
+        },
+        {
+          "heading": "Step 4: Track Completion Using ExamSnap Document Checklist & Custom Presets",
+          "paragraphs": [
+            "Open ExamSnap Exam Document Checklist, choose your target examination, check off every file once you verify its output dimensions and KB size, and download a clean printable A4 PDF checklist—or tap Print Checklist View cleanly before heading to the portal.",
+            "Whenever an official notice publishes brand-new dimensions for a special drive, save them once in ExamSnap Custom Preset Builder so you can reuse or share the rule link with classmates locally without ever uploading personal images."
+          ]
+        },
+        {
+          "heading": "Mobile Data & Cyber Cafe Safety Tips Before Final Form Submission",
+          "paragraphs": [
+            "Even if you visit a shared cyber cafe computer strictly for high-speed form printing or biometric capture, prepare all sensitive photos, signatures, and identity PDFs ahead of time on your own smartphone or home laptop inside ExamSnap so copies do not sit forgotten inside public browser Downloads folders.",
+            "Keep both uncompressed high-resolution originals and portal-sized verified JPG/PDF copies backed up locally in a dated folder on your own device. If an exam authority later opens a correction window or asks for extra print copies during document verification, your properly cropped master portraits are ready immediately without visiting a studio twice.",
+            "Finally, double-check live-photo portal rules before sitting down: newer UPSC, SSC, and state OTR registrations pair a clean uploaded JPG signature and history profile photo with an active laptop webcam or official mobile app capture during registration.",
+            "Before clicking final fee payment, download the generated Application Draft PDF from the official recruitment website and verify every single uploaded thumbnail: your photograph must sit upright with clear eyes, your signature must sit horizontally inside white space, and attached PDFs must open cleanly when clicked.",
+            "Keeping one organized exam preparation folder paired with your saved ExamSnap Custom Preset JSON lets you adjust files effortlessly during short portal correction windows without ever risking rushed mobile screenshots."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,8 +1,9 @@
-import { ShieldCheck } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
-import { AdSlot } from '../components/AdSlot.jsx';
+import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { PdfTool } from '../components/PdfTool.jsx';
 import { useLanguage } from '../hooks/useLanguage.js';
+import toolContent from '../data/toolContent.json';
+import { SITE_ORIGIN } from '../config/siteConfig.js';
 
 export default function ImageToPdfPage() {
   const { t } = useLanguage();
@@ -10,25 +11,53 @@ export default function ImageToPdfPage() {
 
   return (
     <>
-      <SeoHead title={page.seoTitle} description={page.seoDescription} path="/image-to-pdf" />
-      <div className="space-y-6">
-        <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            {t.privacy.badge}
-          </span>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            {page.heading}
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-slate-600">
-            Combine multiple JPG and PNG certificate scans into a single A4 PDF and compress adaptively to 100 KB, 200 KB, 500 KB, or a custom target size directly in your browser.
-          </p>
-        </header>
-
-        <AdSlot label="Image to PDF Advertisement (Reserved)" />
-
-        <PdfTool />
-      </div>
+      <SeoHead
+        title={page.seoTitle}
+        description={page.seoDescription}
+        path="/image-to-pdf"
+        structuredData={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'Image to PDF',
+              item: `${SITE_ORIGIN}/image-to-pdf`,
+            },
+          ],
+        }}
+      />
+      <ToolPageLayout
+        toolId="image-to-pdf"
+        canonicalPath="/image-to-pdf"
+        backTo="/"
+        backLabel="Home"
+        badgeCategory="PDF Conversion"
+        title={page.heading}
+        subtitle={page.description}
+        toolEditorial={toolContent.imageToPdf}
+        relatedToolLinks={[
+          {
+            to: '/pdf-merger',
+            label: 'PDF Merger',
+            description: 'Combine multiple local PDF documents cleanly in order',
+          },
+          {
+            to: '/pdf-tools',
+            label: 'PDF Tools & Split/Rotate',
+            description: 'Extract ranges, rotate sideways PDFs, or strip locks',
+          },
+          {
+            to: '/document-checklist',
+            label: 'Exam Document Checklist',
+            description: 'Check required files and export an A4 checklist PDF',
+          },
+        ]}
+      >
+        <PdfTool initialTab="imageToPdf" />
+      </ToolPageLayout>
     </>
   );
 }

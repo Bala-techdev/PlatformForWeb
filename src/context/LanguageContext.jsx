@@ -6,20 +6,43 @@ const SUPPORTED_LANGUAGES = ['en', 'ta', 'hi'];
 
 export const LanguageContext = createContext(null);
 
-function getInitialLanguage() {
-  try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved && SUPPORTED_LANGUAGES.includes(saved)) {
-      return saved;
+export function extractLangFromPathname(pathname = '/') {
+  const match = String(pathname || '/').match(/^\/(ta|hi)(?=\/|$)/);
+  return match ? match[1] : null;
+}
+
+export function stripLangPrefix(pathname = '/') {
+  const stripped = String(pathname || '/').replace(/^\/(ta|hi)(?=\/|$)/, '');
+  return stripped === '' ? '/' : stripped;
+}
+
+export function withLangPrefix(pathname = '/', lang = 'en') {
+  const cleanPath = stripLangPrefix(pathname);
+  if (!lang || lang === 'en') return cleanPath;
+  return cleanPath === '/' ? `/${lang}` : `/${lang}${cleanPath}`;
+}
+
+function getInitialLanguage(initialLanguage) {
+  if (initialLanguage && SUPPORTED_LANGUAGES.includes(initialLanguage)) {
+    return initialLanguage;
+  }
+  if (typeof window !== 'undefined') {
+    const pathLang = extractLangFromPathname(window.location.pathname);
+    if (pathLang) return pathLang;
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved && SUPPORTED_LANGUAGES.includes(saved)) {
+        return saved;
+      }
+    } catch {
+      // Ignore storage errors in restricted browser contexts.
     }
-  } catch {
-    // Ignore storage errors in restricted browser contexts.
   }
   return 'en';
 }
 
-export function LanguageProvider({ children }) {
-  const [language, setLanguageState] = useState(getInitialLanguage);
+export function LanguageProvider({ children, initialLanguage }) {
+  const [language, setLanguageState] = useState(() => getInitialLanguage(initialLanguage));
 
   const setLanguage = useCallback((nextLang) => {
     if (!SUPPORTED_LANGUAGES.includes(nextLang)) {

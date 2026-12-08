@@ -1,11 +1,12 @@
 import { Helmet } from 'react-helmet-async';
 import { useLanguage } from '../hooks/useLanguage.js';
+import { stripLangPrefix, withLangPrefix } from '../context/LanguageContext.jsx';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
 
 /**
  * Reusable SEO metadata wrapper using React Helmet Async.
- * Provides unique title, description, canonical URL, Open Graph tags,
- * and optional JSON-LD structured data per route.
+ * Provides unique title, description, canonical URL, Open Graph, Twitter,
+ * hreflang links (en, ta, hi, x-default), and optional JSON-LD structured data per route.
  */
 export function SeoHead({
   title,
@@ -15,8 +16,13 @@ export function SeoHead({
   structuredData = null,
 }) {
   const { language } = useLanguage();
-  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
-  const canonicalUrl = `${SITE_ORIGIN}${normalizedPath === '/' ? '/' : normalizedPath}`;
+  const basePath = stripLangPrefix(path.startsWith('/') ? path : `/${path}`);
+  const localizedPath = withLangPrefix(basePath, language);
+  const canonicalUrl = `${SITE_ORIGIN}${localizedPath === '/' ? '/' : localizedPath}`;
+
+  const enUrl = `${SITE_ORIGIN}${basePath === '/' ? '/' : basePath}`;
+  const taUrl = `${SITE_ORIGIN}${withLangPrefix(basePath, 'ta')}`;
+  const hiUrl = `${SITE_ORIGIN}${withLangPrefix(basePath, 'hi')}`;
 
   const ldItems = Array.isArray(structuredData)
     ? structuredData.filter(Boolean)
@@ -30,15 +36,21 @@ export function SeoHead({
       <title>{title}</title>
       <meta name="description" content={description} />
       <link rel="canonical" href={canonicalUrl} />
+      <link rel="alternate" hrefLang="en" href={enUrl} />
+      <link rel="alternate" hrefLang="ta" href={taUrl} />
+      <link rel="alternate" hrefLang="hi" href={hiUrl} />
+      <link rel="alternate" hrefLang="x-default" href={enUrl} />
       {noindex ? <meta name="robots" content="noindex, nofollow" /> : null}
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content="ExamSnap" />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonicalUrl} />
+      <meta property="og:image" content={`${SITE_ORIGIN}/icon-512.png`} />
       <meta name="twitter:card" content="summary" />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
+      <meta name="twitter:image" content={`${SITE_ORIGIN}/icon-512.png`} />
       {ldItems.map((item, idx) => (
         <script key={idx} type="application/ld+json">
           {JSON.stringify(item)}

@@ -15,10 +15,14 @@
       "imageToPdf": "Image to PDF",
       "pdfTools": "PDF Tools",
       "about": "About",
+      "blog": "Blog & Guides",
+      "notifications": "Notifications",
       "skipToContent": "Skip to main content",
       "menuOpen": "Open navigation menu",
       "menuClose": "Close navigation menu",
-      "languageLabel": "Language"
+      "languageLabel": "Language",
+      "searchButton": "Search exams or tools (Ctrl+K)",
+      "darkModeToggle": "Toggle dark mode"
     },
     "languages": {
       "en": "English",
@@ -26,14 +30,44 @@
       "hi": "हिन्दी"
     },
     "common": {
-      "foundationStatus": "Phase 0 Foundation Ready",
+      "foundationStatus": "Free Browser Utility • Zero Sign-Up",
       "clientSideOnly": "Browser Only • Zero Upload",
-      "verifiedSupport": "Verified Requirement Metadata Ready",
-      "goHome": "Back to Home"
+      "verifiedSupport": "Verified Requirement Metadata",
+      "goHome": "Back to Home",
+      "offlineReady": "Offline Ready",
+      "offlineNotice": "You are offline — all browser tools continue working locally."
+    },
+    "examUi": {
+      "allExamKits": "All Exam Kits",
+      "requirementsTitle": "Requirements at a Glance",
+      "aboutExamTitle": "About This Portal & Photo Rules",
+      "howToTitle": "Step-by-Step Guide",
+      "rejectionsTitle": "Common Rejection Reasons & How to Fix Them",
+      "faqsTitle": "Frequently Asked Questions",
+      "lastVerifiedLabel": "Last verified on",
+      "confirmOfficialNote": "Always confirm exact pixels, KB range, and strip rules on the official exam notification PDF before uploading.",
+      "officialSource": "Official Portal",
+      "relatedExams": "Related Exam Kits",
+      "relatedTools": "Helpful Related Tools",
+      "shareLabel": "Share this tool",
+      "helpfulQuestion": "Was this tool helpful?",
+      "helpfulYes": "Yes, worked cleanly",
+      "helpfulNo": "Needs improvement",
+      "helpfulThanks": "Thanks for your feedback (saved locally in your browser)."
+    },
+    "consent": {
+      "title": "Privacy & Cookie Preferences",
+      "body": "ExamSnap processes your photos and PDFs 100% inside your browser without uploads. Optional cookies are loaded only after your consent for future AdSense ads or aggregated page analytics.",
+      "acceptAll": "Accept All",
+      "essentialOnly": "Essential Only",
+      "manage": "Manage",
+      "savePreferences": "Save Preferences",
+      "analyticsLabel": "Privacy-friendly page analytics",
+      "adsLabel": "Advertising & AdSense cookies"
     },
     "pages": {
       "home": {
-        "seoTitle": "ExamSnap — Private Client-Side Indian Exam Photo, Signature & PDF Tools",
+        "seoTitle": "ExamSnap — Indian Exam Photo, Signature & PDF Tools",
         "seoDescription": "Process Indian exam photos, signatures, thumb impressions, and PDFs 100% locally in your browser. Zero server uploads, mobile-first design.",
         "heroTitle": "Prepare Exam Photos, Signatures & PDFs — Privately in Your Browser",
         "heroSubtitle": "A mobile-first utility suite built for Indian examination portals. Every file stays on your device from start to finish.",
@@ -52,35 +86,35 @@
             "description": "Designed for quick touch workflows with lightweight, lazy-loaded browser processing."
           }
         ],
-        "workspaceTitle": "Planned Utility Modules",
-        "workspaceNote": "Phase 0 application shell is active. Processing tools will be enabled progressively across Phases 1 to 3."
+        "workspaceTitle": "All Document Processing Tools",
+        "workspaceNote": "All photo, signature, DPI, background, checklist, and PDF utilities run locally inside your browser."
       },
       "examKits": {
-        "seoTitle": "Exam Kits — One-Click Indian Exam Portal Presets | ExamSnap",
-        "seoDescription": "Verified photo, signature, and thumb impression presets for Indian exam portals with official notification tracking. Processed 100% in-browser.",
-        "heading": "Exam Kits",
-        "description": "One-click portal presets with official source URLs, notification years, and verification badges will be available here in Phase 1."
+        "seoTitle": "Exam Kits — Indian Exam & Visa Presets | ExamSnap",
+        "seoDescription": "Photo, signature, and thumb impression presets for Indian exam, ID, and visa portals with official source tracking. Processed 100% in-browser.",
+        "heading": "Exam & Visa Kits",
+        "description": "One-click portal presets with official source URLs, notification years, and verification badges."
       },
       "customKbResizer": {
-        "seoTitle": "Custom KB Resizer — Target File Size & JPG Converter | ExamSnap",
+        "seoTitle": "Custom KB Resizer & JPG Converter | ExamSnap",
         "seoDescription": "Resize and compress exam photos, signatures, and thumb impressions to exact KB limits in your browser without uploading files.",
         "heading": "Custom KB Resizer",
-        "description": "Precision KB target compression, photo/signature/thumb modes, automatic name & date stamping, and JPG conversion will arrive in Phase 1."
+        "description": "Precision KB target compression, photo/signature/thumb modes, automatic name & date stamping, and universal JPG conversion."
       },
       "imageToPdf": {
-        "seoTitle": "Image to PDF — Certificate Scanner & PDF Compressor | ExamSnap",
+        "seoTitle": "Image to PDF & Compressor | ExamSnap",
         "seoDescription": "Convert certificate images to clean PDF documents and compress PDFs locally in your browser with zero server upload.",
         "heading": "Image to PDF",
-        "description": "Client-side certificate image-to-PDF conversion and size compression powered by lazy-loaded PDF-Lib will arrive in Phase 1."
+        "description": "Client-side certificate image-to-PDF conversion and adaptive size compression powered by PDF-Lib."
       },
       "pdfTools": {
-        "seoTitle": "PDF Tools — Client-Side PDF Compression & Merging | ExamSnap",
-        "seoDescription": "Compress and manage examination PDFs directly in your browser. Fast, free, and 100% private.",
+        "seoTitle": "PDF Tools — Compress, Split & Rotate | ExamSnap",
+        "seoDescription": "Compress, merge, split, rotate, and organize examination PDFs directly in your browser. Fast, free, and 100% private.",
         "heading": "PDF Tools",
-        "description": "Client-side PDF compression starts in Phase 1, followed by PDF merging and document sheet utilities in Phase 2."
+        "description": "Client-side certificate PDF compression, page split/rotate/delete organizer, and restriction cleanup."
       },
       "about": {
-        "seoTitle": "About ExamSnap — Privacy Architecture & Verification Policy",
+        "seoTitle": "About ExamSnap — Privacy & Verification",
         "seoDescription": "Learn how ExamSnap processes examination documents 100% locally in your browser and verifies official portal requirements.",
         "heading": "About ExamSnap",
         "description": "ExamSnap is a free, browser-only utility platform engineered to help Indian exam applicants prepare compliant photos, signatures, and PDFs without risking personal data.",
@@ -117,10 +151,14 @@
       "imageToPdf": "படம் -> PDF",
       "pdfTools": "PDF கருவிகள்",
       "about": "எங்களைப் பற்றி",
+      "blog": "வழிகாட்டிகள்",
+      "notifications": "அறிவிப்புகள்",
       "skipToContent": "முதன்மை உள்ளடக்கத்திற்குச் செல்லவும்",
       "menuOpen": "மெனுவைத் திற",
       "menuClose": "மெனுவை மூடு",
-      "languageLabel": "மொழி"
+      "languageLabel": "மொழி",
+      "searchButton": "தேர்வு அல்லது கருவியைத் தேடு (Ctrl+K)",
+      "darkModeToggle": "இருள்/வெளிச்ச பயன்முறை"
     },
     "languages": {
       "en": "English",
@@ -128,14 +166,44 @@
       "hi": "हिन्दी"
     },
     "common": {
-      "foundationStatus": "நிலை 0 அடித்தளம் தயார்",
+      "foundationStatus": "இலவச உலாவி கருவி • பதிவு தேவையில்லை",
       "clientSideOnly": "உலாவியில் மட்டும் • பதிவேற்றம் இல்லை",
-      "verifiedSupport": "சரிபார்க்கப்பட்ட தரவு அமைப்பு தயார்",
-      "goHome": "முகப்புக்குத் திரும்பு"
+      "verifiedSupport": "சரிபார்க்கப்பட்ட தரவு அமைப்பு",
+      "goHome": "முகப்புக்குத் திரும்பு",
+      "offlineReady": "இணையம் இல்லாமல் இயங்கும்",
+      "offlineNotice": "நீங்கள் ஆஃப்லைனில் உள்ளீர்கள் — அனைத்து உலாவி கருவிகளும் உள்ளூரில் தொடர்ந்து இயங்கும்."
+    },
+    "examUi": {
+      "allExamKits": "அனைத்து தேர்வு தொகுப்புகள்",
+      "requirementsTitle": "முக்கிய அளவு விவரங்கள்",
+      "aboutExamTitle": "தேர்வு மற்றும் புகைப்பட விதிகள் பற்றி",
+      "howToTitle": "படிப்படியான வழிகாட்டி",
+      "rejectionsTitle": "நிராகரிப்பு காரணங்களும் தீர்வுகளும்",
+      "faqsTitle": "அடிக்கடி கேட்கப்படும் கேள்விகள்",
+      "lastVerifiedLabel": "கடைசியாக சரிபார்க்கப்பட்டது",
+      "confirmOfficialNote": "இறுதிப் பதிவேற்றத்திற்கு முன் அதிகாரப்பூர்வ தேர்வு அறிவிப்பு PDF-இல் அளவுகளை உறுதிப்படுத்தவும்.",
+      "officialSource": "அதிகாரப்பூர்வ தளம்",
+      "relatedExams": "தொடர்புடைய தேர்வுகள்",
+      "relatedTools": "உதவும் தொடர்புடைய கருவிகள்",
+      "shareLabel": "இந்த கருவியைப் பகிரவும்",
+      "helpfulQuestion": "இந்தக் கருவி பயனுள்ளதாக இருந்ததா?",
+      "helpfulYes": "ஆம், நன்றாக வேலை செய்தது",
+      "helpfulNo": "மேம்படுத்தலாம்",
+      "helpfulThanks": "உங்கள் கருத்திற்கு நன்றி (உலாவியில் மட்டும் சேமிக்கப்பட்டது)."
+    },
+    "consent": {
+      "title": "தனியுரிமை & குக்கீ விருப்பங்கள்",
+      "body": "ExamSnap உங்கள் கோப்புகளை உலாவியிலேயே 100% செயலாக்குகிறது. விருப்பக் குக்கீகள் உங்கள் அனுமதிக்குப் பிறகே ஏற்றப்படும்.",
+      "acceptAll": "அனைத்தையும் ஏற்கவும்",
+      "essentialOnly": "அத்தியாவசியமானவை மட்டும்",
+      "manage": "அமைப்புகள்",
+      "savePreferences": "சேமி",
+      "analyticsLabel": "தனியுரிமை நட்பு பகுப்பாய்வு",
+      "adsLabel": "விளம்பரம் & AdSense குக்கீகள்"
     },
     "pages": {
       "home": {
-        "seoTitle": "ExamSnap — உலாவியில் செயல்படும் தேர்வு புகைப்படம், கையொப்பம் & PDF கருவிகள்",
+        "seoTitle": "ExamSnap — இந்திய தேர்வு புகைப்படம், கையொப்பம் & PDF கருவிகள்",
         "seoDescription": "இந்திய தேர்வுகளுக்கான புகைப்படம், கையொப்பம் மற்றும் PDF கோப்புகளை உங்கள் உலாவியிலேயே 100% பாதுகாப்பாக தயார் செய்யுங்கள்.",
         "heroTitle": "தேர்வு புகைப்படம், கையொப்பம் & PDF-களை உங்கள் உலாவியிலேயே பாதுகாப்பாகத் தயார் செய்யுங்கள்",
         "heroSubtitle": "இந்திய தேர்வு இணையதளங்களுக்காக வடிவமைக்கப்பட்ட கைபேசி-முதல் கருவித் தொகுப்பு. உங்கள் கோப்புகள் சாதனத்தை விட்டு வெளியேறாது.",
@@ -154,35 +222,35 @@
             "description": "குறைந்த இணைய வேகத்திலும் விரைவாகச் செயல்படும் இலகுரக வடிவமைப்பு."
           }
         ],
-        "workspaceTitle": "திட்டமிடப்பட்ட கருவித் தொகுதிகள்",
-        "workspaceNote": "நிலை 0 அடிப்படை கட்டமைப்பு செயலில் உள்ளது. செயலாக்கக் கருவிகள் நிலை 1 முதல் 3 வரை படிப்படியாக இணைக்கப்படும்."
+        "workspaceTitle": "அனைத்து ஆவண செயலாக்கக் கருவிகள்",
+        "workspaceNote": "புகைப்படம், கையொப்பம், DPI, பின்னணி மற்றும் PDF கருவிகள் அனைத்தும் உங்கள் உலாவியிலேயே இயங்கும்."
       },
       "examKits": {
-        "seoTitle": "தேர்வு தொகுப்புகள் — ExamSnap",
+        "seoTitle": "தேர்வு தொகுப்புகள் | ExamSnap",
         "seoDescription": "இந்திய தேர்வுகளுக்கான சரிபார்க்கப்பட்ட புகைப்படம் மற்றும் கையொப்ப அளவுகோல்கள்.",
         "heading": "தேர்வு தொகுப்புகள்",
-        "description": "அதிகாரப்பூர்வ ஆதாரங்களுடன் கூடிய ஒரு-கிளிக் தேர்வு அளவுகோல்கள் நிலை 1-இல் சேர்க்கப்படும்."
+        "description": "அதிகாரப்பூர்வ ஆதாரங்களுடன் கூடிய ஒரு-கிளிக் தேர்வு மற்றும் விசா அளவுகோல்கள்."
       },
       "customKbResizer": {
-        "seoTitle": "KB அளவு மாற்றி — ExamSnap",
+        "seoTitle": "KB அளவு மாற்றி | ExamSnap",
         "seoDescription": "தேர்வு புகைப்படம் மற்றும் கையொப்பத்தை துல்லியமான KB அளவில் சுருக்குங்கள்.",
         "heading": "KB அளவு மாற்றி",
-        "description": "துல்லியமான KB சுருக்கம், பெயர் மற்றும் தேதி அச்சிடுதல், JPG மாற்றம் ஆகியவை நிலை 1-இல் வரும்."
+        "description": "துல்லியமான KB சுருக்கம், பெயர் மற்றும் தேதி அச்சிடுதல், மற்றும் JPG மாற்றம்."
       },
       "imageToPdf": {
-        "seoTitle": "படம் -> PDF — ExamSnap",
+        "seoTitle": "படம் -> PDF | ExamSnap",
         "seoDescription": "சான்றிதழ் படங்களை உங்கள் உலாவியிலேயே PDF-ஆக மாற்றி சுருக்குங்கள்.",
         "heading": "படம் -> PDF",
-        "description": "சான்றிதழ் படங்களை PDF-ஆக மாற்றும் வசதி நிலை 1-இல் வழங்கப்படும்."
+        "description": "சான்றிதழ் படங்களை A4 PDF-ஆக மாற்றி துல்லியமான KB அளவுக்குள் சுருக்கும் கருவி."
       },
       "pdfTools": {
-        "seoTitle": "PDF கருவிகள் — ExamSnap",
-        "seoDescription": "உலாவியிலேயே PDF கோப்புகளைச் சுருக்கவும் இணைக்கவும் உதவும் கருவிகள்.",
+        "seoTitle": "PDF கருவிகள் | ExamSnap",
+        "seoDescription": "உலாவியிலேயே PDF கோப்புகளைச் சுருக்கவும், பிரிக்கவும், சுழற்றவும் மற்றும் இணைக்கவும்.",
         "heading": "PDF கருவிகள்",
-        "description": "PDF சுருக்கும் வசதி நிலை 1-இலும், PDF இணைப்பு வசதி நிலை 2-இலும் வழங்கப்படும்."
+        "description": "PDF சுருக்குதல், பக்கங்களைப் பிரித்தல், சுழற்றுதல் மற்றும் இணைத்தல் கருவிகள்."
       },
       "about": {
-        "seoTitle": "ExamSnap பற்றி — தனியுரிமை மற்றும் சரிபார்ப்பு கொள்கை",
+        "seoTitle": "ExamSnap பற்றி — தனியுரிமை மற்றும் சரிபார்ப்பு",
         "seoDescription": "ExamSnap எவ்வாறு உங்கள் கோப்புகளைப் பாதுகாப்பாக உலாவியில் மட்டும் செயலாக்குகிறது என்பதை அறிக.",
         "heading": "ExamSnap பற்றி",
         "description": "இந்திய தேர்வு விண்ணப்பதாரர்கள் தங்கள் தனிப்பட்ட தரவைப் பகிராமல் ஆவணங்களைத் தயார் செய்ய உருவாக்கப்பட்ட இலவச உலாவித் தளம்.",
@@ -219,10 +287,14 @@
       "imageToPdf": "इमेज से PDF",
       "pdfTools": "PDF टूल्स",
       "about": "हमारे बारे में",
+      "blog": "ब्लॉग व गाइड्स",
+      "notifications": "सूचनाएं",
       "skipToContent": "मुख्य सामग्री पर जाएं",
       "menuOpen": "नेविगेशन मेनू खोलें",
       "menuClose": "नेविगेशन मेनू बंद करें",
-      "languageLabel": "भाषा"
+      "languageLabel": "भाषा",
+      "searchButton": "परीक्षा या टूल खोजें (Ctrl+K)",
+      "darkModeToggle": "डार्क मोड बदलें"
     },
     "languages": {
       "en": "English",
@@ -230,14 +302,44 @@
       "hi": "हिन्दी"
     },
     "common": {
-      "foundationStatus": "फ़ेज़ 0 फ़ाउंडेशन तैयार",
+      "foundationStatus": "निःशुल्क ब्राउज़र टूल • लॉगिन आवश्यक नहीं",
       "clientSideOnly": "केवल ब्राउज़र • शून्य अपलोड",
-      "verifiedSupport": "सत्यापित आवश्यकता मेटाडेटा तैयार",
-      "goHome": "होम पर वापस जाएं"
+      "verifiedSupport": "सत्यापित आवश्यकता मेटाडेटा",
+      "goHome": "होम पर वापस जाएं",
+      "offlineReady": "ऑफ़लाइन तैयार",
+      "offlineNotice": "आप ऑफ़लाइन हैं — सभी ब्राउज़र टूल स्थानीय रूप से काम करते रहेंगे।"
+    },
+    "examUi": {
+      "allExamKits": "सभी एग्ज़ाम किट्स",
+      "requirementsTitle": "एक नज़र में आवश्यकताएं",
+      "aboutExamTitle": "परीक्षा और फ़ोटो नियम",
+      "howToTitle": "उपयोग करने की चरणबद्ध विधि",
+      "rejectionsTitle": "अस्वीकृति के सामान्य कारण और समाधान",
+      "faqsTitle": "अक्सर पूछे जाने वाले प्रश्न",
+      "lastVerifiedLabel": "अंतिम सत्यापन तिथि",
+      "confirmOfficialNote": "अपलोड करने से पहले आधिकारिक परीक्षा अधिसूचना PDF में सटीक पिक्सल और KB नियम अवश्य जांच लें।",
+      "officialSource": "आधिकारिक पोर्टल",
+      "relatedExams": "संबंधित परीक्षा किट्स",
+      "relatedTools": "सहायक संबंधित टूल",
+      "shareLabel": "यह टूल साझा करें",
+      "helpfulQuestion": "क्या यह टूल उपयोगी था?",
+      "helpfulYes": "हाँ, सही काम किया",
+      "helpfulNo": "सुधार की आवश्यकता",
+      "helpfulThanks": "आपकी प्रतिक्रिया के लिए धन्यवाद (आपके ब्राउज़र में सहेजा गया)।"
+    },
+    "consent": {
+      "title": "गोपनीयता और कुकी प्राथमिकताएं",
+      "body": "ExamSnap आपकी फ़ोटो और PDF को बिना किसी सर्वर अपलोड के 100% ब्राउज़र में प्रोसेस करता है। वैकल्पिक कुकीज़ केवल आपकी सहमति के बाद लोड होती हैं।",
+      "acceptAll": "सभी स्वीकार करें",
+      "essentialOnly": "केवल आवश्यक",
+      "manage": "प्रबंधित करें",
+      "savePreferences": "पसंद सहेजें",
+      "analyticsLabel": "गोपनीयता-अनुकूल पेज एनालिटिक्स",
+      "adsLabel": "विज्ञापन व AdSense कुकीज़"
     },
     "pages": {
       "home": {
-        "seoTitle": "ExamSnap — निजी क्लाइंट-साइड भारतीय परीक्षा फ़ोटो, हस्ताक्षर और PDF टूल",
+        "seoTitle": "ExamSnap — भारतीय परीक्षा फ़ोटो, हस्ताक्षर व PDF टूल",
         "seoDescription": "भारतीय परीक्षाओं के लिए फ़ोटो, हस्ताक्षर, अंगूठे के निशान और PDF को 100% अपने ब्राउज़र में सुरक्षित रूप से तैयार करें।",
         "heroTitle": "परीक्षा फ़ोटो, हस्ताक्षर और PDF अपने ब्राउज़र में निजी रूप से तैयार करें",
         "heroSubtitle": "भारतीय परीक्षा पोर्टलों के लिए मोबाइल-फ़र्स्ट उपयोगिता मंच। आपकी हर फ़ाइल शुरुआत से अंत तक आपके डिवाइस पर रहती है।",
@@ -256,35 +358,35 @@
             "description": "हल्के, लेज़ी-लोडेड ब्राउज़र प्रोसेसिंग के साथ तेज़ टच उपयोग के लिए डिज़ाइन किया गया।"
           }
         ],
-        "workspaceTitle": "नियोजित उपयोगिता मॉड्यूल",
-        "workspaceNote": "फ़ेज़ 0 एप्लिकेशन शेल सक्रिय है। प्रोसेसिंग टूल फ़ेज़ 1 से 3 के बीच क्रमशः जोड़े जाएंगे।"
+        "workspaceTitle": "सभी दस्तावेज़ प्रोसेसिंग टूल",
+        "workspaceNote": "सभी फ़ोटो, हस्ताक्षर, DPI, बैकग्राउंड, चेकलिस्ट और PDF उपयोगिताएं आपके ब्राउज़र में स्थानीय रूप से चलती हैं।"
       },
       "examKits": {
-        "seoTitle": "एग्ज़ाम किट्स — वन-क्लिक भारतीय परीक्षा पोर्टल प्रीसेट | ExamSnap",
-        "seoDescription": "आधिकारिक अधिसूचना ट्रैकिंग के साथ भारतीय परीक्षा पोर्टलों के लिए सत्यापित फ़ोटो और हस्ताक्षर प्रीसेट।",
+        "seoTitle": "एग्ज़ाम किट्स — भारतीय परीक्षा प्रीसेट | ExamSnap",
+        "seoDescription": "आधिकारिक अधिसूचना ट्रैकिंग के साथ भारतीय परीक्षा पोर्टलों के लिए फ़ोटो और हस्ताक्षर प्रीसेट।",
         "heading": "एग्ज़ाम किट्स",
-        "description": "आधिकारिक स्रोत URL, अधिसूचना वर्ष और सत्यापन बैज वाले वन-क्लिक पोर्टल प्रीसेट फ़ेज़ 1 में उपलब्ध होंगे।"
+        "description": "आधिकारिक स्रोत URL, अधिसूचना वर्ष और सत्यापन बैज वाले वन-क्लिक पोर्टल प्रीसेट।"
       },
       "customKbResizer": {
-        "seoTitle": "कस्टम KB रीसाइज़र — टारगेट फ़ाइल साइज़ और JPG कन्वर्टर | ExamSnap",
+        "seoTitle": "कस्टम KB रीसाइज़र व JPG कन्वर्टर | ExamSnap",
         "seoDescription": "फ़ाइलें अपलोड किए बिना अपने ब्राउज़र में परीक्षा फ़ोटो और हस्ताक्षर को सटीक KB सीमा तक संपीड़ित करें।",
         "heading": "कस्टम KB रीसाइज़र",
-        "description": "सटीक KB कम्प्रेशन, फ़ोटो/हस्ताक्षर/अंगूठा मोड, नाम और तिथि स्टैम्पिंग तथा JPG रूपांतरण फ़ेज़ 1 में उपलब्ध होंगे।"
+        "description": "सटीक KB कम्प्रेशन, फ़ोटो/हस्ताक्षर/अंगूठा मोड, नाम व तिथि स्टैम्पिंग तथा JPG रूपांतरण।"
       },
       "imageToPdf": {
-        "seoTitle": "इमेज से PDF — सर्टिफ़िकेट स्कैनर और PDF कम्प्रेशर | ExamSnap",
+        "seoTitle": "इमेज से PDF व कम्प्रेशर | ExamSnap",
         "seoDescription": "शून्य सर्वर अपलोड के साथ ब्राउज़र में प्रमाणपत्र छवियों को PDF में बदलें और संपीड़ित करें।",
         "heading": "इमेज से PDF",
-        "description": "PDF-Lib द्वारा संचालित क्लाइंट-साइड प्रमाणपत्र इमेज-से-PDF रूपांतरण और संपीड़न फ़ेज़ 1 में उपलब्ध होगा।"
+        "description": "PDF-Lib द्वारा संचालित क्लाइंट-साइड प्रमाणपत्र इमेज-से-PDF रूपांतरण और संपीड़न।"
       },
       "pdfTools": {
-        "seoTitle": "PDF टूल्स — क्लाइंट-साइड PDF कम्प्रेशन और मर्जिंग | ExamSnap",
-        "seoDescription": "अपने ब्राउज़र में परीक्षा PDF को तेज़ी से और 100% निजी रूप से संपीड़ित और प्रबंधित करें।",
+        "seoTitle": "PDF टूल्स — कम्प्रेश, स्प्लिट व रोटेट | ExamSnap",
+        "seoDescription": "अपने ब्राउज़र में परीक्षा PDF को तेज़ी से और 100% निजी रूप से संपीड़ित, विभाजित और प्रबंधित करें।",
         "heading": "PDF टूल्स",
-        "description": "क्लाइंट-साइड PDF कम्प्रेशन फ़ेज़ 1 में शुरू होगा, जिसके बाद फ़ेज़ 2 में PDF मर्जिंग और शीट टूल आएंगे।"
+        "description": "क्लाइंट-साइड PDF कम्प्रेशन, स्प्लिट/रोटेट/डिलीट पेज ऑर्गनाइज़र और मर्ज टूल।"
       },
       "about": {
-        "seoTitle": "ExamSnap के बारे में — गोपनीयता वास्तुकला और सत्यापन नीति",
+        "seoTitle": "ExamSnap के बारे में — गोपनीयता और सत्यापन",
         "seoDescription": "जानें कि ExamSnap आपके ब्राउज़र में 100% स्थानीय रूप से दस्तावेज़ कैसे प्रोसेस करता है।",
         "heading": "ExamSnap के बारे में",
         "description": "ExamSnap एक निःशुल्क, केवल-ब्राउज़र प्लेटफ़ॉर्म है जो भारतीय परीक्षा आवेदकों को व्यक्तिगत डेटा जोखिम के बिना दस्तावेज़ तैयार करने में मदद करता है।",

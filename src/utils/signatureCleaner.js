@@ -30,6 +30,7 @@ export function cleanSignatureImageData(sourceImageData, options = {}) {
   const strength = Math.max(0, Math.min(100, options.strength ?? 55));
   const contrast = Math.max(0.5, Math.min(3.0, options.contrast ?? 1.45));
   const inkPreservation = Math.max(0, Math.min(100, options.inkPreservation ?? 70));
+  const transparentBg = Boolean(options.transparent);
 
   // Estimate paper background luminance from the 85th percentile of grayscale pixels
   // so uneven mobile lighting doesn't eat thin strokes.
@@ -67,11 +68,11 @@ export function cleanSignatureImageData(sourceImageData, options = {}) {
   for (let i = 0; i < src.length; i += 4) {
     const alpha = src[i + 3];
     if (alpha < 10) {
-      // Flatten transparent pixels to pure white
+      // Flatten transparent pixels to pure white (or keep transparent if requested)
       out[i] = 255;
       out[i + 1] = 255;
       out[i + 2] = 255;
-      out[i + 3] = 255;
+      out[i + 3] = transparentBg ? 0 : 255;
       continue;
     }
 
@@ -85,11 +86,11 @@ export function cleanSignatureImageData(sourceImageData, options = {}) {
     }
 
     if (lum >= cutoff) {
-      // Pure white background enhancement
+      // Pure white background enhancement (or alpha transparent)
       out[i] = 255;
       out[i + 1] = 255;
       out[i + 2] = 255;
-      out[i + 3] = 255;
+      out[i + 3] = transparentBg ? 0 : 255;
       continue;
     }
 
@@ -189,4 +190,59 @@ export async function imageDataToBlob(imageData, mimeType = 'image/png', quality
   canvas.width = 0;
   canvas.height = 0;
   return blob;
+}
+
+/**
+ * Automatically crop empty white/transparent margins tightly around detected ink strokes.
+ * Preserves configurable border padding so strokes never clip.
+ * @param {ImageData} imageData
+ * @param {number} [paddingPx]
+ * @returns {ImageData}
+ */
+export function autoCropSignatureImageData(imageData, paddingPx = 12) {
+  if (!imageData || !imageData.data) {
+    throw new TypeError('Valid ImageData is required for auto-crop.');
+  }
+  const { width, height, data } = imageData;
+  let minX = width;
+  let minY = height;
+  let maxX = -1;
+  let maxY = -1;
+
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const i = (y * width + x) * 4;
+      const a = data[i + 3];
+      const isInk = a > 20 && (data[i] < 242 || data[i + 1] < 242 || data[i + 2] < 242);
+      if (isInk) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+
+  // No ink detected — return unchanged copy
+  if (maxX < minX || maxY < minY) {
+    return imageData;
+  }
+
+  const pad = Math.max(0, Math.round(paddingPx));
+  const cropX = Math.max(0, minX - pad);
+  const cropY = Math.max(0, minY - pad);
+  const cropW = Math.min(width - cropX, maxX - minX + 1 + pad * 2);
+  const cropH = Math.min(height - cropY, maxY - minY + 1 + pad * 2);
+
+  const cropped = new Uint8ClampedArray(cropW * cropH * 4);
+  for (let y = 0; y < cropH; y += 1) {
+    const srcStart = ((cropY + y) * width + cropX) * 4;
+    const dstStart = y * cropW * 4;
+    cropped.set(data.subarray(srcStart, srcStart + cropW * 4), dstStart);
+  }
+
+  if (typeof ImageData !== 'undefined') {
+    return new ImageData(cropped, cropW, cropH);
+  }
+  return { width: cropW, height: cropH, data: cropped };
 }

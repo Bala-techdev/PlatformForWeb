@@ -1,0 +1,148 @@
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, BookOpen, Calendar, Clock, ShieldCheck, UserCheck } from 'lucide-react';
+import { SeoHead } from '../components/SeoHead.jsx';
+import { AdSlot } from '../components/AdSlot.jsx';
+import { RelatedToolsBar } from '../components/RelatedToolsBar.jsx';
+import { ToolFeedbackAndShare } from '../components/ToolFeedbackAndShare.jsx';
+import guidesData from '../data/guides.json';
+import { SITE_ORIGIN } from '../config/siteConfig.js';
+import NotFoundPage from './NotFoundPage.jsx';
+
+export default function GuideArticlePage() {
+  const { slug } = useParams();
+  const guide = guidesData.guides.find(
+    (item) => item.slug === slug || (Array.isArray(item.aliases) && item.aliases.includes(slug))
+  );
+
+  if (!guide) {
+    return <NotFoundPage />;
+  }
+
+  const canonicalPath = `/blog/${guide.slug}`;
+  const rawTitle = `${guide.title} | ExamSnap`;
+  const seoTitle = rawTitle.length <= 60 ? rawTitle : `${guide.title.slice(0, 48).trim()} | ExamSnap`;
+  const seoDescription = guide.summary.slice(0, 158);
+
+  const structuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+        { '@type': 'ListItem', position: 2, name: 'Blog & Guides', item: `${SITE_ORIGIN}/blog` },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: guide.title,
+          item: `${SITE_ORIGIN}${canonicalPath}`,
+        },
+      ],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'HowTo',
+      name: guide.title,
+      description: guide.summary,
+      step: guide.sections.map((sec, idx) => ({
+        '@type': 'HowToStep',
+        position: idx + 1,
+        name: sec.heading,
+        text: sec.paragraphs.join(' '),
+      })),
+    },
+  ];
+
+  return (
+    <>
+      <SeoHead
+        title={seoTitle}
+        description={seoDescription}
+        path={canonicalPath}
+        structuredData={structuredData}
+      />
+
+      <article className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Link
+            to="/blog"
+            className="inline-flex min-h-[38px] items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>Back to All Blog Guides</span>
+          </Link>
+          <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+            {guide.category}
+          </span>
+        </div>
+
+        <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+            {guide.title}
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
+            {guide.summary}
+          </p>
+
+          <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
+              <UserCheck className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+              Written by {guide.author || 'ExamSnap Team'}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+              Updated {guide.publishedAt}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+              {guide.readingTime}
+            </span>
+          </div>
+        </header>
+
+        <AdSlot label="Advertisement" />
+
+        <div className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+          {guide.sections.map((section) => (
+            <section key={section.heading} className="space-y-3">
+              <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white">
+                <BookOpen className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0" aria-hidden="true" />
+                <span>{section.heading}</span>
+              </h2>
+              {section.paragraphs.map((para, idx) => (
+                <p
+                  key={idx}
+                  className="whitespace-pre-line text-sm leading-relaxed text-slate-700 dark:text-slate-300"
+                >
+                  {para}
+                </p>
+              ))}
+            </section>
+          ))}
+
+          {/* How We Verify Box */}
+          <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
+            <p>{guidesData.editorialVerificationNote}</p>
+          </div>
+        </div>
+
+        <AdSlot label="Advertisement" />
+
+        <ToolFeedbackAndShare
+          toolId={`blog-${guide.slug}`}
+          shareTitle={guide.title}
+          sharePath={canonicalPath}
+        />
+
+        <RelatedToolsBar
+          title="Open Matching Browser Tools"
+          links={guide.relatedTools.map((t) => ({
+            to: t.to,
+            label: t.label,
+            description: 'Runs 100% locally in your browser',
+          }))}
+        />
+      </article>
+    </>
+  );
+}

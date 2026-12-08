@@ -1,77 +1,75 @@
 import { Suspense, lazy } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { LanguageProvider } from './context/LanguageContext.jsx';
+import { ThemeProvider } from './context/ThemeContext.jsx';
+import { ConsentProvider } from './context/ConsentContext.jsx';
+import { ErrorBoundary } from './components/ErrorBoundary.jsx';
 import { Layout } from './components/Layout.jsx';
+import { AppRoutes } from './routes/AppRoutes.jsx';
 
-const HomePage = lazy(() => import('./pages/HomePage.jsx'));
-const ExamKitsPage = lazy(() => import('./pages/ExamKitsPage.jsx'));
-const PresetPage = lazy(() => import('./pages/PresetPage.jsx'));
-const CustomKbResizerPage = lazy(() => import('./pages/CustomKbResizerPage.jsx'));
-const ImageToPdfPage = lazy(() => import('./pages/ImageToPdfPage.jsx'));
-const PdfToolsPage = lazy(() => import('./pages/PdfToolsPage.jsx'));
-const SignatureCleanerPage = lazy(() => import('./pages/SignatureCleanerPage.jsx'));
-const DpiChangerPage = lazy(() => import('./pages/DpiChangerPage.jsx'));
-const PdfMergerPage = lazy(() => import('./pages/PdfMergerPage.jsx'));
-const PhotoSignatureJoinerPage = lazy(() => import('./pages/PhotoSignatureJoinerPage.jsx'));
-const PhotoSheetMakerPage = lazy(() => import('./pages/PhotoSheetMakerPage.jsx'));
-const BatchResizerPage = lazy(() => import('./pages/BatchResizerPage.jsx'));
-const PhotoBackgroundPage = lazy(() => import('./pages/PhotoBackgroundPage.jsx'));
-const ExamChecklistPage = lazy(() => import('./pages/ExamChecklistPage.jsx'));
-const PresetBuilderPage = lazy(() => import('./pages/PresetBuilderPage.jsx'));
-const AboutPage = lazy(() => import('./pages/AboutPage.jsx'));
-const ContactPage = lazy(() => import('./pages/ContactPage.jsx'));
-const PrivacyPolicyPage = lazy(() => import('./pages/PrivacyPolicyPage.jsx'));
-const DisclaimerPage = lazy(() => import('./pages/DisclaimerPage.jsx'));
-const TermsPage = lazy(() => import('./pages/TermsPage.jsx'));
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'));
+const LAZY_PAGES = {
+  HomePage: lazy(() => import('./pages/HomePage.jsx')),
+  ExamKitsPage: lazy(() => import('./pages/ExamKitsPage.jsx')),
+  PresetPage: lazy(() => import('./pages/PresetPage.jsx')),
+  CustomKbResizerPage: lazy(() => import('./pages/CustomKbResizerPage.jsx')),
+  PhotoNameDatePage: lazy(() => import('./pages/PhotoNameDatePage.jsx')),
+  ThumbCleanerPage: lazy(() => import('./pages/ThumbCleanerPage.jsx')),
+  ImageToPdfPage: lazy(() => import('./pages/ImageToPdfPage.jsx')),
+  PdfToolsPage: lazy(() => import('./pages/PdfToolsPage.jsx')),
+  SignatureCleanerPage: lazy(() => import('./pages/SignatureCleanerPage.jsx')),
+  DpiChangerPage: lazy(() => import('./pages/DpiChangerPage.jsx')),
+  PdfMergerPage: lazy(() => import('./pages/PdfMergerPage.jsx')),
+  PhotoSignatureJoinerPage: lazy(() => import('./pages/PhotoSignatureJoinerPage.jsx')),
+  PhotoSheetMakerPage: lazy(() => import('./pages/PhotoSheetMakerPage.jsx')),
+  BatchResizerPage: lazy(() => import('./pages/BatchResizerPage.jsx')),
+  PhotoBackgroundPage: lazy(() => import('./pages/PhotoBackgroundPage.jsx')),
+  ExamChecklistPage: lazy(() => import('./pages/ExamChecklistPage.jsx')),
+  PresetBuilderPage: lazy(() => import('./pages/PresetBuilderPage.jsx')),
+  ExamNotificationsPage: lazy(() => import('./pages/ExamNotificationsPage.jsx')),
+  AboutPage: lazy(() => import('./pages/AboutPage.jsx')),
+  GuidesPage: lazy(() => import('./pages/GuidesPage.jsx')),
+  GuideArticlePage: lazy(() => import('./pages/GuideArticlePage.jsx')),
+  ContactPage: lazy(() => import('./pages/ContactPage.jsx')),
+  PrivacyPolicyPage: lazy(() => import('./pages/PrivacyPolicyPage.jsx')),
+  DisclaimerPage: lazy(() => import('./pages/DisclaimerPage.jsx')),
+  TermsPage: lazy(() => import('./pages/TermsPage.jsx')),
+  NotFoundPage: lazy(() => import('./pages/NotFoundPage.jsx')),
+};
 
 function PageFallback() {
   return (
     <div
-      className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500 shadow-sm"
+      className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
       role="status"
       aria-live="polite"
     >
-      Loading...
+      <div className="h-6 w-2/3 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
+      <div className="h-4 w-full animate-pulse rounded bg-slate-100 dark:bg-slate-800/70" />
+      <div className="h-40 w-full animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800/60" />
+      <span className="sr-only">Loading tool workspace...</span>
     </div>
   );
 }
 
 export default function App() {
   return (
-    <HelmetProvider>
-      <LanguageProvider>
-        <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-          <Layout>
-            <Suspense fallback={<PageFallback />}>
-              <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/exam-kits" element={<ExamKitsPage />} />
-                <Route path="/exam-kits/:slug" element={<PresetPage />} />
-                <Route path="/custom-kb-resizer" element={<CustomKbResizerPage />} />
-                <Route path="/image-to-pdf" element={<ImageToPdfPage />} />
-                <Route path="/pdf-tools" element={<PdfToolsPage />} />
-                <Route path="/signature-cleaner" element={<SignatureCleanerPage />} />
-                <Route path="/dpi-changer" element={<DpiChangerPage />} />
-                <Route path="/pdf-merger" element={<PdfMergerPage />} />
-                <Route path="/photo-signature-joiner" element={<PhotoSignatureJoinerPage />} />
-                <Route path="/passport-photo-sheet" element={<PhotoSheetMakerPage />} />
-                <Route path="/batch-resizer" element={<BatchResizerPage />} />
-                <Route path="/photo-background" element={<PhotoBackgroundPage />} />
-                <Route path="/exam-checklist" element={<ExamChecklistPage />} />
-                <Route path="/preset-builder" element={<PresetBuilderPage />} />
-                <Route path="/about" element={<AboutPage />} />
-                <Route path="/contact" element={<ContactPage />} />
-                <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
-                <Route path="/disclaimer" element={<DisclaimerPage />} />
-                <Route path="/terms" element={<TermsPage />} />
-                <Route path="*" element={<NotFoundPage />} />
-              </Routes>
-            </Suspense>
-          </Layout>
-        </BrowserRouter>
-      </LanguageProvider>
-    </HelmetProvider>
+    <ErrorBoundary>
+      <HelmetProvider>
+        <ThemeProvider>
+          <ConsentProvider>
+            <LanguageProvider>
+              <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                <Layout>
+                  <Suspense fallback={<PageFallback />}>
+                    <AppRoutes pages={LAZY_PAGES} />
+                  </Suspense>
+                </Layout>
+              </BrowserRouter>
+            </LanguageProvider>
+          </ConsentProvider>
+        </ThemeProvider>
+      </HelmetProvider>
+    </ErrorBoundary>
   );
 }

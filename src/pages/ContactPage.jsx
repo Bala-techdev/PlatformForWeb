@@ -1,13 +1,43 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, MessageSquareWarning, ShieldCheck } from 'lucide-react';
+import { Check, Copy, Mail, MessageSquareWarning, ShieldCheck } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
 import { CONTACT_EMAIL } from '../config/siteConfig.js';
 
 export default function ContactPage() {
+  const [topic, setTopic] = useState('Exam Notification Update');
+  const [portalName, setPortalName] = useState('');
+  const [officialUrl, setOfficialUrl] = useState('');
+  const [details, setDetails] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  const formattedReport = [
+    `Topic: ${topic}`,
+    portalName ? `Exam / Portal: ${portalName}` : null,
+    officialUrl ? `Official Notification URL: ${officialUrl}` : null,
+    details ? `Details: ${details}` : null,
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const mailtoHref = CONTACT_EMAIL
+    ? `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`[ExamSnap] ${topic}${portalName ? ` - ${portalName}` : ''}`)}&body=${encodeURIComponent(formattedReport)}`
+    : '';
+
+  const handleCopyReport = async () => {
+    try {
+      await navigator.clipboard.writeText(formattedReport);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Ignore clipboard failure in restricted contexts
+    }
+  };
+
   return (
     <>
       <SeoHead
-        title="Contact Us — Report Exam Spec Updates & Feedback | ExamSnap"
+        title="Contact Us — Spec Updates & Support | ExamSnap"
         description="Contact the ExamSnap team to report updated official exam notifications, preset corrections, or browser compatibility issues."
         path="/contact"
       />
@@ -21,60 +51,155 @@ export default function ContactPage() {
             Contact Us
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-600">
-            ExamSnap is maintained as a free client-side utility. If you notice an updated official exam notification or encounter a browser processing issue, let us know.
+            ExamSnap is maintained as a free client-side utility. Use the structured report helper below to prepare an official exam notification update, bug report, or general inquiry.
           </p>
         </header>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-              <Mail className="h-5 w-5" aria-hidden="true" />
-            </div>
+        <div className="grid gap-6 lg:grid-cols-12">
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4 lg:col-span-7">
             <h2 className="text-base font-semibold text-slate-900">
-              Support &amp; Notification Updates
+              Prepare a Specification Correction or Feedback Report
             </h2>
-            <p className="text-sm leading-relaxed text-slate-600">
-              For preset correction requests, include the exam name, notification year, and the official government/authority PDF URL so specifications can be verified accurately.
-            </p>
-            <p className="text-sm font-medium text-slate-800">
-              Contact email:{' '}
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="contact-topic" className="block text-xs font-medium text-slate-700">
+                  Inquiry Type
+                </label>
+                <select
+                  id="contact-topic"
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                >
+                  <option value="Exam Notification Update">Exam Notification Update</option>
+                  <option value="Browser / Mobile Bug">Browser / Mobile Bug</option>
+                  <option value="Accessibility Feedback">Accessibility Feedback</option>
+                  <option value="General Inquiry">General Inquiry</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="contact-portal" className="block text-xs font-medium text-slate-700">
+                  Exam or Portal Name
+                </label>
+                <input
+                  id="contact-portal"
+                  type="text"
+                  value={portalName}
+                  onChange={(e) => setPortalName(e.target.value)}
+                  placeholder="e.g. TNPSC Group IV 2026"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="contact-url" className="block text-xs font-medium text-slate-700">
+                Official Authority URL / Notification PDF Link
+              </label>
+              <input
+                id="contact-url"
+                type="url"
+                value={officialUrl}
+                onChange={(e) => setOfficialUrl(e.target.value)}
+                placeholder="https://www.tnpsc.gov.in/..."
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="contact-details" className="block text-xs font-medium text-slate-700">
+                Correction Details or Browser Issue
+              </label>
+              <textarea
+                id="contact-details"
+                rows={4}
+                value={details}
+                onChange={(e) => setDetails(e.target.value)}
+                placeholder="Describe updated pixel dimensions, KB limits, DPI, or browser behavior. Do not include personal document files."
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-3">
               {CONTACT_EMAIL ? (
                 <a
-                  href={`mailto:${CONTACT_EMAIL}`}
-                  className="text-indigo-600 hover:underline"
+                  href={mailtoHref}
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
                 >
-                  {CONTACT_EMAIL}
+                  <Mail className="h-4 w-4" aria-hidden="true" />
+                  Open in Email App ({CONTACT_EMAIL})
                 </a>
-              ) : (
-                <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-700">
-                  [Configure VITE_CONTACT_EMAIL in deployment settings]
-                </span>
-              )}
-            </p>
-          </article>
-
-          <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
-              <MessageSquareWarning className="h-5 w-5" aria-hidden="true" />
+              ) : null}
+              <button
+                type="button"
+                onClick={handleCopyReport}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                    <span>Report Summary Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-4 w-4" aria-hidden="true" />
+                    <span>Copy Report Summary</span>
+                  </>
+                )}
+              </button>
             </div>
-            <h2 className="text-base font-semibold text-slate-900">
-              Do Not Send Personal Documents
-            </h2>
-            <p className="text-sm leading-relaxed text-slate-600">
-              Never email personal photographs, signatures, thumb impressions, PAN details, or certificates. All file processing takes place exclusively on your own device.
-            </p>
-            <p className="text-xs text-slate-500">
-              Review our{' '}
-              <Link to="/privacy-policy" className="font-semibold text-indigo-600 hover:underline">
-                Privacy Policy
-              </Link>{' '}
-              and{' '}
-              <Link to="/disclaimer" className="font-semibold text-indigo-600 hover:underline">
-                Disclaimer
-              </Link>
-              .
-            </p>
-          </article>
+          </section>
+
+          <div className="space-y-4 lg:col-span-5">
+            <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                <Mail className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h2 className="text-base font-semibold text-slate-900">
+                Editorial Verification Policy
+              </h2>
+              <p className="text-sm leading-relaxed text-slate-600">
+                We only upgrade a preset from <strong>Unverified</strong> to <strong>Verified</strong> when exact dimensions, KB bounds, and format requirements are confirmed against an official government or authority PDF notice.
+              </p>
+              {CONTACT_EMAIL ? (
+                <p className="text-sm font-medium text-slate-800">
+                  Direct email:{' '}
+                  <a href={`mailto:${CONTACT_EMAIL}`} className="text-indigo-600 hover:underline">
+                    {CONTACT_EMAIL}
+                  </a>
+                </p>
+              ) : (
+                <p className="text-xs text-slate-500">
+                  Direct support email will be published once the custom domain inbox is connected.
+                </p>
+              )}
+            </article>
+
+            <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+                <MessageSquareWarning className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h2 className="text-base font-semibold text-slate-900">
+                Do Not Send Personal Documents
+              </h2>
+              <p className="text-sm leading-relaxed text-slate-600">
+                Never email personal photographs, signatures, thumb impressions, PAN details, or certificates. All document processing runs exclusively inside your own browser.
+              </p>
+              <p className="text-xs text-slate-500">
+                Review our{' '}
+                <Link to="/privacy-policy" className="font-semibold text-indigo-600 hover:underline">
+                  Privacy Policy
+                </Link>{' '}
+                and{' '}
+                <Link to="/disclaimer" className="font-semibold text-indigo-600 hover:underline">
+                  Disclaimer
+                </Link>
+                .
+              </p>
+            </article>
+          </div>
         </div>
       </div>
     </>

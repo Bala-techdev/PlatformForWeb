@@ -6,9 +6,10 @@ import {
   ClipboardCheck,
   Download,
   ExternalLink,
+  Printer,
   RotateCcw,
 } from 'lucide-react';
-import presetsData from '../data/presets.json';
+import { EXAMS } from '../data/exams.js';
 import { buildChecklistPdf } from '../utils/pdfProcessor.js';
 import { triggerBlobDownload } from '../utils/download.js';
 
@@ -45,10 +46,11 @@ function loadSavedChecks(slug) {
 }
 
 /**
- * Exam Document Checklist Generator with local completion tracking and A4 PDF export.
+ * Exam Document Checklist Generator with local completion tracking,
+ * Printable View, and downloadable A4 PDF export.
  */
 export function ExamChecklistTool() {
-  const presets = presetsData.presets;
+  const presets = EXAMS;
   const [selectedSlug, setSelectedSlug] = useState(presets[0]?.slug || 'tnpsc');
   const [checkedMap, setCheckedMap] = useState(() => loadSavedChecks(presets[0]?.slug || 'tnpsc'));
   const [pdfBusy, setPdfBusy] = useState(false);
@@ -138,15 +140,26 @@ export function ExamChecklistTool() {
           <button
             type="button"
             onClick={resetChecklist}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            data-no-print="true"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             Reset
           </button>
           <button
             type="button"
+            onClick={() => window.print()}
+            data-no-print="true"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+            Printable View
+          </button>
+          <button
+            type="button"
             disabled={pdfBusy}
             onClick={handleDownloadPdf}
+            data-no-print="true"
             className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
           >
             <Download className="h-4 w-4" aria-hidden="true" />

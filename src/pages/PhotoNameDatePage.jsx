@@ -1,0 +1,63 @@
+import { SeoHead } from '../components/SeoHead.jsx';
+import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
+import { PhotoNameDateTool } from '../components/PhotoNameDateTool.jsx';
+import toolContent from '../data/toolContent.json';
+import { SITE_ORIGIN } from '../config/siteConfig.js';
+
+export default function PhotoNameDatePage() {
+  const title = 'Photo with Name & Date Strip | ExamSnap';
+  const description =
+    'Add uppercase candidate name and DD-MM-YYYY date on a white strip below passport photos locally in your browser.';
+
+  return (
+    <>
+      <SeoHead
+        title={title}
+        description={description}
+        path="/photo-name-date-strip"
+        structuredData={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'Photo + Name & Date Strip',
+              item: `${SITE_ORIGIN}/photo-name-date-strip`,
+            },
+          ],
+        }}
+      />
+      <ToolPageLayout
+        toolId="photo-name-date-strip"
+        canonicalPath="/photo-name-date-strip"
+        backTo="/exam-kits"
+        backLabel="All Exam Kits"
+        badgeCategory="Stamp Utility"
+        title="Photo with Name & Date Strip Stamper"
+        subtitle="Add a clean white bottom band showing your uppercase name and photo date (DD-MM-YYYY) with exact pixel and KB verification."
+        toolEditorial={toolContent.photoNameDateStrip}
+        relatedToolLinks={[
+          {
+            to: '/tnpsc-photo-resizer',
+            label: 'TNPSC Photo Resizer',
+            description: 'One-click TNPSC OTR 276×354 photo & signature kit',
+          },
+          {
+            to: '/photo-background',
+            label: 'Photo Background Tools',
+            description: 'Clean bedroom wall backdrops to white before stamping',
+          },
+          {
+            to: '/custom-kb-resizer',
+            label: 'Custom KB Resizer',
+            description: 'Set any custom dimension & target KB range',
+          },
+        ]}
+      >
+        <PhotoNameDateTool />
+      </ToolPageLayout>
+    </>
+  );
+}

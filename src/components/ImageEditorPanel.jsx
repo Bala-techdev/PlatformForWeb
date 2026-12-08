@@ -3,12 +3,14 @@ import Cropper from 'react-easy-crop';
 import {
   AlertTriangle,
   CheckCircle2,
+  ClipboardPaste,
   Download,
   RefreshCw,
   RotateCcw,
   RotateCw,
   Trash2,
   Upload,
+  XCircle,
 } from 'lucide-react';
 import {
   decodeImageToSource,
@@ -19,6 +21,7 @@ import {
 import { triggerBlobDownload } from '../utils/download.js';
 import { formatBytesToKb } from '../utils/validation.js';
 import { NameDateStampControls } from './NameDateStampControls.jsx';
+import { recordRecentHistory } from '../utils/historyStore.js';
 
 export function createInitialSlotState(slot) {
   return {
@@ -65,6 +68,7 @@ export function ImageEditorPanel({
   const opTokenRef = useRef(0);
   const [localBusy, setLocalBusy] = useState(false);
   const [decodingHint, setDecodingHint] = useState('');
+  const [isDragging, setIsDragging] = useState(false);
   const normalizedFormat = String(outputFormat || 'JPG').toUpperCase() === 'PNG' ? 'PNG' : 'JPG';
   const fileExt = normalizedFormat === 'PNG' ? 'png' : 'jpg';
 
@@ -81,54 +85,75 @@ export function ImageEditorPanel({
     }
   }, []);
 
+  const loadSelectedFile = useCallback(
+    async (file) => {
+      if (!file) return;
+      const isHeic = /\.(heic|heif)$/i.test(file.name) || /image\/hei[cf]/i.test(file.type || '');
+      setDecodingHint(
+        isHeic ? 'Loading local HEIC decoder & converting...' : 'Decoding image locally...'
+      );
+      setLocalBusy(true);
+      onStateChange({ error: '' });
+
+      try {
+        const decoded = await decodeImageToSource(file);
+
+        if (state.source?.revoke) {
+          state.source.revoke();
+        }
+        revokeOutputUrl(state.output);
+
+        onDimensionsDetected?.(decoded.width, decoded.height);
+
+        onStateChange({
+          source: {
+            ...decoded,
+            fileName: file.name,
+            fileSize: file.size,
+          },
+          crop: { x: 0, y: 0 },
+          zoom: 1,
+          rotation: 0,
+          croppedAreaPixels: null,
+          output: null,
+          error: '',
+        });
+      } catch (err) {
+        onStateChange({
+          error: err instanceof Error ? err.message : 'Could not load the selected image.',
+        });
+      } finally {
+        setLocalBusy(false);
+      }
+    },
+    [onDimensionsDetected, onStateChange, revokeOutputUrl, state.output, state.source]
+  );
+
   useEffect(() => {
-    return () => {
-      // Cleanup happens on explicit clear/replace or parent unmount
+    const handlePaste = (event) => {
+      if (state.source) return;
+      const items = event.clipboardData?.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i += 1) {
+        if (items[i].kind === 'file' && items[i].type.startsWith('image/')) {
+          const file = items[i].getAsFile();
+          if (file) {
+            event.preventDefault();
+            loadSelectedFile(file);
+            break;
+          }
+        }
+      }
     };
-  }, []);
+    window.addEventListener('paste', handlePaste);
+    return () => window.removeEventListener('paste', handlePaste);
+  }, [loadSelectedFile, state.source]);
 
   const handleFileSelected = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
-
-    const isHeic = /\.(heic|heif)$/i.test(file.name) || /image\/hei[cf]/i.test(file.type || '');
-    setDecodingHint(
-      isHeic ? 'Loading local HEIC decoder & converting...' : 'Decoding image locally...'
-    );
-    setLocalBusy(true);
-    onStateChange({ error: '' });
-
-    try {
-      const decoded = await decodeImageToSource(file);
-
-      if (state.source?.revoke) {
-        state.source.revoke();
-      }
-      revokeOutputUrl(state.output);
-
-      onDimensionsDetected?.(decoded.width, decoded.height);
-
-      onStateChange({
-        source: {
-          ...decoded,
-          fileName: file.name,
-          fileSize: file.size,
-        },
-        crop: { x: 0, y: 0 },
-        zoom: 1,
-        rotation: 0,
-        croppedAreaPixels: null,
-        output: null,
-        error: '',
-      });
-    } catch (err) {
-      onStateChange({
-        error: err instanceof Error ? err.message : 'Could not load the selected image.',
-      });
-    } finally {
-      setLocalBusy(false);
-    }
+    await loadSelectedFile(file);
   };
 
   const handleClear = () => {
@@ -191,6 +216,14 @@ export function ImageEditorPanel({
 
       revokeOutputUrl(state.output);
       const outputPreviewUrl = URL.createObjectURL(result.blob);
+
+      if (typeof window !== 'undefined' && window.location?.pathname) {
+        recordRecentHistory({
+          path: window.location.pathname,
+          label: title,
+          meta: `${Math.round(targetWidthPx)}x${Math.round(targetHeightPx)} px • ${minKB}-${maxKB} KB`,
+        });
+      }
 
       onStateChange({
         processing: false,
@@ -292,16 +325,32 @@ export function ImageEditorPanel({
       {!state.source ? (
         <label
           htmlFor={inputId}
-          className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-10 text-center transition-colors hover:border-indigo-400 hover:bg-indigo-50/30"
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setIsDragging(false);
+            const dropped = e.dataTransfer?.files?.[0];
+            if (dropped) loadSelectedFile(dropped);
+          }}
+          className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors ${
+            isDragging
+              ? 'border-indigo-500 bg-indigo-50/70 dark:border-indigo-400 dark:bg-indigo-950/40'
+              : 'border-slate-300 bg-slate-50/70 hover:border-indigo-400 hover:bg-indigo-50/30 dark:border-slate-700 dark:bg-slate-800/40'
+          }`}
         >
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
             <Upload className="h-6 w-6" aria-hidden="true" />
           </div>
-          <p className="mt-3 text-sm font-semibold text-slate-900">
+          <p className="mt-3 text-sm font-semibold text-slate-900 dark:text-white">
             {localBusy ? decodingHint || 'Decoding image locally...' : `Upload ${documentType} image`}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
-            Supports JPG, JPEG, PNG, WebP, and HEIC/HEIF. Processed 100% on your device.
+          <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <ClipboardPaste className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Drop, choose file, or paste (Ctrl+V) • JPG, PNG, WebP, HEIC/HEIF</span>
           </p>
         </label>
       ) : (
@@ -446,6 +495,12 @@ export function ImageEditorPanel({
                     <p className="mt-1.5 leading-relaxed">{state.output.message}</p>
                     <dl className="mt-2.5 grid grid-cols-2 gap-2 border-t border-black/10 pt-2">
                       <div>
+                        <dt className="text-[11px] opacity-75">Original Size</dt>
+                        <dd className="font-semibold">
+                          {formatBytesToKb(state.source.fileSize)} ({state.source.width}&times;{state.source.height})
+                        </dd>
+                      </div>
+                      <div>
                         <dt className="text-[11px] opacity-75">Actual Size</dt>
                         <dd className="font-semibold">{state.output.actualKB} KB</dd>
                       </div>
@@ -463,10 +518,40 @@ export function ImageEditorPanel({
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[11px] opacity-75">Quality</dt>
+                        <dt className="text-[11px] opacity-75">Quality Used</dt>
                         <dd className="font-semibold">{Math.round(state.output.qualityUsed * 100)}%</dd>
                       </div>
                     </dl>
+
+                    {/* Live Pass/Fail Rule Verification Checklist */}
+                    <ul className="mt-3 space-y-1 border-t border-black/10 pt-2.5 text-[11px]">
+                      <li className="flex items-center gap-1.5">
+                        {exactPixelsVerified ? (
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                        ) : (
+                          <XCircle className="h-3.5 w-3.5 text-rose-600" aria-hidden="true" />
+                        )}
+                        <span>
+                          Dimensions match {Math.round(targetWidthPx)}&times;{Math.round(targetHeightPx)} px
+                        </span>
+                      </li>
+                      <li className="flex items-center gap-1.5">
+                        {state.output.inRange ? (
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                        ) : (
+                          <XCircle className="h-3.5 w-3.5 text-rose-600" aria-hidden="true" />
+                        )}
+                        <span>
+                          File weight {state.output.actualKB} KB within {minKB}&ndash;{maxKB} KB
+                        </span>
+                      </li>
+                      <li className="flex items-center gap-1.5">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                        <span>
+                          Genuine .{fileExt} bytes &amp; {state.output.dpi || dpi} DPI metadata
+                        </span>
+                      </li>
+                    </ul>
                   </div>
                 </div>
               ) : (

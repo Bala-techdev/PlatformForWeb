@@ -15,6 +15,8 @@ import {
 
 export const A4_PAGE_WIDTH_PT = 595.28;
 export const A4_PAGE_HEIGHT_PT = 841.89;
+export const LETTER_PAGE_WIDTH_PT = 612;
+export const LETTER_PAGE_HEIGHT_PT = 792;
 export const MM_TO_PT = 72 / 25.4;
 export const SHEET_4X6_WIDTH_PT = 4 * 72;
 export const SHEET_4X6_HEIGHT_PT = 6 * 72;
@@ -131,28 +133,46 @@ export async function renderCertificateJpegBytes(imageUrl, maxSidePx, jpegQualit
 }
 
 /**
- * Assemble an A4 PDF from ordered JPEG byte buffers and measure exact output bytes.
+ * Assemble a PDF from ordered JPEG byte buffers and measure exact output bytes.
+ * Supports numeric marginPt (backward-compatible) OR `{ pageSize, marginPt }`.
  * @param {Array<{ jpegBytes: Uint8Array, width: number, height: number }>} encodedPages
- * @param {number} marginPt
+ * @param {number | { pageSize?: 'a4' | 'letter' | 'fit', marginPt?: number }} [optionsOrMarginPt]
  * @returns {Promise<{ pdfBytes: Uint8Array, pageCount: number }>}
  */
-export async function assembleA4PdfFromJpegs(encodedPages, marginPt = 24) {
+export async function assembleA4PdfFromJpegs(encodedPages, optionsOrMarginPt = 24) {
   const { PDFDocument } = await loadPdfLib();
   const pdfDoc = await PDFDocument.create();
 
-  const maxDrawW = A4_PAGE_WIDTH_PT - marginPt * 2;
-  const maxDrawH = A4_PAGE_HEIGHT_PT - marginPt * 2;
+  const opts =
+    typeof optionsOrMarginPt === 'number'
+      ? { pageSize: 'a4', marginPt: optionsOrMarginPt }
+      : { pageSize: optionsOrMarginPt?.pageSize || 'a4', marginPt: optionsOrMarginPt?.marginPt ?? 24 };
+
+  const marginPt = Math.max(0, Number(opts.marginPt) || 0);
 
   for (const pageItem of encodedPages) {
-    const page = pdfDoc.addPage([A4_PAGE_WIDTH_PT, A4_PAGE_HEIGHT_PT]);
     const embedded = await pdfDoc.embedJpg(pageItem.jpegBytes);
+    let pageW = A4_PAGE_WIDTH_PT;
+    let pageH = A4_PAGE_HEIGHT_PT;
+
+    if (opts.pageSize === 'letter') {
+      pageW = LETTER_PAGE_WIDTH_PT;
+      pageH = LETTER_PAGE_HEIGHT_PT;
+    } else if (opts.pageSize === 'fit') {
+      pageW = Math.max(120, embedded.width + marginPt * 2);
+      pageH = Math.max(120, embedded.height + marginPt * 2);
+    }
+
+    const maxDrawW = Math.max(20, pageW - marginPt * 2);
+    const maxDrawH = Math.max(20, pageH - marginPt * 2);
+    const page = pdfDoc.addPage([pageW, pageH]);
     const scale = Math.min(maxDrawW / embedded.width, maxDrawH / embedded.height);
     const drawW = embedded.width * scale;
     const drawH = embedded.height * scale;
 
     page.drawImage(embedded, {
-      x: (A4_PAGE_WIDTH_PT - drawW) / 2,
-      y: (A4_PAGE_HEIGHT_PT - drawH) / 2,
+      x: (pageW - drawW) / 2,
+      y: (pageH - drawH) / 2,
       width: drawW,
       height: drawH,
     });
@@ -199,6 +219,7 @@ export async function buildCompressedCertificatePdf(items, options) {
   }
 
   const marginPt = options?.marginPt ?? 24;
+  const pageSize = options?.pageSize ?? 'a4';
   const encodePage =
     options?.encodePage ??
     ((item, maxSide, q) => renderCertificateJpegBytes(item.previewUrl, maxSide, q));
@@ -214,7 +235,7 @@ export async function buildCompressedCertificatePdf(items, options) {
     for (const item of items) {
       encodedPages.push(await encodePage(item, maxSidePx, quality));
     }
-    const { pdfBytes, pageCount } = await assembleA4PdfFromJpegs(encodedPages, marginPt);
+    const { pdfBytes, pageCount } = await assembleA4PdfFromJpegs(encodedPages, { pageSize, marginPt });
     const blob = new Blob([pdfBytes], { type: 'application/pdf' });
     const sizeBytes = blob.size;
 
@@ -794,5 +815,160 @@ export async function buildChecklistPdf(preset, checklistItems) {
     actualKB: Number((blob.size / 1024).toFixed(2)),
     pageCount: verifyDoc.getPageCount(),
     verified: blob.size > 0 && verifyDoc.getPageCount() >= 1 && detectFormatFromBytes(pdfBytes) === 'pdf',
+  };
+}
+
+/**
+ * Inspect detailed per-page dimensions and encryption status of a local PDF File.
+ * Uses ignoreEncryption when owner restrictions exist without a user open password.
+ */
+export async function inspectPdfDetail(file, { allowIgnoreEncryption = false } = {}) {
+  const check = validatePdfFile(file);
+  if (!check.valid) {
+    throw new Error(check.error || 'Invalid PDF file.');
+  }
+  const bytes = await readBinaryBytes(file);
+  if (detectFormatFromBytes(bytes) !== 'pdf') {
+    throw new Error(`"${file.name}" does not have a valid %PDF file header.`);
+  }
+  const { PDFDocument } = await loadPdfLib();
+  const doc = await PDFDocument.load(bytes, { ignoreEncryption: allowIgnoreEncryption });
+  const pages = doc.getPages().map((p, index) => {
+    const { width, height } = p.getSize();
+    return {
+      index,
+      pageNumber: index + 1,
+      width: Math.round(width),
+      height: Math.round(height),
+      rotation: p.getRotation().angle,
+    };
+  });
+  return {
+    pageCount: pages.length,
+    sizeBytes: file.size,
+    actualKB: Number((file.size / 1024).toFixed(2)),
+    pages,
+  };
+}
+
+/**
+ * Parse human range specs like "1-3, 5, 7-8" into 0-based unique sorted indices.
+ */
+export function parsePageRangeSpec(spec, totalPages) {
+  if (!spec || typeof spec !== 'string') {
+    throw new Error('Enter page numbers or ranges such as "1-2, 4".');
+  }
+  const tokens = spec
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (tokens.length === 0) {
+    throw new Error('Enter at least one valid page number.');
+  }
+  const indices = new Set();
+  for (const token of tokens) {
+    if (/^\d+$/.test(token)) {
+      const n = Number(token);
+      if (n < 1 || n > totalPages) {
+        throw new RangeError(`Page ${n} is out of bounds (1–${totalPages}).`);
+      }
+      indices.add(n - 1);
+    } else if (/^\d+\s*-\s*\d+$/.test(token)) {
+      const [start, end] = token.split('-').map((x) => Number(x.trim()));
+      if (start < 1 || end > totalPages || start > end) {
+        throw new RangeError(`Invalid range "${token}" for a ${totalPages}-page PDF.`);
+      }
+      for (let p = start; p <= end; p += 1) {
+        indices.add(p - 1);
+      }
+    } else {
+      throw new Error(`Unrecognized range token "${token}". Use format like "1-2, 4".`);
+    }
+  }
+  return Array.from(indices).sort((a, b) => a - b);
+}
+
+/**
+ * Extract / Split selected page indices or range spec from a PDF into a clean PDF Blob.
+ */
+export async function extractPdfPages(file, rangeSpecOrIndices, { stripRestrictions = true } = {}) {
+  const check = validatePdfFile(file);
+  if (!check.valid) throw new Error(check.error || 'Invalid PDF file.');
+  const bytes = await readBinaryBytes(file);
+  if (detectFormatFromBytes(bytes) !== 'pdf') {
+    throw new Error(`"${file.name}" is not a valid PDF file.`);
+  }
+  const { PDFDocument } = await loadPdfLib();
+  const srcDoc = await PDFDocument.load(bytes, { ignoreEncryption: stripRestrictions });
+  const totalPages = srcDoc.getPageCount();
+  const indices = Array.isArray(rangeSpecOrIndices)
+    ? rangeSpecOrIndices
+    : parsePageRangeSpec(rangeSpecOrIndices, totalPages);
+
+  if (indices.length === 0) {
+    throw new Error('Select at least one page to extract.');
+  }
+
+  const outDoc = await PDFDocument.create();
+  const copied = await outDoc.copyPages(srcDoc, indices);
+  copied.forEach((p) => outDoc.addPage(p));
+
+  const outBytes = await outDoc.save({ useObjectStreams: true });
+  const blob = new Blob([outBytes], { type: 'application/pdf' });
+  return {
+    blob,
+    sizeBytes: blob.size,
+    actualKB: Number((blob.size / 1024).toFixed(2)),
+    pageCount: outDoc.getPageCount(),
+    verified: blob.size > 0 && detectFormatFromBytes(outBytes) === 'pdf',
+  };
+}
+
+/**
+ * Rotate or delete individual pages of a PDF and optionally strip owner restrictions cleanly.
+ * @param {File} file
+ * @param {Array<{ index: number, rotateDeg?: number, deleted?: boolean }>} pageOps
+ */
+export async function transformPdfPages(file, pageOps, { stripRestrictions = true } = {}) {
+  const check = validatePdfFile(file);
+  if (!check.valid) throw new Error(check.error || 'Invalid PDF file.');
+  const bytes = await readBinaryBytes(file);
+  if (detectFormatFromBytes(bytes) !== 'pdf') {
+    throw new Error(`"${file.name}" is not a valid PDF file.`);
+  }
+
+  const { PDFDocument, degrees } = await loadPdfLib();
+  const srcDoc = await PDFDocument.load(bytes, { ignoreEncryption: stripRestrictions });
+  const totalPages = srcDoc.getPageCount();
+
+  const keptOps = (pageOps || [])
+    .filter((op) => !op.deleted && op.index >= 0 && op.index < totalPages);
+
+  if (keptOps.length === 0) {
+    throw new Error('At least one page must remain in the PDF.');
+  }
+
+  const outDoc = await PDFDocument.create();
+  const copied = await outDoc.copyPages(
+    srcDoc,
+    keptOps.map((op) => op.index)
+  );
+  copied.forEach((page, i) => {
+    const extraDeg = keptOps[i].rotateDeg || 0;
+    if (extraDeg !== 0) {
+      const currentAngle = page.getRotation().angle || 0;
+      page.setRotation(degrees((currentAngle + extraDeg + 360) % 360));
+    }
+    outDoc.addPage(page);
+  });
+
+  const outBytes = await outDoc.save({ useObjectStreams: true });
+  const blob = new Blob([outBytes], { type: 'application/pdf' });
+  return {
+    blob,
+    sizeBytes: blob.size,
+    actualKB: Number((blob.size / 1024).toFixed(2)),
+    pageCount: outDoc.getPageCount(),
+    verified: blob.size > 0 && detectFormatFromBytes(outBytes) === 'pdf',
   };
 }

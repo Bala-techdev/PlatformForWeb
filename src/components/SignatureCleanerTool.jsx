@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { decodeImageToSource } from '../utils/imageProcessor.js';
 import {
+  autoCropSignatureImageData,
   cleanSignatureImageData,
   extractBoundedImageData,
   imageDataToBlob,
@@ -22,6 +23,10 @@ const DEFAULT_SETTINGS = {
   strength: 55,
   contrast: 1.45,
   inkPreservation: 70,
+  useCustomThreshold: false,
+  threshold: 185,
+  transparent: false,
+  autoCrop: false,
 };
 
 /**
@@ -75,9 +80,7 @@ export function SignatureCleanerTool() {
     setSettings(DEFAULT_SETTINGS);
   };
 
-  const handleFileSelected = async (event) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
+  const loadFile = async (file) => {
     if (!file) return;
 
     setBusy(true);
@@ -108,6 +111,33 @@ export function SignatureCleanerTool() {
     }
   };
 
+  const handleFileSelected = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    await loadFile(file);
+  };
+
+  useEffect(() => {
+    const onPaste = (event) => {
+      if (sourceRef.current) return;
+      const items = event.clipboardData?.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i += 1) {
+        if (items[i].kind === 'file' && items[i].type.startsWith('image/')) {
+          const file = items[i].getAsFile();
+          if (file) {
+            event.preventDefault();
+            loadFile(file);
+            break;
+          }
+        }
+      }
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, []);
+
   const handleClear = () => {
     if (source?.revoke) source.revoke();
     setSource(null);
@@ -116,19 +146,31 @@ export function SignatureCleanerTool() {
     setError('');
   };
 
+  const buildProcessedImageData = (srcData, cfg) => {
+    const opts = {
+      strength: cfg.strength,
+      contrast: cfg.contrast,
+      inkPreservation: cfg.inkPreservation,
+      transparent: cfg.transparent,
+      ...(cfg.useCustomThreshold ? { threshold: cfg.threshold } : {}),
+    };
+    const cleaned = cleanSignatureImageData(srcData, opts);
+    return cfg.autoCrop ? autoCropSignatureImageData(cleaned, 14) : cleaned;
+  };
+
   // Re-render cleaned ImageData whenever source or slider settings change
   useEffect(() => {
     if (!source?.sourceImageData || !afterCanvasRef.current) return;
 
-    const cleaned = cleanSignatureImageData(source.sourceImageData, settings);
+    const finalData = buildProcessedImageData(source.sourceImageData, settings);
     const canvas = afterCanvasRef.current;
-    canvas.width = cleaned.width;
-    canvas.height = cleaned.height;
+    canvas.width = finalData.width;
+    canvas.height = finalData.height;
     const ctx = canvas.getContext('2d');
     if (ctx) {
-      ctx.putImageData(cleaned, 0, 0);
+      ctx.putImageData(finalData, 0, 0);
     }
-    setOutputStats({ width: cleaned.width, height: cleaned.height });
+    setOutputStats({ width: finalData.width, height: finalData.height });
   }, [source, settings]);
 
   const handleDownload = async (format) => {
@@ -136,9 +178,10 @@ export function SignatureCleanerTool() {
     setBusy(true);
     setError('');
     try {
-      const cleaned = cleanSignatureImageData(source.sourceImageData, settings);
+      const exportCfg = format === 'jpeg' ? { ...settings, transparent: false } : settings;
+      const finalData = buildProcessedImageData(source.sourceImageData, exportCfg);
       const mime = format === 'png' ? 'image/png' : 'image/jpeg';
-      const blob = await imageDataToBlob(cleaned, mime, 0.94);
+      const blob = await imageDataToBlob(finalData, mime, 0.94);
       const ext = format === 'png' ? 'png' : 'jpg';
       triggerBlobDownload(blob, `cleaned-signature.${ext}`);
     } catch (err) {
@@ -204,16 +247,22 @@ export function SignatureCleanerTool() {
       {!source ? (
         <label
           htmlFor={inputId}
-          className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-10 text-center transition-colors hover:border-indigo-400 hover:bg-indigo-50/30"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            const f = e.dataTransfer?.files?.[0];
+            if (f) loadFile(f);
+          }}
+          className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-10 text-center transition-colors hover:border-indigo-400 hover:bg-indigo-50/30 dark:border-slate-700 dark:bg-slate-800/40"
         >
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
             <Upload className="h-6 w-6" aria-hidden="true" />
           </div>
-          <p className="mt-3 text-sm font-semibold text-slate-900">
-            {busy ? 'Reading signature pixels...' : 'Upload signature photo or scan'}
+          <p className="mt-3 text-sm font-semibold text-slate-900 dark:text-white">
+            {busy ? 'Reading signature pixels...' : 'Upload, drop, or paste signature photo'}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
-            JPG, PNG, WebP, or HEIC/HEIF. Runs 100% locally via Canvas ImageData.
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            JPG, PNG, WebP, or HEIC/HEIF (or Ctrl+V paste). Runs 100% locally via Canvas ImageData.
           </p>
         </label>
       ) : (
@@ -269,13 +318,27 @@ export function SignatureCleanerTool() {
                 }`}
               >
                 <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-emerald-700">
-                  After (Pure White Background)
+                  After ({settings.transparent ? 'Transparent PNG' : 'Pure White Background'})
                 </p>
-                <canvas
-                  ref={afterCanvasRef}
-                  aria-label="Cleaned signature preview"
-                  className="max-h-60 w-full rounded border border-slate-200 bg-white object-contain"
-                />
+                <div
+                  className="rounded border border-slate-200 p-1"
+                  style={
+                    settings.transparent
+                      ? {
+                          backgroundImage:
+                            'linear-gradient(45deg, #e2e8f0 25%, transparent 25%), linear-gradient(-45deg, #e2e8f0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e2e8f0 75%), linear-gradient(-45deg, transparent 75%, #e2e8f0 75%)',
+                          backgroundSize: '16px 16px',
+                          backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0px',
+                        }
+                      : { backgroundColor: '#ffffff' }
+                  }
+                >
+                  <canvas
+                    ref={afterCanvasRef}
+                    aria-label="Cleaned signature preview"
+                    className="max-h-60 w-full object-contain"
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -363,6 +426,59 @@ export function SignatureCleanerTool() {
                   }
                   className="mt-1.5 w-full accent-indigo-600"
                 />
+              </div>
+
+              <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-3">
+                <label className="flex cursor-pointer items-center justify-between text-xs font-medium text-slate-800">
+                  <span>Manual Threshold Cutoff</span>
+                  <input
+                    type="checkbox"
+                    checked={settings.useCustomThreshold}
+                    onChange={(e) =>
+                      applySettingChange({ useCustomThreshold: e.target.checked })
+                    }
+                    className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                  />
+                </label>
+                {settings.useCustomThreshold ? (
+                  <div>
+                    <div className="flex justify-between text-[11px] text-slate-600">
+                      <label htmlFor="sig-threshold">Luminance Cutoff</label>
+                      <span className="font-mono">{settings.threshold}</span>
+                    </div>
+                    <input
+                      id="sig-threshold"
+                      type="range"
+                      min={90}
+                      max={245}
+                      value={settings.threshold}
+                      onChange={(e) =>
+                        applySettingChange({ threshold: Number(e.target.value) })
+                      }
+                      className="mt-1 w-full accent-indigo-600"
+                    />
+                  </div>
+                ) : null}
+
+                <label className="flex cursor-pointer items-center justify-between pt-1 text-xs font-medium text-slate-800">
+                  <span>Auto-Crop Empty Paper Margins</span>
+                  <input
+                    type="checkbox"
+                    checked={settings.autoCrop}
+                    onChange={(e) => applySettingChange({ autoCrop: e.target.checked })}
+                    className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                  />
+                </label>
+
+                <label className="flex cursor-pointer items-center justify-between pt-1 text-xs font-medium text-slate-800">
+                  <span>Transparent Paper Output (PNG)</span>
+                  <input
+                    type="checkbox"
+                    checked={settings.transparent}
+                    onChange={(e) => applySettingChange({ transparent: e.target.checked })}
+                    className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                  />
+                </label>
               </div>
             </div>
 

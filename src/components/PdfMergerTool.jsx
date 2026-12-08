@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Download,
   FileText,
+  GripVertical,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -15,20 +16,20 @@ import { formatBytesToKb } from '../utils/validation.js';
 
 /**
  * Browser-only PDF Merger powered by lazy-loaded pdf-lib.
+ * Supports drag-and-drop file upload AND drag-to-reorder queue items.
  */
 export function PdfMergerTool() {
   const inputId = useId();
   const [files, setFiles] = useState([]); // Array<{ id, file, name, pageCount, sizeBytes }>
+  const [dragIndex, setDragIndex] = useState(null);
   const [merging, setMerging] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
 
   const totalPages = files.reduce((acc, item) => acc + item.pageCount, 0);
 
-  const handleFilesSelected = async (event) => {
-    const selected = Array.from(event.target.files || []);
-    event.target.value = '';
-    if (selected.length === 0) return;
+  const addPdfList = async (selected) => {
+    if (!selected || selected.length === 0) return;
 
     setError('');
     const nextItems = [];
@@ -56,6 +57,23 @@ export function PdfMergerTool() {
     if (errors.length > 0) {
       setError(errors.join(' '));
     }
+  };
+
+  const handleFilesSelected = async (event) => {
+    const selected = Array.from(event.target.files || []);
+    event.target.value = '';
+    await addPdfList(selected);
+  };
+
+  const reorderToIndex = (fromIdx, toIdx) => {
+    if (fromIdx === null || toIdx === null || fromIdx === toIdx) return;
+    setFiles((prev) => {
+      const copy = [...prev];
+      const [moved] = copy.splice(fromIdx, 1);
+      copy.splice(toIdx, 0, moved);
+      return copy;
+    });
+    setResult(null);
   };
 
   const moveItem = (index, delta) => {
@@ -149,16 +167,22 @@ export function PdfMergerTool() {
 
       <label
         htmlFor={inputId}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault();
+          const dropped = Array.from(e.dataTransfer?.files || []);
+          if (dropped.length > 0) addPdfList(dropped);
+        }}
         className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-8 text-center transition-colors hover:border-indigo-400 hover:bg-indigo-50/30"
       >
         <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
           <Upload className="h-5 w-5" aria-hidden="true" />
         </div>
         <p className="mt-2.5 text-sm font-semibold text-slate-900">
-          Add PDF files to merge
+          Drop or add PDF files to merge
         </p>
         <p className="mt-1 text-xs text-slate-500">
-          Select two or more PDFs. Page counts are inspected locally on your device.
+          Select two or more PDFs. Drag rows or tap arrows to set exact order locally.
         </p>
       </label>
 
@@ -166,7 +190,7 @@ export function PdfMergerTool() {
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-700">
             <span>
-              {files.length} PDF file{files.length === 1 ? '' : 's'} queued
+              {files.length} PDF file{files.length === 1 ? '' : 's'} queued (drag rows to reorder)
             </span>
             <span className="rounded-full bg-indigo-50 px-3 py-1 font-semibold text-indigo-700 border border-indigo-200">
               Total Pages Preview: {totalPages}
@@ -177,9 +201,23 @@ export function PdfMergerTool() {
             {files.map((item, idx) => (
               <li
                 key={item.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3"
+                draggable
+                onDragStart={() => setDragIndex(idx)}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  reorderToIndex(dragIndex, idx);
+                  setDragIndex(null);
+                }}
+                onDragEnd={() => setDragIndex(null)}
+                className={`flex cursor-grab flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 transition-colors ${
+                  dragIndex === idx
+                    ? 'border-indigo-400 bg-indigo-50/50'
+                    : 'border-slate-200 bg-slate-50/60'
+                }`}
               >
                 <div className="flex min-w-0 items-center gap-3">
+                  <GripVertical className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-xs font-bold text-indigo-700">
                     {idx + 1}
                   </span>

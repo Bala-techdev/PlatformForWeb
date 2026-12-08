@@ -1,0 +1,107 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import { ClipboardPaste, Upload } from 'lucide-react';
+
+/**
+ * Reusable accessible Drag-and-Drop + Click + Clipboard Paste file uploader.
+ * Accepts single or multiple files and cleanly passes FileList/File[] via onFiles(files).
+ */
+export function FileDropZone({
+  accept,
+  multiple = false,
+  onFiles,
+  label = 'Drop file here or click to upload',
+  hint = 'Supports JPG, PNG, WebP, HEIC or paste image (Ctrl+V)',
+  compact = false,
+  enablePaste = true,
+  className = '',
+}) {
+  const inputId = useId();
+  const inputRef = useRef(null);
+  const [dragging, setDragging] = useState(false);
+
+  useEffect(() => {
+    if (!enablePaste || typeof window === 'undefined') return undefined;
+
+    const handlePaste = (event) => {
+      const items = event.clipboardData?.items;
+      if (!items || items.length === 0) return;
+
+      // Ignore paste if focus is inside text input unless clipboard carries an image file
+      const files = [];
+      for (let i = 0; i < items.length; i += 1) {
+        const item = items[i];
+        if (item.kind === 'file') {
+          const f = item.getAsFile();
+          if (f) files.push(f);
+        }
+      }
+      if (files.length > 0) {
+        event.preventDefault();
+        onFiles?.(multiple ? files : [files[0]]);
+      }
+    };
+
+    window.addEventListener('paste', handlePaste);
+    return () => window.removeEventListener('paste', handlePaste);
+  }, [enablePaste, multiple, onFiles]);
+
+  const handleDrop = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setDragging(false);
+    const dropped = Array.from(event.dataTransfer?.files || []);
+    if (dropped.length > 0) {
+      onFiles?.(multiple ? dropped : [dropped[0]]);
+    }
+  };
+
+  return (
+    <div
+      onDragOver={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!dragging) setDragging(true);
+      }}
+      onDragLeave={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setDragging(false);
+      }}
+      onDrop={handleDrop}
+      className={`rounded-2xl border-2 border-dashed transition-colors ${
+        dragging
+          ? 'border-indigo-500 bg-indigo-50/70 dark:border-indigo-400 dark:bg-indigo-950/40'
+          : 'border-slate-300 bg-slate-50/60 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/40 dark:hover:border-indigo-600'
+      } ${compact ? 'p-4' : 'p-6 sm:p-8'} text-center ${className}`}
+    >
+      <input
+        ref={inputRef}
+        id={inputId}
+        type="file"
+        accept={accept}
+        multiple={multiple}
+        onChange={(e) => {
+          const list = Array.from(e.target.files || []);
+          e.target.value = '';
+          if (list.length > 0) {
+            onFiles?.(list);
+          }
+        }}
+        className="sr-only"
+      />
+      <label
+        htmlFor={inputId}
+        className="flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-2"
+      >
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
+          <Upload className="h-5 w-5" aria-hidden="true" />
+        </span>
+        <span className="text-sm font-semibold text-slate-900 dark:text-white">{label}</span>
+        <span className="flex items-center justify-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+          <ClipboardPaste className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{hint}</span>
+        </span>
+      </label>
+    </div>
+  );
+}

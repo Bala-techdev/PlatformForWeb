@@ -1,0 +1,110 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { loadAdSenseScriptIfConsented } from '../utils/adScriptLoader.js';
+import { initPrivacyAnalyticsIfConsented } from '../utils/analytics.js';
+
+const CONSENT_STORAGE_KEY = 'examsnap.consent.v1';
+
+const DEFAULT_PREFS = {
+  decided: false,
+  ads: false,
+  analytics: false,
+  updatedAt: null,
+};
+
+export const ConsentContext = createContext({
+  consent: DEFAULT_PREFS,
+  isBannerOpen: false,
+  isManageOpen: false,
+  openManage: () => {},
+  closeManage: () => {},
+  acceptAll: () => {},
+  acceptEssentialOnly: () => {},
+  saveCustomConsent: () => {},
+});
+
+function readStoredConsent() {
+  if (typeof window === 'undefined') return DEFAULT_PREFS;
+  try {
+    const raw = window.localStorage.getItem(CONSENT_STORAGE_KEY);
+    if (!raw) return DEFAULT_PREFS;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && typeof parsed.decided === 'boolean') {
+      return {
+        decided: Boolean(parsed.decided),
+        ads: Boolean(parsed.ads),
+        analytics: Boolean(parsed.analytics),
+        updatedAt: parsed.updatedAt || null,
+      };
+    }
+  } catch {
+    // Ignore storage/parse issues
+  }
+  return DEFAULT_PREFS;
+}
+
+export function ConsentProvider({ children }) {
+  const [consent, setConsent] = useState(readStoredConsent);
+  const [isManageOpen, setIsManageOpen] = useState(false);
+
+  const persistConsent = useCallback((nextPrefs) => {
+    const record = {
+      decided: true,
+      ads: Boolean(nextPrefs.ads),
+      analytics: Boolean(nextPrefs.analytics),
+      updatedAt: new Date().toISOString(),
+    };
+    setConsent(record);
+    setIsManageOpen(false);
+    try {
+      window.localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(record));
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const acceptAll = useCallback(() => {
+    persistConsent({ ads: true, analytics: true });
+  }, [persistConsent]);
+
+  const acceptEssentialOnly = useCallback(() => {
+    persistConsent({ ads: false, analytics: false });
+  }, [persistConsent]);
+
+  const saveCustomConsent = useCallback(
+    ({ ads, analytics }) => {
+      persistConsent({ ads: Boolean(ads), analytics: Boolean(analytics) });
+    },
+    [persistConsent]
+  );
+
+  // Strictly gate third-party ad scripts & analytics scripts behind explicit user consent
+  useEffect(() => {
+    if (!consent.decided) return;
+    if (consent.ads) {
+      loadAdSenseScriptIfConsented(true);
+    }
+    if (consent.analytics) {
+      initPrivacyAnalyticsIfConsented(true);
+    }
+  }, [consent.decided, consent.ads, consent.analytics]);
+
+  const value = useMemo(
+    () => ({
+      consent,
+      isBannerOpen: !consent.decided,
+      isManageOpen,
+      openManage: () => setIsManageOpen(true),
+      closeManage: () => setIsManageOpen(false),
+      acceptAll,
+      acceptEssentialOnly,
+      saveCustomConsent,
+    }),
+    [consent, isManageOpen, acceptAll, acceptEssentialOnly, saveCustomConsent]
+  );
+
+  return <ConsentContext.Provider value={value}>{children}</ConsentContext.Provider>;
+}
+
+export function useConsent() {
+  return useContext(ConsentContext);
+}

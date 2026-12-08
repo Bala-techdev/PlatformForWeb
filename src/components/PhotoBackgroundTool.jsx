@@ -17,6 +17,7 @@ const BG_PRESETS = [
   { id: 'white', label: 'Pure White', hex: '#FFFFFF', transparent: false },
   { id: 'offwhite', label: 'Off-White', hex: '#F8FAFC', transparent: false },
   { id: 'lightgrey', label: 'Light Grey (Schengen)', hex: '#E2E8F0', transparent: false },
+  { id: 'skyblue', label: 'Studio Sky Blue', hex: '#DBEAFE', transparent: false },
   { id: 'transparent', label: 'Transparent (PNG)', hex: '#FFFFFF', transparent: true },
 ];
 
@@ -50,18 +51,21 @@ export function PhotoBackgroundTool() {
   const [customHex, setCustomHex] = useState('#FFFFFF');
   const [tolerance, setTolerance] = useState(34);
   const [featherStrength, setFeatherStrength] = useState(45);
+  const [brushMode, setBrushMode] = useState('none'); // 'none' | 'erase' | 'restore'
+  const [brushRadius, setBrushRadius] = useState(18);
   const [viewMode, setViewMode] = useState('split');
   const [stats, setStats] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const manualMaskRef = useRef(null); // Int8Array per pixel: 0 = auto, 1 = force restore foreground, 2 = force erase background
+  const drawingRef = useRef(false);
+  const [touchVersion, setTouchVersion] = useState(0);
 
   const selectedPresetObj = BG_PRESETS.find((p) => p.id === bgPreset) || BG_PRESETS[0];
   const isTransparent = selectedPresetObj.transparent;
   const activeColorHex = bgPreset === 'custom' ? customHex : selectedPresetObj.hex;
 
-  const handleFileChange = async (event) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
+  const loadFile = async (file) => {
     if (!file) return;
 
     setBusy(true);
@@ -74,6 +78,8 @@ export function PhotoBackgroundTool() {
       );
       if (source?.revoke) source.revoke();
 
+      manualMaskRef.current = new Int8Array(width * height);
+      setBrushMode('none');
       setSource({
         previewUrl: decoded.previewUrl,
         revoke: decoded.revoke,
@@ -89,6 +95,67 @@ export function PhotoBackgroundTool() {
     }
   };
 
+  const handleFileChange = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    await loadFile(file);
+  };
+
+  useEffect(() => {
+    const onPaste = (e) => {
+      if (sourceRef.current) return;
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i += 1) {
+        if (items[i].kind === 'file' && items[i].type.startsWith('image/')) {
+          const f = items[i].getAsFile();
+          if (f) {
+            e.preventDefault();
+            loadFile(f);
+            break;
+          }
+        }
+      }
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, []);
+
+  const composeWithManualTouchups = (baseImageData) => {
+    const mask = manualMaskRef.current;
+    if (!mask || !source?.sourceImageData) return baseImageData;
+    const orig = source.sourceImageData.data;
+    const out = new Uint8ClampedArray(baseImageData.data);
+    const hex = (activeColorHex || '#FFFFFF').replace('#', '');
+    const repR = /^[0-9a-fA-F]{6}$/.test(hex) ? parseInt(hex.slice(0, 2), 16) : 255;
+    const repG = /^[0-9a-fA-F]{6}$/.test(hex) ? parseInt(hex.slice(2, 4), 16) : 255;
+    const repB = /^[0-9a-fA-F]{6}$/.test(hex) ? parseInt(hex.slice(4, 6), 16) : 255;
+
+    for (let i = 0; i < mask.length; i += 1) {
+      if (mask[i] === 0) continue;
+      const o = i * 4;
+      if (mask[i] === 1) {
+        out[o] = orig[o];
+        out[o + 1] = orig[o + 1];
+        out[o + 2] = orig[o + 2];
+        out[o + 3] = 255;
+      } else if (mask[i] === 2) {
+        if (isTransparent) {
+          out[o + 3] = 0;
+        } else {
+          out[o] = repR;
+          out[o + 1] = repG;
+          out[o + 2] = repB;
+          out[o + 3] = 255;
+        }
+      }
+    }
+    return typeof ImageData !== 'undefined'
+      ? new ImageData(out, baseImageData.width, baseImageData.height)
+      : { width: baseImageData.width, height: baseImageData.height, data: out };
+  };
+
   useEffect(() => {
     if (!source?.sourceImageData || !afterCanvasRef.current) return;
 
@@ -99,18 +166,47 @@ export function PhotoBackgroundTool() {
       backgroundColor: activeColorHex,
     });
 
+    const finalData = composeWithManualTouchups(imageData);
     const canvas = afterCanvasRef.current;
-    canvas.width = imageData.width;
-    canvas.height = imageData.height;
+    canvas.width = finalData.width;
+    canvas.height = finalData.height;
     const ctx = canvas.getContext('2d');
     if (ctx) {
-      ctx.putImageData(imageData, 0, 0);
+      ctx.putImageData(finalData, 0, 0);
     }
     setStats(segStats);
-  }, [source, tolerance, featherStrength, isTransparent, activeColorHex]);
+  }, [source, tolerance, featherStrength, isTransparent, activeColorHex, touchVersion]);
+
+  const paintBrushAtPointer = (event) => {
+    if (brushMode === 'none' || !afterCanvasRef.current || !manualMaskRef.current || !source) {
+      return;
+    }
+    const canvas = afterCanvasRef.current;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const cx = Math.round(((event.clientX - rect.left) / rect.width) * canvas.width);
+    const cy = Math.round(((event.clientY - rect.top) / rect.height) * canvas.height);
+    const mask = manualMaskRef.current;
+    const val = brushMode === 'restore' ? 1 : 2;
+    const r = brushRadius;
+    const rSq = r * r;
+    const xStart = Math.max(0, cx - r);
+    const xEnd = Math.min(canvas.width - 1, cx + r);
+    const yStart = Math.max(0, cy - r);
+    const yEnd = Math.min(canvas.height - 1, cy + r);
+    for (let y = yStart; y <= yEnd; y += 1) {
+      for (let x = xStart; x <= xEnd; x += 1) {
+        if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= rSq) {
+          mask[y * canvas.width + x] = val;
+        }
+      }
+    }
+    setTouchVersion((v) => v + 1);
+  };
 
   const handleClear = () => {
     if (source?.revoke) source.revoke();
+    manualMaskRef.current = null;
     setSource(null);
     setStats(null);
     setError('');
@@ -127,9 +223,10 @@ export function PhotoBackgroundTool() {
         transparent: isTransparent,
         backgroundColor: activeColorHex,
       });
+      const finalData = composeWithManualTouchups(imageData);
       const mime = format === 'png' || isTransparent ? 'image/png' : 'image/jpeg';
       const ext = mime === 'image/png' ? 'png' : 'jpg';
-      const blob = await imageDataToBlob(imageData, mime, 0.94);
+      const blob = await imageDataToBlob(finalData, mime, 0.94);
       triggerBlobDownload(blob, `examsnap-background.${ext}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to export image.');
@@ -171,14 +268,20 @@ export function PhotoBackgroundTool() {
       {!source ? (
         <label
           htmlFor={inputId}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            const f = e.dataTransfer?.files?.[0];
+            if (f) loadFile(f);
+          }}
           className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-10 text-center transition-colors hover:border-indigo-400 hover:bg-indigo-50/30"
         >
           <Upload className="h-6 w-6 text-indigo-600" aria-hidden="true" />
           <p className="mt-3 text-sm font-semibold text-slate-900">
-            {busy ? 'Reading photograph...' : 'Upload photograph to clean or whiten background'}
+            {busy ? 'Reading photograph...' : 'Upload, drop, or paste photograph'}
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            Original image remains untouched. Zero server uploads.
+            Original image remains untouched. Zero server uploads (Ctrl+V supported).
           </p>
         </label>
       ) : (
@@ -270,7 +373,24 @@ export function PhotoBackgroundTool() {
                   <canvas
                     ref={afterCanvasRef}
                     aria-label="Background replaced photograph preview"
-                    className="mx-auto max-h-72 w-full object-contain"
+                    onMouseDown={(e) => {
+                      if (brushMode !== 'none') {
+                        drawingRef.current = true;
+                        paintBrushAtPointer(e);
+                      }
+                    }}
+                    onMouseMove={(e) => {
+                      if (drawingRef.current) paintBrushAtPointer(e);
+                    }}
+                    onMouseUp={() => {
+                      drawingRef.current = false;
+                    }}
+                    onMouseLeave={() => {
+                      drawingRef.current = false;
+                    }}
+                    className={`mx-auto max-h-72 w-full object-contain ${
+                      brushMode !== 'none' ? 'cursor-crosshair' : ''
+                    }`}
                   />
                 </div>
               </div>
@@ -360,6 +480,64 @@ export function PhotoBackgroundTool() {
                     onChange={(e) => setFeatherStrength(Number(e.target.value))}
                     className="mt-1.5 w-full accent-indigo-600"
                   />
+                </div>
+
+                {/* Manual Touch-up Brush Fallback */}
+                <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-slate-800">
+                      Manual Touch-Up Brush
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (manualMaskRef.current) {
+                          manualMaskRef.current.fill(0);
+                          setTouchVersion((v) => v + 1);
+                        }
+                      }}
+                      className="text-[11px] font-medium text-indigo-600 hover:underline"
+                    >
+                      Clear Strokes
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { id: 'none', label: 'Off' },
+                      { id: 'erase', label: 'Erase Bg' },
+                      { id: 'restore', label: 'Restore Hair/Face' },
+                    ].map((b) => (
+                      <button
+                        key={b.id}
+                        type="button"
+                        onClick={() => setBrushMode(b.id)}
+                        className={`min-h-[32px] rounded-lg border px-2.5 text-[11px] font-medium ${
+                          brushMode === b.id
+                            ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                            : 'border-slate-200 bg-white text-slate-700'
+                        }`}
+                      >
+                        {b.label}
+                      </button>
+                    ))}
+                  </div>
+                  {brushMode !== 'none' ? (
+                    <div>
+                      <div className="flex justify-between text-[11px] text-slate-600">
+                        <label htmlFor="bg-brush-size">Brush Radius</label>
+                        <span className="font-mono">{brushRadius} px</span>
+                      </div>
+                      <input
+                        id="bg-brush-size"
+                        type="range"
+                        min={6}
+                        max={60}
+                        value={brushRadius}
+                        onChange={(e) => setBrushRadius(Number(e.target.value))}
+                        className="mt-1 w-full accent-indigo-600"
+                      />
+                    </div>
+                  ) : null}
                 </div>
 
                 {stats ? (

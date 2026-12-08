@@ -1,58 +1,59 @@
-import { ShieldCheck } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
-import { AdSlot } from '../components/AdSlot.jsx';
+import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { PhotoSignatureJoinerTool } from '../components/PhotoSignatureJoinerTool.jsx';
-import { RelatedToolsBar } from '../components/RelatedToolsBar.jsx';
-import { useLanguage } from '../hooks/useLanguage.js';
+import toolContent from '../data/toolContent.json';
+import { SITE_ORIGIN } from '../config/siteConfig.js';
 
 export default function PhotoSignatureJoinerPage() {
-  const { t } = useLanguage();
-
   return (
     <>
       <SeoHead
-        title="Photo + Signature Joiner — Vertical & Horizontal Merger | ExamSnap"
-        description="Combine a passport photograph and signature into a single JPG vertically or horizontally with custom spacing, margins, and dimensions."
+        title="Photo + Signature Joiner | ExamSnap"
+        description="Merge a passport photo and handwritten signature vertically or horizontally into a single JPG locally in your browser."
         path="/photo-signature-joiner"
+        structuredData={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'Photo + Signature Joiner',
+              item: `${SITE_ORIGIN}/photo-signature-joiner`,
+            },
+          ],
+        }}
       />
-      <div className="space-y-6">
-        <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            {t.privacy.badge}
-          </span>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Photo + Signature Joiner
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-slate-600">
-            Combine your photograph and signature vertically or horizontally with customizable spacing, margins, background color, and exact dimensions.
-          </p>
-        </header>
-
-        <AdSlot label="Photo Signature Joiner Advertisement (Reserved)" />
-
+      <ToolPageLayout
+        toolId="photo-signature-joiner"
+        canonicalPath="/photo-signature-joiner"
+        backTo="/"
+        backLabel="Home"
+        badgeCategory="Composite Studio"
+        title="Photo + Signature Joiner"
+        subtitle="Combine a portrait photograph and signature cleanly vertically or horizontally with custom spacing, margins, and output dimensions."
+        toolEditorial={toolContent.photoSignatureJoiner}
+        relatedToolLinks={[
+          {
+            to: '/signature-cleaner',
+            label: 'Signature Background Cleaner',
+            description: 'Clean grey paper cast off your signature before joining',
+          },
+          {
+            to: '/custom-kb-resizer',
+            label: 'Custom KB Resizer',
+            description: 'Compress combined output precisely inside KB bounds',
+          },
+          {
+            to: '/passport-photo-sheet',
+            label: 'Passport Photo Sheet Maker',
+            description: 'Tile passport portraits onto printable A4 or 4x6 sheets',
+          },
+        ]}
+      >
         <PhotoSignatureJoinerTool />
-
-        <RelatedToolsBar
-          links={[
-            {
-              to: '/signature-cleaner',
-              label: 'Signature Background Cleaner',
-              description: 'Whiten signature paper background before joining',
-            },
-            {
-              to: '/custom-kb-resizer',
-              label: 'Custom KB Resizer',
-              description: 'Compress your combined JPEG to a target KB limit',
-            },
-            {
-              to: '/exam-kits',
-              label: 'Exam & Visa Kits',
-              description: 'Prepare individual photo and signature files per portal',
-            },
-          ]}
-        />
-      </div>
+      </ToolPageLayout>
     </>
   );
 }

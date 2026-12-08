@@ -42,9 +42,7 @@ export function DpiChangerTool() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const handleFileChange = async (event) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
+  const loadFile = async (file) => {
     if (!file) return;
 
     setBusy(true);
@@ -113,6 +111,33 @@ export function DpiChangerTool() {
       setBusy(false);
     }
   };
+
+  const handleFileChange = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    await loadFile(file);
+  };
+
+  useEffect(() => {
+    const onPaste = (e) => {
+      if (fileStateRef.current) return;
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i += 1) {
+        if (items[i].kind === 'file' && items[i].type.startsWith('image/')) {
+          const f = items[i].getAsFile();
+          if (f) {
+            e.preventDefault();
+            loadFile(f);
+            break;
+          }
+        }
+      }
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  }, []);
 
   const handlePatchDpi = () => {
     if (!fileState?.jpegBytes) return;
@@ -188,16 +213,22 @@ export function DpiChangerTool() {
       {!fileState ? (
         <label
           htmlFor={inputId}
-          className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-10 text-center transition-colors hover:border-indigo-400 hover:bg-indigo-50/30"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            const f = e.dataTransfer?.files?.[0];
+            if (f) loadFile(f);
+          }}
+          className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-10 text-center transition-colors hover:border-indigo-400 hover:bg-indigo-50/30 dark:border-slate-700 dark:bg-slate-800/40"
         >
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
             <Upload className="h-6 w-6" aria-hidden="true" />
           </div>
-          <p className="mt-3 text-sm font-semibold text-slate-900">
-            {busy ? 'Inspecting JPEG headers...' : 'Upload JPEG (or PNG/WebP) image'}
+          <p className="mt-3 text-sm font-semibold text-slate-900 dark:text-white">
+            {busy ? 'Inspecting JPEG headers...' : 'Upload, drop, or paste JPEG (or PNG/WebP)'}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
-            Reads and updates JFIF APP0 DPI metadata locally in your browser.
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Reads and updates JFIF APP0 DPI metadata locally in your browser (Ctrl+V supported).
           </p>
         </label>
       ) : (

@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/generate-seo-shells.mjs",
+    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir .ssr-tmp && node scripts/generate-seo-shells.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest"

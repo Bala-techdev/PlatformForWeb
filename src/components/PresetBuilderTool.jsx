@@ -1,15 +1,19 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  Check,
   CheckCircle2,
   Download,
   Edit3,
+  Link2,
   Play,
   Plus,
   Trash2,
   Upload,
 } from 'lucide-react';
 import {
+  decodePresetShareParam,
+  encodePresetShareParam,
   exportCustomPresetsJson,
   loadCustomPresets,
   parseImportedPresetsJson,
@@ -49,6 +53,36 @@ export function PresetBuilderTool() {
   );
   const [statusMessage, setStatusMessage] = useState('');
   const [error, setError] = useState('');
+  const [copiedId, setCopiedId] = useState('');
+
+  // Auto-load shared ?preset=... rule from URL if present
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.location?.search) return;
+    const params = new URLSearchParams(window.location.search);
+    const sharedToken = params.get('preset');
+    if (!sharedToken) return;
+    const decoded = decodePresetShareParam(sharedToken);
+    if (decoded.valid) {
+      setActivePreset(decoded.preset);
+      setForm({ ...decoded.preset });
+      setStatusMessage(
+        `Loaded shared rule preset "${decoded.preset.name}" from URL (review and Save Locally if desired).`
+      );
+    }
+  }, []);
+
+  const handleCopyShareLink = async (preset) => {
+    try {
+      const token = encodePresetShareParam(preset);
+      const url = `${window.location.origin}/preset-builder?preset=${encodeURIComponent(token)}`;
+      await navigator.clipboard.writeText(url);
+      setCopiedId(preset.id);
+      setStatusMessage(`Copied shareable rule URL for "${preset.name}" (contains zero images).`);
+      setTimeout(() => setCopiedId(''), 1800);
+    } catch {
+      setError('Could not copy share URL in this browser.');
+    }
+  };
 
   const editorStateRef = useRef(editorState);
   useEffect(() => {
@@ -410,6 +444,23 @@ export function PresetBuilderTool() {
                     >
                       <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                       Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyShareLink(preset)}
+                      className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    >
+                      {copiedId === preset.id ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                          <span>Copied URL</span>
+                        </>
+                      ) : (
+                        <>
+                          <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Share URL</span>
+                        </>
+                      )}
                     </button>
                     <button
                       type="button"

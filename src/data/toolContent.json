@@ -1,0 +1,499 @@
+{
+  "customKbResizer": {
+    "whatItDoes": "The Custom KB Resizer converts any portrait photo, signature, left thumb impression, or postcard image (JPG, PNG, WebP, or iPhone HEIC) into exact pixel dimensions within a strict minimum and maximum kilobyte range using interactive aspect-locked cropping and adaptive JPEG binary search.",
+    "howToTitle": "How to Resize & Compress Any Photo to Exact KB Limits",
+    "steps": [
+      "Choose one of the quick presets (Passport Photo, Signature, Left Thumb, Postcard 4x6) or enter custom width/height pixels and minimum/maximum KB limits.",
+      "Drag, paste (Ctrl+V), or select your JPG, PNG, WebP, or iPhone HEIC/HEIF file — decoding starts immediately inside your browser memory.",
+      "Crop to the aspect frame, zoom or rotate as needed, optionally add an uppercase Name & DD-MM-YYYY Date strip, and review the pass/fail rule checklist and exact verified KB output before downloading."
+    ],
+    "guidanceTitle": "Tips & Privacy Guarantee",
+    "guidancePoints": [
+      "Adaptive binary search tests quality boundaries honestly: if a plain white studio wall or small pixel box compresses below your minimum KB floor, the status check flags it transparently instead of padding junk bytes.",
+      "JFIF APP0 metadata is automatically patched when DPI targets like 200 or 300 DPI are selected while leaving pixels intact.",
+      "100% Browser-Local Privacy: every crop, binary search pass, and pixel rescale executes inside your device Canvas API with zero server uploads."
+    ],
+    "faqs": [
+      {
+        "question": "Why does ExamSnap check a minimum KB instead of only compressing smaller?",
+        "answer": "Indian exam portals like TNPSC, IBPS, SSC, and UPSC often reject photos smaller than 20 KB (or signatures under 10 KB) to prevent blurry low-detail files."
+      },
+      {
+        "question": "Can I compress PNG or iPhone HEIC images into standard JPG?",
+        "answer": "Yes. Both transparent PNGs and Apple HEIC/HEIF photos are decoded locally onto a clean background and encoded as verified JFIF .jpg output."
+      },
+      {
+        "question": "What if my photo fails the minimum KB check even at high quality?",
+        "answer": "Try increasing pixel width/height modestly within portal limits or using natural lighting texture instead of an over-smoothed plain crop."
+      }
+    ]
+  },
+  "imageToPdf": {
+    "whatItDoes": "Image to PDF turns JPG and PNG certificate scans (mark sheets, SSLC/degree certificates, community/caste proof, and self-attested slips) into clean A4, Letter, or Fit-to-Image multi-page PDF files sized strictly within portal KB ceilings.",
+    "howToTitle": "How to Convert Certificate Scans to a Portal-Ready PDF",
+    "steps": [
+      "Drag, drop, or select one or more JPG or PNG certificate scans directly from your phone or computer.",
+      "Select page size (A4, US Letter, or Fit-to-Image) and margin size (None, Small, Normal), then drag or tap arrows to set exact page order.",
+      "Pick a KB limit (such as 100 KB, 200 KB, or 500 KB) and click Generate PDF — adaptive resolution + JPEG quality search verifies final PDF bytes locally."
+    ],
+    "guidanceTitle": "Tips & Privacy Guarantee",
+    "guidancePoints": [
+      "Crop off dark table wood or carpet edges before adding scans so all limited PDF kilobytes preserve printed numbers, QR verification squares, and officer stamps.",
+      "If 10 dense pages exceed a tiny 100 KB ceiling even at lowest calibrated clarity, ExamSnap reports honestly rather than producing broken unreadable text.",
+      "100% Browser-Local Privacy: PDF generation uses lazy-loaded pdf-lib exclusively on your device without touching external cloud servers.",
+      "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
+      "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
+      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+    ],
+    "faqs": [
+      {
+        "question": "How many pages can fit inside a 200 KB PDF?",
+        "answer": "Typically 1 to 4 cleanly cropped A4 certificate scans remain easily readable under 200 KB. Large multi-semester mark sheet bundles may require higher KB limits."
+      },
+      {
+        "question": "Can I change page margins or fit images without white borders?",
+        "answer": "Yes. Pick Fit-to-Image or zero margins when preparing full-bleed scanned sheets, or Normal A4 margins for tidy official verification folders."
+      },
+      {
+        "question": "Are certificates watermarked?",
+        "answer": "No watermarks, logos, or promotional trailers are ever added to your downloaded PDF files."
+      },
+      {
+        "question": "Does this browser utility work smoothly on mobile phones without lag?",
+        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+      }
+    ]
+  },
+  "pdfTools": {
+    "whatItDoes": "ExamSnap PDF Tools combines local PDF size optimization (from scanned certificate images or individual page compression), PDF page splitting/extraction, 90-degree page rotation, unwanted page removal, and owner-lock cleanup inside one client-side workspace powered by pdf-lib.",
+    "howToTitle": "How to Compress, Split, Rotate & Clean Exam PDFs Locally",
+    "steps": [
+      "Choose either Target KB PDF Compressor (for scanned certificate JPG/PNG sheets) or PDF Organizer (Split, Rotate, Delete Pages & Unlock Owner Restrictions) on an existing PDF.",
+      "Preview every page number clearly, enter page ranges to extract or click rotate/delete buttons per page.",
+      "Generate and verify the final PDF byte count and page count before saving cleanly to your device."
+    ],
+    "guidanceTitle": "Tips & Privacy Guarantee",
+    "guidancePoints": [
+      "Always inspect rotated certificates upright before merging or submitting on PAN NSDL, UPSC DAF, or state counselling portals.",
+      "Portals occasionally distribute e-certificates with owner edit restrictions (without an open password); reloading and re-saving through pdf-lib produces a clean unlocked copy locally.",
+      "100% Browser-Local Privacy: mark sheets, bank proofs, and personal certificates stay strictly inside browser RAM with zero server upload.",
+      "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
+      "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
+      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+    ],
+    "faqs": [
+      {
+        "question": "How do I compress an already existing 3 MB certificate PDF under 200 KB?",
+        "answer": "Re-export or screenshot its certificate pages as JPG/PNG images first and run them through the Image-to-PDF Target KB tab, or use PDF Organizer to remove unnecessary trailing blank sheets."
+      },
+      {
+        "question": "Can I remove a user open-password from a locked PDF?",
+        "answer": "Standard pdf-lib can clear owner print/copy flags on PDFs without open passwords, whereas PDFs protected with an explicit user open-password require exporting once from your PDF viewer first."
+      },
+      {
+        "question": "Are pages kept crisp after rotation or extraction?",
+        "answer": "Yes. Rotating or deleting pages operates losslessly on existing PDF page trees without re-compressing text vectors."
+      },
+      {
+        "question": "Does this browser utility work smoothly on mobile phones without lag?",
+        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+      }
+    ]
+  },
+  "signatureCleaner": {
+    "whatItDoes": "Signature Background Cleaner converts dimly lit mobile photos of ink signatures on lined or shadowed paper into bright #FFFFFF pure white or alpha-transparent PNG scans while safeguarding fine cursive ink strokes through local Canvas ImageData filtering.",
+    "howToTitle": "How to Remove Grey Paper Shadows From Scanned Signatures",
+    "steps": [
+      "Sign in black or dark blue ballpoint ink on unruled white paper, photograph in soft indirect light without flash, and drop or paste the image here.",
+      "Fine-tune Cleaning Strength, Threshold Cutoff, Contrast, and Thin Ink Preservation while comparing Split Before/After live.",
+      "Optionally toggle Auto-Crop to Ink and pick Pure White JPG or Transparent PNG output before downloading or passing to a Resizer."
+    ],
+    "guidanceTitle": "Tips & Privacy Guarantee",
+    "guidancePoints": [
+      "Higher Ink Preservation retains smooth anti-aliased edge gradation around thin loops so signatures do not look jagged or dotted.",
+      "Turn on Transparent PNG output if overlaying your digital signature cleanly onto official forms or self-attested PDFs.",
+      "100% Browser-Local Privacy: handwritten specimen signatures never leave your device.",
+      "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
+      "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
+      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+    ],
+    "faqs": [
+      {
+        "question": "Will high cleaning strength erase thin cursive strokes?",
+        "answer": "Increasing Strength aggressively can lighten faint ink; keep Ink Preservation at 65% or higher and use Undo or Reset anytime if strokes thin out."
+      },
+      {
+        "question": "What does Auto-Crop to Ink do?",
+        "answer": "It scans pixel luminance to find your signature bounding box with subtle padding, trimming oversized empty table margins automatically."
+      },
+      {
+        "question": "Should I download JPG or Transparent PNG for exam forms?",
+        "answer": "Exam upload slots always require Standard White JPG output; choose Transparent PNG only when stamping over existing forms or PDFs."
+      },
+      {
+        "question": "Does this browser utility work smoothly on mobile phones without lag?",
+        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+      }
+    ]
+  },
+  "dpiChanger": {
+    "whatItDoes": "The JPEG DPI Changer losslessly reads and patches the JFIF APP0 header density bytes inside existing JPG/JPEG photographs and signatures (200 DPI, 300 DPI, or custom DPI) without decoding pixels or shifting compression quality.",
+    "howToTitle": "How to Set 200 or 300 DPI Metadata Without Altering Pixels",
+    "steps": [
+      "Upload, drop, or paste a valid JPG/JPEG photograph or signature file.",
+      "Inspect the live binary readout showing current SOF pixel dimensions and JFIF X/Y DPI tags.",
+      "Select 200 DPI, 300 DPI, or a custom integer DPI value, click Apply & Verify, confirm verified units = DPI (pixels/inch), and download."
+    ],
+    "guidanceTitle": "Tips & Privacy Guarantee",
+    "guidancePoints": [
+      "Changing DPI updates only bytes inside the JFIF APP0 header (units = 1, X/Y density = target DPI) — pixel width, pixel height, and visual clarity remain 100% identical.",
+      "For non-JPEG uploads (PNG/HEIC), ExamSnap alerts you cleanly instead of writing invalid fake headers.",
+      "100% Browser-Local Privacy: header inspection and binary patching operate solely on local Uint8Array buffers.",
+      "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
+      "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
+      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+    ],
+    "faqs": [
+      {
+        "question": "Will switching from 72 DPI to 300 DPI make a blurry photo clearer?",
+        "answer": "No. DPI tells printers and portal validators how densely existing pixels print per inch without modifying pixel data."
+      },
+      {
+        "question": "Does patching DPI push my 48 KB file over 50 KB?",
+        "answer": "Because no re-encoding happens, an existing JFIF header changes zero bytes in length (or adds just 18 bytes when inserting a missing APP0 block)."
+      },
+      {
+        "question": "How do I verify 200 or 300 DPI after download?",
+        "answer": "Our output verification panel re-parses the finished JPEG bytes immediately, and Windows Explorer Properties → Details reads Horizontal/Vertical resolution directly."
+      },
+      {
+        "question": "Does this browser utility work smoothly on mobile phones without lag?",
+        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+      }
+    ]
+  },
+  "pdfMerger": {
+    "whatItDoes": "PDF Merger combines multiple local PDF certificates, mark sheets, or scanned application appendices into one cleanly ordered, verified multi-page PDF directly inside your browser using lazy-loaded pdf-lib.",
+    "howToTitle": "How to Combine Multiple Exam PDFs in Exact Order",
+    "steps": [
+      "Drop, paste, or select two or more local PDF files (mark sheets, community certificates, degree transcripts, or ID proofs).",
+      "Inspect detected page count and KB weight per file, then drag rows or tap Up/Down arrows to lock the sequence.",
+      "Click Merge PDF Files — ExamSnap combines pages locally, re-parses the output bytes to verify exact total page count, and enables download."
+    ],
+    "guidanceTitle": "Tips & Privacy Guarantee",
+    "guidancePoints": [
+      "Put your degree or main provisional certificate first, followed chronologically by individual semester transcripts.",
+      "If any input PDF contains an open password lock, unlock/print it as PDF locally before merging.",
+      "100% Browser-Local Privacy: up to 50 MB per local PDF is processed completely inside browser memory without server queuing.",
+      "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
+      "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
+      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+    ],
+    "faqs": [
+      {
+        "question": "Why does ExamSnap verify the merged PDF after creating it?",
+        "answer": "We immediately parse the output Uint8Array back through pdf-lib to confirm exact combined page count and valid %PDF headers before you rely on it."
+      },
+      {
+        "question": "Can I merge image JPG scans directly with existing PDFs?",
+        "answer": "Convert JPG/PNG certificate pages to A4 PDF using Image to PDF first, then combine everything cleanly here."
+      },
+      {
+        "question": "Is there any limit on number of files?",
+        "answer": "Files up to 50 MB each merge cleanly depending only on available device memory."
+      },
+      {
+        "question": "Does this browser utility work smoothly on mobile phones without lag?",
+        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+      }
+    ]
+  },
+  "photoSignatureJoiner": {
+    "whatItDoes": "Photo + Signature Joiner merges a separate portrait photograph and handwritten signature onto a single balanced vertical or horizontal canvas with customizable spacing, margins, backdrop color, and optional exact pixel dimensions.",
+    "howToTitle": "How to Combine Passport Photo & Signature Into One JPG",
+    "steps": [
+      "Upload or drop your portrait photograph on the left panel and clean white-paper signature on the right panel.",
+      "Choose Vertical (photo stacked over signature) or Horizontal layout, then tune padding margins, gap spacing, and background color.",
+      "Optionally set custom pixel width/height bounds, verify final JPG KB weight in preview, and download."
+    ],
+    "guidanceTitle": "Tips & Privacy Guarantee",
+    "guidancePoints": [
+      "Run unevenly shadowed signatures through Signature Background Cleaner first so both pieces merge onto crisp seamless white.",
+      "Aspect ratios of both photo and signature are preserved cleanly inside their regions to prevent stretching.",
+      "100% Browser-Local Privacy: composition happens purely inside HTML5 Canvas without transmitting identity portraits.",
+      "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
+      "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
+      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+    ],
+    "faqs": [
+      {
+        "question": "Which exams or portals need a combined photo + signature file?",
+        "answer": "Several state university, admit-card undertaking, and institutional counseling forms ask for photo and signature stamped together in a single composite JPEG."
+      },
+      {
+        "question": "Can I force exact custom pixel output dimensions like 400 x 600 px?",
+        "answer": "Yes. Enable Custom Output Dimensions, enter exact target width and height, and ExamSnap fits both assets proportionally inside your margin bounds."
+      },
+      {
+        "question": "Can I adjust vertical gap between photo and signature?",
+        "answer": "Yes, spacing and outer border margin sliders let you tune layout alignment cleanly."
+      },
+      {
+        "question": "Does this browser utility work smoothly on mobile phones without lag?",
+        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+      }
+    ]
+  },
+  "photoSheetMaker": {
+    "whatItDoes": "Passport Photo Sheet Maker tiles single portrait photographs cleanly onto printable A4 or 4x6 inch postcard sheets at 200–600 DPI with precise millimeter photo sizing, thin cutting guides, and preserved aspect ratios.",
+    "howToTitle": "How to Generate a Printable Passport Sheet PDF",
+    "steps": [
+      "Upload or drop a single sharp passport photograph and verify preview framing.",
+      "Pick paper size (4x6 inch photo paper or full A4), orientation, quick size preset (35x45 mm Indian, 51x51 mm US 2x2 in), copies count, and DPI.",
+      "Keep Cut Guides enabled for easy scissors/trimmer alignment, export PDF, and print at 100% Actual Size without scaling."
+    ],
+    "guidanceTitle": "Tips & Privacy Guarantee",
+    "guidancePoints": [
+      "Disable 'Fit to Page / Shrink Oversized Pages' in Chrome or Adobe print dialogs and select 100% Actual Size so millimeter dimensions print true.",
+      "Use 300 DPI when sending 4x6 postcard sheets to a photo lab kiosk on glossy paper.",
+      "100% Browser-Local Privacy: all multi-page tiling and cut-mark drawing happens inside your browser via pdf-lib.",
+      "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
+      "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
+      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+    ],
+    "faqs": [
+      {
+        "question": "How many 35 x 45 mm passport photos fit on a 4x6 inch sheet?",
+        "answer": "Depending on margin and cut gap, typically 6 to 8 photos (2x3 or 2x4 landscape) fit cleanly on one 4x6 glossy print."
+      },
+      {
+        "question": "Will the sheet maker distort a non-35:45 portrait?",
+        "answer": "No. Preserve Aspect Ratio is enabled by default so faces never stretch; crop cleanly first if needed."
+      },
+      {
+        "question": "Can I print multiple sheets when ordering 24 copies?",
+        "answer": "Yes. Selecting more copies than single-sheet capacity automatically spills cleanly across numbered A4 or 4x6 pages."
+      },
+      {
+        "question": "Does this browser utility work smoothly on mobile phones without lag?",
+        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+      }
+    ]
+  },
+  "batchResizer": {
+    "whatItDoes": "Batch Image Resizer processes multiple student photos, scanned documents, or batch ID uploads sequentially through unified pixel dimensions and KB constraints with live individual previews, per-file error isolation, remembered settings, and single ZIP download via JSZip.",
+    "howToTitle": "How to Resize Multiple Images Together & Download ZIP",
+    "steps": [
+      "Drop or select multiple local image files (JPG, PNG, WebP, or HEIC) and confirm target width, height, min/max KB, and DPI rules.",
+      "ExamSnap automatically remembers your last batch configuration locally in browser storage for repeat workflows.",
+      "Monitor genuine per-file completion progress, inspect any individual warning flags, and download files individually or bundled in one ZIP."
+    ],
+    "guidanceTitle": "Tips & Privacy Guarantee",
+    "guidancePoints": [
+      "Sequential processing releases canvas memory between files so mid-range Android devices never run out of RAM on larger batches.",
+      "Corrupted or unreadable files report friendly per-item errors without halting valid images remaining in your queue.",
+      "100% Browser-Local Privacy: JSZip archives are assembled directly inside browser memory with zero network transfer.",
+      "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
+      "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
+      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+    ],
+    "faqs": [
+      {
+        "question": "What happens if one image in my 15-file upload is corrupted?",
+        "answer": "That specific row catches the error clearly with a helpful diagnostic note while the rest of the valid queue completes normally."
+      },
+      {
+        "question": "Can I stop a running batch midway?",
+        "answer": "Yes. Abort signals halt remaining items cleanly right after the current file finishes and clean up object URLs."
+      },
+      {
+        "question": "Are my batch target dimensions saved?",
+        "answer": "Yes, numeric size rules are saved locally in localStorage so returning later restores your preferred settings (images are never stored)."
+      },
+      {
+        "question": "Does this browser utility work smoothly on mobile phones without lag?",
+        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+      }
+    ]
+  },
+  "photoBackground": {
+    "whatItDoes": "Photo Background Tools cleans uneven room wall backgrounds or replaces plain studio backdrops with Pure White (#FFFFFF), Off-White, Light Grey, Studio Sky Blue, custom hex colors, or Transparent PNG locally using Canvas ImageData plus a Manual Touch-up Eraser/Restore brush.",
+    "howToTitle": "How to Clean or Replace Portrait Backgrounds Locally",
+    "steps": [
+      "Upload or drop a recent frontal photograph taken against a relatively plain wall with contrasting dark clothing.",
+      "Select a target backdrop (Pure White, Light Grey, Studio Blue, Custom Color, or Transparent PNG) and tune Tolerance and Feathering sliders.",
+      "Optionally switch to the Manual Touch-Up Brush (Restore Subject or Erase Backdrop) directly over the live canvas before exporting JPG or PNG."
+    ],
+    "guidanceTitle": "Tips & Privacy Guarantee",
+    "guidancePoints": [
+      "ExamSnap measures outer backdrop variance honestly and alerts you when complex home rooms need careful preview checks.",
+      "Use Transparent PNG output when compositing onto custom studio card sizes, or Pure White JPG for immediate Indian exam uploads.",
+      "100% Browser-Local Privacy: pixel segmentation runs completely inside browser ImageData memory—zero face images leave your device.",
+      "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
+      "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
+      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+    ],
+    "faqs": [
+      {
+        "question": "Does it remove cluttered outdoor trees or bookshelves accurately?",
+        "answer": "Local border-seeded segmentation excels on plain/uneven solid walls and flags complex busy rooms honestly rather than fabricating messy hair cutouts."
+      },
+      {
+        "question": "How do I fix a small bright spot inside my hair or shirt?",
+        "answer": "Pick the Manual Restore Brush right below the sliders and gently paint over affected hair strands or shirt areas on the canvas."
+      },
+      {
+        "question": "Should I resize pixels before or after changing background?",
+        "answer": "Clean your backdrop first at full resolution, download the crisp result, then crop and compress inside Exam Kits or Custom KB Resizer."
+      },
+      {
+        "question": "Does this browser utility work smoothly on mobile phones without lag?",
+        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+      }
+    ]
+  },
+  "examChecklist": {
+    "whatItDoes": "Exam Document Checklist organizes every required photograph, signature, thumb impression, declaration, and supporting certificate rule per Indian or international portal—persisting checkbox progress locally and exporting both a clean printable view and downloadable A4 PDF checklist.",
+    "howToTitle": "How to Prepare & Export Your Exam Upload Checklist",
+    "steps": [
+      "Select your target examination or visa portal from the dropdown menu (TNPSC, UPSC, SSC, IBPS, SBI, GATE, NEET, Passport, etc.).",
+      "Inspect exact dimensions, KB rules, official verification status badges, and direct official source links.",
+      "Tick items as you finish resizing each file — progress saves locally in your browser — then print directly or download a verified A4 PDF."
+    ],
+    "guidanceTitle": "Tips & Privacy Guarantee",
+    "guidancePoints": [
+      "Items linked to unverified specification presets display clear reminders to confirm dimensions on the official PDF before submission.",
+      "Your checked completion progress automatically reloads next time you visit on the same browser.",
+      "100% Browser-Local Privacy: checklist state lives purely inside localStorage and never sends application intent externally.",
+      "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
+      "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
+      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+    ],
+    "faqs": [
+      {
+        "question": "Can I print my checklist on paper before sitting down to apply?",
+        "answer": "Yes. Click Printable View for clean browser print formatting (with ads/nav hidden) or click Download Checklist PDF for an A4 file."
+      },
+      {
+        "question": "Are unverified presets hidden or marked transparently?",
+        "answer": "They remain available for convenience and are labeled explicitly inside both the UI table and generated PDF with official source links."
+      },
+      {
+        "question": "Is my checklist progress tied to an account?",
+        "answer": "No login is required; progress saves inside local device storage and resets anytime with one click."
+      },
+      {
+        "question": "Does this browser utility work smoothly on mobile phones without lag?",
+        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+      }
+    ]
+  },
+  "presetBuilder": {
+    "whatItDoes": "Custom Preset Builder lets students, coaching centers, and cyber operators define exact width, height, KB min/max, DPI, output format, Name & Date stamping, and background notes—saving rules in localStorage, importing/exporting JSON files, and generating zero-image shareable URL links.",
+    "howToTitle": "How to Build, Save & Share Custom Exam Rule Presets",
+    "steps": [
+      "Enter a descriptive preset name along with required pixel dimensions, KB limits, DPI (72–600), JPG/PNG output, and Name & Date preferences.",
+      "Save directly to your local preset library or export your entire rule collection as a lightweight JSON backup file.",
+      "Use Copy Share Link to encode strictly numeric dimensions and KB rules into a query URL (?preset=...) so classmates open the exact configuration instantly."
+    ],
+    "guidanceTitle": "Tips & Privacy Guarantee",
+    "guidancePoints": [
+      "Neither localStorage saves nor exported JSON/share URLs ever embed photographs, signatures, or personal names.",
+      "Validate any new notification brochure annexure once, save as a reusable preset, and launch batch or single resizing consistently.",
+      "100% Browser-Local Privacy: configurations remain completely client-side unless you intentionally share a rules link.",
+      "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
+      "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
+      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+    ],
+    "faqs": [
+      {
+        "question": "Does sharing a preset URL expose my uploaded photo?",
+        "answer": "No. Share URLs serialize strictly dimension numbers, DPI, format, KB bounds, and rule titles—never user images or personal filenames."
+      },
+      {
+        "question": "What happens if I clear browser site data?",
+        "answer": "Custom presets live in localStorage, so keep a JSON backup via Export JSON anytime before wiping browser storage."
+      },
+      {
+        "question": "Can I import presets exported from a colleague?",
+        "answer": "Yes. Use Import JSON or open a shared preset link directly to inspect and save the configuration safely."
+      },
+      {
+        "question": "Does this browser utility work smoothly on mobile phones without lag?",
+        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+      }
+    ]
+  },
+  "photoNameDateStrip": {
+    "whatItDoes": "Photo with Name & Date Strip adds a compliant pure-white lower band separated by a thin hairline top border, displaying candidate name in crisp uppercase black sans-serif lettering alongside photo capture date in DD-MM-YYYY format without distorting facial geometry.",
+    "howToTitle": "How to Stamp Candidate Name & Date Cleanly on Exam Photos",
+    "steps": [
+      "Select a quick portal preset (TNPSC 276x354, SSC 3.5x4.5, or custom pixel box) and upload or paste your portrait photograph.",
+      "Type your full name (automatically converted cleanly to uppercase) and choose the capture date in DD-MM-YYYY format plus readable font size.",
+      "Frame your portrait inside the adjusted upper aspect window so shoulders fit naturally above the reserved strip, verify KB weight, and download."
+    ],
+    "guidanceTitle": "Tips & Privacy Guarantee",
+    "guidancePoints": [
+      "Instead of covering your shirt unevenly, ExamSnap reserves exact strip height first so the portrait fits cleanly above the top border.",
+      "Always inspect your current official notification to confirm whether Name & Date stamping is mandatory or optional for that cycle.",
+      "100% Browser-Local Privacy: candidate names and personal photographs never leave your device.",
+      "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
+      "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
+      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+    ],
+    "faqs": [
+      {
+        "question": "Why does ExamSnap convert candidate names to UPPERCASE automatically?",
+        "answer": "Indian recruitment notifications such as TNPSC and defence portals routinely expect printed uppercase block letters for rapid hall-ticket legibility."
+      },
+      {
+        "question": "Which date format should be stamped on the strip?",
+        "answer": "Portals in India standardize on DD-MM-YYYY (e.g., 08-12-2026). ExamSnap enforces DD-MM-YYYY validation automatically."
+      },
+      {
+        "question": "Does adding a Name & Date strip stretch my face vertically?",
+        "answer": "No. Our cropper calculates effective photo aspect ratio minus the strip height so your portrait proportions remain completely natural."
+      },
+      {
+        "question": "Does this browser utility work smoothly on mobile phones without lag?",
+        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+      }
+    ]
+  },
+  "thumbImpressionCleaner": {
+    "whatItDoes": "Thumb Impression Cleaner & Resizer prepares crisp Left or Right Thumb Impression uploads for IBPS PO, IBPS Clerk, SBI, LIC, NEET UG, and state applications by whitening paper backgrounds while protecting fingerprint ridge contrast and resizing cleanly into 240 x 240 px (20–50 KB) JPG files.",
+    "howToTitle": "How to Clean & Resize Left Thumb Impressions Without Smudging Ridges",
+    "steps": [
+      "Roll your left thumb lightly once across unruled clean white paper using an unsmudged black or blue ink pad and snap in soft daylight.",
+      "Upload or paste here, tune Paper Cleanup Strength and Ridge Preservation so ink ridges remain crisp black/blue lines on bright #FFFFFF paper.",
+      "Pick your target preset (e.g. IBPS/SBI 240x240 px, 20–50 KB or NTA 10–200 KB), crop square cleanly, verify KB output, and download JPG."
+    ],
+    "guidanceTitle": "Tips & Privacy Guarantee",
+    "guidancePoints": [
+      "Avoid pressing straight down forcefully with excess ink, which merges ridges into an unreadable dark blob before scanning even starts.",
+      "Preserve Ink Ridges keeps subtle ridge gaps open even under JPEG compression so portal validators accept the scan.",
+      "100% Browser-Local Privacy: biometric thumbprints are among the most sensitive files you own and are never transmitted to any server.",
+      "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
+      "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
+      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+    ],
+    "faqs": [
+      {
+        "question": "Is blue or black ink pad better for IBPS and SBI thumb impressions?",
+        "answer": "Notifications commonly accept clear black or blue stamp-pad ink on unruled white paper; crisp black or deep blue gives strong digital ridge contrast."
+      },
+      {
+        "question": "What if my thumb scan compresses under 20 KB after whitening paper?",
+        "answer": "Keep moderate cleanup strength and slightly larger framing inside 240x240 px, or confirm the actual verified KB readout meets your portal minimum."
+      },
+      {
+        "question": "Is a thumbprint safe to upload anywhere online?",
+        "answer": "Never upload raw thumb biometrics to unknown server-side converters. ExamSnap executes 100% inside your local device browser memory."
+      },
+      {
+        "question": "Does this browser utility work smoothly on mobile phones without lag?",
+        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+      }
+    ]
+  }
+}

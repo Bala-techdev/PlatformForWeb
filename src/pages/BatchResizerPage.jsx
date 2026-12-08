@@ -1,58 +1,59 @@
-import { ShieldCheck } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
-import { AdSlot } from '../components/AdSlot.jsx';
+import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { BatchResizerTool } from '../components/BatchResizerTool.jsx';
-import { RelatedToolsBar } from '../components/RelatedToolsBar.jsx';
-import { useLanguage } from '../hooks/useLanguage.js';
+import toolContent from '../data/toolContent.json';
+import { SITE_ORIGIN } from '../config/siteConfig.js';
 
 export default function BatchResizerPage() {
-  const { t } = useLanguage();
-
   return (
     <>
       <SeoHead
-        title="Batch Image Resizer & ZIP Export — Local Exam Tool | ExamSnap"
-        description="Resize and compress multiple exam photos or certificates to common pixel dimensions and KB limits locally, then download individually or as a ZIP."
+        title="Batch Image Resizer & ZIP Export | ExamSnap"
+        description="Resize multiple exam photos or scans to uniform pixel dimensions and KB limits locally, then download all as ZIP."
         path="/batch-resizer"
+        structuredData={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'Batch Image Resizer',
+              item: `${SITE_ORIGIN}/batch-resizer`,
+            },
+          ],
+        }}
       />
-      <div className="space-y-6">
-        <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            {t.privacy.badge}
-          </span>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Batch Image Resizer
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-slate-600">
-            Process multiple images with shared dimensions and KB constraints locally in your browser and export everything together as a ZIP archive.
-          </p>
-        </header>
-
-        <AdSlot label="Batch Resizer Advertisement (Reserved)" />
-
+      <ToolPageLayout
+        toolId="batch-resizer"
+        canonicalPath="/batch-resizer"
+        backTo="/"
+        backLabel="Home"
+        badgeCategory="Batch Processing"
+        title="Batch Image Resizer & ZIP Export"
+        subtitle="Apply uniform pixel sizes and KB bounds sequentially across multiple files locally with individual error isolation and single ZIP download."
+        toolEditorial={toolContent.batchResizer}
+        relatedToolLinks={[
+          {
+            to: '/custom-kb-resizer',
+            label: 'Custom KB Resizer',
+            description: 'Crop, rotate, and stamp single images interactively',
+          },
+          {
+            to: '/preset-builder',
+            label: 'Custom Preset Builder',
+            description: 'Save, import, export, and share rule presets locally',
+          },
+          {
+            to: '/image-to-pdf',
+            label: 'Image to PDF',
+            description: 'Bundle resized certificate pages into a compressed PDF',
+          },
+        ]}
+      >
         <BatchResizerTool />
-
-        <RelatedToolsBar
-          links={[
-            {
-              to: '/custom-kb-resizer',
-              label: 'Custom KB Resizer',
-              description: 'Crop, rotate, or add Name & Date strip on a single image',
-            },
-            {
-              to: '/image-to-pdf',
-              label: 'Image to PDF & Compressor',
-              description: 'Combine multiple certificate images into a compressed A4 PDF',
-            },
-            {
-              to: '/preset-builder',
-              label: 'Custom Preset Builder',
-              description: 'Save reusable custom dimensions and KB rules locally',
-            },
-          ]}
-        />
-      </div>
+      </ToolPageLayout>
     </>
   );
 }

@@ -1,24 +1,31 @@
 import { Link } from 'react-router-dom';
 import { Camera } from 'lucide-react';
 import { useLanguage } from '../hooks/useLanguage.js';
+import { useConsent } from '../context/ConsentContext.jsx';
 
 const EXAM_LINKS = [
-  { to: '/exam-kits/tnpsc', label: 'TNPSC Photo Resizer' },
-  { to: '/exam-kits/upsc', label: 'UPSC Photo Resizer' },
-  { to: '/exam-kits/ssc-cgl', label: 'SSC Photo & Signature' },
-  { to: '/exam-kits/ibps-po', label: 'IBPS PO / Clerk Kit' },
-  { to: '/exam-kits/neet-ug', label: 'NEET UG & JEE Main' },
+  { to: '/tnpsc-photo-resizer', label: 'TNPSC Photo Resizer' },
+  { to: '/upsc-photo-resizer', label: 'UPSC Photo Resizer' },
+  { to: '/ssc-photo-signature', label: 'SSC Photo & Signature' },
+  { to: '/ibps-po-clerk-kit', label: 'IBPS PO / Clerk Kit' },
+  { to: '/sbi-po-clerk-kit', label: 'SBI PO / Clerk Kit' },
+  { to: '/neet-jee-photo', label: 'NEET UG & JEE Main' },
+  { to: '/gate-photo-resizer', label: 'GATE GOAPS Kit' },
 ];
 
 const TOOL_LINKS = [
-  { to: '/custom-kb-resizer', label: 'Photo Resizer' },
+  { to: '/custom-kb-resizer', label: 'Custom KB Resizer' },
+  { to: '/photo-name-date-strip', label: 'Name & Date Photo Strip' },
   { to: '/signature-cleaner', label: 'Signature Cleaner' },
+  { to: '/thumb-impression-cleaner', label: 'Thumb Impression Cleaner' },
   { to: '/passport-photo-sheet', label: 'Passport Photo Sheet' },
   { to: '/image-to-pdf', label: 'Image to PDF' },
-  { to: '/pdf-tools', label: 'PDF Compressor' },
+  { to: '/pdf-tools', label: 'PDF Tools & Compressor' },
 ];
 
 const LEGAL_LINKS = [
+  { to: '/blog', label: 'Blog & Guides' },
+  { to: '/exam-notifications', label: 'Exam Notifications' },
   { to: '/about', label: 'About Us' },
   { to: '/contact', label: 'Contact Us' },
   { to: '/privacy-policy', label: 'Privacy Policy' },
@@ -28,9 +35,10 @@ const LEGAL_LINKS = [
 
 export function Footer() {
   const { t } = useLanguage();
+  const { openManage } = useConsent();
 
   return (
-    <footer className="border-t border-slate-200 bg-white">
+    <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-12">
           {/* Brand Column */}
@@ -40,31 +48,31 @@ export function Footer() {
                 <Camera className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="flex flex-col">
-                <span className="text-base font-bold tracking-tight leading-tight text-slate-900">
-                  Exam<span className="text-indigo-600">Snap</span>
+                <span className="text-base font-bold tracking-tight leading-tight text-slate-900 dark:text-white">
+                  Exam<span className="text-indigo-600 dark:text-indigo-400">Snap</span>
                 </span>
-                <span className="text-[11px] font-medium text-slate-500">
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                   100% Browser-Local
                 </span>
               </span>
             </Link>
 
-            <p className="max-w-xs text-sm leading-relaxed text-slate-600">
+            <p className="max-w-xs text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               Your Exam Documents. Perfectly Prepared. 100% free, browser-local document preparation for Indian exams and global visas.
             </p>
           </div>
 
           {/* Supported Exams Column */}
           <nav aria-label="Supported Exams" className="lg:col-span-3 space-y-3">
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-900">
+            <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-900 dark:text-white">
               Supported Exams
             </h2>
-            <ul className="space-y-2.5 text-sm">
+            <ul className="space-y-2 text-sm">
               {EXAM_LINKS.map((item) => (
                 <li key={item.to}>
                   <Link
                     to={item.to}
-                    className="text-slate-600 transition-colors hover:text-indigo-600"
+                    className="inline-block py-0.5 text-slate-600 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
                   >
                     {item.label}
                   </Link>
@@ -75,15 +83,15 @@ export function Footer() {
 
           {/* Image & PDF Tools Column */}
           <nav aria-label="Image & PDF Tools" className="lg:col-span-3 space-y-3">
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-900">
+            <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-900 dark:text-white">
               Image &amp; PDF Tools
             </h2>
-            <ul className="space-y-2.5 text-sm">
+            <ul className="space-y-2 text-sm">
               {TOOL_LINKS.map((item) => (
                 <li key={item.to}>
                   <Link
                     to={item.to}
-                    className="text-slate-600 transition-colors hover:text-indigo-600"
+                    className="inline-block py-0.5 text-slate-600 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
                   >
                     {item.label}
                   </Link>
@@ -94,33 +102,44 @@ export function Footer() {
 
           {/* Company & Legal Column */}
           <nav aria-label={t.footer.linksHeading} className="lg:col-span-2 space-y-3">
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-900">
+            <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-900 dark:text-white">
               Company &amp; Legal
             </h2>
-            <ul className="space-y-2.5 text-sm">
+            <ul className="space-y-2 text-sm">
               {LEGAL_LINKS.map((item) => (
                 <li key={item.to}>
                   <Link
                     to={item.to}
-                    className="text-slate-600 transition-colors hover:text-indigo-600"
+                    className="inline-block py-0.5 text-slate-600 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
                   >
                     {item.label}
                   </Link>
                 </li>
               ))}
+              <li>
+                <button
+                  type="button"
+                  onClick={openManage}
+                  className="inline-block py-0.5 text-left text-slate-600 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
+                >
+                  Cookie Preferences
+                </button>
+              </li>
             </ul>
           </nav>
         </div>
 
         {/* Bottom Disclaimer & Copyright Row */}
-        <div className="mt-10 flex flex-col gap-4 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="max-w-4xl text-[11px] leading-relaxed text-slate-500">
-            <strong className="font-semibold text-slate-700">
+        <div className="mt-10 flex flex-col gap-4 border-t border-slate-200 pt-6 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
+          <p className="max-w-4xl text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+            <strong className="font-semibold text-slate-700 dark:text-slate-200">
               Independent Platform Disclaimer:
             </strong>{' '}
-            ExamSnap is an independent student utility platform and is not affiliated with, endorsed by, or connected to TNPSC, UPSC, SSC, IBPS, NTA, RRB, Protean/NSDL, UTIITSL, Passport Seva, or the Government of India. Always verify rules against the official exam notification before final submission.
+            ExamSnap is an independent student utility platform and is not affiliated with, endorsed by, or connected to TNPSC, UPSC, SSC, IBPS, SBI, NTA, RRB, GATE, Protean/NSDL, UTIITSL, Passport Seva, or the Government of India. Always verify rules against the official exam notification before final submission.
           </p>
-          <p className="shrink-0 text-xs text-slate-500">&copy; 2026 {t.brand.name}</p>
+          <p className="shrink-0 text-xs text-slate-500 dark:text-slate-400">
+            &copy; 2026 {t.brand.name}
+          </p>
         </div>
       </div>
     </footer>

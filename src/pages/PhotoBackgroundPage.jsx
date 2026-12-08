@@ -1,58 +1,59 @@
-import { ShieldCheck } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
-import { AdSlot } from '../components/AdSlot.jsx';
+import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { PhotoBackgroundTool } from '../components/PhotoBackgroundTool.jsx';
-import { RelatedToolsBar } from '../components/RelatedToolsBar.jsx';
-import { useLanguage } from '../hooks/useLanguage.js';
+import toolContent from '../data/toolContent.json';
+import { SITE_ORIGIN } from '../config/siteConfig.js';
 
-export default function PhotoBackgroundPage() {
-  const { t } = useLanguage();
-
+export default function PhotoBackgroundPage({ canonicalPath = '/photo-background' }) {
   return (
     <>
       <SeoHead
-        title="Photo Background Tools — White & Transparent Passport Backdrop | ExamSnap"
-        description="Clean or replace passport photo backgrounds to pure white, light grey, or transparent PNG locally using Canvas ImageData."
-        path="/photo-background"
+        title="Photo Background White & Blue Tool | ExamSnap"
+        description="Clean passport photo backgrounds to pure white, light grey, studio blue, or transparent PNG locally using Canvas ImageData."
+        path={canonicalPath}
+        structuredData={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'Photo Background Tools',
+              item: `${SITE_ORIGIN}${canonicalPath}`,
+            },
+          ],
+        }}
       />
-      <div className="space-y-6">
-        <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            {t.privacy.badge}
-          </span>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Photo Background Tools
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-slate-600">
-            Whiten or replace plain photo backdrops, clean edges, or export transparent PNGs without uploading your photo to any server.
-          </p>
-        </header>
-
-        <AdSlot label="Photo Background Advertisement (Reserved)" />
-
+      <ToolPageLayout
+        toolId="photo-background"
+        canonicalPath={canonicalPath}
+        backTo="/"
+        backLabel="Home"
+        badgeCategory="Backdrop Studio"
+        title="Photo Background Tools"
+        subtitle="Clean uneven bedroom wall backdrops to crisp Pure White, Light Grey, Studio Sky Blue, or Transparent PNG with manual brush touch-ups."
+        toolEditorial={toolContent.photoBackground}
+        relatedToolLinks={[
+          {
+            to: '/custom-kb-resizer',
+            label: 'Custom KB Resizer',
+            description: 'Crop and compress your cleaned portrait to 20–50 KB JPG',
+          },
+          {
+            to: '/photo-name-date-strip',
+            label: 'Photo + Name & Date Strip',
+            description: 'Add required uppercase name & capture date strip cleanly',
+          },
+          {
+            to: '/signature-cleaner',
+            label: 'Signature Background Cleaner',
+            description: 'Remove shadows from handwritten signatures on paper',
+          },
+        ]}
+      >
         <PhotoBackgroundTool />
-
-        <RelatedToolsBar
-          links={[
-            {
-              to: '/exam-kits',
-              label: 'Exam & Visa Kits',
-              description: 'Crop and verify exact pixel & KB specs after background cleanup',
-            },
-            {
-              to: '/signature-cleaner',
-              label: 'Signature Background Cleaner',
-              description: 'Dedicated ink-preserving cleaner for scanned signatures',
-            },
-            {
-              to: '/passport-photo-sheet',
-              label: 'Passport Photo Sheet Maker',
-              description: 'Print multiple copies on A4 or 4x6 inch sheets',
-            },
-          ]}
-        />
-      </div>
+      </ToolPageLayout>
     </>
   );
 }
