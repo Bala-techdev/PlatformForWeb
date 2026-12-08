@@ -189,6 +189,11 @@ Sitemap: ${SITE_ORIGIN}/sitemap.xml
 fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsTxt);
 fs.writeFileSync(path.join(rootDir, 'public', 'robots.txt'), robotsTxt);
 
+const redirectsFile = path.join(distDir, '_redirects');
+if (process.env.CF_PAGES !== '1' && fs.existsSync(redirectsFile)) {
+  fs.rmSync(redirectsFile);
+}
+
 // Clean temporary SSR bundle directory
 if (fs.existsSync(ssrDir)) {
   fs.rmSync(ssrDir, { recursive: true, force: true });

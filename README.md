@@ -5,7 +5,7 @@ ExamSnap is a fast, mobile-first, 100% client-side web platform for preparing In
 ## Tech Stack
 - **Frontend:** React 18, Vite 6, React Router v6, Tailwind CSS, React Helmet Async
 - **Local Processing:** HTML5 2D Canvas, ImageData, Web Workers, JPEG JFIF APP0 binary patching, lazy-loaded `pdf-lib`, `jszip`, `heic2any`
-- **Deployment Target:** Cloudflare Pages / Cloudflare Workers Assets (static pre-rendered HTML per route + `_redirects` SPA fallback + `_headers` security policy)
+- **Deployment Target:** Cloudflare Pages or Cloudflare Workers Static Assets (static pre-rendered HTML per route; Pages uses `public/_redirects`, Workers use the SPA fallback in `wrangler.jsonc`; `_headers` provides security policy)
 
 ## Local Development
 
@@ -37,7 +37,7 @@ Configure these in Cloudflare Pages → **Settings → Environment Variables** (
 1. Push your repository to GitHub/GitLab or deploy directly with Wrangler:
    - Build command: `npm run build`
    - Output directory: `dist`
-2. Static pre-rendered HTML files are generated automatically for all routes (including `/tnpsc-photo-resizer`, `/upsc-photo-resizer`, `/blog/*`, etc.), and `public/_redirects` handles SPA fallback cleanly.
+2. Static pre-rendered HTML files are generated automatically for all routes (including `/tnpsc-photo-resizer`, `/upsc-photo-resizer`, `/blog/*`, etc.). Pages builds retain `public/_redirects`; Workers builds use `not_found_handling` in `wrangler.jsonc` and omit the Pages-only redirects file.
 3. `public/_headers` configures Content Security Policy (AdSense-compatible), `X-Content-Type-Options`, `Referrer-Policy`, and `Permissions-Policy`.
 
 ## Editing Content & Verification

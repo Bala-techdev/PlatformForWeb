@@ -33,12 +33,14 @@ VITE_SITE_URL="https://your-purchased-domain.com" VITE_CONTACT_EMAIL="your-email
 npx wrangler pages deploy dist --project-name=examsnap
 ```
 
+For Workers Static Assets deployments with `npx wrangler deploy`, the SPA fallback is configured by `not_found_handling` in `wrangler.jsonc`. The build omits the Pages-only `_redirects` file for Workers so Cloudflare does not reject its catch-all rule as an infinite redirect.
+
 ---
 
 ## 3. Post-Deployment Verification Checklist
 - [ ] `https://<domain>/` loads with HTTP `200` and zero console errors.
 - [ ] Direct loads of `/exam-kits/ibps-po`, `/batch-resizer`, `/privacy-policy`, `/disclaimer` return HTTP `200` with unique `<title>`, `<meta name="description">`, and `<link rel="canonical">` matching your domain.
-- [ ] Unknown route (e.g. `/nonexistent-page`) falls back via `_redirects` (`/* /index.html 200`) and renders `NotFoundPage` with `<meta name="robots" content="noindex, nofollow">`.
+- [ ] On Pages, an unknown route (e.g. `/nonexistent-page`) falls back via `_redirects` (`/* /index.html 200`); on Workers, it uses the SPA fallback in `wrangler.jsonc`. Both should render `NotFoundPage` with `<meta name="robots" content="noindex, nofollow">`.
 - [ ] `/robots.txt`, `/sitemap.xml`, and `/favicon.svg` load cleanly and reference your custom domain.
 - [ ] Upload a photo on `/exam-kits/ibps-po`, inspect DevTools Network tab, and confirm zero outbound upload requests.
 
