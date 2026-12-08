@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react()],
   ssr: {
     noExternal: ['react-helmet-async', 'react-easy-crop', 'lucide-react'],
@@ -9,30 +9,32 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (id.includes('node_modules')) {
-            if (id.includes('pdf-lib')) return 'pdf-vendor';
-            if (id.includes('jszip')) return 'zip-vendor';
-            if (id.includes('heic2any')) return 'heic-vendor';
-            if (id.includes('react-easy-crop')) return 'crop-vendor';
-            if (
-              id.includes('react-dom') ||
-              id.includes('react-router') ||
-              id.includes('react-helmet-async') ||
-              id.includes('/react/')
-            ) {
-              return 'react-vendor';
-            }
-          }
+    rollupOptions: isSsrBuild
+      ? undefined
+      : {
+          output: {
+            manualChunks(id) {
+              if (id.includes('node_modules')) {
+                if (id.includes('pdf-lib')) return 'pdf-vendor';
+                if (id.includes('jszip')) return 'zip-vendor';
+                if (id.includes('heic2any')) return 'heic-vendor';
+                if (id.includes('react-easy-crop')) return 'crop-vendor';
+                if (
+                  id.includes('react-dom') ||
+                  id.includes('react-router') ||
+                  id.includes('react-helmet-async') ||
+                  id.includes('/react/')
+                ) {
+                  return 'react-vendor';
+                }
+              }
+            },
+          },
         },
-      },
-    },
   },
   test: {
     environment: 'jsdom',
     globals: true,
     include: ['src/tests/**/*.test.{js,jsx}'],
   },
-});
+}));

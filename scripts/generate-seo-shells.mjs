@@ -15,8 +15,19 @@ const guidesData = JSON.parse(
   fs.readFileSync(path.join(rootDir, 'src', 'data', 'guides.json'), 'utf8')
 );
 
-// Load built SSR renderer and pre-bundled data exports cleanly
-const entryServerUrl = pathToFileURL(path.join(ssrDir, 'entry-server.js')).href;
+// Locate built SSR entry cleanly (handles standard .ssr-tmp/entry-server.js or hashed assets fallback)
+function findSsrEntryFile() {
+  const direct = path.join(ssrDir, 'entry-server.js');
+  if (fs.existsSync(direct)) return direct;
+  const assetsDir = path.join(ssrDir, 'assets');
+  if (fs.existsSync(assetsDir)) {
+    const match = fs.readdirSync(assetsDir).find((f) => /^entry-server.*\.js$/.test(f));
+    if (match) return path.join(assetsDir, match);
+  }
+  throw new Error(`Unable to locate SSR entry bundle in ${ssrDir}`);
+}
+
+const entryServerUrl = pathToFileURL(findSsrEntryFile()).href;
 const { renderRouteHtml, EXAMS, TOP_LEVEL_EXAM_ROUTES } = await import(entryServerUrl);
 
 const baseHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
