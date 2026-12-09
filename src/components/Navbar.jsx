@@ -216,13 +216,13 @@ export function Navbar() {
               onClick={() => setSearchOpen(true)}
               aria-label={t.nav.searchButton || 'Search exams or tools'}
               title="Search (Ctrl+K)"
-              className="inline-flex min-h-[42px] items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 text-slate-600 shadow-xs transition-colors hover:border-indigo-300 hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 sm:w-52 md:w-64"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-slate-600 shadow-xs transition-colors hover:border-indigo-300 hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 sm:w-52 sm:justify-between sm:px-3 md:w-64"
             >
               <span className="inline-flex items-center gap-2 truncate">
-                <Search className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-                <span className="truncate text-xs font-medium">Search tools &amp; exams...</span>
+                <Search className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+                <span className="hidden truncate text-xs font-medium sm:inline">Search tools &amp; exams...</span>
               </span>
-              <kbd className="hidden rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-500 shadow-xs dark:bg-slate-700 dark:text-slate-300 sm:inline">
+              <kbd className="hidden rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-500 shadow-xs dark:bg-slate-700 dark:text-slate-300 md:inline">
                 ⌘K
               </kbd>
             </button>
@@ -232,7 +232,7 @@ export function Navbar() {
               onClick={toggleTheme}
               aria-label={t.nav.darkModeToggle || 'Toggle dark mode'}
               title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300 dark:hover:bg-slate-700"
+              className="hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300 dark:hover:bg-slate-700 md:inline-flex"
             >
               {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
@@ -240,7 +240,7 @@ export function Navbar() {
             <label htmlFor="language-select" className="sr-only">
               {t.nav.languageLabel}
             </label>
-            <div className="relative flex items-center">
+            <div className="relative hidden items-center md:flex">
               <Globe
                 className="pointer-events-none absolute left-2.5 h-4 w-4 text-slate-500 dark:text-slate-400"
                 aria-hidden="true"
@@ -300,6 +300,34 @@ export function Navbar() {
                 </li>
               ))}
             </ul>
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800 md:hidden">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              >
+                {isDark ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
+                <span>{isDark ? 'Light Mode' : 'Dark Mode'}</span>
+              </button>
+
+              <div className="flex items-center gap-1">
+                {supportedLanguages.map((code) => (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => handleLanguageChange(code)}
+                    className={`min-h-[40px] rounded-lg px-2.5 text-xs font-semibold ${
+                      language === code
+                        ? 'bg-indigo-600 text-white'
+                        : 'border border-slate-200 text-slate-700 dark:border-slate-700 dark:text-slate-200'
+                    }`}
+                  >
+                    {t.languages[code]}
+                  </button>
+                ))}
+              </div>
+            </div>
 
             <div className="mt-3 border-t border-slate-100 pt-3 dark:border-slate-800">
               <p className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">

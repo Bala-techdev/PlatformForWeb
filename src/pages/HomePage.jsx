@@ -193,23 +193,23 @@ export default function HomePage() {
 
       <div className="space-y-10">
         {/* Hero */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8 lg:p-10">
+        <section className="w-full max-w-full rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8 lg:p-10">
           <div className="grid gap-8 lg:grid-cols-[1fr_290px] lg:items-center">
-            <div>
+            <div className="min-w-0">
               <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t.privacy.badge}</span>
               </div>
 
-              <h1 className="max-w-3xl text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+              <h1 className="max-w-3xl text-2xl font-bold tracking-tight text-slate-900 dark:text-white min-[380px]:text-3xl sm:text-4xl lg:text-5xl">
                 {page.heroTitle}
               </h1>
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:mt-4 sm:text-lg">
                 {page.heroSubtitle}
               </p>
 
               {/* 6 Big Task Shortcuts */}
-              <div className="mt-6 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-5 grid grid-cols-1 gap-2.5 sm:mt-6 sm:grid-cols-2 lg:grid-cols-3">
                 {[
                   { to: '/custom-kb-resizer', label: 'Resize photo for an exam', Icon: SlidersHorizontal, primary: true },
                   { to: '/pdf-compressor', label: 'Compress PDF under 200 KB', Icon: FileImage },
@@ -221,7 +221,7 @@ export default function HomePage() {
                   <Link
                     key={to}
                     to={to}
-                    className={`flex min-h-[48px] items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors ${
+                    className={`flex min-h-[48px] w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors ${
                       primary
                         ? 'border-indigo-300 bg-indigo-50/80 text-indigo-800 hover:bg-indigo-100/70 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-200'
                         : 'border-slate-200 bg-slate-50/70 text-slate-800 hover:border-indigo-300 hover:bg-white dark:border-slate-700 dark:bg-slate-800/70 dark:text-white'
