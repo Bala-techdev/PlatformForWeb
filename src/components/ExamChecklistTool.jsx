@@ -10,6 +10,12 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { EXAMS } from '../data/exams.js';
+import {
+  CHECKLIST_EXTRAS_META,
+  EXAM_APPLICATION_DEFAULT_ITEMS,
+  EXAM_DAY_DEFAULT_ITEMS,
+  EXAM_SPECIFIC_CHECKLISTS,
+} from '../data/examChecklistExtras.js';
 import { buildChecklistPdf } from '../utils/pdfProcessor.js';
 import { triggerBlobDownload } from '../utils/download.js';
 
@@ -33,7 +39,25 @@ function buildItemsForPreset(preset) {
     unverified: isUnverified,
   }));
 
-  return [...slotItems, ...guideItems];
+  const specific = EXAM_SPECIFIC_CHECKLISTS[preset.slug];
+  const appList = specific?.application || EXAM_APPLICATION_DEFAULT_ITEMS;
+  const dayList = specific?.examDay || EXAM_DAY_DEFAULT_ITEMS;
+
+  const applicationItems = appList.map((txt, idx) => ({
+    id: `app-${idx}`,
+    title: `Application Document ${idx + 1} (Verify with the notification)`,
+    detail: `${txt} — Last verified ${specific?.lastVerified || CHECKLIST_EXTRAS_META.lastVerified}`,
+    unverified: true,
+  }));
+
+  const examDayItems = dayList.map((txt, idx) => ({
+    id: `examday-${idx}`,
+    title: `Exam Day Item ${idx + 1} (Verify with the notification)`,
+    detail: `${txt} — Last verified ${specific?.lastVerified || CHECKLIST_EXTRAS_META.lastVerified}`,
+    unverified: true,
+  }));
+
+  return [...slotItems, ...applicationItems, ...examDayItems, ...guideItems];
 }
 
 function loadSavedChecks(slug) {
@@ -127,7 +151,7 @@ export function ExamChecklistTool() {
           >
             {presets.map((p) => (
               <option key={p.slug} value={p.slug}>
-                {p.name} — {p.category} ({p.verificationStatus === 'verified' ? 'Verified' : 'Unverified'})
+                {p.name} — {p.category} ({p.verificationStatus === 'verified' ? 'Rule checked' : 'Confirm in notice'})
               </option>
             ))}
           </select>
@@ -189,7 +213,7 @@ export function ExamChecklistTool() {
             ) : (
               <AlertCircle className="h-4 w-4 text-amber-600" aria-hidden="true" />
             )}
-            {preset.fullName} — {isVerified ? 'Verified Requirements' : 'Unverified — Confirm with Official Notice'}
+            {preset.fullName} — {isVerified ? 'Rule source: official notification' : 'Please confirm in the latest official notification'}
           </span>
           <span>
             Notification Year: <strong>{preset.notificationYear}</strong> &bull; Last Checked:{' '}
@@ -240,7 +264,7 @@ export function ExamChecklistTool() {
                   </span>
                   {item.unverified ? (
                     <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
-                      Unverified
+                      Confirm in notice
                     </span>
                   ) : (
                     <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">

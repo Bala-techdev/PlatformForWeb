@@ -12,17 +12,48 @@ const QUICK_MODES = [
  * Custom KB Resizer & Universal JPG Converter.
  * Reuses ImageEditorPanel and the single browser image processing engine.
  */
-export function CustomCompressor() {
-  const [mode, setMode] = useState('photo');
-  const [widthPx, setWidthPx] = useState(413);
-  const [heightPx, setHeightPx] = useState(531);
-  const [minKB, setMinKB] = useState(20);
-  const [maxKB, setMaxKB] = useState(50);
+export function CustomCompressor({
+  defaultWidthPx = 413,
+  defaultHeightPx = 531,
+  defaultMinKB = 20,
+  defaultMaxKB = 50,
+} = {}) {
+  const [mode, setMode] = useState(defaultHeightPx < defaultWidthPx ? 'signature' : 'photo');
+  const [widthPx, setWidthPx] = useState(defaultWidthPx);
+  const [heightPx, setHeightPx] = useState(defaultHeightPx);
+  const [minKB, setMinKB] = useState(defaultMinKB);
+  const [maxKB, setMaxKB] = useState(defaultMaxKB);
+  const [dimensionMode, setDimensionMode] = useState('exact-pixel');
   const [matchOriginalSize, setMatchOriginalSize] = useState(false);
 
   const [editorState, setEditorState] = useState(() =>
     createInitialSlotState({ heightPx: 531, requiresNameDate: false })
   );
+
+  const effectiveDimensions = (() => {
+    const src = editorState.source;
+    if (matchOriginalSize && src) {
+      return { width: src.width, height: src.height };
+    }
+    if (!src || dimensionMode === 'exact-pixel') {
+      return { width: widthPx, height: heightPx };
+    }
+    if (dimensionMode === 'max-pixel') {
+      const scale = Math.min(1, widthPx / Math.max(1, src.width), heightPx / Math.max(1, src.height));
+      return {
+        width: Math.max(1, Math.round(src.width * scale)),
+        height: Math.max(1, Math.round(src.height * scale)),
+      };
+    }
+    const targetRatio = widthPx / Math.max(1, heightPx);
+    const srcRatio = src.width / Math.max(1, src.height);
+    if (srcRatio > targetRatio) {
+      const h = Math.min(2400, src.height);
+      return { width: Math.max(1, Math.round(h * targetRatio)), height: Math.max(1, h) };
+    }
+    const w = Math.min(2400, src.width);
+    return { width: Math.max(1, w), height: Math.max(1, Math.round(w / targetRatio)) };
+  })();
 
   const editorStateRef = useRef(editorState);
   useEffect(() => {
@@ -164,15 +195,41 @@ export function CustomCompressor() {
             </div>
           </div>
 
-          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
-            <input
-              type="checkbox"
-              checked={matchOriginalSize}
-              onChange={(e) => handleOriginalToggle(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-            />
-            <span>Keep uploaded image pixel dimensions (Universal JPG conversion)</span>
-          </label>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
+              <input
+                type="checkbox"
+                checked={matchOriginalSize}
+                onChange={(e) => handleOriginalToggle(e.target.checked)}
+                className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              />
+              <span>Keep uploaded image pixel dimensions (Universal JPG conversion)</span>
+            </label>
+
+            {!matchOriginalSize && (
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                <span className="font-medium text-slate-600">Dimension Mode:</span>
+                {[
+                  { id: 'exact-pixel', label: 'Exact Pixel' },
+                  { id: 'max-pixel', label: 'Max Fit (No Upscale)' },
+                  { id: 'aspect-ratio', label: 'Aspect Ratio' },
+                ].map((dm) => (
+                  <button
+                    key={dm.id}
+                    type="button"
+                    onClick={() => setDimensionMode(dm.id)}
+                    className={`rounded-lg border px-2.5 py-1 font-medium transition-colors ${
+                      dimensionMode === dm.id
+                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    {dm.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
@@ -180,15 +237,15 @@ export function CustomCompressor() {
         <ImageEditorPanel
           title="Custom JPG Processor"
           documentType={mode === 'signature' ? 'signature' : mode === 'thumb' ? 'thumb' : 'photo'}
-          targetWidthPx={widthPx}
-          targetHeightPx={heightPx}
+          targetWidthPx={effectiveDimensions.width}
+          targetHeightPx={effectiveDimensions.height}
           minKB={minKB}
           maxKB={maxKB}
           dpi={200}
           requiresNameDate={false}
           allowStamp={mode !== 'signature'}
           notes="All decoding (including PNG, WebP, and HEIC/HEIF), cropping, stamping, and JPEG compression run locally in your browser."
-          filePrefix={`examsnap-${mode}-${widthPx}x${heightPx}`}
+          filePrefix={`examsnap-${mode}-${effectiveDimensions.width}x${effectiveDimensions.height}`}
           state={editorState}
           onStateChange={updateEditorState}
           onDimensionsDetected={handleDimensionsDetected}

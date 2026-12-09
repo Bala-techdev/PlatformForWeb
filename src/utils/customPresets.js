@@ -135,7 +135,7 @@ export function exportCustomPresetsJson(presets) {
 
   return JSON.stringify(
     {
-      app: 'ExamSnap',
+      app: 'Formzilo',
       schemaVersion: '1.0',
       presets: sanitized,
     },

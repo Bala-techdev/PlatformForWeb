@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Camera } from 'lucide-react';
 import { useLanguage } from '../hooks/useLanguage.js';
 import { useConsent } from '../context/ConsentContext.jsx';
+import { CALCULATOR_TOOLS } from '../data/calculators/index.js';
 
 const EXAM_LINKS = [
   { to: '/tnpsc-photo-resizer', label: 'TNPSC Photo Resizer' },
@@ -21,12 +22,27 @@ const TOOL_LINKS = [
   { to: '/passport-photo-sheet', label: 'Passport Photo Sheet' },
   { to: '/image-to-pdf', label: 'Image to PDF' },
   { to: '/pdf-tools', label: 'PDF Tools & Compressor' },
+  { to: '/document-tools', label: 'Document Tools Hub' },
+  { to: '/word-to-pdf', label: 'Word to PDF' },
+  { to: '/pdf-to-word', label: 'PDF to Word (OCR)' },
+  { to: '/text-to-excel', label: 'Messy Text to Excel' },
+  { to: '/word-document-formatter', label: 'Word Formatter' },
+  { to: '/student-tools', label: 'Student Tools Hub' },
+  { to: '/resume-maker', label: 'ATS Resume Maker' },
+  { to: '/typing-test', label: 'Typing Speed Test' },
+  { to: '/qr-code-generator', label: 'QR & UPI QR Generator' },
+  { to: '/study-timetable-maker', label: 'Study Timetable Maker' },
 ];
 
 const LEGAL_LINKS = [
   { to: '/blog', label: 'Blog & Guides' },
   { to: '/exam-notifications', label: 'Exam Notifications' },
+  { to: '/my-exams', label: 'My Exams Tracker' },
   { to: '/about', label: 'About Us' },
+  { to: '/how-we-verify', label: 'How We Verify Rules' },
+  { to: '/rule-changes', label: 'Rule Changelog' },
+  { to: '/how-it-works-privacy', label: 'How Privacy Works' },
+  { to: '/sitemap', label: 'HTML Sitemap' },
   { to: '/contact', label: 'Contact Us' },
   { to: '/privacy-policy', label: 'Privacy Policy' },
   { to: '/terms', label: 'Terms and Conditions' },
@@ -40,9 +56,39 @@ export function Footer() {
   return (
     <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-12">
+        {/* Mobile Accordion Groups */}
+        <div className="mb-6 space-y-2 md:hidden">
+          {[
+            { title: 'Supported Exams', links: EXAM_LINKS },
+            { title: 'Image & PDF Tools', links: TOOL_LINKS },
+            { title: 'Company & Legal', links: LEGAL_LINKS },
+          ].map((group) => (
+            <details
+              key={group.title}
+              className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-800/40"
+            >
+              <summary className="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+                {group.title}
+              </summary>
+              <ul className="mt-2 space-y-1.5 text-sm">
+                {group.links.map((item) => (
+                  <li key={item.to}>
+                    <Link
+                      to={item.to}
+                      className="block py-1 text-slate-600 hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ))}
+        </div>
+
+        <div className="hidden gap-8 md:grid md:grid-cols-2 lg:grid-cols-12">
           {/* Brand Column */}
-          <div className="lg:col-span-4 space-y-3">
+          <div className="lg:col-span-3 space-y-3">
             <Link to="/" className="inline-flex items-center gap-2.5">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
                 <Camera className="h-5 w-5" aria-hidden="true" />
@@ -82,7 +128,7 @@ export function Footer() {
           </nav>
 
           {/* Image & PDF Tools Column */}
-          <nav aria-label="Image & PDF Tools" className="lg:col-span-3 space-y-3">
+          <nav aria-label="Image & PDF Tools" className="lg:col-span-2 space-y-3">
             <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-900 dark:text-white">
               Image &amp; PDF Tools
             </h2>
@@ -94,6 +140,32 @@ export function Footer() {
                     className="inline-block py-0.5 text-slate-600 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
                   >
                     {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label={t.nav.calculators} className="lg:col-span-2 space-y-3">
+            <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+              {t.nav.calculators}
+            </h2>
+            <ul className="space-y-2 text-sm">
+              <li>
+                <Link
+                  to="/calculators"
+                  className="inline-block py-0.5 font-semibold text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-200 dark:hover:text-indigo-400"
+                >
+                  Student Calculators
+                </Link>
+              </li>
+              {CALCULATOR_TOOLS.map((item) => (
+                <li key={item.id}>
+                  <Link
+                    to={item.path}
+                    className="inline-block py-0.5 text-slate-600 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
+                  >
+                    {item.title}
                   </Link>
                 </li>
               ))}
@@ -135,7 +207,7 @@ export function Footer() {
             <strong className="font-semibold text-slate-700 dark:text-slate-200">
               Independent Platform Disclaimer:
             </strong>{' '}
-            ExamSnap is an independent student utility platform and is not affiliated with, endorsed by, or connected to TNPSC, UPSC, SSC, IBPS, SBI, NTA, RRB, GATE, Protean/NSDL, UTIITSL, Passport Seva, or the Government of India. Always verify rules against the official exam notification before final submission.
+            Formzilo is an independent student utility platform and is not affiliated with, endorsed by, or connected to TNPSC, UPSC, SSC, IBPS, SBI, NTA, RRB, GATE, Protean/NSDL, UTIITSL, Passport Seva, or the Government of India. Always verify rules against the official exam notification before final submission.
           </p>
           <p className="shrink-0 text-xs text-slate-500 dark:text-slate-400">
             &copy; 2026 {t.brand.name}

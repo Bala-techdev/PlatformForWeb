@@ -8,7 +8,7 @@ export default function ExamChecklistPage({ canonicalPath = '/exam-checklist' })
   return (
     <>
       <SeoHead
-        title="Exam Document Checklist & PDF | ExamSnap"
+        title="Exam Document Checklist & PDF | Formzilo"
         description="Track required exam photos, signatures, formats, KB caps, official portal links, and download a printable A4 checklist PDF."
         path={canonicalPath}
         structuredData={{

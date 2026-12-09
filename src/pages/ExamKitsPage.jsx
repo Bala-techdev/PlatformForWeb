@@ -20,7 +20,7 @@ export default function ExamKitsPage() {
             {page.heading}
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-600">
-            One-click Indian exam and government ID presets. Portals whose exact pixel bounds vary or cannot be confirmed against an active notification PDF are explicitly marked unverified.
+            One-click Indian exam and government ID presets. Formzilo is independent—the official notification always decides. Check each kit&apos;s verification badge and official source link before submitting.
           </p>
         </header>
 

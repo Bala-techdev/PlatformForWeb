@@ -1,0 +1,52 @@
+[
+  {
+    "id": "tnpsc",
+    "exam": "TNPSC",
+    "url": "https://www.tnpsc.gov.in/",
+    "selector": "whole-page",
+    "type": "page",
+    "notes": "Confirm exact notification PDFs page; some gov portals may rate-limit or block automated bots."
+  },
+  {
+    "id": "upsc",
+    "exam": "UPSC",
+    "url": "https://upsc.gov.in/examinations/active-exams",
+    "selector": "whole-page",
+    "type": "page"
+  },
+  {
+    "id": "ssc-cgl",
+    "exam": "SSC",
+    "url": "https://ssc.gov.in/",
+    "selector": "whole-page",
+    "type": "page"
+  },
+  {
+    "id": "ibps-po",
+    "exam": "IBPS",
+    "url": "https://www.ibps.in/",
+    "selector": "whole-page",
+    "type": "page"
+  },
+  {
+    "id": "neet-ug",
+    "exam": "NEET UG / NTA",
+    "url": "https://exams.nta.ac.in/",
+    "selector": "whole-page",
+    "type": "page"
+  },
+  {
+    "id": "sbi",
+    "exam": "SBI Careers",
+    "url": "https://sbi.co.in/web/careers",
+    "selector": "whole-page",
+    "type": "page"
+  },
+  {
+    "id": "passport-seva",
+    "exam": "Passport Seva",
+    "url": "https://www.passportindia.gov.in/",
+    "selector": "whole-page",
+    "type": "page"
+  }
+]

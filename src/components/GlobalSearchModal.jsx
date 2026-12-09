@@ -1,26 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, BookOpen, FileText, GraduationCap, Search, Wrench, X } from 'lucide-react';
-import { EXAMS } from '../data/exams.js';
-import guidesData from '../data/guides.json';
-
-const ALL_TOOLS_INDEX = [
-  { to: '/custom-kb-resizer', title: 'Custom KB Resizer & JPG Converter', kind: 'Tool' },
-  { to: '/photo-name-date-strip', title: 'Photo with Name & Date Strip Stamper', kind: 'Tool' },
-  { to: '/thumb-impression-cleaner', title: 'Thumb Impression Cleaner & Resizer', kind: 'Tool' },
-  { to: '/signature-cleaner', title: 'Signature Background Cleaner', kind: 'Tool' },
-  { to: '/dpi-changer', title: 'JPEG DPI Changer (200 / 300 DPI)', kind: 'Tool' },
-  { to: '/photo-background', title: 'Photo Background Tools (White/Blue/PNG)', kind: 'Tool' },
-  { to: '/image-to-pdf', title: 'Image to PDF & KB Compressor', kind: 'Tool' },
-  { to: '/pdf-merger', title: 'PDF Merger (Drag-to-Reorder)', kind: 'Tool' },
-  { to: '/pdf-tools', title: 'PDF Tools (Split, Rotate, Delete, Optimize)', kind: 'Tool' },
-  { to: '/photo-signature-joiner', title: 'Photo + Signature Joiner', kind: 'Tool' },
-  { to: '/passport-photo-sheet', title: 'Passport Photo Sheet Maker (A4 & 4x6)', kind: 'Tool' },
-  { to: '/batch-resizer', title: 'Batch Image Resizer (ZIP)', kind: 'Tool' },
-  { to: '/document-checklist', title: 'Exam Document Checklist Generator', kind: 'Tool' },
-  { to: '/preset-builder', title: 'Custom Preset Builder & Share Link', kind: 'Tool' },
-  { to: '/exam-notifications', title: 'Exam Notifications Directory', kind: 'Page' },
-];
+import { searchRegistry } from '../data/featureRegistry.js';
 
 export function GlobalSearchModal({ isOpen, onClose }) {
   const [query, setQuery] = useState('');
@@ -45,38 +26,14 @@ export function GlobalSearchModal({ isOpen, onClose }) {
   }, [isOpen, onClose]);
 
   const items = useMemo(() => {
-    const all = [
-      ...EXAMS.map((exam) => ({
-        to: exam.canonicalPath,
-        title: `${exam.name} — ${exam.fullName}`,
-        subtitle: `${exam.category} • ${exam.slots[0]?.widthPx}x${exam.slots[0]?.heightPx} px`,
-        kind: 'Exam',
-      })),
-      ...ALL_TOOLS_INDEX.map((t) => ({
-        ...t,
-        subtitle: '100% browser-local tool',
-      })),
-      ...guidesData.guides.map((g) => ({
-        to: `/blog/${g.slug}`,
-        title: g.title,
-        subtitle: `${g.category} • ${g.readingTime}`,
-        kind: 'Guide',
-      })),
-    ];
-
-    const q = query.trim().toLowerCase();
-    if (!q) {
-      return all.slice(0, 12);
-    }
-    return all
-      .filter(
-        (item) =>
-          item.title.toLowerCase().includes(q) ||
-          item.subtitle.toLowerCase().includes(q) ||
-          item.kind.toLowerCase().includes(q) ||
-          item.to.toLowerCase().includes(q)
-      )
-      .slice(0, 14);
+    return searchRegistry(query, { sort: 'popular' })
+      .slice(0, 14)
+      .map((item) => ({
+        to: item.route,
+        title: item.title,
+        subtitle: item.shortDescription,
+        kind: item.category,
+      }));
   }, [query]);
 
   if (!isOpen) return null;
@@ -93,7 +50,7 @@ export function GlobalSearchModal({ isOpen, onClose }) {
       className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/60 p-4 pt-16 backdrop-blur-sm sm:pt-24"
       role="dialog"
       aria-modal="true"
-      aria-label="Search ExamSnap exams, tools, and guides"
+      aria-label="Search Formzilo exams, tools, and guides"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

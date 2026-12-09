@@ -6,8 +6,8 @@ export default function TermsPage() {
   return (
     <>
       <SeoHead
-        title="Terms and Conditions | ExamSnap"
-        description="Terms and Conditions governing the use of ExamSnap's free browser-based exam photo, signature, and PDF tools."
+        title="Terms and Conditions | Formzilo"
+        description="Terms and Conditions governing the use of Formzilo's free browser-based exam photo, signature, and PDF tools."
         path="/terms"
       />
       <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 space-y-6">
@@ -19,46 +19,68 @@ export default function TermsPage() {
           <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Terms and Conditions
           </h1>
-          <p className="mt-1 text-xs text-slate-500">Last updated: 2026-12-07</p>
+          <p className="mt-1 text-xs text-slate-500">Last updated: 2026-12-08</p>
         </header>
 
-        <section className="space-y-2 text-sm leading-relaxed text-slate-700">
-          <h2 className="text-base font-semibold text-slate-900">1. Acceptance of Terms</h2>
+        <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">1. Acceptance of Terms</h2>
           <p>
-            By accessing and using ExamSnap, you agree to these Terms and Conditions and acknowledge our{' '}
-            <Link to="/disclaimer" className="font-semibold text-indigo-600 hover:underline">
+            By accessing and using Formzilo, you agree to these Terms and Conditions and acknowledge our{' '}
+            <Link to="/disclaimer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
               Disclaimer
             </Link>{' '}
             and{' '}
-            <Link to="/privacy-policy" className="font-semibold text-indigo-600 hover:underline">
+            <Link to="/privacy-policy" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
               Privacy Policy
             </Link>
-            .
+            . These terms apply across all Formzilo photo resizers, PDF utilities, Document Tools, Student Tools, calculators, and guides.
           </p>
         </section>
 
-        <section className="space-y-2 text-sm leading-relaxed text-slate-700">
-          <h2 className="text-base font-semibold text-slate-900">
+        <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
             2. Independent Browser-Only Service
           </h2>
           <p>
-            ExamSnap is provided free of charge &ldquo;as is&rdquo; for personal document preparation. All file operations run locally in your browser; we do not store, access, or recover your uploaded or generated files.
+            Formzilo is provided free of charge &ldquo;as is&rdquo; for personal, educational, and document preparation use. All file operations (image cropping, compression, DPI patching, PDF merging/splitting, Word/Excel conversion, OCR, QR code generation, and resume building) execute locally in your browser memory. We do not store, access, or recover your uploaded or generated files, and we make no warranty of uninterrupted availability.
           </p>
         </section>
 
-        <section className="space-y-2 text-sm leading-relaxed text-slate-700">
-          <h2 className="text-base font-semibold text-slate-900">
-            3. Applicant Responsibility
+        <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            3. Applicant &amp; User Responsibility
           </h2>
           <p>
-            You are solely responsible for inspecting every previewed and downloaded file and confirming compliance with the active official examination or government portal instructions before final submission. ExamSnap is not liable for rejected applications, missed deadlines, or third-party portal changes.
+            You are solely responsible for inspecting every previewed and downloaded file and confirming compliance with the active official examination, university, or government portal instructions before final submission. Presets, calculator outputs, typing practice benchmarks, and study schedules are convenience helpers only. Formzilo is not liable for rejected applications, missed deadlines, browser memory limits on large files, or third-party portal changes.
           </p>
         </section>
 
-        <section className="space-y-2 text-sm leading-relaxed text-slate-700">
-          <h2 className="text-base font-semibold text-slate-900">4. Lawful Use</h2>
+        <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">4. Lawful Use &amp; Intellectual Property</h2>
           <p>
-            You agree to process only images and documents that you own or have permission to format, and not to use this tool for deceptive or unlawful alteration of identity documents.
+            You agree to process only images and documents that you own or have permission to format, and not to use this tool for deceptive, fraudulent, or unlawful alteration of identity documents. All original guides, interface code, and tool explanations on Formzilo remain the intellectual property of Formzilo, while all files you create belong solely to you.
+          </p>
+        </section>
+
+        <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">5. Advertising, Third-Party Links &amp; Updates</h2>
+          <p>
+            To keep all utilities free, Formzilo may display non-intrusive advertisements once advertising partners are enabled, subject to your consent choices and our{' '}
+            <Link to="/privacy-policy" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+              Privacy Policy
+            </Link>
+            . External links to official exam portals are provided for convenience only. We may update these Terms from time to time; continued use of the site constitutes acceptance of the current version.
+          </p>
+        </section>
+
+        <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">6. Limitation of Liability &amp; Contact</h2>
+          <p>
+            To the maximum extent permitted by applicable law, Formzilo and its maintainers shall not be liable for any indirect, incidental, or consequential damages arising from the use or inability to use these browser utilities. Questions regarding these Terms can be sent through our{' '}
+            <Link to="/contact" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+              Contact Us
+            </Link>{' '}
+            page.
           </p>
         </section>
       </article>

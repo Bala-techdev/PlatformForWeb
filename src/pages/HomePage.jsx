@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   BookOpen,
+  Calculator,
   CalendarClock,
   ChevronDown,
   ClipboardCheck,
@@ -26,8 +27,13 @@ import {
 import { SeoHead } from '../components/SeoHead.jsx';
 import { AdSlot } from '../components/AdSlot.jsx';
 import { PortalDirectory } from '../components/PortalDirectory.jsx';
+import { HeroIllustration } from '../components/ui/Illustrations.jsx';
 import { EXAMS, POPULAR_EXAM_SLUGS } from '../data/exams.js';
 import guidesData from '../data/guides.json';
+import { CALCULATOR_GUIDES } from '../data/calculatorGuides.js';
+import { CALCULATOR_TOOLS } from '../data/calculators/index.js';
+import { DOCUMENT_TOOLS } from '../data/documentTools.js';
+import { STUDENT_TOOLS } from '../data/studentTools.js';
 import { clearRecentHistory, loadRecentHistory } from '../utils/historyStore.js';
 import { useLanguage } from '../hooks/useLanguage.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
@@ -38,20 +44,20 @@ const HOME_FAQS = [
   {
     question: 'Are my photos, signatures, or PDFs uploaded to any server?',
     answer:
-      'No. ExamSnap runs 100% locally inside your browser using HTML5 Canvas, ImageData, PDF-Lib, and JSZip. Your files remain in your device memory and are never transmitted over the network.',
+      'No. Formzilo runs 100% locally inside your browser using HTML5 Canvas, ImageData, PDF-Lib, and JSZip. Your files remain in your device memory and are never transmitted over the network.',
   },
   {
-    question: 'Does ExamSnap really set 200 or 300 DPI metadata in JPG files?',
+    question: 'Does Formzilo really set 200 or 300 DPI metadata in JPG files?',
     answer:
       'Yes. Both the JPEG DPI Changer and Exam Kits patch the JPEG JFIF APP0 header (units = pixels/inch, X/Y density = 200 or 300) and verify the output bytes directly without changing pixel dimensions.',
   },
   {
     question: 'Why do TNPSC, UPSC, or IBPS forms reject photos below the minimum KB?',
     answer:
-      'Examination portals validate both minimum and maximum file size bounds to reject low-detail or corrupted scans. ExamSnap uses adaptive binary search and reports honestly if a dimension or photo cannot reach the minimum KB.',
+      'Examination portals validate both minimum and maximum file size bounds to reject low-detail or corrupted scans. Formzilo uses adaptive binary search and reports honestly if a dimension or photo cannot reach the minimum KB.',
   },
   {
-    question: 'Can I use ExamSnap on my Android or iPhone mobile browser?',
+    question: 'Can I use Formzilo on my Android or iPhone mobile browser?',
     answer:
       'Yes. Every workspace is built mobile-first with touch-friendly crop/zoom controls, sequential memory-safe batch processing, PWA offline support, and local HEIC/HEIF decoding for iPhone photos.',
   },
@@ -126,6 +132,8 @@ const STUDIO_TOOLS = [
   },
 ];
 
+const FEATURED_GUIDES = [...CALCULATOR_GUIDES, ...guidesData.guides];
+
 export default function HomePage() {
   const { t } = useLanguage();
   const page = t.pages.home;
@@ -144,21 +152,21 @@ export default function HomePage() {
     {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      name: 'ExamSnap',
+      name: 'Formzilo',
       url: `${SITE_ORIGIN}/`,
       description: page.seoDescription,
     },
     {
       '@context': 'https://schema.org',
       '@type': 'Organization',
-      name: 'ExamSnap',
+      name: 'Formzilo',
       url: `${SITE_ORIGIN}/`,
       logo: `${SITE_ORIGIN}/icon-512.png`,
     },
     {
       '@context': 'https://schema.org',
       '@type': 'WebApplication',
-      name: 'ExamSnap',
+      name: 'Formzilo',
       url: `${SITE_ORIGIN}/`,
       applicationCategory: 'UtilitiesApplication',
       operatingSystem: 'Any',
@@ -183,41 +191,69 @@ export default function HomePage() {
 
       <div className="space-y-10">
         {/* Hero */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-10">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t.privacy.badge}</span>
-          </div>
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8 lg:p-10">
+          <div className="grid gap-8 lg:grid-cols-[1fr_290px] lg:items-center">
+            <div>
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t.privacy.badge}</span>
+              </div>
 
-          <h1 className="max-w-3xl text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-            {page.heroTitle}
-          </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
-            {page.heroSubtitle}
-          </p>
+              <h1 className="max-w-3xl text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+                {page.heroTitle}
+              </h1>
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
+                {page.heroSubtitle}
+              </p>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:max-w-2xl">
-            <Link
-              to="/custom-kb-resizer"
-              className="flex min-h-[48px] items-center justify-between rounded-xl border border-indigo-200 bg-indigo-50/60 px-4 py-3 text-sm font-semibold text-indigo-800 transition-colors hover:bg-indigo-50 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-200"
-            >
-              <span className="inline-flex items-center gap-2">
-                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-                {t.nav.customKbResizer}
-              </span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+              {/* 6 Big Task Shortcuts */}
+              <div className="mt-6 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                {[
+                  { to: '/custom-kb-resizer', label: 'Resize photo for an exam', Icon: SlidersHorizontal, primary: true },
+                  { to: '/pdf-compressor', label: 'Compress PDF under 200 KB', Icon: FileImage },
+                  { to: '/document-scanner', label: 'Scan a document to PDF', Icon: Layers },
+                  { to: '/photo-checker', label: 'Check my photo quality', Icon: Sparkles },
+                  { to: '/age-eligibility-calculator', label: 'Calculate age eligibility', Icon: Calculator },
+                  { to: '/exam-notifications', label: 'Set a deadline reminder', Icon: CalendarClock },
+                ].map(({ to, label, Icon, primary }) => (
+                  <Link
+                    key={to}
+                    to={to}
+                    className={`flex min-h-[48px] items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors ${
+                      primary
+                        ? 'border-indigo-300 bg-indigo-50/80 text-indigo-800 hover:bg-indigo-100/70 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-200'
+                        : 'border-slate-200 bg-slate-50/70 text-slate-800 hover:border-indigo-300 hover:bg-white dark:border-slate-700 dark:bg-slate-800/70 dark:text-white'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Icon className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                      <span>{label}</span>
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+                  </Link>
+                ))}
+              </div>
 
-            <Link
-              to="/image-to-pdf"
-              className="flex min-h-[48px] items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-            >
-              <span className="inline-flex items-center gap-2">
-                <FileImage className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-                {t.nav.imageToPdf}
-              </span>
-              <ArrowRight className="h-4 w-4 text-slate-400" aria-hidden="true" />
-            </Link>
+              <div className="mt-4 flex flex-wrap items-center gap-3 text-xs">
+                <Link
+                  to="/all-tools"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700"
+                >
+                  <span>Browse All 170+ Tools</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+                <Link
+                  to="/image-to-pdf"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-2 font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                >
+                  <span>{t.nav.imageToPdf}</span>
+                </Link>
+              </div>
+            </div>
+
+            <div className="hidden justify-center lg:flex">
+              <HeroIllustration />
+            </div>
           </div>
         </section>
 
@@ -352,6 +388,139 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* Document Tools Section */}
+        <section aria-labelledby="document-tools-heading" className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 id="document-tools-heading" className="text-xl font-semibold text-slate-900 dark:text-white">
+                Document Tools (PDF, Word &amp; Excel)
+              </h2>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                Compress PDFs to 50/100/200 KB, convert Word &amp; PDF with offline OCR, clean messy text to Excel, and format assignments locally.
+              </p>
+            </div>
+            <Link
+              to="/document-tools"
+              className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+            >
+              View all {DOCUMENT_TOOLS.length} Document Tools &rarr;
+            </Link>
+          </div>
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            {DOCUMENT_TOOLS.slice(0, 9).map((tool) => (
+              <Link
+                key={tool.path}
+                to={tool.path}
+                className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-700"
+              >
+                <div>
+                  <span className="inline-block rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                    {tool.badge}
+                  </span>
+                  <h3 className="mt-2 text-sm font-semibold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
+                    {tool.name}
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    {tool.subtitle}
+                  </p>
+                </div>
+                <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                  Open tool <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* Student & Everyday Tools Popular Strip */}
+        <section aria-labelledby="student-tools-heading" className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 id="student-tools-heading" className="text-xl font-semibold text-slate-900 dark:text-white">
+                Popular Student &amp; Everyday Tools
+              </h2>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                ATS Resume Maker, HEIC to JPG, UPI &amp; WiFi QR codes, English/Tamil/Hindi typing tests, Bamini converter, attendance calculator, and study planner.
+              </p>
+            </div>
+            <Link
+              to="/student-tools"
+              className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+            >
+              View all {STUDENT_TOOLS.length} Student Tools &rarr;
+            </Link>
+          </div>
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              '/resume-maker',
+              '/heic-to-jpg',
+              '/upi-qr-code-generator',
+              '/typing-test',
+              '/bamini-to-unicode',
+              '/attendance-calculator',
+              '/study-timetable-maker',
+              '/compress-aadhaar-pdf',
+              '/percentage-calculator',
+            ]
+              .map((p) => STUDENT_TOOLS.find((t) => t.path === p))
+              .filter(Boolean)
+              .map((tool) => (
+                <Link
+                  key={tool.path}
+                  to={tool.path}
+                  className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-700"
+                >
+                  <div>
+                    <span className="inline-block rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                      {tool.badge}
+                    </span>
+                    <h3 className="mt-2 text-sm font-semibold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
+                      {tool.name}
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                      {tool.subtitle}
+                    </p>
+                  </div>
+                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                    Open tool <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                </Link>
+              ))}
+          </div>
+        </section>
+
+        <section aria-labelledby="student-calculators-heading" className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 id="student-calculators-heading" className="flex items-center gap-2 text-xl font-semibold text-slate-900 dark:text-white">
+                <Calculator className="h-5 w-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                <span>{t.nav.calculators}</span>
+              </h2>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                Browser-local tools for exam age limits, grades, education costs, government pay, and savings illustrations.
+              </p>
+            </div>
+            <Link to="/calculators" className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+              Browse all calculators &rarr;
+            </Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {CALCULATOR_TOOLS.map((tool) => (
+              <Link
+                key={tool.id}
+                to={tool.path}
+                className="group flex min-h-[116px] items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-700"
+              >
+                <span>
+                  <span className="block text-sm font-semibold text-slate-900 group-hover:text-indigo-700 dark:text-white dark:group-hover:text-indigo-300">{tool.title}</span>
+                  <span className="mt-1 block text-xs leading-relaxed text-slate-600 dark:text-slate-300">{tool.description}</span>
+                </span>
+                <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-slate-400 group-hover:text-indigo-600" aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </section>
+
         {/* Featured Blog Guides */}
         <section aria-labelledby="featured-guides-heading" className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
@@ -364,19 +533,19 @@ export default function HomePage() {
                 <span>Exam Document Preparation Guides</span>
               </h2>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                10 step-by-step articles written by the ExamSnap Team.
+                {FEATURED_GUIDES.length} practical articles written by the Formzilo Team.
               </p>
             </div>
             <Link
               to="/blog"
               className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
             >
-              Read all 10 guides &rarr;
+              Read all {FEATURED_GUIDES.length} guides &rarr;
             </Link>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
-            {guidesData.guides.slice(0, 3).map((guide) => (
+            {FEATURED_GUIDES.slice(0, 3).map((guide) => (
               <Link
                 key={guide.slug}
                 to={`/blog/${guide.slug}`}

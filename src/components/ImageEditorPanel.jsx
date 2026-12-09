@@ -2,14 +2,18 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Cropper from 'react-easy-crop';
 import {
   AlertTriangle,
+  Camera,
   CheckCircle2,
   ClipboardPaste,
   Download,
+  Redo2,
   RefreshCw,
   RotateCcw,
   RotateCw,
   Trash2,
+  Undo2,
   Upload,
+  X,
   XCircle,
 } from 'lucide-react';
 import {
@@ -29,6 +33,10 @@ export function createInitialSlotState(slot) {
     crop: { x: 0, y: 0 },
     zoom: 1,
     rotation: 0,
+    straightenDeg: 0,
+    brightnessPct: 100,
+    contrastPct: 100,
+    manualQuality: null,
     croppedAreaPixels: null,
     stamp: {
       enabled: Boolean(slot?.requiresNameDate),
@@ -65,10 +73,17 @@ export function ImageEditorPanel({
 }) {
   const inputId = useId();
   const fileInputRef = useRef(null);
+  const captureInputRef = useRef(null);
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
   const opTokenRef = useRef(0);
   const [localBusy, setLocalBusy] = useState(false);
   const [decodingHint, setDecodingHint] = useState('');
   const [isDragging, setIsDragging] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [cameraError, setCameraError] = useState('');
+  const [editHistory, setEditHistory] = useState([]);
+  const [editFuture, setEditFuture] = useState([]);
   const normalizedFormat = String(outputFormat || 'JPG').toUpperCase() === 'PNG' ? 'PNG' : 'JPG';
   const fileExt = normalizedFormat === 'PNG' ? 'png' : 'jpg';
 
@@ -174,6 +189,107 @@ export function ImageEditorPanel({
     });
   };
 
+  const pushEdit = (patch) => {
+    setEditHistory((prev) => [
+      ...prev.slice(-15),
+      {
+        zoom: state.zoom,
+        rotation: state.rotation,
+        straightenDeg: state.straightenDeg || 0,
+        brightnessPct: state.brightnessPct || 100,
+        contrastPct: state.contrastPct || 100,
+      },
+    ]);
+    setEditFuture([]);
+    onStateChange(patch);
+  };
+
+  const handleUndoEdit = () => {
+    if (editHistory.length === 0) return;
+    const prev = editHistory[editHistory.length - 1];
+    setEditFuture((f) => [
+      {
+        zoom: state.zoom,
+        rotation: state.rotation,
+        straightenDeg: state.straightenDeg || 0,
+        brightnessPct: state.brightnessPct || 100,
+        contrastPct: state.contrastPct || 100,
+      },
+      ...f,
+    ]);
+    setEditHistory((h) => h.slice(0, -1));
+    onStateChange(prev);
+  };
+
+  const handleRedoEdit = () => {
+    if (editFuture.length === 0) return;
+    const next = editFuture[0];
+    setEditHistory((h) => [
+      ...h,
+      {
+        zoom: state.zoom,
+        rotation: state.rotation,
+        straightenDeg: state.straightenDeg || 0,
+        brightnessPct: state.brightnessPct || 100,
+        contrastPct: state.contrastPct || 100,
+      },
+    ]);
+    setEditFuture((f) => f.slice(1));
+    onStateChange(next);
+  };
+
+  const stopCameraStream = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((tr) => tr.stop());
+      streamRef.current = null;
+    }
+    setCameraOpen(false);
+  }, []);
+
+  useEffect(() => () => stopCameraStream(), [stopCameraStream]);
+
+  const openLiveCamera = async () => {
+    setCameraError('');
+    if (!navigator?.mediaDevices?.getUserMedia) {
+      captureInputRef.current?.click();
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } },
+        audio: false,
+      });
+      streamRef.current = stream;
+      setCameraOpen(true);
+      setTimeout(() => {
+        if (videoRef.current) videoRef.current.srcObject = stream;
+      }, 40);
+    } catch {
+      captureInputRef.current?.click();
+    }
+  };
+
+  const captureFromLiveCamera = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 480;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob(
+      (blob) => {
+        stopCameraStream();
+        if (blob) {
+          const f = new File([blob], 'camera-capture.jpg', { type: 'image/jpeg' });
+          loadSelectedFile(f);
+        }
+      },
+      'image/jpeg',
+      0.92
+    );
+  };
+
   const handleProcess = async () => {
     if (!state.source?.previewUrl) {
       onStateChange({ error: 'Please upload an image first.' });
@@ -196,13 +312,16 @@ export function ImageEditorPanel({
       const result = await processor({
         imageSrc: state.source.previewUrl,
         cropAreaPixels: state.croppedAreaPixels,
-        rotationDeg: state.rotation,
+        rotationDeg: (state.rotation || 0) + (state.straightenDeg || 0),
         targetWidthPx: Math.round(targetWidthPx),
         targetHeightPx: Math.round(targetHeightPx),
         minKB,
         maxKB,
         dpi,
         stamp: allowStamp ? state.stamp : { enabled: false },
+        brightnessPct: state.brightnessPct || 100,
+        contrastPct: state.contrastPct || 100,
+        manualQuality: state.manualQuality ?? null,
       });
 
       if (result.canvas) {
@@ -304,6 +423,14 @@ export function ImageEditorPanel({
       </div>
 
       <input
+        ref={captureInputRef}
+        type="file"
+        accept="image/*"
+        capture="user"
+        onChange={handleFileSelected}
+        className="sr-only"
+      />
+      <input
         ref={fileInputRef}
         id={inputId}
         type="file"
@@ -352,6 +479,31 @@ export function ImageEditorPanel({
             <ClipboardPaste className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Drop, choose file, or paste (Ctrl+V) • JPG, PNG, WebP, HEIC/HEIF</span>
           </p>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                openLiveCamera();
+              }}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-300"
+            >
+              <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+              Take Photo (Camera Guide)
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                captureInputRef.current?.click();
+              }}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            >
+              Mobile Camera
+            </button>
+          </div>
         </label>
       ) : (
         <div className="grid gap-6 lg:grid-cols-12">
@@ -362,8 +514,13 @@ export function ImageEditorPanel({
                 image={state.source.previewUrl}
                 crop={state.crop}
                 zoom={state.zoom}
-                rotation={state.rotation}
+                rotation={(state.rotation || 0) + (state.straightenDeg || 0)}
                 aspect={effectiveAspect}
+                style={{
+                  mediaStyle: {
+                    filter: `brightness(${state.brightnessPct || 100}%) contrast(${state.contrastPct || 100}%)`,
+                  },
+                }}
                 onCropChange={(crop) => onStateChange({ crop })}
                 onZoomChange={(zoom) => onStateChange({ zoom })}
                 onRotationChange={(rotation) => onStateChange({ rotation })}
@@ -371,6 +528,44 @@ export function ImageEditorPanel({
                   onStateChange({ croppedAreaPixels })
                 }
               />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={editHistory.length === 0}
+                  onClick={handleUndoEdit}
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 font-semibold text-slate-700 disabled:opacity-40"
+                >
+                  <Undo2 className="h-3.5 w-3.5" aria-hidden="true" /> Undo
+                </button>
+                <button
+                  type="button"
+                  disabled={editFuture.length === 0}
+                  onClick={handleRedoEdit}
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 font-semibold text-slate-700 disabled:opacity-40"
+                >
+                  <Redo2 className="h-3.5 w-3.5" aria-hidden="true" /> Redo
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  pushEdit({
+                    crop: { x: 0, y: 0 },
+                    zoom: 1,
+                    rotation: 0,
+                    straightenDeg: 0,
+                    brightnessPct: 100,
+                    contrastPct: 100,
+                    manualQuality: null,
+                  })
+                }
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 font-semibold text-slate-600 hover:text-indigo-600"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Reset Edits
+              </button>
             </div>
 
             <div className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-2">
@@ -422,13 +617,100 @@ export function ImageEditorPanel({
                   <button
                     type="button"
                     aria-label="Rotate right 90 degrees"
-                    onClick={() => onStateChange({ rotation: (state.rotation + 90) % 360 })}
+                    onClick={() => pushEdit({ rotation: (state.rotation + 90) % 360 })}
                     className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
                   >
                     <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
               </div>
+
+              <div>
+                <div className="flex items-center justify-between text-xs text-slate-700">
+                  <label htmlFor={`${inputId}-straighten`} className="font-medium">
+                    Fine Straighten
+                  </label>
+                  <span className="font-mono">{state.straightenDeg || 0}&deg;</span>
+                </div>
+                <input
+                  id={`${inputId}-straighten`}
+                  type="range"
+                  min={-15}
+                  max={15}
+                  step={0.5}
+                  value={state.straightenDeg || 0}
+                  onChange={(e) => pushEdit({ straightenDeg: Number(e.target.value) })}
+                  className="mt-1.5 w-full accent-indigo-600"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between text-xs text-slate-700">
+                  <label htmlFor={`${inputId}-brightness`} className="font-medium">
+                    Brightness / Contrast
+                  </label>
+                  <span className="font-mono">
+                    {state.brightnessPct || 100}% / {state.contrastPct || 100}%
+                  </span>
+                </div>
+                <div className="mt-1.5 grid grid-cols-2 gap-2">
+                  <input
+                    id={`${inputId}-brightness`}
+                    aria-label="Brightness"
+                    type="range"
+                    min={70}
+                    max={130}
+                    step={2}
+                    value={state.brightnessPct || 100}
+                    onChange={(e) => pushEdit({ brightnessPct: Number(e.target.value) })}
+                    className="w-full accent-indigo-600"
+                  />
+                  <input
+                    aria-label="Contrast"
+                    type="range"
+                    min={70}
+                    max={130}
+                    step={2}
+                    value={state.contrastPct || 100}
+                    onChange={(e) => pushEdit({ contrastPct: Number(e.target.value) })}
+                    className="w-full accent-indigo-600"
+                  />
+                </div>
+              </div>
+
+              {normalizedFormat === 'JPG' ? (
+                <div className="sm:col-span-2">
+                  <div className="flex items-center justify-between text-xs text-slate-700">
+                    <label htmlFor={`${inputId}-quality`} className="font-medium">
+                      JPG Quality Mode
+                    </label>
+                    <span className="font-mono">
+                      {state.manualQuality ? `Manual ${Math.round(state.manualQuality * 100)}%` : 'Auto (Binary Search)'}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => pushEdit({ manualQuality: null })}
+                      className={`min-h-[32px] rounded-lg border px-2.5 text-[11px] font-semibold ${
+                        !state.manualQuality ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-700'
+                      }`}
+                    >
+                      Auto
+                    </button>
+                    <input
+                      id={`${inputId}-quality`}
+                      type="range"
+                      min={40}
+                      max={95}
+                      step={5}
+                      value={state.manualQuality ? Math.round(state.manualQuality * 100) : 85}
+                      onChange={(e) => pushEdit({ manualQuality: Number(e.target.value) / 100 })}
+                      className="w-full accent-indigo-600"
+                    />
+                  </div>
+                </div>
+              ) : null}
             </div>
 
             {allowStamp ? (
@@ -551,6 +833,10 @@ export function ImageEditorPanel({
                           Genuine .{fileExt} bytes &amp; {state.output.dpi || dpi} DPI metadata
                         </span>
                       </li>
+                      <li className="flex items-center gap-1.5">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                        <span>Metadata removed (EXIF / GPS / device tags stripped)</span>
+                      </li>
                     </ul>
                   </div>
                 </div>
@@ -580,6 +866,44 @@ export function ImageEditorPanel({
           </div>
         </div>
       )}
+      {cameraOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Camera Capture with Face Framing Guide"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"
+        >
+          <div className="w-full max-w-md space-y-3 rounded-2xl bg-white p-4 dark:bg-slate-900">
+            <div className="flex items-center justify-between">
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                Align Face Inside Oval Guide
+              </h4>
+              <button
+                type="button"
+                aria-label="Close camera"
+                onClick={stopCameraStream}
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            {cameraError ? <p className="text-xs text-rose-600">{cameraError}</p> : null}
+            <div className="relative overflow-hidden rounded-xl bg-black">
+              <video ref={videoRef} autoPlay playsInline muted className="h-72 w-full object-cover" />
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                <div className="h-48 w-36 rounded-full border-2 border-dashed border-emerald-400/90" />
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={captureFromLiveCamera}
+              className="min-h-[44px] w-full rounded-xl bg-indigo-600 text-sm font-semibold text-white hover:bg-indigo-700"
+            >
+              Capture Photo
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

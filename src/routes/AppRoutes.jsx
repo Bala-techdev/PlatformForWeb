@@ -1,9 +1,19 @@
 import { Route, Routes } from 'react-router-dom';
 import { TOP_LEVEL_EXAM_ROUTES } from '../data/exams.js';
+import { DOCUMENT_TOOLS } from '../data/documentTools.js';
+import { STUDENT_TOOLS } from '../data/studentTools.js';
+import { PHASE3_TOOLS } from '../data/phase3Tools.js';
 
 function RouteSet({ pages }) {
   const {
     HomePage,
+    AllToolsPage,
+    CalculatorsPage,
+    AgeEligibilityCalculatorPage,
+    CgpaCalculatorPage,
+    EducationLoanCalculatorPage,
+    GovernmentSalaryCalculatorPage,
+    SipCalculatorPage,
     ExamKitsPage,
     PresetPage,
     CustomKbResizerPage,
@@ -20,8 +30,18 @@ function RouteSet({ pages }) {
     PhotoBackgroundPage,
     ExamChecklistPage,
     PresetBuilderPage,
+    DocumentToolsPage,
+    DocumentToolRoutePage,
+    StudentToolsPage,
+    StudentToolRoutePage,
+    Phase3ToolRoutePage,
     ExamNotificationsPage,
+    MyExamsPage,
     AboutPage,
+    HowItWorksPrivacyPage,
+    HowWeVerifyPage,
+    RuleChangesPage,
+    SitemapPage,
     GuidesPage,
     GuideArticlePage,
     ContactPage,
@@ -34,6 +54,13 @@ function RouteSet({ pages }) {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
+      <Route path="/all-tools" element={<AllToolsPage />} />
+      <Route path="/calculators" element={<CalculatorsPage />} />
+      <Route path="/age-eligibility-calculator" element={<AgeEligibilityCalculatorPage />} />
+      <Route path="/cgpa-to-percentage-calculator" element={<CgpaCalculatorPage />} />
+      <Route path="/education-loan-emi-calculator" element={<EducationLoanCalculatorPage />} />
+      <Route path="/government-salary-calculator" element={<GovernmentSalaryCalculatorPage />} />
+      <Route path="/sip-calculator" element={<SipCalculatorPage />} />
       <Route path="/exam-kits" element={<ExamKitsPage />} />
       <Route path="/exam-kits/:slug" element={<PresetPage />} />
 
@@ -52,8 +79,34 @@ function RouteSet({ pages }) {
       <Route path="/thumb-impression-cleaner" element={<ThumbCleanerPage />} />
       <Route path="/image-to-pdf" element={<ImageToPdfPage />} />
       <Route path="/pdf-tools" element={<PdfToolsPage />} />
-      <Route path="/pdf-compressor" element={<PdfToolsPage canonicalPath="/pdf-compressor" />} />
+      <Route path="/document-tools" element={<DocumentToolsPage />} />
+      {DOCUMENT_TOOLS.map((tool) => (
+        <Route
+          key={tool.path}
+          path={tool.path}
+          element={<DocumentToolRoutePage toolPath={tool.path} />}
+        />
+      ))}
+      <Route path="/student-tools" element={<StudentToolsPage />} />
+      {STUDENT_TOOLS.map((tool) => (
+        <Route
+          key={tool.path}
+          path={tool.path}
+          element={<StudentToolRoutePage toolPath={tool.path} />}
+        />
+      ))}
       <Route path="/signature-cleaner" element={<SignatureCleanerPage />} />
+      {PHASE3_TOOLS.map((tool) => (
+        <Route
+          key={tool.path}
+          path={tool.path}
+          element={<Phase3ToolRoutePage toolPath={tool.path} />}
+        />
+      ))}
+      <Route
+        path="/document-pack/:exam"
+        element={<Phase3ToolRoutePage toolPath="/document-pack" />}
+      />
       <Route path="/dpi-changer" element={<DpiChangerPage />} />
       <Route path="/pdf-merger" element={<PdfMergerPage />} />
       <Route path="/photo-signature-joiner" element={<PhotoSignatureJoinerPage />} />
@@ -67,11 +120,16 @@ function RouteSet({ pages }) {
 
       {/* Content, Notifications & Legal */}
       <Route path="/exam-notifications" element={<ExamNotificationsPage />} />
+      <Route path="/my-exams" element={<MyExamsPage />} />
       <Route path="/blog" element={<GuidesPage />} />
       <Route path="/blog/:slug" element={<GuideArticlePage />} />
       <Route path="/guides" element={<GuidesPage />} />
       <Route path="/guides/:slug" element={<GuideArticlePage />} />
       <Route path="/about" element={<AboutPage />} />
+      <Route path="/how-it-works-privacy" element={<HowItWorksPrivacyPage />} />
+      <Route path="/how-we-verify" element={<HowWeVerifyPage />} />
+      <Route path="/rule-changes" element={<RuleChangesPage />} />
+      <Route path="/sitemap" element={<SitemapPage />} />
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
       <Route path="/privacy" element={<PrivacyPolicyPage />} />

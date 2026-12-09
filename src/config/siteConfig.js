@@ -4,10 +4,12 @@
  * Override via Vite environment variables in Cloudflare dashboard before launch.
  */
 
+export const SITE_NAME = 'Formzilo';
+
 const rawOrigin =
   (typeof import.meta !== 'undefined' &&
     (import.meta.env?.VITE_SITE_URL || import.meta.env?.SITE_URL)) ||
-  'https://examsnap.pages.dev';
+  'https://formzilo.in';
 
 export const SITE_ORIGIN = String(rawOrigin).replace(/\/+$/, '');
 export const SITE_URL = SITE_ORIGIN;

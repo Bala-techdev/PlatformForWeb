@@ -20,7 +20,7 @@ export function ToolFeedbackAndShare({ toolId, shareTitle, sharePath = '/' }) {
 
   const url = `${SITE_ORIGIN}${sharePath.startsWith('/') ? sharePath : `/${sharePath}`}`;
   const encodedUrl = encodeURIComponent(url);
-  const encodedText = encodeURIComponent(`${shareTitle} — 100% browser-local ExamSnap tool:`);
+  const encodedText = encodeURIComponent(`${shareTitle} — 100% browser-local Formzilo tool:`);
 
   const handleCopy = async () => {
     try {

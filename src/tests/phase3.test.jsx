@@ -170,8 +170,8 @@ describe('Phase 3 Features Tests (Features 13–16)', () => {
       );
     });
 
-    // Default exam is TNPSC (marked Unverified with officialSourceUrl)
-    expect(container.textContent).toContain('Unverified');
+    // Default exam is TNPSC (prompts user to confirm in official notification)
+    expect(container.textContent).toContain('Confirm in notice');
     expect(container.textContent).toContain('https://www.tnpsc.gov.in/');
 
     // Toggle first checklist checkbox

@@ -170,7 +170,7 @@ export function BatchResizerTool() {
     setError('');
     try {
       const zipRes = await createBatchZipBlob(items);
-      triggerBlobDownload(zipRes.blob, `examsnap-batch-${widthPx}x${heightPx}.zip`);
+      triggerBlobDownload(zipRes.blob, `formzilo-batch-${widthPx}x${heightPx}.zip`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create ZIP archive.');
     } finally {

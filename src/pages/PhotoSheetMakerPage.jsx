@@ -8,7 +8,7 @@ export default function PhotoSheetMakerPage() {
   return (
     <>
       <SeoHead
-        title="Passport Photo Sheet Maker (A4 & 4x6) | ExamSnap"
+        title="Passport Photo Sheet Maker (A4 & 4x6) | Formzilo"
         description="Create printable A4 or 4x6 inch passport photo sheets with cut guides, custom copies, margins, and 200-600 DPI locally."
         path="/passport-photo-sheet"
         structuredData={{

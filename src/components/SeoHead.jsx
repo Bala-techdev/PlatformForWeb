@@ -42,7 +42,7 @@ export function SeoHead({
       <link rel="alternate" hrefLang="x-default" href={enUrl} />
       {noindex ? <meta name="robots" content="noindex, nofollow" /> : null}
       <meta property="og:type" content="website" />
-      <meta property="og:site_name" content="ExamSnap" />
+      <meta property="og:site_name" content="Formzilo" />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonicalUrl} />

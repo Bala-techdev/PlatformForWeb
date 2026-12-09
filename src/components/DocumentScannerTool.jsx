@@ -1,0 +1,255 @@
+import { useState } from 'react';
+import { ArrowDown, ArrowUp, Camera, Download, Trash2, Upload } from 'lucide-react';
+import { applyScanFilterToImageData } from '../utils/documentScanner.js';
+
+const FILTERS = [
+  { id: 'original', label: 'Original' },
+  { id: 'enhance', label: 'Enhance Document' },
+  { id: 'grayscale', label: 'Grayscale' },
+  { id: 'bw', label: 'Black & White' },
+  { id: 'shadow-removal', label: 'Shadow Removal' },
+];
+
+export function DocumentScannerTool() {
+  const [pages, setPages] = useState([]);
+  const [filterMode, setFilterMode] = useState('enhance');
+  const [trimMarginPct, setTrimMarginPct] = useState(0);
+  const [jpegQuality, setJpegQuality] = useState(82);
+  const [exporting, setExporting] = useState(false);
+
+  const handleFiles = async (fileList) => {
+    const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'));
+    if (files.length === 0) return;
+
+    const added = await Promise.all(
+      files.map(
+        (file) =>
+          new Promise((resolve) => {
+            const url = URL.createObjectURL(file);
+            resolve({
+              id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+              name: file.name,
+              url,
+            });
+          })
+      )
+    );
+    setPages((prev) => [...prev, ...added]);
+  };
+
+  const movePage = (idx, dir) => {
+    const nextIdx = idx + dir;
+    if (nextIdx < 0 || nextIdx >= pages.length) return;
+    const copy = [...pages];
+    [copy[idx], copy[nextIdx]] = [copy[nextIdx], copy[idx]];
+    setPages(copy);
+  };
+
+  const removePage = (id) => {
+    setPages((prev) => {
+      const target = prev.find((p) => p.id === id);
+      if (target?.url) URL.revokeObjectURL(target.url);
+      return prev.filter((p) => p.id !== id);
+    });
+  };
+
+  const exportPdf = async () => {
+    if (pages.length === 0) return;
+    setExporting(true);
+    try {
+      const { PDFDocument } = await import('pdf-lib');
+      const pdfDoc = await PDFDocument.create();
+
+      for (const p of pages) {
+        const img = new Image();
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+          img.src = p.url;
+        });
+
+        const marginX = Math.floor((trimMarginPct / 100) * img.naturalWidth);
+        const marginY = Math.floor((trimMarginPct / 100) * img.naturalHeight);
+        const sx = marginX;
+        const sy = marginY;
+        const sw = Math.max(20, img.naturalWidth - marginX * 2);
+        const sh = Math.max(20, img.naturalHeight - marginY * 2);
+
+        const maxDim = 1600;
+        const scale = Math.min(1, maxDim / Math.max(sw, sh));
+        const cw = Math.round(sw * scale);
+        const ch = Math.round(sh * scale);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = cw;
+        canvas.height = ch;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
+
+        if (filterMode !== 'original') {
+          const imgData = ctx.getImageData(0, 0, cw, ch);
+          applyScanFilterToImageData(imgData, filterMode);
+          ctx.putImageData(imgData, 0, 0);
+        }
+
+        const jpgDataUrl = canvas.toDataURL('image/jpeg', jpegQuality / 100);
+        const jpgBytes = await fetch(jpgDataUrl).then((r) => r.arrayBuffer());
+        const embedded = await pdfDoc.embedJpg(jpgBytes);
+        const page = pdfDoc.addPage([cw, ch]);
+        page.drawImage(embedded, { x: 0, y: 0, width: cw, height: ch });
+      }
+
+      const bytes = await pdfDoc.save();
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `formzilo-scanned-${pages.length}pages.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6 space-y-5">
+        <div className="flex flex-wrap gap-3">
+          <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">
+            <Upload className="h-4 w-4" aria-hidden="true" />
+            <span>Add Pages (Upload)</span>
+            <input
+              type="file"
+              multiple
+              accept="image/*"
+              onChange={(e) => handleFiles(e.target.files)}
+              className="sr-only"
+            />
+          </label>
+
+          <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+            <Camera className="h-4 w-4" aria-hidden="true" />
+            <span>Scan with Camera</span>
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={(e) => handleFiles(e.target.files)}
+              className="sr-only"
+            />
+          </label>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-3 text-xs">
+          <div>
+            <label className="block font-semibold text-slate-700 dark:text-slate-200">
+              Scan Filter
+            </label>
+            <select
+              value={filterMode}
+              onChange={(e) => setFilterMode(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-800"
+            >
+              {FILTERS.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block font-semibold text-slate-700 dark:text-slate-200">
+              Edge Trim Margin ({trimMarginPct}%)
+            </label>
+            <input
+              type="range"
+              min={0}
+              max={15}
+              value={trimMarginPct}
+              onChange={(e) => setTrimMarginPct(Number(e.target.value))}
+              className="mt-2 w-full"
+            />
+          </div>
+
+          <div>
+            <label className="block font-semibold text-slate-700 dark:text-slate-200">
+              PDF Compression Quality ({jpegQuality}%)
+            </label>
+            <input
+              type="range"
+              min={30}
+              max={95}
+              value={jpegQuality}
+              onChange={(e) => setJpegQuality(Number(e.target.value))}
+              className="mt-2 w-full"
+            />
+          </div>
+        </div>
+
+        {pages.length > 0 ? (
+          <>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {pages.map((p, idx) => (
+                <div
+                  key={p.id}
+                  className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-700 dark:bg-slate-800 space-y-2"
+                >
+                  <img
+                    src={p.url}
+                    alt={`Scanned page ${idx + 1}`}
+                    className="h-40 w-full rounded-lg object-contain bg-white"
+                  />
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold">Page {idx + 1}</span>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => movePage(idx, -1)}
+                        disabled={idx === 0}
+                        className="rounded p-1 hover:bg-slate-200 disabled:opacity-40 dark:hover:bg-slate-700"
+                        aria-label="Move page up"
+                      >
+                        <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => movePage(idx, 1)}
+                        disabled={idx === pages.length - 1}
+                        className="rounded p-1 hover:bg-slate-200 disabled:opacity-40 dark:hover:bg-slate-700"
+                        aria-label="Move page down"
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removePage(p.id)}
+                        className="rounded p-1 text-rose-600 hover:bg-rose-100"
+                        aria-label="Remove page"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              disabled={exporting}
+              onClick={exportPdf}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>{exporting ? 'Building Scanned PDF...' : `Export ${pages.length}-Page PDF`}</span>
+            </button>
+          </>
+        ) : null}
+      </section>
+    </div>
+  );
+}

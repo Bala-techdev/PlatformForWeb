@@ -1,0 +1,48 @@
+name: Verify Rules, Build & Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check:rules
+      - run: npm test
+      - run: npm run build
+      - run: npm run check:content
+
+      - name: Flag needs-recheck rules if any exist
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const doc = JSON.parse(fs.readFileSync('src/data/verifiedRules.json', 'utf8'));
+            const rechecks = [];
+            for (const [slug, exam] of Object.entries(doc.exams || {})) {
+              for (const rule of exam.rules || []) {
+                if (rule.status === 'needs-recheck') {
+                  rechecks.push(`- \`${slug}/${rule.ruleKey}\`: ${rule.label}`);
+                }
+              }
+            }
+            if (rechecks.length > 0) {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: `Rule re-check required (${rechecks.length} rule(s))`,
+                body: `The following rules are marked \`needs-recheck\`:\n\n${rechecks.join('\n')}\n\nRun \`npm run verify:rule\` locally after checking official sources.`,
+              });
+            }

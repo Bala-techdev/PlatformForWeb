@@ -5,7 +5,7 @@ import toolContent from '../data/toolContent.json';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
 
 export default function ThumbCleanerPage() {
-  const title = 'Thumb Impression Cleaner & Resizer | ExamSnap';
+  const title = 'Thumb Impression Cleaner & Resizer | Formzilo';
   const description =
     'Clean scanned left thumb impressions onto pure white paper while keeping ridges crisp. Resize 240x240 px locally.';
 

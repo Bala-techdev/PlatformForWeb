@@ -11,6 +11,13 @@ import { EXAMS, TOP_LEVEL_EXAM_ROUTES } from './data/exams.js';
 export { EXAMS, TOP_LEVEL_EXAM_ROUTES };
 
 import HomePage from './pages/HomePage.jsx';
+import AllToolsPage from './pages/AllToolsPage.jsx';
+import CalculatorsPage from './pages/CalculatorsPage.jsx';
+import AgeEligibilityCalculatorPage from './pages/AgeEligibilityCalculatorPage.jsx';
+import CgpaCalculatorPage from './pages/CgpaCalculatorPage.jsx';
+import EducationLoanCalculatorPage from './pages/EducationLoanCalculatorPage.jsx';
+import GovernmentSalaryCalculatorPage from './pages/GovernmentSalaryCalculatorPage.jsx';
+import SipCalculatorPage from './pages/SipCalculatorPage.jsx';
 import ExamKitsPage from './pages/ExamKitsPage.jsx';
 import PresetPage from './pages/PresetPage.jsx';
 import CustomKbResizerPage from './pages/CustomKbResizerPage.jsx';
@@ -27,8 +34,18 @@ import BatchResizerPage from './pages/BatchResizerPage.jsx';
 import PhotoBackgroundPage from './pages/PhotoBackgroundPage.jsx';
 import ExamChecklistPage from './pages/ExamChecklistPage.jsx';
 import PresetBuilderPage from './pages/PresetBuilderPage.jsx';
+import DocumentToolsPage from './pages/DocumentToolsPage.jsx';
+import DocumentToolRoutePage from './pages/DocumentToolRoutePage.jsx';
+import StudentToolsPage from './pages/StudentToolsPage.jsx';
+import StudentToolRoutePage from './pages/StudentToolRoutePage.jsx';
+import Phase3ToolRoutePage from './pages/Phase3ToolRoutePage.jsx';
 import ExamNotificationsPage from './pages/ExamNotificationsPage.jsx';
+import MyExamsPage from './pages/MyExamsPage.jsx';
 import AboutPage from './pages/AboutPage.jsx';
+import HowItWorksPrivacyPage from './pages/HowItWorksPrivacyPage.jsx';
+import HowWeVerifyPage from './pages/HowWeVerifyPage.jsx';
+import RuleChangesPage from './pages/RuleChangesPage.jsx';
+import SitemapPage from './pages/SitemapPage.jsx';
 import GuidesPage from './pages/GuidesPage.jsx';
 import GuideArticlePage from './pages/GuideArticlePage.jsx';
 import ContactPage from './pages/ContactPage.jsx';
@@ -39,6 +56,13 @@ import NotFoundPage from './pages/NotFoundPage.jsx';
 
 const SYNC_PAGES = {
   HomePage,
+  AllToolsPage,
+  CalculatorsPage,
+  AgeEligibilityCalculatorPage,
+  CgpaCalculatorPage,
+  EducationLoanCalculatorPage,
+  GovernmentSalaryCalculatorPage,
+  SipCalculatorPage,
   ExamKitsPage,
   PresetPage,
   CustomKbResizerPage,
@@ -55,8 +79,18 @@ const SYNC_PAGES = {
   PhotoBackgroundPage,
   ExamChecklistPage,
   PresetBuilderPage,
+  DocumentToolsPage,
+  DocumentToolRoutePage,
+  StudentToolsPage,
+  StudentToolRoutePage,
+  Phase3ToolRoutePage,
   ExamNotificationsPage,
+  MyExamsPage,
   AboutPage,
+  HowItWorksPrivacyPage,
+  HowWeVerifyPage,
+  RuleChangesPage,
+  SitemapPage,
   GuidesPage,
   GuideArticlePage,
   ContactPage,
@@ -68,7 +102,7 @@ const SYNC_PAGES = {
 
 /**
  * Synchronous React 18 SSR entry used at build time to pre-render full static HTML
- * and meta/JSON-LD head tags for every ExamSnap route.
+ * and meta/JSON-LD head tags for every Formzilo route.
  */
 export function renderRouteHtml(urlPath) {
   const helmetContext = {};

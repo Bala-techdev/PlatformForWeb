@@ -8,7 +8,7 @@ export default function DpiChangerPage() {
   return (
     <>
       <SeoHead
-        title="JPEG DPI Changer (200 / 300 DPI) | ExamSnap"
+        title="JPEG DPI Changer (200 / 300 DPI) | Formzilo"
         description="Update JPEG JFIF APP0 density headers to 200 or 300 DPI locally in your browser while preserving pixel dimensions."
         path="/dpi-changer"
         structuredData={{

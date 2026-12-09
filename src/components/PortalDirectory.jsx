@@ -1,12 +1,15 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  AlertCircle,
   ArrowRight,
   CheckCircle2,
+  Clock,
+  Info,
   Search,
 } from 'lucide-react';
 import { EXAMS } from '../data/exams.js';
+import verifiedRulesData from '../data/verifiedRules.json';
+import { formatMonthYear, getExamRuleSummary } from '../utils/ruleVerification.js';
 
 const CATEGORIES = ['All', 'Exam', 'Government ID', 'International'];
 
@@ -90,7 +93,9 @@ export function PortalDirectory() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredPresets.map((preset) => {
-            const isVerified = preset.verificationStatus === 'verified';
+            const summary = getExamRuleSummary(preset.slug, verifiedRulesData);
+            const status = summary.overallStatus;
+            const monthYear = formatMonthYear(summary.rulesLastVerified);
             return (
               <Link
                 key={preset.slug}
@@ -102,15 +107,20 @@ export function PortalDirectory() {
                     <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                       {preset.category}
                     </span>
-                    {isVerified ? (
+                    {status === 'verified' ? (
                       <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
                         <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                        Verified
+                        Verified · {monthYear || 'Official'}
+                      </span>
+                    ) : status === 'needs-recheck' ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-800 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-300">
+                        <Clock className="h-3 w-3" aria-hidden="true" />
+                        Needs re-check
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-800 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-300">
-                        <AlertCircle className="h-3 w-3" aria-hidden="true" />
-                        Unverified
+                      <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                        <Info className="h-3 w-3" aria-hidden="true" />
+                        Not yet confirmed
                       </span>
                     )}
                   </div>

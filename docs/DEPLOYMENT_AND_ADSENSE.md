@@ -1,4 +1,4 @@
-# ExamSnap — Domain, Cloudflare Pages Deployment & AdSense Readiness
+# Formzilo — Domain, Cloudflare Pages Deployment & AdSense Readiness
 
 ## 1. Custom Domain Configuration Locations
 
@@ -12,7 +12,7 @@ All domain and contact references are centralized via `src/config/siteConfig.js`
   - `src/pages/ContactPage.jsx` (renders `VITE_CONTACT_EMAIL` or placeholder notice if unset)
 - **Build-Time Static SEO Files**:
   - `scripts/generate-seo-shells.mjs` (reads `process.env.VITE_SITE_URL` and writes `dist/*/index.html`, `dist/sitemap.xml`, and `dist/robots.txt`)
-  - `public/sitemap.xml` & `public/robots.txt` (default `https://examsnap.pages.dev` fallback; automatically rewritten in `dist/` when `VITE_SITE_URL` is set during build)
+  - `public/sitemap.xml` & `public/robots.txt` (default `https://formzilo.in` fallback; automatically rewritten in `dist/` when `VITE_SITE_URL` is set during build)
 
 ---
 
@@ -30,7 +30,7 @@ All domain and contact references are centralized via `src/config/siteConfig.js`
 ### CLI Deployment (Wrangler)
 ```bash
 VITE_SITE_URL="https://your-purchased-domain.com" VITE_CONTACT_EMAIL="your-email@your-domain.com" npm run build
-npx wrangler pages deploy dist --project-name=examsnap
+npx wrangler pages deploy dist --project-name=formzilo
 ```
 
 ---

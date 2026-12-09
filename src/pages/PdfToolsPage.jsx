@@ -10,7 +10,7 @@ export default function PdfToolsPage({ canonicalPath = '/pdf-tools' }) {
   const page = t.pages.pdfTools;
   const title =
     canonicalPath === '/pdf-compressor'
-      ? 'PDF Compressor to Target KB | ExamSnap'
+      ? 'PDF Compressor to Target KB | Formzilo'
       : page.seoTitle;
 
   return (

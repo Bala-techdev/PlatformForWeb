@@ -84,12 +84,12 @@ const EXTRA_EXAMS = [
       {
         question: 'What happens if my TNPSC Group 4 signature is 8 KB instead of 10–20 KB?',
         answer:
-          'Portals usually reject files below the minimum KB threshold because overly compressed scans look blurry at hall-ticket verification. Use uncompressed paper edges or slightly higher JPEG quality, which ExamSnap balances automatically.',
+          'Portals usually reject files below the minimum KB threshold because overly compressed scans look blurry at hall-ticket verification. Use uncompressed paper edges or slightly higher JPEG quality, which Formzilo balances automatically.',
       },
       {
         question: 'Does TNPSC Group 4 require 200 DPI metadata in JPG headers?',
         answer:
-          'Yes, TNPSC OTR specification sheets typically list 200 DPI alongside 3.5x4.5 cm dimensions. ExamSnap automatically writes 200 DPI into the JFIF APP0 header.',
+          'Yes, TNPSC OTR specification sheets typically list 200 DPI alongside 3.5x4.5 cm dimensions. Formzilo automatically writes 200 DPI into the JFIF APP0 header.',
       },
       {
         question: 'Can I upload a studio photo taken two years ago?',
@@ -170,7 +170,7 @@ const EXTRA_EXAMS = [
       {
         question: 'Can I use the Thumb Cleaner before resizing my SBI thumb impression?',
         answer:
-          'Yes. If your paper scan has yellow or grey smartphone shadow around the ink ridges, pass it through ExamSnap Signature/Thumb Cleaner first so the background becomes crisp white without erasing ridge lines.',
+          'Yes. If your paper scan has yellow or grey smartphone shadow around the ink ridges, pass it through Formzilo Signature/Thumb Cleaner first so the background becomes crisp white without erasing ridge lines.',
       },
       {
         question: 'Which thumb should I scan if my left thumb is unavailable?',
@@ -180,7 +180,7 @@ const EXTRA_EXAMS = [
       {
         question: 'What about the SBI handwritten declaration image?',
         answer:
-          'The handwritten declaration typically uses custom wider dimensions (such as 800x400 px, 50–100 KB). Use ExamSnap Custom KB Resizer to match the exact declaration bounds given in your current SBI notice.',
+          'The handwritten declaration typically uses custom wider dimensions (such as 800x400 px, 50–100 KB). Use Formzilo Custom KB Resizer to match the exact declaration bounds given in your current SBI notice.',
       },
     ],
   },
@@ -251,7 +251,7 @@ const EXTRA_EXAMS = [
       {
         question: 'Why does the LIC portal reject a blurry 200x230 photo?',
         answer:
-          'Even within 20–50 KB, photos taken from far away or heavily cropped lose facial sharpness. Start with a sharp portrait and let ExamSnap compress cleanly with binary search.',
+          'Even within 20–50 KB, photos taken from far away or heavily cropped lose facial sharpness. Start with a sharp portrait and let Formzilo compress cleanly with binary search.',
       },
       {
         question: 'Are PDF files accepted for LIC photo or signature fields?',
@@ -261,7 +261,7 @@ const EXTRA_EXAMS = [
       {
         question: 'How do I fix a photo under 20 KB?',
         answer:
-          'Plain bright white backgrounds sometimes compress smaller than 20 KB at 200x230 px. Keeping natural studio detail and high JPEG quality (handled by ExamSnap automatically) usually helps reach above 20 KB.',
+          'Plain bright white backgrounds sometimes compress smaller than 20 KB at 200x230 px. Keeping natural studio detail and high JPEG quality (handled by Formzilo automatically) usually helps reach above 20 KB.',
       },
       {
         question: 'Where can I check official LIC recruitment updates?',
@@ -334,7 +334,7 @@ const EXTRA_EXAMS = [
       {
         question: 'Can I edit a shadowed mobile signature photo for GOAPS?',
         answer:
-          'Yes. Use ExamSnap Signature Cleaner to lift dull phone-camera grey paper into crisp #FFFFFF white while keeping blue or black ink sharp.',
+          'Yes. Use Formzilo Signature Cleaner to lift dull phone-camera grey paper into crisp #FFFFFF white while keeping blue or black ink sharp.',
       },
       {
         question: 'What happens if GOAPS marks my uploaded photo as defective?',
@@ -386,7 +386,7 @@ const EXTRA_EXAMS = [
       'Upload a recent color photograph taken against a white background with both ears clearly visible and no mask or cap.',
       'Adjust zoom so roughly 80% of the portrait area shows your face and upper shoulders, then export between 10 KB and 200 KB.',
       'For the signature, crop tightly around black-ink running handwriting on plain white paper and verify output size sits cleanly within 4–30 KB.',
-      'If uploading category or PwBD certificates in PDF format, convert them cleanly under 50–300 KB with ExamSnap PDF Tools.',
+      'If uploading category or PwBD certificates in PDF format, convert them cleanly under 50–300 KB with Formzilo PDF Tools.',
     ],
     FAQs: [
       {
@@ -412,7 +412,7 @@ const EXTRA_EXAMS = [
       {
         question: 'Can I prepare CUET documents on my phone without installing an app?',
         answer:
-          'Yes. ExamSnap works in mobile Chrome or Safari, supports iPhone HEIC photos locally, and never uploads documents anywhere.',
+          'Yes. Formzilo works in mobile Chrome or Safari, supports iPhone HEIC photos locally, and never uploads documents anywhere.',
       },
     ],
   },
@@ -480,7 +480,7 @@ const EXTRA_EXAMS = [
       {
         question: 'Can I clean a phone-captured signature for TNUSRB?',
         answer:
-          'Yes, ExamSnap removes uneven phone flash shadows locally in Canvas so your black/blue signature sits on clean white.',
+          'Yes, Formzilo removes uneven phone flash shadows locally in Canvas so your black/blue signature sits on clean white.',
       },
       {
         question: 'Where do I verify the official TNUSRB recruitment specifications?',
@@ -543,20 +543,20 @@ const EXTRA_EXAMS = [
       {
         question: 'Can I convert multi-page degree certificates into a single PDF for TRB?',
         answer:
-          'Yes. Use ExamSnap Image to PDF or PDF Merger to merge semester mark sheets and provisional/degree certificates into a compact verified A4 PDF.',
+          'Yes. Use Formzilo Image to PDF or PDF Merger to merge semester mark sheets and provisional/degree certificates into a compact verified A4 PDF.',
       },
       {
         question: 'Why is JPEG recommended over PNG for TRB photo uploads?',
         answer:
-          'Government application portals generally check `.jpg`/`.jpeg` headers and predictable file sizes. ExamSnap always outputs genuine compressed JPG bytes.',
+          'Government application portals generally check `.jpg`/`.jpeg` headers and predictable file sizes. Formzilo always outputs genuine compressed JPG bytes.',
       },
       {
         question: 'Does TN TRB require Name & Date stamping?',
         answer:
-          'Some state recruitment cycles leave Name & Date optional while others specify it. ExamSnap lets you toggle the Name & Date strip on or off before exporting.',
+          'Some state recruitment cycles leave Name & Date optional while others specify it. Formzilo lets you toggle the Name & Date strip on or off before exporting.',
       },
       {
-        question: 'Are my teaching certificates uploaded to ExamSnap servers?',
+        question: 'Are my teaching certificates uploaded to Formzilo servers?',
         answer:
           'Never. Every photo, signature, and certificate stays strictly inside your device browser memory.',
       },
@@ -577,7 +577,7 @@ function buildDefaultOverview(preset) {
   const docTypes = preset.slots.map((s) => s.label.toLowerCase()).join(', ');
   return [
     `${preset.fullName} applications typically validate uploaded ${docTypes} at registration before generating admit cards or identity records. Portals enforce strict automated checks on file format, minimum and maximum KB weight, pixel aspect ratio, and visual clarity — meaning poorly cropped mobile photos or heavy raw PDFs often fail mid-application.`,
-    `ExamSnap prepares every file 100% locally in your browser memory using HTML5 Canvas, ImageData filters, and adaptive binary-search JPEG compression. You can frame portraits accurately, clean scanned ink signatures, adjust JFIF DPI headers, verify exact byte sizes against ${preset.name} guidance, and download without uploading sensitive personal documents anywhere.`,
+    `Formzilo prepares every file 100% locally in your browser memory using HTML5 Canvas, ImageData filters, and adaptive binary-search JPEG compression. You can frame portraits accurately, clean scanned ink signatures, adjust JFIF DPI headers, verify exact byte sizes against ${preset.name} guidance, and download without uploading sensitive personal documents anywhere.`,
   ];
 }
 
@@ -586,11 +586,11 @@ function buildDefaultRejectionReasons(preset) {
   const reasons = [
     {
       reason: 'File size below minimum or above maximum KB limit',
-      fix: `Portals often reject files outside ${firstPhoto.minKB}–${firstPhoto.maxKB} KB. Use ExamSnap adaptive compression instead of crude screenshotting so output stays right inside bounds.`,
+      fix: `Portals often reject files outside ${firstPhoto.minKB}–${firstPhoto.maxKB} KB. Use Formzilo adaptive compression instead of crude screenshotting so output stays right inside bounds.`,
     },
     {
       reason: 'Cluttered background, harsh wall shadows, or uneven flash lighting',
-      fix: 'Shoot near daylight facing a plain light wall, or pass portraits and ink scans through ExamSnap Background Tools / Signature Cleaner first.',
+      fix: 'Shoot near daylight facing a plain light wall, or pass portraits and ink scans through Formzilo Background Tools / Signature Cleaner first.',
     },
     {
       reason: 'Blurry upscaled selfie or heavy pixel distortion',
@@ -598,7 +598,7 @@ function buildDefaultRejectionReasons(preset) {
     },
     {
       reason: 'Incorrect file extension (e.g., PNG renamed to .jpg or HEIC file)',
-      fix: 'Simply renaming .png or .heic fails magic-byte checks. ExamSnap re-encodes genuinely valid JFIF JPEG bytes locally.',
+      fix: 'Simply renaming .png or .heic fails magic-byte checks. Formzilo re-encodes genuinely valid JFIF JPEG bytes locally.',
     },
   ];
   return reasons;
@@ -608,14 +608,14 @@ function padFaqs(preset) {
   const base = Array.isArray(preset.FAQs) ? [...preset.FAQs] : [];
   const extras = [
     {
-      question: `Are my ${preset.name} documents uploaded or stored on ExamSnap servers?`,
+      question: `Are my ${preset.name} documents uploaded or stored on Formzilo servers?`,
       answer:
         'Never. All cropping, background cleanup, Name & Date stamping, DPI header updates, and JPEG compression happen strictly on your own device in browser memory.',
     },
     {
       question: `How can I convert an iPhone HEIC photo into a valid ${preset.name} JPG?`,
       answer:
-        'Just upload or drop your .heic / .heif photo directly into ExamSnap. Our browser-local decoder converts it cleanly into standard compressed JPEG bytes.',
+        'Just upload or drop your .heic / .heif photo directly into Formzilo. Our browser-local decoder converts it cleanly into standard compressed JPEG bytes.',
     },
     {
       question: `What if the ${preset.name} portal updates its size rules this year?`,
@@ -625,7 +625,7 @@ function padFaqs(preset) {
     {
       question: `Why did my ${preset.name} JPG fail for being under minimum KB?`,
       answer:
-        'Clean plain white walls compress very tightly at low quality. ExamSnap runs adaptive binary search up to 98% quality and alerts you transparently if pixel bounds cannot reach minimum KB.',
+        'Clean plain white walls compress very tightly at low quality. Formzilo runs adaptive binary search up to 98% quality and alerts you transparently if pixel bounds cannot reach minimum KB.',
     },
     {
       question: `Can I fix uneven shadows behind a ${preset.name} signature photo?`,
@@ -633,7 +633,7 @@ function padFaqs(preset) {
         'Yes. Pass dim phone scans through our browser-local Signature Background Cleaner first to lift dull grey paper to #FFFFFF pure white while protecting dark ink strokes.',
     },
     {
-      question: `Does ExamSnap patch DPI metadata for ${preset.name} downloads?`,
+      question: `Does Formzilo patch DPI metadata for ${preset.name} downloads?`,
       answer:
         'Yes. Generated JPEGs include the configured JFIF APP0 DPI density header (typically 200 or 300 DPI) without distorting your target pixel dimensions.',
     },
@@ -648,11 +648,11 @@ function padFaqs(preset) {
 }
 
 function buildSeoTitle(name) {
-  const full = `${name} Photo & Signature Resizer | ExamSnap`;
+  const full = `${name} Photo & Signature Resizer | Formzilo`;
   if (full.length <= 60) return full;
-  const medium = `${name} Photo Resizer | ExamSnap`;
+  const medium = `${name} Photo Resizer | Formzilo`;
   if (medium.length <= 60) return medium;
-  return `${name.slice(0, 38)} Tool | ExamSnap`;
+  return `${name.slice(0, 38)} Tool | Formzilo`;
 }
 
 function buildSeoDescription(preset) {

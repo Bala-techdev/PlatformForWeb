@@ -144,7 +144,7 @@ export function ExamKitWorkspace({ preset }) {
 
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600">
-            {verifiedCount} / {preset.slots.length} verified
+            {verifiedCount} / {preset.slots.length} specs ready
           </span>
           {readyOutputs.length >= 2 ? (
             <button

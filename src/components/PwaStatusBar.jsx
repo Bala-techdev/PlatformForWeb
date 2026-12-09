@@ -56,7 +56,7 @@ export function PwaStatusBar() {
       {installPrompt && !dismissedInstall ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs text-indigo-900 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-200">
           <span className="font-medium">
-            Install ExamSnap on your device for instant offline exam photo &amp; PDF prep.
+            Install Formzilo on your device for instant offline exam photo &amp; PDF prep.
           </span>
           <div className="flex items-center gap-2">
             <button

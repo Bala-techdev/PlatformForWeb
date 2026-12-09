@@ -1,26 +1,36 @@
 {
-  "name": "examsnap",
+  "name": "formzilo",
   "private": true,
   "version": "0.1.0",
   "description": "100% client-side Indian examination photo, signature, thumb impression and PDF processing platform",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir .ssr-tmp && node scripts/generate-seo-shells.mjs",
+    "build": "npm run check:rules && vite build && vite build --ssr src/entry-server.jsx --outDir .ssr-tmp && node scripts/generate-seo-shells.mjs",
+    "check:content": "node scripts/check-content.mjs",
+    "check:rules": "node scripts/check-rules.mjs",
+    "verify:rule": "node scripts/verify-rule.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
+    "docx": "^9.16.2",
     "heic2any": "^0.0.4",
+    "jspdf": "^4.2.1",
     "jszip": "^3.10.1",
     "lucide-react": "^0.475.0",
+    "mammoth": "^1.13.1",
     "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "qrcode": "^1.5.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-easy-crop": "^5.2.0",
     "react-helmet-async": "^2.0.5",
-    "react-router-dom": "^6.29.0"
+    "react-router-dom": "^6.29.0",
+    "tesseract.js": "^7.0.0",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",

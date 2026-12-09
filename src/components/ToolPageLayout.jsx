@@ -7,8 +7,15 @@ import {
   CheckCircle2,
   ChevronDown,
   ExternalLink,
+  Info,
   ShieldCheck,
 } from 'lucide-react';
+import { AUTHOR_EMAIL, AUTHOR_NAME } from '../data/site.js';
+import verifiedRulesData from '../data/verifiedRules.json';
+import { getExamRuleSummary } from '../utils/ruleVerification.js';
+import { getSiblingFeatures } from '../data/featureRegistry.js';
+import { RuleVerificationBadge } from './RuleVerificationBadge.jsx';
+import { Breadcrumbs } from './ui/index.jsx';
 import { AdSlot } from './AdSlot.jsx';
 import { RelatedToolsBar } from './RelatedToolsBar.jsx';
 import { ToolEditorialSection } from './ToolEditorialSection.jsx';
@@ -38,28 +45,93 @@ export function ToolPageLayout({
   relatedExams = [],
   toolEditorial = null,
   relatedToolLinks = [],
+  showAds = true,
 }) {
   const { t } = useLanguage();
   const ui = t.examUi || {};
   const [openFaq, setOpenFaq] = useState(0);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportText, setReportText] = useState('');
+  const [reportSourceUrl, setReportSourceUrl] = useState('');
+  const ruleSummary = exam ? getExamRuleSummary(exam.slug, verifiedRulesData) : null;
+  const siblingTools = getSiblingFeatures(canonicalPath, 8);
+
+  const handleReportSubmit = (e) => {
+    e.preventDefault();
+    const subject = encodeURIComponent(`[Formzilo Rule Report] ${exam?.name || title}`);
+    const body = encodeURIComponent(
+      `Exam / Page: ${exam?.fullName || title}\nURL: ${canonicalPath || ''}\nOfficial Notification Link: ${reportSourceUrl || officialSourceUrl || ''}\n\nWhat changed or needs correction:\n${reportText}`
+    );
+    window.location.href = `mailto:${AUTHOR_EMAIL}?subject=${subject}&body=${body}`;
+  };
 
   return (
     <div className="space-y-6">
+      {exam ? (
+        <div
+          role="note"
+          className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-200"
+        >
+          Formzilo is independent. The official notification always decides.{' '}
+          <Link to="/how-we-verify" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+            How we verify rules
+          </Link>
+        </div>
+      ) : null}
+
       {/* Top breadcrumb + zero-upload trust pill */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link
-          to={backTo}
-          className="inline-flex min-h-[38px] items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>{backLabel}</span>
-        </Link>
+        <Breadcrumbs
+          items={[
+            { label: 'Home', to: '/' },
+            ...(backTo && backTo !== '/' ? [{ label: backLabel, to: backTo }] : []),
+            { label: exam?.name || title },
+          ]}
+        />
 
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
+        <Link
+          to="/how-it-works-privacy"
+          className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300"
+        >
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>100% Client-Side • Zero Upload</span>
-        </span>
+          <span>Processed on your device • Zero Upload</span>
+        </Link>
       </div>
+
+      <div className={sidebarOpen && siblingTools.length > 0 ? 'lg:grid lg:grid-cols-[220px_1fr] lg:items-start lg:gap-6' : ''}>
+        {siblingTools.length > 0 ? (
+          <aside className="hidden lg:block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Related in Category
+              </span>
+              <button
+                type="button"
+                onClick={() => setSidebarOpen((v) => !v)}
+                className="text-[11px] font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+              >
+                {sidebarOpen ? 'Hide' : 'Show'}
+              </button>
+            </div>
+            {sidebarOpen ? (
+              <ul className="space-y-1 text-xs">
+                {siblingTools.map((sib) => (
+                  <li key={sib.route}>
+                    <Link
+                      to={sib.route}
+                      className="block rounded-lg px-2 py-1.5 text-slate-700 hover:bg-slate-50 hover:text-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-indigo-400"
+                    >
+                      {sib.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </aside>
+        ) : null}
+
+        <div className="min-w-0 space-y-6">
 
       {/* Intro Header */}
       <header className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
@@ -67,24 +139,42 @@ export function ToolPageLayout({
           <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
             {badgeCategory}
           </span>
-          {verificationStatus === 'verified' ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
-              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Verified ({notificationYear})
-            </span>
-          ) : verificationStatus === 'unverified' ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-300">
-              <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
-              Unverified — Confirm with Official Notice
-            </span>
-          ) : null}
-
           {lastVerified ? (
             <span className="text-xs text-slate-500 dark:text-slate-400">
-              {ui.lastVerifiedLabel || 'Last verified on'} {lastVerified}
+              By {AUTHOR_NAME} &bull; Reviewed on {lastVerified}
             </span>
           ) : null}
         </div>
+
+        {exam && ruleSummary ? (
+          <div className="mt-3">
+            <RuleVerificationBadge
+              status={ruleSummary.overallStatus}
+              sourceUrl={officialSourceUrl || exam.officialSourceUrl}
+              notificationYear={notificationYear || exam.notificationYear}
+              rulesLastVerified={ruleSummary.rulesLastVerified}
+              monitorLastChecked={ruleSummary.monitorLastChecked}
+            />
+          </div>
+        ) : verificationStatus === 'verified' ? (
+          <div className="mt-3">
+            <RuleVerificationBadge
+              status="verified"
+              sourceUrl={officialSourceUrl}
+              notificationYear={notificationYear}
+              verifiedOn={lastVerified}
+              rulesLastVerified={lastVerified}
+            />
+          </div>
+        ) : verificationStatus === 'unverified' ? (
+          <div className="mt-3">
+            <RuleVerificationBadge
+              status="unverified"
+              sourceUrl={officialSourceUrl}
+              notificationYear={notificationYear}
+            />
+          </div>
+        ) : null}
 
         <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
           {title}
@@ -96,28 +186,83 @@ export function ToolPageLayout({
         ) : null}
 
         {officialSourceUrl ? (
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <a
-              href={officialSourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
-            >
-              <span>
-                {ui.officialSource || 'Official Source'}: {officialSourceUrl}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href={officialSourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+              >
+                <span>
+                  {ui.officialSource || 'Official Source'}: {officialSourceUrl}
+                </span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                {ui.confirmOfficialNote ||
+                  'Always confirm exact pixels, KB range, and rules on the official notification.'}
               </span>
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
-              {ui.confirmOfficialNote ||
-                'Always confirm exact pixels, KB range, and rules on the official notification.'}
-            </span>
+            </div>
+
+            {exam ? (
+              <button
+                type="button"
+                onClick={() => setReportOpen((v) => !v)}
+                className="inline-flex min-h-[36px] items-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              >
+                Report a wrong rule
+              </button>
+            ) : null}
           </div>
+        ) : null}
+
+        {exam && reportOpen ? (
+          <form
+            onSubmit={handleReportSubmit}
+            className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/60 space-y-3"
+          >
+            <p className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+              Report an Outdated or Incorrect Rule for {exam.name}
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <input
+                type="url"
+                placeholder="Official notification URL (optional)"
+                value={reportSourceUrl}
+                onChange={(e) => setReportSourceUrl(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+              />
+              <input
+                type="text"
+                required
+                placeholder="What changed? (e.g. Signature max KB is now 30 KB)"
+                value={reportText}
+                onChange={(e) => setReportText(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="submit"
+                className="min-h-[38px] rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+              >
+                Open Mail Client to Send Report
+              </button>
+              <button
+                type="button"
+                onClick={() => setReportOpen(false)}
+                className="min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-200/70 dark:text-slate-300"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
         ) : null}
       </header>
 
       {/* Below-intro ad placement (renders nothing unless VITE_ADSENSE_CLIENT is set) */}
-      <AdSlot label="Advertisement" />
+      {showAds ? <AdSlot label="Advertisement" /> : null}
 
       {/* Main Interactive Tool Area */}
       <div>{children}</div>
@@ -177,7 +322,7 @@ export function ToolPageLayout({
             </div>
           </section>
 
-          <AdSlot label="Advertisement" />
+          {showAds ? <AdSlot label="Advertisement" /> : null}
 
           {/* Overview + Desktop Sidebar with Guide Summary / Sidebar AdSlot */}
           <div className="grid gap-6 lg:grid-cols-12">
@@ -282,7 +427,7 @@ export function ToolPageLayout({
                 </section>
               ) : null}
 
-              <AdSlot variant="sidebar" label="Advertisement" className="my-0" />
+              {showAds ? <AdSlot variant="sidebar" label="Advertisement" className="my-0" /> : null}
             </div>
           </div>
         </>
@@ -305,6 +450,8 @@ export function ToolPageLayout({
 
       {/* Related Internal Links */}
       {relatedToolLinks.length > 0 ? <RelatedToolsBar links={relatedToolLinks} /> : null}
+        </div>
+      </div>
     </div>
   );
 }

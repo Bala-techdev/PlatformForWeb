@@ -115,7 +115,7 @@ export function PhotoSheetMakerTool() {
     if (!result?.blob) return;
     triggerBlobDownload(
       result.blob,
-      `examsnap-sheet-${paperSize}-${copies}copies-${dpi}dpi.pdf`
+      `formzilo-sheet-${paperSize}-${copies}copies-${dpi}dpi.pdf`
     );
   };
 

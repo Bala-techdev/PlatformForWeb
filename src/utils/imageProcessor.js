@@ -288,6 +288,8 @@ export async function renderProcessedCanvas({
   targetHeightPx,
   stamp = { enabled: false },
   backgroundColor = '#FFFFFF',
+  brightnessPct = 100,
+  contrastPct = 100,
 }) {
   if (!imageSrc) {
     throw new Error('No source image URL provided for rendering.');
@@ -348,6 +350,9 @@ export async function renderProcessedCanvas({
   outCtx.fillRect(0, 0, targetWidthPx, targetHeightPx);
   outCtx.imageSmoothingEnabled = true;
   outCtx.imageSmoothingQuality = 'high';
+  if (brightnessPct !== 100 || contrastPct !== 100) {
+    outCtx.filter = `brightness(${brightnessPct}%) contrast(${contrastPct}%)`;
+  }
 
   outCtx.drawImage(
     rotatedCanvas,
@@ -360,6 +365,7 @@ export async function renderProcessedCanvas({
     targetWidthPx,
     photoAreaHeight
   );
+  outCtx.filter = 'none';
 
   // Release intermediate rotated canvas buffer immediately to bound mobile RAM
   rotatedCanvas.width = 0;
@@ -581,6 +587,9 @@ export async function processImageToTargetJpg({
   maxKB,
   dpi = null,
   stamp = { enabled: false },
+  brightnessPct = 100,
+  contrastPct = 100,
+  manualQuality = null,
   encoder = null,
 }) {
   const canvas = await renderProcessedCanvas({
@@ -590,6 +599,8 @@ export async function processImageToTargetJpg({
     targetWidthPx,
     targetHeightPx,
     stamp,
+    brightnessPct,
+    contrastPct,
   });
 
   const baseEncode = encoder ?? ((c, mime, q) => canvasToBlob(c, mime, q));
@@ -608,11 +619,34 @@ export async function processImageToTargetJpg({
       }
     : baseEncode;
 
-  const compression = await compressCanvasToTargetKb(canvas, {
-    minKB,
-    maxKB,
-    encoder: dpiAwareEncoder,
-  });
+  const compression =
+    typeof manualQuality === 'number' && manualQuality >= 0.1 && manualQuality <= 1
+      ? await (async () => {
+          const blob = await dpiAwareEncoder(canvas, 'image/jpeg', manualQuality);
+          const actualKB = Number((blob.size / 1024).toFixed(2));
+          const minBytes = Math.max(0, minKB) * 1024;
+          const maxBytes = maxKB * 1024;
+          const inRange = blob.size >= minBytes && blob.size <= maxBytes;
+          return {
+            blob,
+            sizeBytes: blob.size,
+            actualKB,
+            minKB,
+            maxKB,
+            inRange,
+            status: inRange ? 'in_range' : blob.size < minBytes ? 'below_min' : 'above_max',
+            qualityUsed: manualQuality,
+            iterations: 1,
+            message: inRange
+              ? `Manual ${Math.round(manualQuality * 100)}% quality verified at ${actualKB} KB.`
+              : `Manual ${Math.round(manualQuality * 100)}% quality produced ${actualKB} KB (outside ${minKB}–${maxKB} KB).`,
+          };
+        })()
+      : await compressCanvasToTargetKb(canvas, {
+          minKB,
+          maxKB,
+          encoder: dpiAwareEncoder,
+        });
 
   return {
     ...compression,

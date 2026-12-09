@@ -1,0 +1,329 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Flame, Grid, List, Search, Star, Trash2 } from 'lucide-react';
+import { SeoHead } from '../components/SeoHead.jsx';
+import { Breadcrumbs, Chip, EmptyState, ToolCard } from '../components/ui/index.jsx';
+import {
+  FEATURE_BY_ROUTE,
+  REGISTRY_CATEGORIES,
+  clearFeatureActivity,
+  getFavouriteRoutes,
+  getPopularThisWeek,
+  getRecentRoutes,
+  searchRegistry,
+  toggleFavouriteRoute,
+} from '../data/featureRegistry.js';
+import { SITE_ORIGIN } from '../config/siteConfig.js';
+
+export default function AllToolsPage() {
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('all');
+  const [tag, setTag] = useState('all');
+  const [sort, setSort] = useState('popular');
+  const [viewMode, setViewMode] = useState('grid');
+  const [favRoutes, setFavRoutes] = useState([]);
+  const [recentRoutes, setRecentRoutes] = useState([]);
+  const [popularItems, setPopularItems] = useState([]);
+
+  useEffect(() => {
+    setFavRoutes(getFavouriteRoutes());
+    setRecentRoutes(getRecentRoutes());
+    setPopularItems(getPopularThisWeek(6));
+  }, []);
+
+  const results = useMemo(
+    () => searchRegistry(query, { category, tag, sort }),
+    [query, category, tag, sort]
+  );
+
+  const favItems = useMemo(
+    () => favRoutes.map((r) => FEATURE_BY_ROUTE.get(r)).filter(Boolean),
+    [favRoutes]
+  );
+
+  const recentItems = useMemo(
+    () => recentRoutes.map((r) => FEATURE_BY_ROUTE.get(r)).filter(Boolean),
+    [recentRoutes]
+  );
+
+  const handleToggleFav = (route) => {
+    setFavRoutes(toggleFavouriteRoute(route));
+  };
+
+  const handleClearActivity = () => {
+    clearFeatureActivity();
+    setFavRoutes([]);
+    setRecentRoutes([]);
+    setPopularItems(getPopularThisWeek(6));
+  };
+
+  return (
+    <>
+      <SeoHead
+        title="All Formzilo Tools Directory (170+ Free Tools) | Formzilo"
+        description="Browse, search, filter, and favourite every Formzilo photo resizer, PDF tool, Document Tool, Student Tool, calculator, and exam kit in one directory."
+        path="/all-tools"
+        structuredData={[
+          {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: 'All Formzilo Tools Directory',
+            url: `${SITE_ORIGIN}/all-tools`,
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+              { '@type': 'ListItem', position: 2, name: 'All Tools', item: `${SITE_ORIGIN}/all-tools` },
+            ],
+          },
+        ]}
+      />
+
+      <div className="space-y-8">
+        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'All Tools Directory' }]} />
+
+        <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+                All Formzilo Tools &amp; Exam Kits
+              </h1>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                Search across {results.length} browser-local utilities, exam presets, calculators, and guides. Everything runs locally on your device.
+              </p>
+            </div>
+            {(favItems.length > 0 || recentItems.length > 0) ? (
+              <button
+                type="button"
+                onClick={handleClearActivity}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Clear Favourites &amp; Recents
+              </button>
+            ) : null}
+          </div>
+
+          {/* Search & Filter Bar */}
+          <div className="grid gap-3 md:grid-cols-[1fr_auto_auto_auto]">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" aria-hidden="true" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search tools, TNPSC, PDF 200KB, OCR, GPA, resume..."
+                aria-label="Search all tools"
+                className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-slate-50 pl-9 pr-3 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+            </div>
+
+            <select
+              value={tag}
+              onChange={(e) => setTag(e.target.value)}
+              aria-label="Filter by tag"
+              className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            >
+              <option value="all">Tag: All</option>
+              <option value="popular">Popular</option>
+              <option value="new">New</option>
+              <option value="offline">Works Offline</option>
+              <option value="free">Free</option>
+            </select>
+
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+              aria-label="Sort tools"
+              className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            >
+              <option value="popular">Sort: Most Popular</option>
+              <option value="az">Sort: A–Z</option>
+            </select>
+
+            <div className="flex items-center gap-1 rounded-xl border border-slate-300 bg-white p-1 dark:border-slate-700 dark:bg-slate-800">
+              <button
+                type="button"
+                onClick={() => setViewMode('grid')}
+                aria-label="Grid view"
+                aria-pressed={viewMode === 'grid'}
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-lg ${
+                  viewMode === 'grid' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                <Grid className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('list')}
+                aria-label="List view"
+                aria-pressed={viewMode === 'list'}
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-lg ${
+                  viewMode === 'list' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                <List className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          {/* Category Chips */}
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Tool categories">
+            <Chip active={category === 'all'} onClick={() => setCategory('all')}>
+              All Categories
+            </Chip>
+            {REGISTRY_CATEGORIES.map((cat) => (
+              <Chip
+                key={cat.id}
+                active={category === cat.id}
+                onClick={() => setCategory(cat.id)}
+              >
+                {cat.label}
+              </Chip>
+            ))}
+          </div>
+        </header>
+
+        {/* Favourites & Recently Used */}
+        {(favItems.length > 0 || recentItems.length > 0) ? (
+          <section className="grid gap-4 md:grid-cols-2">
+            {favItems.length > 0 ? (
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-3">
+                <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+                  <Star className="h-4 w-4 fill-amber-400 text-amber-500" aria-hidden="true" />
+                  <h2>Your Favourites</h2>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {favItems.map((item) => (
+                    <Link
+                      key={item.route}
+                      to={item.route}
+                      className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                    >
+                      {item.title}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            {recentItems.length > 0 ? (
+              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-3">
+                <h2 className="text-sm font-bold text-slate-900 dark:text-white">Recently Used</h2>
+                <div className="flex flex-wrap gap-2">
+                  {recentItems.slice(0, 6).map((item) => (
+                    <Link
+                      key={item.route}
+                      to={item.route}
+                      className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                    >
+                      {item.title}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </section>
+        ) : null}
+
+        {/* Popular This Week (local usage + curated order) */}
+        <section className="space-y-3">
+          <div className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
+            <Flame className="h-4 w-4 text-amber-500" aria-hidden="true" />
+            <h2>Popular This Week</h2>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {popularItems.map((item) => (
+              <ToolCard
+                key={item.id}
+                item={item}
+                isFavourite={favRoutes.includes(item.route)}
+                onToggleFavourite={handleToggleFav}
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* Filtered Results */}
+        <section className="space-y-3">
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">
+            Matching Tools ({results.length})
+          </h2>
+
+          {results.length === 0 ? (
+            <EmptyState
+              title="No tools matched your filter"
+              description="Try clearing your search keyword or switching back to All Categories."
+              action={
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery('');
+                    setCategory('all');
+                    setTag('all');
+                  }}
+                  className="min-h-[40px] rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white"
+                >
+                  Reset Filters
+                </button>
+              }
+            />
+          ) : viewMode === 'grid' ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {results.map((item) => (
+                <ToolCard
+                  key={item.id}
+                  item={item}
+                  isFavourite={favRoutes.includes(item.route)}
+                  onToggleFavourite={handleToggleFav}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+              {results.map((item) => (
+                <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                  <div className="space-y-0.5">
+                    <Link
+                      to={item.route}
+                      className="text-sm font-bold text-slate-900 hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400"
+                    >
+                      {item.title}
+                    </Link>
+                    <p className="text-xs text-slate-600 dark:text-slate-300">{item.shortDescription}</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                      {item.category}
+                    </span>
+                    <Link
+                      to={item.route}
+                      className="rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300"
+                    >
+                      Open
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* SEO / AdSense explanatory section */}
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            About the Formzilo All-Tools Directory
+          </h2>
+          <p>
+            Formzilo brings together Indian competitive exam photo and signature resizers, PDF compressors, Word/Excel document converters, offline English/Tamil/Hindi OCR, ATS resume builders, Tamil font converters, and student calculators inside one unified browser-local workspace. Every tool listed in this directory executes strictly inside your device&apos;s browser memory—meaning photographs, Aadhaar scans, marksheets, and signatures are never uploaded to remote servers.
+          </p>
+          <p>
+            Your starred favourites and recently opened tools are stored only in your browser&apos;s <code>localStorage</code> and can be cleared anytime with one click above. For exam-specific pixel and KB limits, always open the linked official source notification shown on each exam kit page.
+          </p>
+        </section>
+      </div>
+    </>
+  );
+}

@@ -1,7 +1,7 @@
 {
   "en": {
     "brand": {
-      "name": "ExamSnap",
+      "name": "Formzilo",
       "tagline": "Private Browser-Based Indian Exam Document Utilities"
     },
     "privacy": {
@@ -11,9 +11,12 @@
     "nav": {
       "home": "Home",
       "examKits": "Exam Kits",
+      "calculators": "Calculators",
       "customKbResizer": "Custom KB Resizer",
       "imageToPdf": "Image to PDF",
       "pdfTools": "PDF Tools",
+      "documentTools": "Document Tools",
+      "studentTools": "Student Tools",
       "about": "About",
       "blog": "Blog & Guides",
       "notifications": "Notifications",
@@ -57,7 +60,7 @@
     },
     "consent": {
       "title": "Privacy & Cookie Preferences",
-      "body": "ExamSnap processes your photos and PDFs 100% inside your browser without uploads. Optional cookies are loaded only after your consent for future AdSense ads or aggregated page analytics.",
+      "body": "Formzilo processes your photos and PDFs 100% inside your browser without uploads. Optional cookies are loaded only after your consent for future AdSense ads or aggregated page analytics.",
       "acceptAll": "Accept All",
       "essentialOnly": "Essential Only",
       "manage": "Manage",
@@ -67,7 +70,7 @@
     },
     "pages": {
       "home": {
-        "seoTitle": "ExamSnap — Indian Exam Photo, Signature & PDF Tools",
+        "seoTitle": "Formzilo — Indian Exam Photo, Signature & PDF Tools",
         "seoDescription": "Process Indian exam photos, signatures, thumb impressions, and PDFs 100% locally in your browser. Zero server uploads, mobile-first design.",
         "heroTitle": "Prepare Exam Photos, Signatures & PDFs — Privately in Your Browser",
         "heroSubtitle": "A mobile-first utility suite built for Indian examination portals. Every file stays on your device from start to finish.",
@@ -90,54 +93,54 @@
         "workspaceNote": "All photo, signature, DPI, background, checklist, and PDF utilities run locally inside your browser."
       },
       "examKits": {
-        "seoTitle": "Exam Kits — Indian Exam & Visa Presets | ExamSnap",
+        "seoTitle": "Exam Kits — Indian Exam & Visa Presets | Formzilo",
         "seoDescription": "Photo, signature, and thumb impression presets for Indian exam, ID, and visa portals with official source tracking. Processed 100% in-browser.",
         "heading": "Exam & Visa Kits",
         "description": "One-click portal presets with official source URLs, notification years, and verification badges."
       },
       "customKbResizer": {
-        "seoTitle": "Custom KB Resizer & JPG Converter | ExamSnap",
+        "seoTitle": "Custom KB Resizer & JPG Converter | Formzilo",
         "seoDescription": "Resize and compress exam photos, signatures, and thumb impressions to exact KB limits in your browser without uploading files.",
         "heading": "Custom KB Resizer",
         "description": "Precision KB target compression, photo/signature/thumb modes, automatic name & date stamping, and universal JPG conversion."
       },
       "imageToPdf": {
-        "seoTitle": "Image to PDF & Compressor | ExamSnap",
+        "seoTitle": "Image to PDF & Compressor | Formzilo",
         "seoDescription": "Convert certificate images to clean PDF documents and compress PDFs locally in your browser with zero server upload.",
         "heading": "Image to PDF",
         "description": "Client-side certificate image-to-PDF conversion and adaptive size compression powered by PDF-Lib."
       },
       "pdfTools": {
-        "seoTitle": "PDF Tools — Compress, Split & Rotate | ExamSnap",
+        "seoTitle": "PDF Tools — Compress, Split & Rotate | Formzilo",
         "seoDescription": "Compress, merge, split, rotate, and organize examination PDFs directly in your browser. Fast, free, and 100% private.",
         "heading": "PDF Tools",
         "description": "Client-side certificate PDF compression, page split/rotate/delete organizer, and restriction cleanup."
       },
       "about": {
-        "seoTitle": "About ExamSnap — Privacy & Verification",
-        "seoDescription": "Learn how ExamSnap processes examination documents 100% locally in your browser and verifies official portal requirements.",
-        "heading": "About ExamSnap",
-        "description": "ExamSnap is a free, browser-only utility platform engineered to help Indian exam applicants prepare compliant photos, signatures, and PDFs without risking personal data.",
+        "seoTitle": "About Formzilo — Privacy & Verification",
+        "seoDescription": "Learn how Formzilo processes examination documents 100% locally in your browser and verifies official portal requirements.",
+        "heading": "About Formzilo",
+        "description": "Formzilo is a free, browser-only utility platform engineered to help Indian exam applicants prepare compliant photos, signatures, and PDFs without risking personal data.",
         "architectureHeading": "How Privacy Works",
         "architectureBody": "All image manipulation uses the browser Canvas API and Web Workers, while PDF generation runs locally via PDF-Lib. No file bytes are transmitted over the network.",
         "verificationHeading": "Preset Verification Standard",
         "verificationBody": "Every examination preset records its official notification source URL, notification year, last verified date, and explicit verification status."
       },
       "notFound": {
-        "seoTitle": "Page Not Found | ExamSnap",
-        "seoDescription": "The requested ExamSnap route could not be found.",
+        "seoTitle": "Page Not Found | Formzilo",
+        "seoDescription": "The requested Formzilo route could not be found.",
         "heading": "Page Not Found",
         "description": "The page you are looking for does not exist or has moved."
       }
     },
     "footer": {
-      "rights": "ExamSnap — 100% Client-Side Document Processing.",
+      "rights": "Formzilo — 100% Client-Side Document Processing.",
       "linksHeading": "Tools & Info"
     }
   },
   "ta": {
     "brand": {
-      "name": "ExamSnap",
+      "name": "Formzilo",
       "tagline": "தனியுரிமை பாதுகாக்கப்பட்ட இந்திய தேர்வு ஆவண கருவிகள்"
     },
     "privacy": {
@@ -147,9 +150,12 @@
     "nav": {
       "home": "முகப்பு",
       "examKits": "தேர்வு தொகுப்புகள்",
+      "calculators": "கணிப்பான்கள்",
       "customKbResizer": "KB அளவு மாற்றி",
       "imageToPdf": "படம் -> PDF",
       "pdfTools": "PDF கருவிகள்",
+      "documentTools": "ஆவணக் கருவிகள்",
+      "studentTools": "மாணவர் கருவிகள்",
       "about": "எங்களைப் பற்றி",
       "blog": "வழிகாட்டிகள்",
       "notifications": "அறிவிப்புகள்",
@@ -193,7 +199,7 @@
     },
     "consent": {
       "title": "தனியுரிமை & குக்கீ விருப்பங்கள்",
-      "body": "ExamSnap உங்கள் கோப்புகளை உலாவியிலேயே 100% செயலாக்குகிறது. விருப்பக் குக்கீகள் உங்கள் அனுமதிக்குப் பிறகே ஏற்றப்படும்.",
+      "body": "Formzilo உங்கள் கோப்புகளை உலாவியிலேயே 100% செயலாக்குகிறது. விருப்பக் குக்கீகள் உங்கள் அனுமதிக்குப் பிறகே ஏற்றப்படும்.",
       "acceptAll": "அனைத்தையும் ஏற்கவும்",
       "essentialOnly": "அத்தியாவசியமானவை மட்டும்",
       "manage": "அமைப்புகள்",
@@ -203,7 +209,7 @@
     },
     "pages": {
       "home": {
-        "seoTitle": "ExamSnap — இந்திய தேர்வு புகைப்படம், கையொப்பம் & PDF கருவிகள்",
+        "seoTitle": "Formzilo — இந்திய தேர்வு புகைப்படம், கையொப்பம் & PDF கருவிகள்",
         "seoDescription": "இந்திய தேர்வுகளுக்கான புகைப்படம், கையொப்பம் மற்றும் PDF கோப்புகளை உங்கள் உலாவியிலேயே 100% பாதுகாப்பாக தயார் செய்யுங்கள்.",
         "heroTitle": "தேர்வு புகைப்படம், கையொப்பம் & PDF-களை உங்கள் உலாவியிலேயே பாதுகாப்பாகத் தயார் செய்யுங்கள்",
         "heroSubtitle": "இந்திய தேர்வு இணையதளங்களுக்காக வடிவமைக்கப்பட்ட கைபேசி-முதல் கருவித் தொகுப்பு. உங்கள் கோப்புகள் சாதனத்தை விட்டு வெளியேறாது.",
@@ -226,33 +232,33 @@
         "workspaceNote": "புகைப்படம், கையொப்பம், DPI, பின்னணி மற்றும் PDF கருவிகள் அனைத்தும் உங்கள் உலாவியிலேயே இயங்கும்."
       },
       "examKits": {
-        "seoTitle": "தேர்வு தொகுப்புகள் | ExamSnap",
+        "seoTitle": "தேர்வு தொகுப்புகள் | Formzilo",
         "seoDescription": "இந்திய தேர்வுகளுக்கான சரிபார்க்கப்பட்ட புகைப்படம் மற்றும் கையொப்ப அளவுகோல்கள்.",
         "heading": "தேர்வு தொகுப்புகள்",
         "description": "அதிகாரப்பூர்வ ஆதாரங்களுடன் கூடிய ஒரு-கிளிக் தேர்வு மற்றும் விசா அளவுகோல்கள்."
       },
       "customKbResizer": {
-        "seoTitle": "KB அளவு மாற்றி | ExamSnap",
+        "seoTitle": "KB அளவு மாற்றி | Formzilo",
         "seoDescription": "தேர்வு புகைப்படம் மற்றும் கையொப்பத்தை துல்லியமான KB அளவில் சுருக்குங்கள்.",
         "heading": "KB அளவு மாற்றி",
         "description": "துல்லியமான KB சுருக்கம், பெயர் மற்றும் தேதி அச்சிடுதல், மற்றும் JPG மாற்றம்."
       },
       "imageToPdf": {
-        "seoTitle": "படம் -> PDF | ExamSnap",
+        "seoTitle": "படம் -> PDF | Formzilo",
         "seoDescription": "சான்றிதழ் படங்களை உங்கள் உலாவியிலேயே PDF-ஆக மாற்றி சுருக்குங்கள்.",
         "heading": "படம் -> PDF",
         "description": "சான்றிதழ் படங்களை A4 PDF-ஆக மாற்றி துல்லியமான KB அளவுக்குள் சுருக்கும் கருவி."
       },
       "pdfTools": {
-        "seoTitle": "PDF கருவிகள் | ExamSnap",
+        "seoTitle": "PDF கருவிகள் | Formzilo",
         "seoDescription": "உலாவியிலேயே PDF கோப்புகளைச் சுருக்கவும், பிரிக்கவும், சுழற்றவும் மற்றும் இணைக்கவும்.",
         "heading": "PDF கருவிகள்",
         "description": "PDF சுருக்குதல், பக்கங்களைப் பிரித்தல், சுழற்றுதல் மற்றும் இணைத்தல் கருவிகள்."
       },
       "about": {
-        "seoTitle": "ExamSnap பற்றி — தனியுரிமை மற்றும் சரிபார்ப்பு",
-        "seoDescription": "ExamSnap எவ்வாறு உங்கள் கோப்புகளைப் பாதுகாப்பாக உலாவியில் மட்டும் செயலாக்குகிறது என்பதை அறிக.",
-        "heading": "ExamSnap பற்றி",
+        "seoTitle": "Formzilo பற்றி — தனியுரிமை மற்றும் சரிபார்ப்பு",
+        "seoDescription": "Formzilo எவ்வாறு உங்கள் கோப்புகளைப் பாதுகாப்பாக உலாவியில் மட்டும் செயலாக்குகிறது என்பதை அறிக.",
+        "heading": "Formzilo பற்றி",
         "description": "இந்திய தேர்வு விண்ணப்பதாரர்கள் தங்கள் தனிப்பட்ட தரவைப் பகிராமல் ஆவணங்களைத் தயார் செய்ய உருவாக்கப்பட்ட இலவச உலாவித் தளம்.",
         "architectureHeading": "தனியுரிமை எவ்வாறு செயல்படுகிறது",
         "architectureBody": "அனைத்து பட செயலாக்கமும் உலாவி Canvas API மூலம் நடைபெறும்; PDF உருவாக்கம் PDF-Lib மூலம் உள்ளூரில் இயங்கும்.",
@@ -260,20 +266,20 @@
         "verificationBody": "ஒவ்வொரு தேர்வு அளவுகோலும் அதிகாரப்பூர்வ அறிவிப்பு இணைப்பு, ஆண்டு, சரிபார்ப்பு தேதி மற்றும் நிலையைக் கொண்டிருக்கும்."
       },
       "notFound": {
-        "seoTitle": "பக்கம் கிடைக்கவில்லை | ExamSnap",
+        "seoTitle": "பக்கம் கிடைக்கவில்லை | Formzilo",
         "seoDescription": "நீங்கள் தேடிய பக்கம் கிடைக்கவில்லை.",
         "heading": "பக்கம் கிடைக்கவில்லை",
         "description": "நீங்கள் தேடும் பக்கம் இல்லை அல்லது மாற்றப்பட்டுள்ளது."
       }
     },
     "footer": {
-      "rights": "ExamSnap — 100% உலாவியில் மட்டும் ஆவண செயலாக்கம்.",
+      "rights": "Formzilo — 100% உலாவியில் மட்டும் ஆவண செயலாக்கம்.",
       "linksHeading": "கருவிகள் & விவரங்கள்"
     }
   },
   "hi": {
     "brand": {
-      "name": "ExamSnap",
+      "name": "Formzilo",
       "tagline": "निजी ब्राउज़र-आधारित भारतीय परीक्षा दस्तावेज़ टूल"
     },
     "privacy": {
@@ -283,9 +289,12 @@
     "nav": {
       "home": "होम",
       "examKits": "एग्ज़ाम किट्स",
+      "calculators": "कैलकुलेटर",
       "customKbResizer": "कस्टम KB रीसाइज़र",
       "imageToPdf": "इमेज से PDF",
       "pdfTools": "PDF टूल्स",
+      "documentTools": "डॉक्यूमेंट टूल्स",
+      "studentTools": "स्टूडेंट टूल्स",
       "about": "हमारे बारे में",
       "blog": "ब्लॉग व गाइड्स",
       "notifications": "सूचनाएं",
@@ -329,7 +338,7 @@
     },
     "consent": {
       "title": "गोपनीयता और कुकी प्राथमिकताएं",
-      "body": "ExamSnap आपकी फ़ोटो और PDF को बिना किसी सर्वर अपलोड के 100% ब्राउज़र में प्रोसेस करता है। वैकल्पिक कुकीज़ केवल आपकी सहमति के बाद लोड होती हैं।",
+      "body": "Formzilo आपकी फ़ोटो और PDF को बिना किसी सर्वर अपलोड के 100% ब्राउज़र में प्रोसेस करता है। वैकल्पिक कुकीज़ केवल आपकी सहमति के बाद लोड होती हैं।",
       "acceptAll": "सभी स्वीकार करें",
       "essentialOnly": "केवल आवश्यक",
       "manage": "प्रबंधित करें",
@@ -339,7 +348,7 @@
     },
     "pages": {
       "home": {
-        "seoTitle": "ExamSnap — भारतीय परीक्षा फ़ोटो, हस्ताक्षर व PDF टूल",
+        "seoTitle": "Formzilo — भारतीय परीक्षा फ़ोटो, हस्ताक्षर व PDF टूल",
         "seoDescription": "भारतीय परीक्षाओं के लिए फ़ोटो, हस्ताक्षर, अंगूठे के निशान और PDF को 100% अपने ब्राउज़र में सुरक्षित रूप से तैयार करें।",
         "heroTitle": "परीक्षा फ़ोटो, हस्ताक्षर और PDF अपने ब्राउज़र में निजी रूप से तैयार करें",
         "heroSubtitle": "भारतीय परीक्षा पोर्टलों के लिए मोबाइल-फ़र्स्ट उपयोगिता मंच। आपकी हर फ़ाइल शुरुआत से अंत तक आपके डिवाइस पर रहती है।",
@@ -362,48 +371,48 @@
         "workspaceNote": "सभी फ़ोटो, हस्ताक्षर, DPI, बैकग्राउंड, चेकलिस्ट और PDF उपयोगिताएं आपके ब्राउज़र में स्थानीय रूप से चलती हैं।"
       },
       "examKits": {
-        "seoTitle": "एग्ज़ाम किट्स — भारतीय परीक्षा प्रीसेट | ExamSnap",
+        "seoTitle": "एग्ज़ाम किट्स — भारतीय परीक्षा प्रीसेट | Formzilo",
         "seoDescription": "आधिकारिक अधिसूचना ट्रैकिंग के साथ भारतीय परीक्षा पोर्टलों के लिए फ़ोटो और हस्ताक्षर प्रीसेट।",
         "heading": "एग्ज़ाम किट्स",
         "description": "आधिकारिक स्रोत URL, अधिसूचना वर्ष और सत्यापन बैज वाले वन-क्लिक पोर्टल प्रीसेट।"
       },
       "customKbResizer": {
-        "seoTitle": "कस्टम KB रीसाइज़र व JPG कन्वर्टर | ExamSnap",
+        "seoTitle": "कस्टम KB रीसाइज़र व JPG कन्वर्टर | Formzilo",
         "seoDescription": "फ़ाइलें अपलोड किए बिना अपने ब्राउज़र में परीक्षा फ़ोटो और हस्ताक्षर को सटीक KB सीमा तक संपीड़ित करें।",
         "heading": "कस्टम KB रीसाइज़र",
         "description": "सटीक KB कम्प्रेशन, फ़ोटो/हस्ताक्षर/अंगूठा मोड, नाम व तिथि स्टैम्पिंग तथा JPG रूपांतरण।"
       },
       "imageToPdf": {
-        "seoTitle": "इमेज से PDF व कम्प्रेशर | ExamSnap",
+        "seoTitle": "इमेज से PDF व कम्प्रेशर | Formzilo",
         "seoDescription": "शून्य सर्वर अपलोड के साथ ब्राउज़र में प्रमाणपत्र छवियों को PDF में बदलें और संपीड़ित करें।",
         "heading": "इमेज से PDF",
         "description": "PDF-Lib द्वारा संचालित क्लाइंट-साइड प्रमाणपत्र इमेज-से-PDF रूपांतरण और संपीड़न।"
       },
       "pdfTools": {
-        "seoTitle": "PDF टूल्स — कम्प्रेश, स्प्लिट व रोटेट | ExamSnap",
+        "seoTitle": "PDF टूल्स — कम्प्रेश, स्प्लिट व रोटेट | Formzilo",
         "seoDescription": "अपने ब्राउज़र में परीक्षा PDF को तेज़ी से और 100% निजी रूप से संपीड़ित, विभाजित और प्रबंधित करें।",
         "heading": "PDF टूल्स",
         "description": "क्लाइंट-साइड PDF कम्प्रेशन, स्प्लिट/रोटेट/डिलीट पेज ऑर्गनाइज़र और मर्ज टूल।"
       },
       "about": {
-        "seoTitle": "ExamSnap के बारे में — गोपनीयता और सत्यापन",
-        "seoDescription": "जानें कि ExamSnap आपके ब्राउज़र में 100% स्थानीय रूप से दस्तावेज़ कैसे प्रोसेस करता है।",
-        "heading": "ExamSnap के बारे में",
-        "description": "ExamSnap एक निःशुल्क, केवल-ब्राउज़र प्लेटफ़ॉर्म है जो भारतीय परीक्षा आवेदकों को व्यक्तिगत डेटा जोखिम के बिना दस्तावेज़ तैयार करने में मदद करता है।",
+        "seoTitle": "Formzilo के बारे में — गोपनीयता और सत्यापन",
+        "seoDescription": "जानें कि Formzilo आपके ब्राउज़र में 100% स्थानीय रूप से दस्तावेज़ कैसे प्रोसेस करता है।",
+        "heading": "Formzilo के बारे में",
+        "description": "Formzilo एक निःशुल्क, केवल-ब्राउज़र प्लेटफ़ॉर्म है जो भारतीय परीक्षा आवेदकों को व्यक्तिगत डेटा जोखिम के बिना दस्तावेज़ तैयार करने में मदद करता है।",
         "architectureHeading": "गोपनीयता कैसे काम करती है",
         "architectureBody": "सभी छवि प्रोसेसिंग ब्राउज़र Canvas API और Web Workers का उपयोग करती है, जबकि PDF निर्माण स्थानीय रूप से PDF-Lib के माध्यम से चलता है।",
         "verificationHeading": "प्रीसेट सत्यापन मानक",
         "verificationBody": "प्रत्येक परीक्षा प्रीसेट अपना आधिकारिक स्रोत URL, अधिसूचना वर्ष, अंतिम सत्यापन तिथि और स्पष्ट सत्यापन स्थिति दर्ज करता है।"
       },
       "notFound": {
-        "seoTitle": "पृष्ठ नहीं मिला | ExamSnap",
-        "seoDescription": "अनुरोधित ExamSnap पृष्ठ नहीं मिला।",
+        "seoTitle": "पृष्ठ नहीं मिला | Formzilo",
+        "seoDescription": "अनुरोधित Formzilo पृष्ठ नहीं मिला।",
         "heading": "पृष्ठ नहीं मिला",
         "description": "आप जिस पृष्ठ की तलाश कर रहे हैं वह मौजूद नहीं है या स्थानांतरित हो गया है।"
       }
     },
     "footer": {
-      "rights": "ExamSnap — 100% क्लाइंट-साइड दस्तावेज़ प्रोसेसिंग।",
+      "rights": "Formzilo — 100% क्लाइंट-साइड दस्तावेज़ प्रोसेसिंग।",
       "linksHeading": "टूल और जानकारी"
     }
   }

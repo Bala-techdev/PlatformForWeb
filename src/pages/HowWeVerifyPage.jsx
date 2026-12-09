@@ -1,0 +1,136 @@
+import { Link } from 'react-router-dom';
+import { CheckCircle2, Clock, Info, ShieldCheck } from 'lucide-react';
+import { SeoHead } from '../components/SeoHead.jsx';
+import { OFFICIAL_DOMAINS, REVIEW_DAYS } from '../config/officialDomains.js';
+import { SITE_ORIGIN } from '../config/siteConfig.js';
+import { AUTHOR_NAME, SITE_REVIEWED_ON } from '../data/site.js';
+
+export default function HowWeVerifyPage() {
+  const structuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+        { '@type': 'ListItem', position: 2, name: 'How We Verify Rules', item: `${SITE_ORIGIN}/how-we-verify` },
+      ],
+    },
+  ];
+
+  return (
+    <>
+      <SeoHead
+        title="How Formzilo Verifies Exam Rules | Formzilo"
+        description="Learn how Formzilo verifies Indian exam photo, signature, and document rules using official allowlisted sources, 90-day reviews, and public changelogs."
+        path="/how-we-verify"
+        structuredData={structuredData}
+      />
+
+      <div className="mx-auto max-w-4xl space-y-6">
+        <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            Verification Methodology
+          </span>
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+            How Formzilo Verifies Official Exam Rules
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Formzilo is an independent utility platform. The official recruitment notification or portal instructions always decide final eligibility and upload requirements. This page explains how we track, review, and label every dimension, file-size, DPI, age, and deadline rule.
+          </p>
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+            Maintained by {AUTHOR_NAME} &bull; Methodology reviewed on {SITE_REVIEWED_ON}
+          </p>
+        </header>
+
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            1. What the Three Verification States Mean
+          </h2>
+          <div className="grid gap-4 md:grid-cols-3">
+            <article className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-800 dark:bg-emerald-950/30 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-emerald-900 dark:text-emerald-200">
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                Verified from official notice
+              </div>
+              <p className="text-xs leading-relaxed text-emerald-900/90 dark:text-emerald-200/90">
+                A human reviewer checked the active notification PDF or official portal page on an allowlisted domain, recorded the notification number, section/page, content hash, and review date within the past {REVIEW_DAYS} days.
+              </p>
+            </article>
+
+            <article className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 dark:border-amber-800 dark:bg-amber-950/30 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-amber-900 dark:text-amber-200">
+                <Clock className="h-4 w-4" aria-hidden="true" />
+                Needs re-check
+              </div>
+              <p className="text-xs leading-relaxed text-amber-900/90 dark:text-amber-200/90">
+                Either more than {REVIEW_DAYS} days have passed since the last manual verification, or our public-page change monitor detected an update on the official website. Always open the linked official source before submitting.
+              </p>
+            </article>
+
+            <article className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/60 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
+                <Info className="h-4 w-4" aria-hidden="true" />
+                Not yet confirmed
+              </div>
+              <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                The preset is a starter template from typical past cycles and has not yet completed structured evidence verification against the latest notice. Always confirm exact pixel, KB, and date rules in the official PDF.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            2. Official Sources &amp; Domain Allowlist
+          </h2>
+          <p>
+            Formzilo never marks a rule as verified using third-party blogs, coaching websites, or hearsay. Our build-time rule validator (`npm run check:rules`) enforces that every verified rule cites an official URL from our curated allowlist of government and examination bodies (including <code>gov.in</code>, <code>nic.in</code>, and official portals such as <code>tnpsc.gov.in</code>, <code>upsc.gov.in</code>, <code>ssc.gov.in</code>, <code>ibps.in</code>, <code>nta.ac.in</code>, and <code>sbi.co.in</code>). Currently, {OFFICIAL_DOMAINS.length} official domain patterns are allowlisted.
+          </p>
+          <p>
+            Every verified entry must also store an evidence object containing the document type (`official-page` or `official-pdf`), page or section reference, SHA-256 content hash, reviewer name, and verification date. If any field is missing, the production build stops automatically.
+          </p>
+        </section>
+
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            3. Semi-Automatic Public Monitor &amp; 90-Day Review Cycle
+          </h2>
+          <p>
+            Examination boards regularly publish corrigenda, revised photo instructions, or date extensions. To catch changes quickly, our optional Cloudflare monitor Worker checks public official announcement pages on a scheduled interval using polite rate limits and `robots.txt` checks.
+          </p>
+          <p>
+            <strong>Important distinction:</strong> When the monitor checks a page, it only updates the <em>&ldquo;Source last checked by our monitor&rdquo;</em> timestamp. It never marks a rule as verified and never auto-edits public presets. If the monitor detects a page change, it flags the related rule as <em>Needs re-check</em> so a human reviewer can inspect the new official PDF.
+          </p>
+          <p>
+            Additionally, our build script automatically downgrades any rule whose verification date is older than {REVIEW_DAYS} days to <em>Needs re-check</em>.
+          </p>
+        </section>
+
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            4. Privacy Boundary &amp; Limitations
+          </h2>
+          <p>
+            Our rule verification and public-page monitor never touch user files, photos, PDFs, or calculator inputs. All file processing continues to execute 100% locally in your browser. Learn how to verify zero uploads yourself on our{' '}
+            <Link to="/how-it-works-privacy" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+              How Privacy Works
+            </Link>{' '}
+            page.
+          </p>
+          <p>
+            Because state and central portals sometimes update rules inside login-only application forms or publish PDFs on third-party CDNs, Formzilo presets cannot guarantee acceptance on every portal. If you spot an outdated rule, please use the <strong>Report a wrong rule</strong> form on any exam page or write to us via{' '}
+            <Link to="/contact" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+              Contact Us
+            </Link>
+            . You can also inspect every logged update in our{' '}
+            <Link to="/rule-changes" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+              Public Rule Changelog
+            </Link>
+            .
+          </p>
+        </section>
+      </div>
+    </>
+  );
+}

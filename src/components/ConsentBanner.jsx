@@ -4,6 +4,10 @@ import { Cookie, Settings2, ShieldCheck, X } from 'lucide-react';
 import { useConsent } from '../context/ConsentContext.jsx';
 import { useLanguage } from '../hooks/useLanguage.js';
 
+/**
+ * Consent-gated privacy & cookie banner.
+ * TODO: Integrate a Google-certified TCF v2.2 CMP before serving personalized AdSense ads to EEA/UK/Switzerland users.
+ */
 export function ConsentBanner() {
   const {
     consent,
@@ -132,7 +136,7 @@ export function ConsentBanner() {
                 </div>
                 <p className="max-w-3xl text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                   {labels.body ||
-                    'ExamSnap processes all files 100% locally in your browser. Optional third-party cookies (for future Google AdSense or aggregated analytics) only load after your consent.'}{' '}
+                    'Formzilo processes all files 100% locally in your browser. Optional third-party cookies (for future Google AdSense or aggregated analytics) only load after your consent.'}{' '}
                   <Link
                     to="/privacy-policy"
                     className="font-semibold text-indigo-600 underline hover:text-indigo-700 dark:text-indigo-400"

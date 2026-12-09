@@ -1,0 +1,47 @@
+import { describe, it, expect } from 'vitest';
+import { FEATURE_REGISTRY, FEATURE_BY_ROUTE } from '../data/featureRegistry.js';
+import { EXAMS } from '../data/exams.js';
+import { DOCUMENT_TOOLS } from '../data/documentTools.js';
+import { STUDENT_TOOLS } from '../data/studentTools.js';
+import { PHASE3_TOOLS } from '../data/phase3Tools.js';
+import { CALCULATOR_TOOLS } from '../data/calculators/index.js';
+import guidesData from '../data/guides.json';
+
+describe('Phase 0: Feature Registry & Route Parity Safety Net', () => {
+  it('contains valid required metadata for every registry entry', () => {
+    expect(FEATURE_REGISTRY.length).toBeGreaterThan(100);
+    for (const item of FEATURE_REGISTRY) {
+      expect(item.id).toBeTruthy();
+      expect(item.title).toBeTruthy();
+      expect(item.route.startsWith('/')).toBe(true);
+      expect(item.category).toBeTruthy();
+      expect(Array.isArray(item.tags)).toBe(true);
+      expect(Array.isArray(item.searchKeywords)).toBe(true);
+      expect(item.shortDescription).toBeTruthy();
+      expect(item.icon).toBeTruthy();
+      expect(typeof item.popularity).toBe('number');
+      expect(['active', 'new']).toContain(item.status);
+    }
+  });
+
+  it('registers every existing exam, document tool, student tool, phase 3 tool, calculator, and guide', () => {
+    for (const exam of EXAMS) {
+      expect(FEATURE_BY_ROUTE.has(exam.canonicalPath)).toBe(true);
+    }
+    for (const tool of DOCUMENT_TOOLS) {
+      expect(FEATURE_BY_ROUTE.has(tool.path)).toBe(true);
+    }
+    for (const tool of STUDENT_TOOLS) {
+      expect(FEATURE_BY_ROUTE.has(tool.path)).toBe(true);
+    }
+    for (const tool of PHASE3_TOOLS) {
+      expect(FEATURE_BY_ROUTE.has(tool.path)).toBe(true);
+    }
+    for (const calc of CALCULATOR_TOOLS) {
+      expect(FEATURE_BY_ROUTE.has(calc.path)).toBe(true);
+    }
+    for (const guide of guidesData.guides) {
+      expect(FEATURE_BY_ROUTE.has(`/blog/${guide.slug}`)).toBe(true);
+    }
+  });
+});
