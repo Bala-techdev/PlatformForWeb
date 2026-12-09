@@ -1,0 +1,18 @@
+name = "examsnap-rule-monitor"
+main = "src/index.js"
+compatibility_date = "2026-12-03"
+
+[triggers]
+crons = ["0 */12 * * *"]
+
+[[kv_namespaces]]
+binding = "MONITOR_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+preview_id = "REPLACE_WITH_YOUR_PREVIEW_KV_ID"
+
+[vars]
+USER_AGENT = "Formzilo-Monitor/1.0 (+https://formzilo.in/how-we-verify)"
+RATE_LIMIT_MS = "1500"
+FETCH_TIMEOUT_MS = "10000"
+MAX_RETRIES = "2"
+FAILURE_ALERT_THRESHOLD = "3"

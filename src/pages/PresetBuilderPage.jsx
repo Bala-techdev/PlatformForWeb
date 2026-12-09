@@ -8,7 +8,7 @@ export default function PresetBuilderPage() {
   return (
     <>
       <SeoHead
-        title="Custom Preset Builder & Share | ExamSnap"
+        title="Custom Preset Builder & Share | Formzilo"
         description="Create, save locally, import/export JSON, and share URL rules for custom exam photo and signature pixels, KB, DPI & strips."
         path="/preset-builder"
         structuredData={{

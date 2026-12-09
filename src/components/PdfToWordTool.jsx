@@ -1,0 +1,346 @@
+import { useRef, useState } from 'react';
+import { AlertTriangle, Download, FileText, ScanText } from 'lucide-react';
+import { FileDropZone } from './FileDropZone.jsx';
+import {
+  BeforeAfterSizeBar,
+  DocumentPrivacyBanner,
+  DocumentToolErrorBoundary,
+  LargeFileWarning,
+  ProcessingProgressBar,
+  ToolErrorAlert,
+  formatBytesCompact,
+} from './DocumentToolShell.jsx';
+import {
+  buildDocxFromPages,
+  extractPdfStructure,
+  runPdfOcr,
+} from '../utils/pdfToWord.js';
+import { triggerBlobDownload } from '../utils/download.js';
+
+export function PdfToWordTool() {
+  const [file, setFile] = useState(null);
+  const [pdfBytes, setPdfBytes] = useState(null);
+  const [extracted, setExtracted] = useState(null); // { pageCount, pages, isScanned }
+  const [ocrLang, setOcrLang] = useState('eng');
+  const [ocrAccuracy, setOcrAccuracy] = useState('fast');
+
+  const [processing, setProcessing] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [statusText, setStatusText] = useState('');
+  const [error, setError] = useState('');
+  const [docxBlob, setDocxBlob] = useState(null);
+
+  const abortRef = useRef(null);
+
+  const handleFilesSelected = async (incoming) => {
+    setError('');
+    setDocxBlob(null);
+    setExtracted(null);
+    const chosen = incoming[0];
+    if (!chosen) return;
+    if (chosen.type !== 'application/pdf' && !chosen.name.toLowerCase().endsWith('.pdf')) {
+      setError('Unsupported file type. Please choose a valid .pdf document.');
+      return;
+    }
+
+    setFile(chosen);
+    const buf = await chosen.arrayBuffer();
+    const bytes = new Uint8Array(buf);
+    setPdfBytes(bytes);
+
+    setProcessing(true);
+    setProgress(15);
+    setStatusText('Inspecting PDF text layer...');
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    try {
+      const data = await extractPdfStructure(bytes, {
+        signal: controller.signal,
+        onProgress: (p, txt) => {
+          setProgress(p);
+          if (txt) setStatusText(txt);
+        },
+      });
+      setExtracted({
+        ...data,
+        pages: data.pages.map((p) => ({ ...p, editedText: p.plainText })),
+      });
+    } catch (err) {
+      if (err?.name === 'AbortError') {
+        setError('Extraction cancelled.');
+      } else {
+        setError(
+          /password/i.test(err?.message)
+            ? 'This PDF is password-protected. Unlock it first using Unlock PDF.'
+            : err instanceof Error
+              ? err.message
+              : 'Could not read this PDF.'
+        );
+      }
+    } finally {
+      setProcessing(false);
+      abortRef.current = null;
+    }
+  };
+
+  const handleRunOcr = async () => {
+    if (!pdfBytes) return;
+    setError('');
+    setDocxBlob(null);
+    setProcessing(true);
+    setProgress(5);
+    setStatusText(`Initializing OCR (${ocrLang})...`);
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    try {
+      const data = await runPdfOcr(pdfBytes, {
+        lang: ocrLang,
+        accuracyMode: ocrAccuracy,
+        signal: controller.signal,
+        onProgress: (p, txt) => {
+          setProgress(p);
+          if (txt) setStatusText(txt);
+        },
+      });
+      setExtracted({
+        ...data,
+        pages: data.pages.map((p) => ({ ...p, editedText: p.plainText })),
+      });
+    } catch (err) {
+      if (err?.name === 'AbortError') {
+        setError('OCR cancelled.');
+      } else {
+        setError(err instanceof Error ? err.message : 'OCR failed.');
+      }
+    } finally {
+      setProcessing(false);
+      abortRef.current = null;
+    }
+  };
+
+  const updatePageText = (pageNumber, newText) => {
+    setDocxBlob(null);
+    setExtracted((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        pages: prev.pages.map((p) =>
+          p.pageNumber === pageNumber ? { ...p, editedText: newText } : p
+        ),
+      };
+    });
+  };
+
+  const handleBuildDocx = async () => {
+    if (!extracted || !file) return;
+    setError('');
+    try {
+      const blob = await buildDocxFromPages(extracted.pages, {
+        title: file.name.replace(/\.pdf$/i, ''),
+      });
+      setDocxBlob(blob);
+      const outName = `${file.name.replace(/\.pdf$/i, '')}.docx`;
+      triggerBlobDownload(blob, outName);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to build .docx file.');
+    }
+  };
+
+  const resetAll = () => {
+    abortRef.current?.abort();
+    setFile(null);
+    setPdfBytes(null);
+    setExtracted(null);
+    setDocxBlob(null);
+    setError('');
+    setProgress(0);
+  };
+
+  return (
+    <DocumentToolErrorBoundary>
+      <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+        <DocumentPrivacyBanner />
+
+        <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+          <span>
+            <strong>Best for text documents &amp; clear scans:</strong> Extracts headings, paragraphs, lists, and simple tables. Complex multi-column magazines or decorative layouts may require minor edits in the preview below.
+          </span>
+        </div>
+
+        <FileDropZone
+          accept=".pdf,application/pdf"
+          multiple={false}
+          enablePaste={false}
+          onFiles={handleFilesSelected}
+          label="Drop a PDF file here or tap to select"
+          hint="Detects selectable text automatically & offers offline-cached OCR for scanned PDFs"
+        />
+
+        <LargeFileWarning fileSizeBytes={file?.size} />
+
+        {file ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs dark:border-slate-800 dark:bg-slate-800/50">
+            <div className="flex items-center gap-2 font-medium text-slate-800 dark:text-slate-200">
+              <FileText className="h-4 w-4 text-indigo-600" aria-hidden="true" />
+              <span>
+                {file.name} ({formatBytesCompact(file.size)})
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={resetAll}
+              className="min-h-[36px] text-xs font-semibold text-slate-600 hover:text-rose-600 dark:text-slate-300"
+            >
+              Clear
+            </button>
+          </div>
+        ) : null}
+
+        {processing ? (
+          <ProcessingProgressBar
+            progress={progress}
+            statusText={statusText}
+            onCancel={() => abortRef.current?.abort()}
+          />
+        ) : null}
+
+        <ToolErrorAlert error={error} />
+
+        {extracted && !processing ? (
+          <div className="space-y-4">
+            {/* Scanned PDF / OCR panel */}
+            <div
+              className={`rounded-xl border p-4 ${
+                extracted.isScanned
+                  ? 'border-indigo-200 bg-indigo-50/70 dark:border-indigo-900 dark:bg-indigo-950/30'
+                  : 'border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-800/40'
+              }`}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+                    <ScanText className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                    <span>
+                      {extracted.isScanned
+                        ? 'Scanned PDF Detected (No Text Layer)'
+                        : 'Optional OCR for Image-Based Pages'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300">
+                    Language packs (English, Tamil, Hindi) are fetched once and cached locally on your device for offline use.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                <div>
+                  <label htmlFor="ocr-lang" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    OCR Language
+                  </label>
+                  <select
+                    id="ocr-lang"
+                    value={ocrLang}
+                    onChange={(e) => setOcrLang(e.target.value)}
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                  >
+                    <option value="eng">English (eng)</option>
+                    <option value="tam">Tamil (tam)</option>
+                    <option value="hin">Hindi (hin)</option>
+                    <option value="eng+tam">English + Tamil</option>
+                    <option value="eng+hin">English + Hindi</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="ocr-mode" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Speed vs Accuracy
+                  </label>
+                  <select
+                    id="ocr-mode"
+                    value={ocrAccuracy}
+                    onChange={(e) => setOcrAccuracy(e.target.value)}
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                  >
+                    <option value="fast">Fast (1.5x scale)</option>
+                    <option value="accurate">Accurate (2.2x scale)</option>
+                  </select>
+                </div>
+
+                <div className="flex items-end">
+                  <button
+                    type="button"
+                    onClick={handleRunOcr}
+                    className="min-h-[44px] w-full rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+                  >
+                    Run Local OCR
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Editable Preview per page */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  Editable Text Preview ({extracted.pageCount} page{extracted.pageCount > 1 ? 's' : ''})
+                </h3>
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  Fix any typos before downloading .docx
+                </span>
+              </div>
+
+              {extracted.pages.map((p) => (
+                <div key={p.pageNumber} className="space-y-1">
+                  <label
+                    htmlFor={`pdf-word-page-${p.pageNumber}`}
+                    className="text-xs font-semibold text-slate-600 dark:text-slate-300"
+                  >
+                    Page {p.pageNumber}
+                  </label>
+                  <textarea
+                    id={`pdf-word-page-${p.pageNumber}`}
+                    rows={6}
+                    value={p.editedText}
+                    onChange={(e) => updatePageText(p.pageNumber, e.target.value)}
+                    placeholder="No text extracted on this page yet—run OCR above or type text manually."
+                    className="w-full rounded-xl border border-slate-300 bg-white p-3 text-xs leading-relaxed text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+                  />
+                </div>
+              ))}
+            </div>
+
+            {docxBlob ? (
+              <BeforeAfterSizeBar
+                originalBytes={file?.size}
+                resultBytes={docxBlob.size}
+                extraLabel={`${extracted.pageCount} page(s) exported`}
+                onReset={resetAll}
+              />
+            ) : null}
+
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={handleBuildDocx}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                Download Editable DOCX
+              </button>
+              <button
+                type="button"
+                onClick={resetAll}
+                className="inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              >
+                Process another file
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </DocumentToolErrorBoundary>
+  );
+}

@@ -1,7 +1,10 @@
-const CACHE_NAME = 'examsnap-offline-v2';
+// Formzilo offline Service Worker cache
+const CACHE_NAME = 'formzilo-offline-v6';
 const CORE_SHELL_URLS = [
   '/',
   '/index.html',
+  '/document-tools',
+  '/student-tools',
   '/manifest.webmanifest',
   '/favicon.svg',
   '/icon-192.png',
@@ -25,7 +28,11 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith('examsnap-offline-') && key !== CACHE_NAME)
+            .filter(
+              (key) =>
+                (key.startsWith('examsnap-offline-') || key.startsWith('formzilo-offline-')) &&
+                key !== CACHE_NAME
+            )
             .map((oldKey) => caches.delete(oldKey))
         )
       )

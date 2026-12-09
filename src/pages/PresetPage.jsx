@@ -18,6 +18,24 @@ export default function PresetPage({ forcedSlug = null }) {
   const relatedExams = exam.relatedExamSlugs
     .map((s) => EXAMS.find((item) => item.slug === s))
     .filter(Boolean);
+  const calculatorLinks = [
+    {
+      to: '/age-eligibility-calculator',
+      label: 'Exam Age Eligibility Calculator',
+      description: 'Check the date window after comparing it with the current official notice.',
+    },
+    ...(exam.slug === 'neet-ug' || exam.slug === 'jee-main'
+      ? [{
+          to: '/education-loan-emi-calculator',
+          label: 'Education Loan EMI Calculator',
+          description: 'Illustrate repayment and moratorium assumptions locally.',
+        }]
+      : [{
+          to: '/government-salary-calculator',
+          label: 'Government Job In-Hand Salary Calculator',
+          description: 'Review illustrative pay components and deductions.',
+        }]),
+  ];
 
   const structuredData = [
     {
@@ -90,7 +108,25 @@ export default function PresetPage({ forcedSlug = null }) {
         officialSourceUrl={exam.officialSourceUrl}
         exam={exam}
         relatedExams={relatedExams}
-        relatedToolLinks={exam.relatedTools}
+        relatedToolLinks={[
+          ...exam.relatedTools,
+          ...calculatorLinks,
+          {
+            to: '/typing-test-for-exams',
+            label: 'Exam Typing Speed Practice',
+            description: 'Practice timed English, Tamil & Hindi typing drills offline.',
+          },
+          {
+            to: '/resume-maker-for-freshers',
+            label: 'Resume & Bio-Data Maker',
+            description: 'Create clean ATS resumes & application bio-data locally.',
+          },
+          {
+            to: '/compress-aadhaar-pdf',
+            label: 'Compress Aadhaar / ID PDF',
+            description: 'Shrink Aadhaar or certificate PDFs under 200 KB privately.',
+          },
+        ]}
       >
         <ExamKitWorkspace preset={exam} />
       </ToolPageLayout>

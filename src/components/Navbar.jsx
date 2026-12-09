@@ -14,17 +14,39 @@ import { useLanguage } from '../hooks/useLanguage.js';
 import { useTheme } from '../context/ThemeContext.jsx';
 import { extractLangFromPathname, withLangPrefix } from '../context/LanguageContext.jsx';
 import { GlobalSearchModal } from './GlobalSearchModal.jsx';
+import { BrandLogo } from './ui/BrandLogo.jsx';
+import { FEATURE_REGISTRY, REGISTRY_CATEGORIES } from '../data/featureRegistry.js';
 
 const NAV_ITEMS = [
   { to: '/', key: 'home', end: true },
   { to: '/exam-kits', key: 'examKits' },
+  { to: '/calculators', key: 'calculators' },
   { to: '/custom-kb-resizer', key: 'customKbResizer' },
+  { to: '/document-tools', key: 'documentTools' },
+  { to: '/student-tools', key: 'studentTools' },
   { to: '/pdf-tools', key: 'pdfTools' },
   { to: '/blog', key: 'blog' },
   { to: '/exam-notifications', key: 'notifications' },
 ];
 
 const MORE_TOOLS = [
+  { to: '/student-tools', label: 'All Student Tools (43)' },
+  { to: '/resume-maker', label: 'ATS Resume Maker & Cover Letter' },
+  { to: '/heic-to-jpg', label: 'HEIC to JPG Converter' },
+  { to: '/upi-qr-code-generator', label: 'UPI & WiFi QR Code Generator' },
+  { to: '/typing-test', label: 'Typing Speed Test (EN / TA / HI)' },
+  { to: '/bamini-to-unicode', label: 'Bamini & Tamil Font Converter' },
+  { to: '/attendance-calculator', label: '75% Attendance & GPA Calculators' },
+  { to: '/study-timetable-maker', label: 'Study Timetable Maker (.ICS)' },
+  { to: '/document-tools', label: 'All Document Tools (22)' },
+  { to: '/pdf-compressor', label: 'PDF Compressor (50/100/200 KB)' },
+  { to: '/word-to-pdf', label: 'Word to PDF Converter' },
+  { to: '/pdf-to-word', label: 'PDF to Word (+ Offline OCR)' },
+  { to: '/text-to-excel', label: 'Messy Text & Data to Excel' },
+  { to: '/pdf-table-to-excel', label: 'PDF Table to Excel' },
+  { to: '/word-document-formatter', label: 'Word Document Formatter' },
+  { to: '/pdf-to-jpg', label: 'PDF to JPG / PNG' },
+  { to: '/word-counter', label: 'Word Counter & Text Cleaner' },
   { to: '/photo-name-date-strip', label: 'Photo + Name & Date Strip' },
   { to: '/thumb-impression-cleaner', label: 'Thumb Impression Cleaner' },
   { to: '/signature-cleaner', label: 'Signature Background Cleaner' },
@@ -115,21 +137,15 @@ export function Navbar() {
               setToolsMenuOpen(false);
             }}
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white shadow-sm">
-              ES
+            <span className="flex min-[380px]:hidden">
+              <BrandLogo compact />
             </span>
-            <span className="flex flex-col">
-              <span className="text-base font-semibold tracking-tight leading-tight">
-                {t.brand.name}
-              </span>
-              <span className="hidden items-center gap-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400 sm:inline-flex">
-                <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                {t.common.clientSideOnly}
-              </span>
+            <span className="hidden min-[380px]:flex">
+              <BrandLogo />
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main navigation">
+          <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Main navigation">
             {NAV_ITEMS.map((item) => (
               <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
                 {t.nav[item.key] || item.key}
@@ -154,26 +170,44 @@ export function Navbar() {
               {toolsMenuOpen ? (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-64 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-slate-800 dark:bg-slate-900"
+                  className="absolute right-0 mt-2 w-[620px] max-w-[92vw] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-800 dark:bg-slate-900"
                 >
-                  {MORE_TOOLS.map((tool) => (
+                  <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2 dark:border-slate-800">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      All Tool Categories
+                    </span>
                     <NavLink
-                      key={tool.to}
-                      to={tool.to}
+                      to="/all-tools"
                       role="menuitem"
                       onClick={() => setToolsMenuOpen(false)}
-                      className={({ isActive }) =>
-                        [
-                          'block rounded-lg px-3 py-2 text-xs font-medium transition-colors',
-                          isActive
-                            ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300'
-                            : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800',
-                        ].join(' ')
-                      }
+                      className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
                     >
-                      {tool.label}
+                      Browse All Tools Directory &rarr;
                     </NavLink>
-                  ))}
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    {REGISTRY_CATEGORIES.slice(0, 6).map((cat) => {
+                      const topItems = FEATURE_REGISTRY.filter((i) => i.category === cat.id).slice(0, 3);
+                      return (
+                        <div key={cat.id} className="rounded-xl bg-slate-50/70 p-2.5 dark:bg-slate-800/40 space-y-1.5">
+                          <p className="text-xs font-bold text-slate-900 dark:text-white">{cat.label}</p>
+                          <div className="space-y-1">
+                            {topItems.map((item) => (
+                              <NavLink
+                                key={item.route}
+                                to={item.route}
+                                role="menuitem"
+                                onClick={() => setToolsMenuOpen(false)}
+                                className="block truncate rounded-md px-1.5 py-0.5 text-xs text-slate-600 hover:bg-white hover:text-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-indigo-400"
+                              >
+                                {item.title}
+                              </NavLink>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               ) : null}
             </div>
@@ -229,7 +263,7 @@ export function Navbar() {
 
             <button
               type="button"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 lg:hidden"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 xl:hidden"
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-navigation"
               aria-label={mobileMenuOpen ? t.nav.menuClose : t.nav.menuOpen}
@@ -244,7 +278,7 @@ export function Navbar() {
           <nav
             id="mobile-navigation"
             aria-label="Mobile navigation"
-            className="border-t border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 lg:hidden"
+            className="border-t border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 xl:hidden"
           >
             <ul className="grid gap-1">
               {NAV_ITEMS.map((item) => (

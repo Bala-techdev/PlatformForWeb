@@ -15,7 +15,7 @@
     ],
     "faqs": [
       {
-        "question": "Why does ExamSnap check a minimum KB instead of only compressing smaller?",
+        "question": "Why does Formzilo check a minimum KB instead of only compressing smaller?",
         "answer": "Indian exam portals like TNPSC, IBPS, SSC, and UPSC often reject photos smaller than 20 KB (or signatures under 10 KB) to prevent blurry low-detail files."
       },
       {
@@ -39,11 +39,11 @@
     "guidanceTitle": "Tips & Privacy Guarantee",
     "guidancePoints": [
       "Crop off dark table wood or carpet edges before adding scans so all limited PDF kilobytes preserve printed numbers, QR verification squares, and officer stamps.",
-      "If 10 dense pages exceed a tiny 100 KB ceiling even at lowest calibrated clarity, ExamSnap reports honestly rather than producing broken unreadable text.",
+      "If 10 dense pages exceed a tiny 100 KB ceiling even at lowest calibrated clarity, Formzilo reports honestly rather than producing broken unreadable text.",
       "100% Browser-Local Privacy: PDF generation uses lazy-loaded pdf-lib exclusively on your device without touching external cloud servers.",
       "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
       "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
-      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+      "No mobile app download, account creation, or email verification is needed — Formzilo even remains usable offline via progressive web app caching after your first visit."
     ],
     "faqs": [
       {
@@ -60,12 +60,12 @@
       },
       {
         "question": "Does this browser utility work smoothly on mobile phones without lag?",
-        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+        "answer": "Yes. Formzilo bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
       }
     ]
   },
   "pdfTools": {
-    "whatItDoes": "ExamSnap PDF Tools combines local PDF size optimization (from scanned certificate images or individual page compression), PDF page splitting/extraction, 90-degree page rotation, unwanted page removal, and owner-lock cleanup inside one client-side workspace powered by pdf-lib.",
+    "whatItDoes": "Formzilo PDF Tools combines local PDF size optimization (from scanned certificate images or individual page compression), PDF page splitting/extraction, 90-degree page rotation, unwanted page removal, and owner-lock cleanup inside one client-side workspace powered by pdf-lib.",
     "howToTitle": "How to Compress, Split, Rotate & Clean Exam PDFs Locally",
     "steps": [
       "Choose either Target KB PDF Compressor (for scanned certificate JPG/PNG sheets) or PDF Organizer (Split, Rotate, Delete Pages & Unlock Owner Restrictions) on an existing PDF.",
@@ -79,7 +79,7 @@
       "100% Browser-Local Privacy: mark sheets, bank proofs, and personal certificates stay strictly inside browser RAM with zero server upload.",
       "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
       "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
-      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+      "No mobile app download, account creation, or email verification is needed — Formzilo even remains usable offline via progressive web app caching after your first visit."
     ],
     "faqs": [
       {
@@ -96,7 +96,7 @@
       },
       {
         "question": "Does this browser utility work smoothly on mobile phones without lag?",
-        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+        "answer": "Yes. Formzilo bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
       }
     ]
   },
@@ -115,7 +115,7 @@
       "100% Browser-Local Privacy: handwritten specimen signatures never leave your device.",
       "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
       "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
-      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+      "No mobile app download, account creation, or email verification is needed — Formzilo even remains usable offline via progressive web app caching after your first visit."
     ],
     "faqs": [
       {
@@ -132,7 +132,7 @@
       },
       {
         "question": "Does this browser utility work smoothly on mobile phones without lag?",
-        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+        "answer": "Yes. Formzilo bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
       }
     ]
   },
@@ -147,11 +147,11 @@
     "guidanceTitle": "Tips & Privacy Guarantee",
     "guidancePoints": [
       "Changing DPI updates only bytes inside the JFIF APP0 header (units = 1, X/Y density = target DPI) — pixel width, pixel height, and visual clarity remain 100% identical.",
-      "For non-JPEG uploads (PNG/HEIC), ExamSnap alerts you cleanly instead of writing invalid fake headers.",
+      "For non-JPEG uploads (PNG/HEIC), Formzilo alerts you cleanly instead of writing invalid fake headers.",
       "100% Browser-Local Privacy: header inspection and binary patching operate solely on local Uint8Array buffers.",
       "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
       "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
-      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+      "No mobile app download, account creation, or email verification is needed — Formzilo even remains usable offline via progressive web app caching after your first visit."
     ],
     "faqs": [
       {
@@ -168,7 +168,7 @@
       },
       {
         "question": "Does this browser utility work smoothly on mobile phones without lag?",
-        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+        "answer": "Yes. Formzilo bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
       }
     ]
   },
@@ -178,7 +178,7 @@
     "steps": [
       "Drop, paste, or select two or more local PDF files (mark sheets, community certificates, degree transcripts, or ID proofs).",
       "Inspect detected page count and KB weight per file, then drag rows or tap Up/Down arrows to lock the sequence.",
-      "Click Merge PDF Files — ExamSnap combines pages locally, re-parses the output bytes to verify exact total page count, and enables download."
+      "Click Merge PDF Files — Formzilo combines pages locally, re-parses the output bytes to verify exact total page count, and enables download."
     ],
     "guidanceTitle": "Tips & Privacy Guarantee",
     "guidancePoints": [
@@ -187,11 +187,11 @@
       "100% Browser-Local Privacy: up to 50 MB per local PDF is processed completely inside browser memory without server queuing.",
       "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
       "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
-      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+      "No mobile app download, account creation, or email verification is needed — Formzilo even remains usable offline via progressive web app caching after your first visit."
     ],
     "faqs": [
       {
-        "question": "Why does ExamSnap verify the merged PDF after creating it?",
+        "question": "Why does Formzilo verify the merged PDF after creating it?",
         "answer": "We immediately parse the output Uint8Array back through pdf-lib to confirm exact combined page count and valid %PDF headers before you rely on it."
       },
       {
@@ -204,7 +204,7 @@
       },
       {
         "question": "Does this browser utility work smoothly on mobile phones without lag?",
-        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+        "answer": "Yes. Formzilo bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
       }
     ]
   },
@@ -223,7 +223,7 @@
       "100% Browser-Local Privacy: composition happens purely inside HTML5 Canvas without transmitting identity portraits.",
       "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
       "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
-      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+      "No mobile app download, account creation, or email verification is needed — Formzilo even remains usable offline via progressive web app caching after your first visit."
     ],
     "faqs": [
       {
@@ -232,7 +232,7 @@
       },
       {
         "question": "Can I force exact custom pixel output dimensions like 400 x 600 px?",
-        "answer": "Yes. Enable Custom Output Dimensions, enter exact target width and height, and ExamSnap fits both assets proportionally inside your margin bounds."
+        "answer": "Yes. Enable Custom Output Dimensions, enter exact target width and height, and Formzilo fits both assets proportionally inside your margin bounds."
       },
       {
         "question": "Can I adjust vertical gap between photo and signature?",
@@ -240,7 +240,7 @@
       },
       {
         "question": "Does this browser utility work smoothly on mobile phones without lag?",
-        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+        "answer": "Yes. Formzilo bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
       }
     ]
   },
@@ -259,7 +259,7 @@
       "100% Browser-Local Privacy: all multi-page tiling and cut-mark drawing happens inside your browser via pdf-lib.",
       "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
       "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
-      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+      "No mobile app download, account creation, or email verification is needed — Formzilo even remains usable offline via progressive web app caching after your first visit."
     ],
     "faqs": [
       {
@@ -276,7 +276,7 @@
       },
       {
         "question": "Does this browser utility work smoothly on mobile phones without lag?",
-        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+        "answer": "Yes. Formzilo bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
       }
     ]
   },
@@ -285,7 +285,7 @@
     "howToTitle": "How to Resize Multiple Images Together & Download ZIP",
     "steps": [
       "Drop or select multiple local image files (JPG, PNG, WebP, or HEIC) and confirm target width, height, min/max KB, and DPI rules.",
-      "ExamSnap automatically remembers your last batch configuration locally in browser storage for repeat workflows.",
+      "Formzilo automatically remembers your last batch configuration locally in browser storage for repeat workflows.",
       "Monitor genuine per-file completion progress, inspect any individual warning flags, and download files individually or bundled in one ZIP."
     ],
     "guidanceTitle": "Tips & Privacy Guarantee",
@@ -295,7 +295,7 @@
       "100% Browser-Local Privacy: JSZip archives are assembled directly inside browser memory with zero network transfer.",
       "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
       "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
-      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+      "No mobile app download, account creation, or email verification is needed — Formzilo even remains usable offline via progressive web app caching after your first visit."
     ],
     "faqs": [
       {
@@ -312,7 +312,7 @@
       },
       {
         "question": "Does this browser utility work smoothly on mobile phones without lag?",
-        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+        "answer": "Yes. Formzilo bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
       }
     ]
   },
@@ -326,12 +326,12 @@
     ],
     "guidanceTitle": "Tips & Privacy Guarantee",
     "guidancePoints": [
-      "ExamSnap measures outer backdrop variance honestly and alerts you when complex home rooms need careful preview checks.",
+      "Formzilo measures outer backdrop variance honestly and alerts you when complex home rooms need careful preview checks.",
       "Use Transparent PNG output when compositing onto custom studio card sizes, or Pure White JPG for immediate Indian exam uploads.",
       "100% Browser-Local Privacy: pixel segmentation runs completely inside browser ImageData memory—zero face images leave your device.",
       "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
       "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
-      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+      "No mobile app download, account creation, or email verification is needed — Formzilo even remains usable offline via progressive web app caching after your first visit."
     ],
     "faqs": [
       {
@@ -348,7 +348,7 @@
       },
       {
         "question": "Does this browser utility work smoothly on mobile phones without lag?",
-        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+        "answer": "Yes. Formzilo bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
       }
     ]
   },
@@ -367,7 +367,7 @@
       "100% Browser-Local Privacy: checklist state lives purely inside localStorage and never sends application intent externally.",
       "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
       "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
-      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+      "No mobile app download, account creation, or email verification is needed — Formzilo even remains usable offline via progressive web app caching after your first visit."
     ],
     "faqs": [
       {
@@ -384,7 +384,7 @@
       },
       {
         "question": "Does this browser utility work smoothly on mobile phones without lag?",
-        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+        "answer": "Yes. Formzilo bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
       }
     ]
   },
@@ -403,7 +403,7 @@
       "100% Browser-Local Privacy: configurations remain completely client-side unless you intentionally share a rules link.",
       "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
       "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
-      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+      "No mobile app download, account creation, or email verification is needed — Formzilo even remains usable offline via progressive web app caching after your first visit."
     ],
     "faqs": [
       {
@@ -420,7 +420,7 @@
       },
       {
         "question": "Does this browser utility work smoothly on mobile phones without lag?",
-        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+        "answer": "Yes. Formzilo bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
       }
     ]
   },
@@ -434,21 +434,21 @@
     ],
     "guidanceTitle": "Tips & Privacy Guarantee",
     "guidancePoints": [
-      "Instead of covering your shirt unevenly, ExamSnap reserves exact strip height first so the portrait fits cleanly above the top border.",
+      "Instead of covering your shirt unevenly, Formzilo reserves exact strip height first so the portrait fits cleanly above the top border.",
       "Always inspect your current official notification to confirm whether Name & Date stamping is mandatory or optional for that cycle.",
       "100% Browser-Local Privacy: candidate names and personal photographs never leave your device.",
       "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
       "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
-      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+      "No mobile app download, account creation, or email verification is needed — Formzilo even remains usable offline via progressive web app caching after your first visit."
     ],
     "faqs": [
       {
-        "question": "Why does ExamSnap convert candidate names to UPPERCASE automatically?",
+        "question": "Why does Formzilo convert candidate names to UPPERCASE automatically?",
         "answer": "Indian recruitment notifications such as TNPSC and defence portals routinely expect printed uppercase block letters for rapid hall-ticket legibility."
       },
       {
         "question": "Which date format should be stamped on the strip?",
-        "answer": "Portals in India standardize on DD-MM-YYYY (e.g., 08-12-2026). ExamSnap enforces DD-MM-YYYY validation automatically."
+        "answer": "Portals in India standardize on DD-MM-YYYY (e.g., 08-12-2026). Formzilo enforces DD-MM-YYYY validation automatically."
       },
       {
         "question": "Does adding a Name & Date strip stretch my face vertically?",
@@ -456,7 +456,7 @@
       },
       {
         "question": "Does this browser utility work smoothly on mobile phones without lag?",
-        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+        "answer": "Yes. Formzilo bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
       }
     ]
   },
@@ -475,7 +475,7 @@
       "100% Browser-Local Privacy: biometric thumbprints are among the most sensitive files you own and are never transmitted to any server.",
       "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
       "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
-      "No mobile app download, account creation, or email verification is needed — ExamSnap even remains usable offline via progressive web app caching after your first visit."
+      "No mobile app download, account creation, or email verification is needed — Formzilo even remains usable offline via progressive web app caching after your first visit."
     ],
     "faqs": [
       {
@@ -488,11 +488,11 @@
       },
       {
         "question": "Is a thumbprint safe to upload anywhere online?",
-        "answer": "Never upload raw thumb biometrics to unknown server-side converters. ExamSnap executes 100% inside your local device browser memory."
+        "answer": "Never upload raw thumb biometrics to unknown server-side converters. Formzilo executes 100% inside your local device browser memory."
       },
       {
         "question": "Does this browser utility work smoothly on mobile phones without lag?",
-        "answer": "Yes. ExamSnap bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+        "answer": "Yes. Formzilo bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
       }
     ]
   }

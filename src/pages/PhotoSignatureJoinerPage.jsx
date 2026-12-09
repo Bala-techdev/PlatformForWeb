@@ -8,7 +8,7 @@ export default function PhotoSignatureJoinerPage() {
   return (
     <>
       <SeoHead
-        title="Photo + Signature Joiner | ExamSnap"
+        title="Photo + Signature Joiner | Formzilo"
         description="Merge a passport photo and handwritten signature vertically or horizontally into a single JPG locally in your browser."
         path="/photo-signature-joiner"
         structuredData={{

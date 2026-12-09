@@ -18,11 +18,14 @@ import { readJpegDpiMetadata } from '../utils/jpegDpi.js';
 import { readBinaryBytes } from '../utils/validation.js';
 import { EXAMS, TOP_LEVEL_EXAM_ROUTES } from '../data/exams.js';
 import guidesData from '../data/guides.json';
+import { CALCULATOR_GUIDES } from '../data/calculatorGuides.js';
+import { CALCULATOR_EDITORIAL } from '../data/calculators/editorial.js';
 import { decodePresetShareParam, encodePresetShareParam } from '../utils/customPresets.js';
 import { extractPdfPages, loadPdfLib } from '../utils/pdfProcessor.js';
 import { autoCropSignatureImageData } from '../utils/signatureCleaner.js';
 
 import HomePage from '../pages/HomePage.jsx';
+import AllToolsPage from '../pages/AllToolsPage.jsx';
 import ExamKitsPage from '../pages/ExamKitsPage.jsx';
 import PresetPage from '../pages/PresetPage.jsx';
 import CustomKbResizerPage from '../pages/CustomKbResizerPage.jsx';
@@ -39,8 +42,18 @@ import BatchResizerPage from '../pages/BatchResizerPage.jsx';
 import PhotoBackgroundPage from '../pages/PhotoBackgroundPage.jsx';
 import ExamChecklistPage from '../pages/ExamChecklistPage.jsx';
 import PresetBuilderPage from '../pages/PresetBuilderPage.jsx';
+import DocumentToolsPage from '../pages/DocumentToolsPage.jsx';
+import DocumentToolRoutePage from '../pages/DocumentToolRoutePage.jsx';
+import StudentToolsPage from '../pages/StudentToolsPage.jsx';
+import StudentToolRoutePage from '../pages/StudentToolRoutePage.jsx';
+import Phase3ToolRoutePage from '../pages/Phase3ToolRoutePage.jsx';
 import ExamNotificationsPage from '../pages/ExamNotificationsPage.jsx';
+import MyExamsPage from '../pages/MyExamsPage.jsx';
 import AboutPage from '../pages/AboutPage.jsx';
+import HowItWorksPrivacyPage from '../pages/HowItWorksPrivacyPage.jsx';
+import HowWeVerifyPage from '../pages/HowWeVerifyPage.jsx';
+import RuleChangesPage from '../pages/RuleChangesPage.jsx';
+import SitemapPage from '../pages/SitemapPage.jsx';
 import GuidesPage from '../pages/GuidesPage.jsx';
 import GuideArticlePage from '../pages/GuideArticlePage.jsx';
 import ContactPage from '../pages/ContactPage.jsx';
@@ -48,11 +61,18 @@ import PrivacyPolicyPage from '../pages/PrivacyPolicyPage.jsx';
 import DisclaimerPage from '../pages/DisclaimerPage.jsx';
 import TermsPage from '../pages/TermsPage.jsx';
 import NotFoundPage from '../pages/NotFoundPage.jsx';
+import CalculatorsPage from '../pages/CalculatorsPage.jsx';
+import AgeEligibilityCalculatorPage from '../pages/AgeEligibilityCalculatorPage.jsx';
+import CgpaCalculatorPage from '../pages/CgpaCalculatorPage.jsx';
+import EducationLoanCalculatorPage from '../pages/EducationLoanCalculatorPage.jsx';
+import GovernmentSalaryCalculatorPage from '../pages/GovernmentSalaryCalculatorPage.jsx';
+import SipCalculatorPage from '../pages/SipCalculatorPage.jsx';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const PAGES = {
   HomePage,
+  AllToolsPage,
   ExamKitsPage,
   PresetPage,
   CustomKbResizerPage,
@@ -69,8 +89,18 @@ const PAGES = {
   PhotoBackgroundPage,
   ExamChecklistPage,
   PresetBuilderPage,
+  DocumentToolsPage,
+  DocumentToolRoutePage,
+  StudentToolsPage,
+  StudentToolRoutePage,
+  Phase3ToolRoutePage,
   ExamNotificationsPage,
+  MyExamsPage,
   AboutPage,
+  HowItWorksPrivacyPage,
+  HowWeVerifyPage,
+  RuleChangesPage,
+  SitemapPage,
   GuidesPage,
   GuideArticlePage,
   ContactPage,
@@ -78,10 +108,17 @@ const PAGES = {
   DisclaimerPage,
   TermsPage,
   NotFoundPage,
+  CalculatorsPage,
+  AgeEligibilityCalculatorPage,
+  CgpaCalculatorPage,
+  EducationLoanCalculatorPage,
+  GovernmentSalaryCalculatorPage,
+  SipCalculatorPage,
 };
 
 const ALL_LAUNCH_ROUTES = [
   '/',
+  '/all-tools',
   '/exam-kits',
   ...Object.keys(TOP_LEVEL_EXAM_ROUTES),
   '/exam-kits/ssc-chsl',
@@ -102,9 +139,21 @@ const ALL_LAUNCH_ROUTES = [
   '/document-checklist',
   '/preset-builder',
   '/exam-notifications',
+  '/my-exams',
+  '/calculators',
+  '/age-eligibility-calculator',
+  '/cgpa-to-percentage-calculator',
+  '/education-loan-emi-calculator',
+  '/government-salary-calculator',
+  '/sip-calculator',
   '/about',
+  '/how-it-works-privacy',
+  '/how-we-verify',
+  '/rule-changes',
+  '/sitemap',
   '/blog',
   ...guidesData.guides.map((g) => `/blog/${g.slug}`),
+  ...CALCULATOR_GUIDES.map((g) => `/blog/${g.slug}`),
   '/contact',
   '/privacy-policy',
   '/disclaimer',
@@ -185,7 +234,7 @@ describe('Phase 5+ Launch Audit: Routes, SEO (<60 title / <160 desc), Blog Words
     }
 
     expect(errorSpy).not.toHaveBeenCalled();
-  });
+  }, 15000);
 
   it('validates all 27 EXAMS rules and verifies all 10 blog articles exceed 700 words', () => {
     expect(EXAMS.length).toBeGreaterThanOrEqual(27);
@@ -207,7 +256,7 @@ describe('Phase 5+ Launch Audit: Routes, SEO (<60 title / <160 desc), Blog Words
       expect(wordCount, `Exam ${exam.slug} content word count`).toBeGreaterThanOrEqual(350);
     });
 
-    expect(guidesData.guides.length).toBe(10);
+    expect(guidesData.guides.length).toBe(31);
     guidesData.guides.forEach((article) => {
       const wc = [
         article.title,
@@ -218,6 +267,22 @@ describe('Phase 5+ Launch Audit: Routes, SEO (<60 title / <160 desc), Blog Words
         .trim()
         .split(/\s+/).length;
       expect(wc, `Article ${article.slug} word count`).toBeGreaterThanOrEqual(700);
+    });
+    CALCULATOR_GUIDES.forEach((article) => {
+      const wc = [
+        article.title,
+        article.summary,
+        ...article.sections.flatMap((s) => [s.heading, ...s.paragraphs]),
+      ]
+        .join(' ')
+        .trim()
+        .split(/\s+/).length;
+      expect(wc, `Calculator article ${article.slug} word count`).toBeGreaterThanOrEqual(700);
+    });
+    Object.entries(CALCULATOR_EDITORIAL).forEach(([id, guide]) => {
+      const wc = guide.sections.flatMap((section) => section.paragraphs).join(' ').trim().split(/\s+/).length;
+      expect(wc, `${id} calculator guide word count`).toBeGreaterThanOrEqual(500);
+      expect(wc, `${id} calculator guide word count`).toBeLessThanOrEqual(700);
     });
   });
 

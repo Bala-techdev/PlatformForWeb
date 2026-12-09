@@ -176,7 +176,7 @@ export function PhotoNameDateTool() {
           requiresNameDate={true}
           allowStamp={true}
           notes="Reserves a crisp white lower strip with hairline border without compressing or stretching your portrait."
-          filePrefix="examsnap-photo-name-date"
+          filePrefix="formzilo-photo-name-date"
           state={editorState}
           onStateChange={(patch) => setEditorState((prev) => ({ ...prev, ...patch }))}
         />

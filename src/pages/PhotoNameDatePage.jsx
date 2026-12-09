@@ -5,7 +5,7 @@ import toolContent from '../data/toolContent.json';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
 
 export default function PhotoNameDatePage() {
-  const title = 'Photo with Name & Date Strip | ExamSnap';
+  const title = 'Photo with Name & Date Strip | Formzilo';
   const description =
     'Add uppercase candidate name and DD-MM-YYYY date on a white strip below passport photos locally in your browser.';
 

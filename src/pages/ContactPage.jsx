@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Copy, Mail, MessageSquareWarning, ShieldCheck } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
-import { CONTACT_EMAIL } from '../config/siteConfig.js';
+import { AUTHOR_EMAIL, AUTHOR_NAME } from '../data/site.js';
 
 export default function ContactPage() {
   const [topic, setTopic] = useState('Exam Notification Update');
@@ -20,8 +20,8 @@ export default function ContactPage() {
     .filter(Boolean)
     .join('\n');
 
-  const mailtoHref = CONTACT_EMAIL
-    ? `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`[ExamSnap] ${topic}${portalName ? ` - ${portalName}` : ''}`)}&body=${encodeURIComponent(formattedReport)}`
+  const mailtoHref = AUTHOR_EMAIL
+    ? `mailto:${AUTHOR_EMAIL}?subject=${encodeURIComponent(`[Formzilo] ${topic}${portalName ? ` - ${portalName}` : ''}`)}&body=${encodeURIComponent(formattedReport)}`
     : '';
 
   const handleCopyReport = async () => {
@@ -37,8 +37,8 @@ export default function ContactPage() {
   return (
     <>
       <SeoHead
-        title="Contact Us — Spec Updates & Support | ExamSnap"
-        description="Contact the ExamSnap team to report updated official exam notifications, preset corrections, or browser compatibility issues."
+        title="Contact Us — Spec Updates & Support | Formzilo"
+        description="Contact the Formzilo team to report updated official exam notifications, preset corrections, or browser compatibility issues."
         path="/contact"
       />
       <div className="space-y-6">
@@ -51,7 +51,7 @@ export default function ContactPage() {
             Contact Us
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-600">
-            ExamSnap is maintained as a free client-side utility. Use the structured report helper below to prepare an official exam notification update, bug report, or general inquiry.
+            Formzilo is maintained as a free client-side utility. Use the structured report helper below to prepare an official exam notification update, bug report, or general inquiry.
           </p>
         </header>
 
@@ -72,7 +72,8 @@ export default function ContactPage() {
                   onChange={(e) => setTopic(e.target.value)}
                   className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
                 >
-                  <option value="Exam Notification Update">Exam Notification Update</option>
+                  <option value="Exam Notification Update">Report Wrong / Outdated Rule</option>
+                  <option value="Tool Feedback">Tool Feedback / Suggestion</option>
                   <option value="Browser / Mobile Bug">Browser / Mobile Bug</option>
                   <option value="Accessibility Feedback">Accessibility Feedback</option>
                   <option value="General Inquiry">General Inquiry</option>
@@ -123,15 +124,13 @@ export default function ContactPage() {
             </div>
 
             <div className="flex flex-wrap gap-3">
-              {CONTACT_EMAIL ? (
-                <a
-                  href={mailtoHref}
-                  className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
-                >
-                  <Mail className="h-4 w-4" aria-hidden="true" />
-                  Open in Email App ({CONTACT_EMAIL})
-                </a>
-              ) : null}
+              <a
+                href={mailtoHref}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+              >
+                <Mail className="h-4 w-4" aria-hidden="true" />
+                Open in Email App ({AUTHOR_EMAIL})
+              </a>
               <button
                 type="button"
                 onClick={handleCopyReport}
@@ -158,23 +157,20 @@ export default function ContactPage() {
                 <Mail className="h-5 w-5" aria-hidden="true" />
               </div>
               <h2 className="text-base font-semibold text-slate-900">
-                Editorial Verification Policy
+                Editorial Verification Policy &amp; Maintainer
               </h2>
               <p className="text-sm leading-relaxed text-slate-600">
-                We only upgrade a preset from <strong>Unverified</strong> to <strong>Verified</strong> when exact dimensions, KB bounds, and format requirements are confirmed against an official government or authority PDF notice.
+                Maintained by <strong>{AUTHOR_NAME}</strong>. Every exam preset tracks its official notification URL, notification year, and last checked date. We update rule specs whenever exact dimensions, KB bounds, and format requirements are confirmed against an official government or authority PDF notice.
               </p>
-              {CONTACT_EMAIL ? (
-                <p className="text-sm font-medium text-slate-800">
-                  Direct email:{' '}
-                  <a href={`mailto:${CONTACT_EMAIL}`} className="text-indigo-600 hover:underline">
-                    {CONTACT_EMAIL}
-                  </a>
-                </p>
-              ) : (
-                <p className="text-xs text-slate-500">
-                  Direct support email will be published once the custom domain inbox is connected.
-                </p>
-              )}
+              <p className="text-sm font-medium text-slate-800">
+                Direct email:{' '}
+                <a href={`mailto:${AUTHOR_EMAIL}`} className="text-indigo-600 hover:underline">
+                  {AUTHOR_EMAIL}
+                </a>
+              </p>
+              <p className="text-xs leading-relaxed text-slate-500">
+                When reporting an updated exam rule, please include the portal name, recruitment year, and direct link to the official notification PDF so we can review and publish the correction promptly.
+              </p>
             </article>
 
             <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-3">
@@ -197,6 +193,18 @@ export default function ContactPage() {
                   Disclaimer
                 </Link>
                 .
+              </p>
+            </article>
+
+            <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-3">
+              <h2 className="text-base font-semibold text-slate-900">
+                Support Scope &amp; Response Guidelines
+              </h2>
+              <p className="text-sm leading-relaxed text-slate-600">
+                Formzilo is an independent browser-utility project, not an official examination authority or application portal. We cannot check admit card status, reset portal passwords, or accept exam fee payments. For application-specific queries, always contact the official helpdesk listed in your notification PDF.
+              </p>
+              <p className="text-sm leading-relaxed text-slate-600">
+                When reporting a bug in any image, PDF, Tamil font, or calculator tool, please mention your browser name (Chrome, Edge, Safari, or Firefox), device type (Android phone or desktop), and the exact tool route so we can reproduce and fix the issue quickly. We review correction requests and broken-link reports regularly to keep presets aligned with active Indian exam cycles.
               </p>
             </article>
           </div>

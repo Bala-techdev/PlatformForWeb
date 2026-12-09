@@ -8,7 +8,7 @@ export default function PdfMergerPage() {
   return (
     <>
       <SeoHead
-        title="PDF Merger — Combine PDFs Locally | ExamSnap"
+        title="PDF Merger — Combine PDFs Locally | Formzilo"
         description="Merge multiple exam certificate PDFs into one verified document cleanly ordered in your browser using PDF-Lib."
         path="/pdf-merger"
         structuredData={{

@@ -1,6 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { CALCULATOR_TOOLS } from '../src/data/calculators/index.js';
+import { CALCULATOR_GUIDES } from '../src/data/calculatorGuides.js';
+import { DOCUMENT_TOOLS } from '../src/data/documentTools.js';
+import { STUDENT_TOOLS } from '../src/data/studentTools.js';
+import { PHASE3_TOOLS } from '../src/data/phase3Tools.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -8,7 +13,7 @@ const distDir = path.join(rootDir, 'dist');
 const ssrDir = path.join(rootDir, '.ssr-tmp');
 
 const SITE_ORIGIN = String(
-  process.env.VITE_SITE_URL || process.env.SITE_URL || 'https://examsnap.pages.dev'
+  process.env.VITE_SITE_URL || process.env.SITE_URL || 'https://formzilo.in'
 ).replace(/\/+$/, '');
 
 const guidesData = JSON.parse(
@@ -67,13 +72,18 @@ function injectPreRenderedPage(routePath) {
 
 const staticToolAndLegalRoutes = [
   '/',
+  '/all-tools',
   '/exam-kits',
   '/custom-kb-resizer',
   '/photo-name-date-strip',
   '/thumb-impression-cleaner',
   '/image-to-pdf',
   '/pdf-tools',
-  '/pdf-compressor',
+  '/document-tools',
+  ...DOCUMENT_TOOLS.map((tool) => tool.path),
+  '/student-tools',
+  ...STUDENT_TOOLS.map((tool) => tool.path),
+  ...PHASE3_TOOLS.map((tool) => tool.path),
   '/signature-cleaner',
   '/dpi-changer',
   '/pdf-merger',
@@ -86,9 +96,16 @@ const staticToolAndLegalRoutes = [
   '/document-checklist',
   '/preset-builder',
   '/exam-notifications',
+  '/my-exams',
+  '/calculators',
+  ...CALCULATOR_TOOLS.map((tool) => tool.path),
   '/blog',
   '/guides',
   '/about',
+  '/how-it-works-privacy',
+  '/how-we-verify',
+  '/rule-changes',
+  '/sitemap',
   '/contact',
   '/privacy-policy',
   '/privacy',
@@ -98,7 +115,7 @@ const staticToolAndLegalRoutes = [
 
 const topLevelExamPaths = Object.keys(TOP_LEVEL_EXAM_ROUTES);
 const examKitSlugPaths = EXAMS.map((e) => `/exam-kits/${e.slug}`);
-const blogPaths = guidesData.guides.map((g) => `/blog/${g.slug}`);
+const blogPaths = [...guidesData.guides, ...CALCULATOR_GUIDES].map((g) => `/blog/${g.slug}`);
 const guideAliasPaths = guidesData.guides.flatMap((g) => [
   `/guides/${g.slug}`,
   ...(Array.isArray(g.aliases) ? g.aliases.map((a) => `/guides/${a}`) : []),
@@ -131,6 +148,7 @@ for (const route of allPrerenderRoutes) {
 const canonicalSitemapPaths = Array.from(
   new Set([
     '/',
+    '/all-tools',
     '/exam-kits',
     ...topLevelExamPaths,
     ...EXAMS.filter((e) => !topLevelExamPaths.includes(e.canonicalPath)).map((e) => e.canonicalPath),
@@ -139,7 +157,11 @@ const canonicalSitemapPaths = Array.from(
     '/thumb-impression-cleaner',
     '/image-to-pdf',
     '/pdf-tools',
-    '/pdf-compressor',
+    '/document-tools',
+    ...DOCUMENT_TOOLS.map((tool) => tool.path),
+    '/student-tools',
+    ...STUDENT_TOOLS.map((tool) => tool.path),
+    ...PHASE3_TOOLS.map((tool) => tool.path),
     '/signature-cleaner',
     '/dpi-changer',
     '/pdf-merger',
@@ -150,9 +172,16 @@ const canonicalSitemapPaths = Array.from(
     '/document-checklist',
     '/preset-builder',
     '/exam-notifications',
+    '/my-exams',
+    '/calculators',
+    ...CALCULATOR_TOOLS.map((tool) => tool.path),
     '/blog',
     ...blogPaths,
     '/about',
+    '/how-it-works-privacy',
+    '/how-we-verify',
+    '/rule-changes',
+    '/sitemap',
     '/contact',
     '/privacy-policy',
     '/disclaimer',

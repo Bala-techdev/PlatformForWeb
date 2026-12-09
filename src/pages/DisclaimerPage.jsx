@@ -6,8 +6,8 @@ export default function DisclaimerPage() {
   return (
     <>
       <SeoHead
-        title="Disclaimer & Notification Verification Notice | ExamSnap"
-        description="ExamSnap is an independent utility not affiliated with government authorities. Read our official notification verification disclaimer."
+        title="Disclaimer & Notification Verification Notice | Formzilo"
+        description="Formzilo is an independent utility not affiliated with government authorities. Read our official notification verification disclaimer."
         path="/disclaimer"
       />
       <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 space-y-6">
@@ -19,45 +19,58 @@ export default function DisclaimerPage() {
           <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Disclaimer
           </h1>
-          <p className="mt-1 text-xs text-slate-500">Last updated: 2026-12-07</p>
+          <p className="mt-1 text-xs text-slate-500">Last updated: 2026-12-08</p>
         </header>
 
-        <section className="space-y-2 text-sm leading-relaxed text-slate-700">
-          <h2 className="text-base font-semibold text-slate-900">
+        <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
             1. No Government or Authority Affiliation
           </h2>
           <p>
-            ExamSnap is an <strong>independent, private utility website</strong>. We are <strong>not affiliated with, endorsed by, sponsored by, or connected to</strong> TNPSC, UPSC, SSC, IBPS, RRB, NTA (NEET UG / JEE Main), India Post, Protean (NSDL), UTIITSL, Passport Seva (Ministry of External Affairs), TNEA, U.S. Department of State, UK HM Passport Office, Schengen consulates, IRCC Canada, or any other government or examination authority. All portal names and trademarks belong to their respective owners and are used solely for applicant identification.
+            Formzilo is an <strong>independent, private utility website</strong>. We are <strong>not affiliated with, endorsed by, sponsored by, or connected to</strong> TNPSC, UPSC, SSC, IBPS, RRB, NTA (NEET UG / JEE Main), India Post, Protean (NSDL), UTIITSL, Passport Seva (Ministry of External Affairs), TNEA, U.S. Department of State, UK HM Passport Office, Schengen consulates, IRCC Canada, or any other government or examination authority. All portal names and trademarks belong to their respective owners and are used solely for applicant identification.
           </p>
         </section>
 
-        <section className="space-y-2 text-sm leading-relaxed text-slate-700">
-          <h2 className="text-base font-semibold text-slate-900">
+        <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
             2. Notification Verification Disclaimer
           </h2>
           <p>
-            Examination boards and government portals frequently revise photo, signature, live webcam capture, DPI, naming, and PDF size rules between recruitment cycles or sessions. Every preset in ExamSnap displays its official source URL, notification year, last checked date, and explicit verification status (<strong>Verified</strong> or <strong>Unverified</strong>).
+            Examination boards and government portals frequently revise photo, signature, live webcam capture, DPI, naming, and PDF size rules between recruitment cycles or sessions. Every preset in Formzilo displays its official source URL, notification year, and last checked date.
           </p>
           <p>
-            Where an exact pixel requirement could not be confirmed from an official notification PDF, where portals specify physical centimeter bounds without fixed pixels, or where portals mandate live webcam capture, the preset is explicitly marked <strong>Unverified</strong>. Always verify your final files against the official notification PDF on the authority&apos;s website before submitting your application.
+            Where an exact pixel requirement could not be confirmed from an official notification PDF, where portals specify physical centimeter bounds without fixed pixels, or where portals mandate live webcam capture, Formzilo clearly asks you to confirm in the latest official notification rather than guessing. Always verify your final files against the official notification PDF on the authority&apos;s website before submitting your application.
           </p>
         </section>
 
-        <section className="space-y-2 text-sm leading-relaxed text-slate-700">
-          <h2 className="text-base font-semibold text-slate-900">
-            3. Output Verification &amp; Accuracy
+        <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            3. Output Verification, Calculators &amp; Educational Content
           </h2>
           <p>
-            ExamSnap measures generated image dimensions, JFIF DPI metadata, and final JPG/PDF byte sizes directly on the exported files. However, automated portal validators can also check subjective visual rules (such as facial lighting, plain background uniformity, live photo matching, or handwriting style) that remain the applicant&apos;s responsibility.
+            Formzilo measures generated image dimensions, JFIF DPI metadata, EXIF stripping, and final JPG/PDF byte sizes directly on the exported files. However, automated portal validators can also check subjective visual rules (such as facial lighting, plain background uniformity, live photo matching, or handwriting style) that remain the applicant&apos;s responsibility. Similarly, all student calculators, study planners, and Tamil font converters are provided for convenience and educational guidance only.
+          </p>
+        </section>
+
+        <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            4. Local Processing &amp; External Portal Links
+          </h2>
+          <p>
+            Because all file formatting runs locally inside your browser without server storage, Formzilo never retains copies of your documents and cannot recover accidentally overwritten files. Links to official government recruitment portals (such as TNPSC, UPSC, SSC, IBPS, NTA, or UIDAI) are provided strictly for user reference; we do not control external portal uptime, rule changes, or third-party privacy practices.
           </p>
           <p className="pt-2 text-xs text-slate-500">
             See also:{' '}
-            <Link to="/terms" className="font-semibold text-indigo-600 hover:underline">
+            <Link to="/terms" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
               Terms &amp; Conditions
             </Link>{' '}
             &bull;{' '}
-            <Link to="/privacy-policy" className="font-semibold text-indigo-600 hover:underline">
+            <Link to="/privacy-policy" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
               Privacy Policy
+            </Link>{' '}
+            &bull;{' '}
+            <Link to="/contact" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+              Report an Outdated Rule
             </Link>
           </p>
         </section>

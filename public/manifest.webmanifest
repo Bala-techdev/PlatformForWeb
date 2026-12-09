@@ -1,6 +1,6 @@
 {
-  "name": "ExamSnap — Indian Exam Photo, Signature & PDF Tools",
-  "short_name": "ExamSnap",
+  "name": "Formzilo — Indian Exam Photo, Signature & PDF Tools",
+  "short_name": "Formzilo",
   "description": "100% browser-local Indian exam photo resizer, signature cleaner, DPI changer, and PDF compressor with offline support.",
   "start_url": "/",
   "scope": "/",

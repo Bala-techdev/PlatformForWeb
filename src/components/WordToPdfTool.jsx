@@ -1,0 +1,270 @@
+import { useRef, useState } from 'react';
+import { AlertTriangle, Download, FileText } from 'lucide-react';
+import { FileDropZone } from './FileDropZone.jsx';
+import {
+  BeforeAfterSizeBar,
+  DocumentPrivacyBanner,
+  DocumentToolErrorBoundary,
+  LargeFileWarning,
+  ProcessingProgressBar,
+  ToolErrorAlert,
+  formatBytesCompact,
+} from './DocumentToolShell.jsx';
+import { convertDocxToPdf } from '../utils/wordToPdf.js';
+import { triggerBlobDownload } from '../utils/download.js';
+
+export function WordToPdfTool() {
+  const [file, setFile] = useState(null);
+  const [pageSize, setPageSize] = useState('a4');
+  const [orientation, setOrientation] = useState('portrait');
+  const [marginPt, setMarginPt] = useState(54);
+  const [fontFamily, setFontFamily] = useState('helvetica');
+  const [embedImages, setEmbedImages] = useState(true);
+
+  const [processing, setProcessing] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [error, setError] = useState('');
+  const [result, setResult] = useState(null); // { blob, filename, originalBytes, resultBytes, htmlPreview, warnings, blockCount }
+
+  const cancelledRef = useRef(false);
+
+  const handleFilesSelected = (incoming) => {
+    setError('');
+    setResult(null);
+    const chosen = incoming[0];
+    if (!chosen) return;
+    const lower = chosen.name.toLowerCase();
+    if (lower.endsWith('.doc')) {
+      setError(
+        'Legacy binary .doc files are not supported. Please save your document as .docx in Word or Google Docs first.'
+      );
+      return;
+    }
+    if (!lower.endsWith('.docx')) {
+      setError('Unsupported file type. Please select a .docx Word document.');
+      return;
+    }
+    setFile(chosen);
+  };
+
+  const handleConvert = async () => {
+    if (!file) return;
+    setError('');
+    setResult(null);
+    setProcessing(true);
+    setProgress(10);
+    cancelledRef.current = false;
+
+    try {
+      const buf = await file.arrayBuffer();
+      if (cancelledRef.current) return;
+      const out = await convertDocxToPdf(buf, {
+        pageSize,
+        orientation,
+        marginPt: Number(marginPt) || 54,
+        fontFamily,
+        embedImages,
+        onProgress: (p) => {
+          if (!cancelledRef.current) setProgress(p);
+        },
+      });
+      if (cancelledRef.current) return;
+
+      const blob = new Blob([out.pdfBytes], { type: 'application/pdf' });
+      const base = file.name.replace(/\.docx$/i, '');
+      setResult({
+        blob,
+        filename: `${base}.pdf`,
+        originalBytes: file.size,
+        resultBytes: out.pdfBytes.byteLength,
+        htmlPreview: out.htmlPreview,
+        warnings: out.warnings,
+        blockCount: out.blockCount,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to convert .docx to PDF.');
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  const resetAll = () => {
+    setFile(null);
+    setResult(null);
+    setError('');
+    setProgress(0);
+  };
+
+  return (
+    <DocumentToolErrorBoundary>
+      <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+        <DocumentPrivacyBanner />
+
+        <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+          <span>
+            <strong>Best for simple documents:</strong> Text reports, resumes, essays, and formal letters convert with crisp selectable text. Complex layouts (floating text boxes, merged-cell tables, uncommon fonts) may reflow.
+          </span>
+        </div>
+
+        <FileDropZone
+          accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          multiple={false}
+          enablePaste={false}
+          onFiles={handleFilesSelected}
+          label="Drop a Word (.docx) file here or tap to select"
+          hint="Supports modern .docx documents • Produces selectable vector text PDF"
+        />
+
+        <LargeFileWarning fileSizeBytes={file?.size} />
+
+        {file ? (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs dark:border-slate-800 dark:bg-slate-800/50">
+              <div className="flex items-center gap-2 font-medium text-slate-800 dark:text-slate-200">
+                <FileText className="h-4 w-4 text-indigo-600" aria-hidden="true" />
+                <span>
+                  {file.name} ({formatBytesCompact(file.size)})
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={resetAll}
+                className="min-h-[36px] text-xs font-semibold text-slate-600 hover:text-rose-600 dark:text-slate-300"
+              >
+                Clear
+              </button>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div>
+                <label htmlFor="wtp-pagesize" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Page Size
+                </label>
+                <select
+                  id="wtp-pagesize"
+                  value={pageSize}
+                  onChange={(e) => setPageSize(e.target.value)}
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                >
+                  <option value="a4">A4 (210 x 297 mm)</option>
+                  <option value="letter">US Letter (8.5 x 11 in)</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="wtp-orient" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Orientation
+                </label>
+                <select
+                  id="wtp-orient"
+                  value={orientation}
+                  onChange={(e) => setOrientation(e.target.value)}
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                >
+                  <option value="portrait">Portrait</option>
+                  <option value="landscape">Landscape</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="wtp-margins" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Margins
+                </label>
+                <select
+                  id="wtp-margins"
+                  value={marginPt}
+                  onChange={(e) => setMarginPt(Number(e.target.value))}
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                >
+                  <option value={36}>Narrow (0.5 in)</option>
+                  <option value={54}>Normal (0.75 in)</option>
+                  <option value={72}>Standard (1.0 in)</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="wtp-font" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Font Fallback
+                </label>
+                <select
+                  id="wtp-font"
+                  value={fontFamily}
+                  onChange={(e) => setFontFamily(e.target.value)}
+                  className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                >
+                  <option value="helvetica">Helvetica / Sans-Serif</option>
+                  <option value="times">Times New Roman / Serif</option>
+                  <option value="courier">Courier / Monospace</option>
+                </select>
+              </div>
+            </div>
+
+            <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
+              <input
+                type="checkbox"
+                checked={embedImages}
+                onChange={(e) => setEmbedImages(e.target.checked)}
+                className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+              />
+              <span>Embed inline DOCX images into the PDF</span>
+            </label>
+
+            {!processing ? (
+              <div>
+                <button
+                  type="button"
+                  onClick={handleConvert}
+                  className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700 sm:w-auto"
+                >
+                  Convert DOCX to PDF
+                </button>
+              </div>
+            ) : (
+              <ProcessingProgressBar
+                progress={progress}
+                statusText="Converting DOCX to selectable PDF..."
+                onCancel={() => {
+                  cancelledRef.current = true;
+                  setProcessing(false);
+                }}
+              />
+            )}
+          </div>
+        ) : null}
+
+        <ToolErrorAlert error={error} />
+
+        {result ? (
+          <div className="space-y-4">
+            <BeforeAfterSizeBar
+              originalBytes={result.originalBytes}
+              resultBytes={result.resultBytes}
+              extraLabel={`${result.blockCount} content blocks • Selectable text`}
+              onReset={resetAll}
+            />
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Document Content Preview
+              </p>
+              <div
+                className="prose prose-sm max-h-64 overflow-y-auto rounded-lg border border-slate-200 bg-white p-4 text-xs text-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+                dangerouslySetInnerHTML={{ __html: result.htmlPreview }}
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => triggerBlobDownload(result.blob, result.filename)}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              Download PDF ({formatBytesCompact(result.resultBytes)})
+            </button>
+          </div>
+        ) : null}
+      </div>
+    </DocumentToolErrorBoundary>
+  );
+}

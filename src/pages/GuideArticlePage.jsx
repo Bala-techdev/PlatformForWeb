@@ -5,22 +5,27 @@ import { AdSlot } from '../components/AdSlot.jsx';
 import { RelatedToolsBar } from '../components/RelatedToolsBar.jsx';
 import { ToolFeedbackAndShare } from '../components/ToolFeedbackAndShare.jsx';
 import guidesData from '../data/guides.json';
+import { CALCULATOR_GUIDES } from '../data/calculatorGuides.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
+import { AUTHOR_NAME } from '../data/site.js';
 import NotFoundPage from './NotFoundPage.jsx';
 
 export default function GuideArticlePage() {
   const { slug } = useParams();
-  const guide = guidesData.guides.find(
+  const guide = [...guidesData.guides, ...CALCULATOR_GUIDES].find(
     (item) => item.slug === slug || (Array.isArray(item.aliases) && item.aliases.includes(slug))
   );
+  const editorialVerificationNote = guide && CALCULATOR_GUIDES.includes(guide)
+    ? 'This is general educational guidance, not an official rule or personal advice. Confirm current requirements, rates and calculations with the relevant institution or official notification.'
+    : guidesData.editorialVerificationNote;
 
   if (!guide) {
     return <NotFoundPage />;
   }
 
   const canonicalPath = `/blog/${guide.slug}`;
-  const rawTitle = `${guide.title} | ExamSnap`;
-  const seoTitle = rawTitle.length <= 60 ? rawTitle : `${guide.title.slice(0, 48).trim()} | ExamSnap`;
+  const rawTitle = `${guide.title} | Formzilo`;
+  const seoTitle = rawTitle.length <= 60 ? rawTitle : `${guide.title.slice(0, 48).trim()} | Formzilo`;
   const seoDescription = guide.summary.slice(0, 158);
 
   const structuredData = [
@@ -86,11 +91,11 @@ export default function GuideArticlePage() {
           <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
             <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
               <UserCheck className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-              Written by {guide.author || 'ExamSnap Team'}
+              By {AUTHOR_NAME}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-              Updated {guide.publishedAt}
+              Reviewed on {guide.publishedAt}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
@@ -122,7 +127,7 @@ export default function GuideArticlePage() {
           {/* How We Verify Box */}
           <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
-            <p>{guidesData.editorialVerificationNote}</p>
+            <p>{editorialVerificationNote}</p>
           </div>
         </div>
 

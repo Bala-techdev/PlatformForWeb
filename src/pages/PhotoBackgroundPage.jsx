@@ -8,7 +8,7 @@ export default function PhotoBackgroundPage({ canonicalPath = '/photo-background
   return (
     <>
       <SeoHead
-        title="Photo Background White & Blue Tool | ExamSnap"
+        title="Photo Background White & Blue Tool | Formzilo"
         description="Clean passport photo backgrounds to pure white, light grey, studio blue, or transparent PNG locally using Canvas ImageData."
         path={canonicalPath}
         structuredData={{

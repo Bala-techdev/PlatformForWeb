@@ -1,8 +1,16 @@
 import { Link } from 'react-router-dom';
-import { BookOpen, CheckCircle2, Lock, Scale, ShieldCheck } from 'lucide-react';
+import { BookOpen, CheckCircle2, Lock, Mail, Scale, ShieldCheck, User } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
 import { ShellNoticeCard } from '../components/ShellNoticeCard.jsx';
 import { useLanguage } from '../hooks/useLanguage.js';
+import {
+  ABOUT_STORY,
+  AUTHOR_BIO,
+  AUTHOR_EMAIL,
+  AUTHOR_LINKS,
+  AUTHOR_NAME,
+  SITE_REVIEWED_ON,
+} from '../data/site.js';
 
 export default function AboutPage() {
   const { t } = useLanguage();
@@ -14,65 +22,112 @@ export default function AboutPage() {
       <div className="space-y-6">
         <ShellNoticeCard title={page.heading} description={page.description} icon={ShieldCheck} />
 
+        {/* Author & Maintainer Identity */}
+        <article className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
+              <User className="h-5 w-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+              <h2>Who Built Formzilo &amp; Why</h2>
+            </div>
+            <span className="text-xs text-slate-500 dark:text-slate-400">
+              Reviewed on {SITE_REVIEWED_ON}
+            </span>
+          </div>
+
+          <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40 space-y-2 text-sm">
+            <p className="font-semibold text-slate-900 dark:text-white">{AUTHOR_NAME}</p>
+            <p className="text-slate-600 dark:text-slate-300">{AUTHOR_BIO}</p>
+            <div className="flex flex-wrap items-center gap-4 pt-1 text-xs">
+              <a
+                href={`mailto:${AUTHOR_EMAIL}`}
+                className="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+              >
+                <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                {AUTHOR_EMAIL}
+              </a>
+              {AUTHOR_LINKS.map((link) => (
+                <span key={link.label} className="text-slate-500 dark:text-slate-400">
+                  {link.label}: <code className="text-[11px]">{link.url}</code>
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            {ABOUT_STORY.map((para) => (
+              <p key={para}>{para}</p>
+            ))}
+          </div>
+        </article>
+
         <div className="grid gap-4 sm:grid-cols-2">
-          <article className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+          <article className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
               <Lock className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
               {page.architectureHeading}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              {page.architectureBody}
+            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              {page.architectureBody} This also powers our Document Tools, Student &amp; Everyday Tools, Smart Photo Checker, Sign PDF, Document Scanner, and Offline OCR suites (OCR language packs and photo checks run and cache strictly on your device)—your files, resumes, typing logs, and schedules never leave your device.
             </p>
+            <Link
+              to="/how-it-works-privacy"
+              className="mt-3 inline-block text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+            >
+              Read How Browser-Local Privacy Works &rarr;
+            </Link>
           </article>
 
-          <article className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+          <article className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
               <ShieldCheck className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
               {page.verificationHeading}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              {page.verificationBody}
+            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              {page.verificationBody} Every preset shows its official notification link and last checked date. Whenever a board changes specs between recruitment cycles, you can submit a correction directly via our Contact page.
             </p>
           </article>
         </div>
 
-        <article className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
-          <div className="flex items-center gap-2 text-base font-semibold text-slate-900">
+        <article className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4">
+          <div className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
             <CheckCircle2 className="h-5 w-5 text-emerald-600" aria-hidden="true" />
             <h2>Editorial &amp; Output Accuracy Standards</h2>
           </div>
-          <div className="grid gap-4 text-sm leading-relaxed text-slate-600 sm:grid-cols-2">
+          <div className="grid gap-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <h3 className="font-semibold text-slate-800">Honest Requirement Labeling</h3>
+              <h3 className="font-semibold text-slate-800 dark:text-slate-100">Transparent Rule Labeling</h3>
               <p>
-                Official examination portals frequently switch between physical dimensions (cm/inches), pixel dimensions, and live webcam photo capture. Where an exact pixel rule cannot be confirmed from an active official PDF, ExamSnap marks the preset <strong>Unverified</strong> instead of guessing.
+                Official examination portals frequently switch between physical dimensions (cm/inches), pixel dimensions, and live webcam photo capture. Where an exact pixel rule cannot be confirmed from an active official PDF, Formzilo clearly prompts you to confirm in the latest official notification instead of guessing.
               </p>
             </div>
             <div className="space-y-1.5">
-              <h3 className="font-semibold text-slate-800">Real Byte &amp; Metadata Verification</h3>
+              <h3 className="font-semibold text-slate-800 dark:text-slate-100">Real Byte &amp; Metadata Verification</h3>
               <p>
-                Every output badge checks the actual generated JPEG/PNG/PDF bytes (`Blob.size`), exact canvas pixel dimensions, JFIF `APP0` DPI headers, and `pdf-lib` page count. Impossible target KB ranges are reported transparently.
+                Every output badge checks the actual generated JPEG/PNG/PDF bytes (`Blob.size`), exact canvas pixel dimensions, JFIF `APP0` DPI headers, EXIF metadata stripping, and `pdf-lib` page count. Impossible target KB ranges are reported loudly and honestly.
               </p>
             </div>
           </div>
         </article>
 
-        <article className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-3">
-          <div className="flex items-center gap-2 text-base font-semibold text-slate-900">
+        <article className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-3">
+          <div className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
             <Scale className="h-5 w-5 text-indigo-600" aria-hidden="true" />
-            <h2>Independent Utility &amp; Legal Information</h2>
+            <h2>Independent Utility &amp; How to Report an Error</h2>
           </div>
-          <p className="text-sm leading-relaxed text-slate-600">
-            ExamSnap is an independent browser-based document preparation utility. It is not affiliated with, endorsed by, or connected to TNPSC, UPSC, SSC, IBPS, RRB, NTA, India Post, Protean (NSDL), UTIITSL, Passport Seva, TNEA, or any Indian or foreign government authority.
+          <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Formzilo is an independent browser-based document preparation utility. It is not affiliated with, endorsed by, or connected to TNPSC, UPSC, SSC, IBPS, RRB, NTA, India Post, Protean (NSDL), UTIITSL, Passport Seva, TNEA, or any Indian or foreign government authority. If you spot an outdated exam rule or bug, please use our Contact page with the official notification URL so we can review it promptly.
           </p>
-          <div className="flex flex-wrap gap-4 pt-1 text-xs font-semibold text-indigo-600">
+          <div className="flex flex-wrap gap-4 pt-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
             <Link to="/guides" className="inline-flex items-center gap-1 hover:underline">
               <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
               Read Technical Guides
+            </Link>
+            <Link to="/how-it-works-privacy" className="hover:underline">
+              How Privacy Works
             </Link>
             <Link to="/privacy-policy" className="hover:underline">
               Privacy Policy
@@ -84,7 +139,7 @@ export default function AboutPage() {
               Terms &amp; Conditions
             </Link>
             <Link to="/contact" className="hover:underline">
-              Contact Us
+              Contact Us / Report Error
             </Link>
           </div>
         </article>

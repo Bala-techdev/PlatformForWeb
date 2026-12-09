@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1.0.0",
+  "lastVerified": "2026-12-08",
+  "presets": [
+    {
+      "id": "assignment-thesis",
+      "name": "Assignment / Thesis",
+      "description": "Times New Roman 12pt, 1.5 line spacing, justified body text, 1-inch margins, and page numbers.",
+      "fontFamily": "Times New Roman",
+      "fontSizePt": 12,
+      "lineSpacing": 1.5,
+      "spaceAfterPt": 8,
+      "alignment": "justify",
+      "firstLineIndentIn": 0.5,
+      "marginIn": 1,
+      "pageNumbers": true,
+      "cleanExtraSpaces": true,
+      "cleanBlankLines": true
+    },
+    {
+      "id": "resume-clean",
+      "name": "Modern Resume",
+      "description": "Calibri 10.5pt, 1.15 line spacing, left-aligned, 0.6-inch margins for compact one-page CVs.",
+      "fontFamily": "Calibri",
+      "fontSizePt": 10.5,
+      "lineSpacing": 1.15,
+      "spaceAfterPt": 4,
+      "alignment": "left",
+      "firstLineIndentIn": 0,
+      "marginIn": 0.6,
+      "pageNumbers": false,
+      "cleanExtraSpaces": true,
+      "cleanBlankLines": true
+    },
+    {
+      "id": "official-letter",
+      "name": "Official Letter / Application",
+      "description": "Arial 11pt, 1.15 line spacing, left-aligned formal layout with 1-inch standard margins.",
+      "fontFamily": "Arial",
+      "fontSizePt": 11,
+      "lineSpacing": 1.15,
+      "spaceAfterPt": 6,
+      "alignment": "left",
+      "firstLineIndentIn": 0,
+      "marginIn": 1,
+      "pageNumbers": false,
+      "cleanExtraSpaces": true,
+      "cleanBlankLines": true
+    },
+    {
+      "id": "tamil-document",
+      "name": "Tamil Document (Latha / Nirmala UI)",
+      "description": "Nirmala UI 12pt with Latha fallback, 1.5 line spacing, justified Tamil Unicode paragraphs.",
+      "fontFamily": "Nirmala UI",
+      "fontSizePt": 12,
+      "lineSpacing": 1.5,
+      "spaceAfterPt": 8,
+      "alignment": "justify",
+      "firstLineIndentIn": 0,
+      "marginIn": 1,
+      "pageNumbers": true,
+      "cleanExtraSpaces": true,
+      "cleanBlankLines": true
+    }
+  ]
+}

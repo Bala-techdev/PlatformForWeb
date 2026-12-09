@@ -1,4 +1,4 @@
-# ExamSnap — Real-World Manual Testing Checklist (Phase 5)
+# Formzilo — Real-World Manual Testing Checklist (Phase 5)
 
 Execute this checklist on real physical devices before public launch, watching DevTools Network (confirming zero file uploads) and Console (confirming zero runtime errors).
 

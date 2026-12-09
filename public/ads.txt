@@ -1,4 +1,4 @@
-# Google AdSense ads.txt
+# Google AdSense ads.txt for Formzilo (https://formzilo.in)
 # After your Google AdSense account and domain are approved:
 # 1. Replace pub-0000000000000000 with your real AdSense Publisher ID from AdSense -> Account -> Account information.
 # 2. Uncomment the line below and redeploy.

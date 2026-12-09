@@ -8,7 +8,7 @@ export default function BatchResizerPage() {
   return (
     <>
       <SeoHead
-        title="Batch Image Resizer & ZIP Export | ExamSnap"
+        title="Batch Image Resizer & ZIP Export | Formzilo"
         description="Resize multiple exam photos or scans to uniform pixel dimensions and KB limits locally, then download all as ZIP."
         path="/batch-resizer"
         structuredData={{

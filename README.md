@@ -1,6 +1,6 @@
-# ExamSnap — 100% Browser-Local Indian Exam Document Tools
+# Formzilo — 100% Browser-Local Indian Exam Document Tools
 
-ExamSnap is a fast, mobile-first, 100% client-side web platform for preparing Indian exam photographs, signatures, left thumb impressions, JPEG DPI metadata, and compressed certificate PDFs without uploading personal files to any server.
+Formzilo is a fast, mobile-first, 100% client-side web platform for preparing Indian exam photographs, signatures, left thumb impressions, JPEG DPI metadata, and compressed certificate PDFs without uploading personal files to any server.
 
 ## Tech Stack
 - **Frontend:** React 18, Vite 6, React Router v6, Tailwind CSS, React Helmet Async
@@ -27,8 +27,8 @@ Configure these in Cloudflare Pages → **Settings → Environment Variables** (
 
 | Variable | Description | Example |
 |---|---|---|
-| `VITE_SITE_URL` | Canonical origin (also used by `sitemap.xml`, `robots.txt`, canonical/hreflang links) | `https://examsnap.in` |
-| `VITE_CONTACT_EMAIL` | Support / verification report email displayed on Contact & Privacy pages | `support@examsnap.in` |
+| `VITE_SITE_URL` | Canonical origin (also used by `sitemap.xml`, `robots.txt`, canonical/hreflang links) | `https://formzilo.in` |
+| `VITE_CONTACT_EMAIL` | Support / verification report email displayed on Contact & Privacy pages | `support@formzilo.in` |
 | `VITE_ADSENSE_CLIENT` | Google AdSense Publisher ID. **Leave empty until approved** (`<AdSlot>` renders nothing when unset). | `ca-pub-1234567890123456` |
 | `VITE_CF_ANALYTICS_TOKEN` | Optional Cloudflare Web Analytics token (consent-gated) | — |
 | `VITE_PLAUSIBLE_DOMAIN` | Optional Plausible Analytics domain (consent-gated) | — |

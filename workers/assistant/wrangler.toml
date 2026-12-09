@@ -1,0 +1,13 @@
+name = "examsnap-assistant-api"
+main = "src/index.js"
+compatibility_date = "2026-12-03"
+
+[[kv_namespaces]]
+binding = "ASSISTANT_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+[vars]
+AI_PROVIDER = "openai"
+AI_MODEL = "gpt-4o-mini"
+DAILY_GLOBAL_LIMIT = "500"
+PER_IP_HOURLY_LIMIT = "20"

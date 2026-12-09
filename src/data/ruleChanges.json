@@ -1,0 +1,17 @@
+{
+  "lastUpdated": "2026-12-09",
+  "changes": [
+    {
+      "id": "init-schema-2026-12-09",
+      "date": "2026-12-09",
+      "examSlug": "all",
+      "examName": "All Exams",
+      "ruleKey": "schema-init",
+      "previousStatus": "legacy",
+      "newStatus": "unverified",
+      "summary": "Seeded all exam rules under the structured verification schema with evidence tracking.",
+      "sourceUrl": "",
+      "verifiedBy": "System Seed"
+    }
+  ]
+}

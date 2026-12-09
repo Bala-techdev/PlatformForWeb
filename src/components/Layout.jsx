@@ -1,17 +1,37 @@
+import { Suspense, lazy, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Navbar } from './Navbar.jsx';
 import { Footer } from './Footer.jsx';
 import { ConsentBanner } from './ConsentBanner.jsx';
 import { PwaStatusBar } from './PwaStatusBar.jsx';
+import { DeadlineBanner } from './DeadlineBanner.jsx';
+import { MobileBottomNav } from './MobileBottomNav.jsx';
+import { recordFeatureUsage } from '../data/featureRegistry.js';
+
+const FormziloAssistant = lazy(() =>
+  import('./FormziloAssistant.jsx').then((m) => ({ default: m.FormziloAssistant }))
+);
 
 export function Layout({ children }) {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    recordFeatureUsage(pathname);
+  }, [pathname]);
+
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <Navbar />
-      <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
+      <DeadlineBanner />
+      <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 sm:py-10 md:pb-10">
         <PwaStatusBar />
         {children}
       </main>
       <Footer />
+      <MobileBottomNav />
+      <Suspense fallback={null}>
+        <FormziloAssistant />
+      </Suspense>
       <ConsentBanner />
     </div>
   );

@@ -8,7 +8,7 @@ export default function SignatureCleanerPage() {
   return (
     <>
       <SeoHead
-        title="Signature Background Cleaner | ExamSnap"
+        title="Signature Background Cleaner | Formzilo"
         description="Clean scanned signature backgrounds to pure white or transparent PNG while keeping thin dark ink strokes crisp locally."
         path="/signature-cleaner"
         structuredData={{

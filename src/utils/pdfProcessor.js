@@ -715,7 +715,7 @@ export async function buildChecklistPdf(preset, checklistItems) {
   }
 
   // Header
-  drawWrapped(`ExamSnap Document Checklist: ${preset.fullName || preset.name}`, {
+  drawWrapped(`Formzilo Document Checklist: ${preset.fullName || preset.name}`, {
     font: fontBold,
     size: 15,
     color: rgb(0.12, 0.16, 0.26),
