@@ -55,7 +55,7 @@ export function Footer() {
 
   return (
     <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12">
         {/* Mobile Accordion Groups */}
         <div className="mb-6 space-y-2 md:hidden">
           {[

@@ -25,7 +25,7 @@ export function DeadlineBanner() {
       role="status"
       className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-100"
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <BellRing className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" aria-hidden="true" />
           <span>

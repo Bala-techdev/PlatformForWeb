@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { AUTHOR_EMAIL, AUTHOR_NAME } from '../data/site.js';
 import verifiedRulesData from '../data/verifiedRules.json';
+import guidesData from '../data/guides.json';
 import { getExamRuleSummary } from '../utils/ruleVerification.js';
 import { getSiblingFeatures } from '../data/featureRegistry.js';
 import { RuleVerificationBadge } from './RuleVerificationBadge.jsx';
@@ -56,6 +57,15 @@ export function ToolPageLayout({
   const [reportSourceUrl, setReportSourceUrl] = useState('');
   const ruleSummary = exam ? getExamRuleSummary(exam.slug, verifiedRulesData) : null;
   const siblingTools = getSiblingFeatures(canonicalPath, 8);
+  const relevantGuides = (() => {
+    const kw = (exam?.name || title || '').toLowerCase().split(/\s+/)[0] || '';
+    const matched = guidesData.guides.filter(
+      (g) =>
+        (kw && (g.title.toLowerCase().includes(kw) || g.summary?.toLowerCase().includes(kw))) ||
+        g.category === 'Photo Guides'
+    );
+    return (matched.length > 0 ? matched : guidesData.guides).slice(0, 3);
+  })();
 
   const handleReportSubmit = (e) => {
     e.preventDefault();
@@ -95,7 +105,7 @@ export function ToolPageLayout({
           className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300"
         >
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Processed on your device • Zero Upload</span>
+          <span>100% on-device — files never leave your browser</span>
         </Link>
       </div>
 
@@ -145,36 +155,6 @@ export function ToolPageLayout({
             </span>
           ) : null}
         </div>
-
-        {exam && ruleSummary ? (
-          <div className="mt-3">
-            <RuleVerificationBadge
-              status={ruleSummary.overallStatus}
-              sourceUrl={officialSourceUrl || exam.officialSourceUrl}
-              notificationYear={notificationYear || exam.notificationYear}
-              rulesLastVerified={ruleSummary.rulesLastVerified}
-              monitorLastChecked={ruleSummary.monitorLastChecked}
-            />
-          </div>
-        ) : verificationStatus === 'verified' ? (
-          <div className="mt-3">
-            <RuleVerificationBadge
-              status="verified"
-              sourceUrl={officialSourceUrl}
-              notificationYear={notificationYear}
-              verifiedOn={lastVerified}
-              rulesLastVerified={lastVerified}
-            />
-          </div>
-        ) : verificationStatus === 'unverified' ? (
-          <div className="mt-3">
-            <RuleVerificationBadge
-              status="unverified"
-              sourceUrl={officialSourceUrl}
-              notificationYear={notificationYear}
-            />
-          </div>
-        ) : null}
 
         <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
           {title}
@@ -266,6 +246,32 @@ export function ToolPageLayout({
 
       {/* Main Interactive Tool Area */}
       <div>{children}</div>
+
+      {/* Neutral Rule Status Bar (placed below the tool widget) */}
+      {(exam && ruleSummary) || verificationStatus ? (
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-2">
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
+            Specs based on official notification — always verify before submitting.
+          </p>
+          {exam && ruleSummary ? (
+            <RuleVerificationBadge
+              status={ruleSummary.overallStatus}
+              sourceUrl={officialSourceUrl || exam.officialSourceUrl}
+              notificationYear={notificationYear || exam.notificationYear}
+              rulesLastVerified={ruleSummary.rulesLastVerified}
+              monitorLastChecked={ruleSummary.monitorLastChecked}
+            />
+          ) : (
+            <RuleVerificationBadge
+              status={verificationStatus === 'verified' ? 'verified' : 'unverified'}
+              sourceUrl={officialSourceUrl}
+              notificationYear={notificationYear}
+              verifiedOn={lastVerified}
+              rulesLastVerified={lastVerified}
+            />
+          )}
+        </div>
+      ) : null}
 
       {/* Exam-Specific Rich Content Sections (400-700 words) */}
       {exam ? (
@@ -402,10 +408,38 @@ export function ToolPageLayout({
                   })}
                 </div>
               </section>
+
+              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6 space-y-2">
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  About This Tool &amp; Why We Built It
+                </h2>
+                <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                  We built this browser-local {exam.name} tool so Indian applicants never have to upload sensitive passport photographs, signatures, or Aadhaar/certificate scans to unknown servers or pay cyber cafes for simple KB and pixel adjustments. Every operation runs locally inside your browser RAM and can be verified offline anytime.
+                </p>
+              </section>
             </div>
 
-            {/* Sidebar Column (Related Exams + Optional Desktop AdSlot) */}
+            {/* Sidebar Column (Related Exams + Related Blog Guides) */}
             <div className="space-y-6 lg:col-span-4">
+              {relevantGuides.length > 0 ? (
+                <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                    Related Step-by-Step Guides
+                  </h2>
+                  <ul className="mt-3 space-y-2">
+                    {relevantGuides.map((g) => (
+                      <li key={g.slug}>
+                        <Link
+                          to={`/blog/${g.slug}`}
+                          className="block rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold text-slate-800 hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-200"
+                        >
+                          {g.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
               {relatedExams.length > 0 ? (
                 <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                   <h2 className="text-base font-bold text-slate-900 dark:text-white">
@@ -438,6 +472,24 @@ export function ToolPageLayout({
         <>
           <AdSlot label="Advertisement" />
           <ToolEditorialSection content={toolEditorial} />
+          {relevantGuides.length > 0 ? (
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                Related Step-by-Step Guides
+              </h2>
+              <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                {relevantGuides.map((g) => (
+                  <Link
+                    key={g.slug}
+                    to={`/blog/${g.slug}`}
+                    className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold text-slate-800 hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-200"
+                  >
+                    {g.title}
+                  </Link>
+                ))}
+              </div>
+            </section>
+          ) : null}
         </>
       ) : null}
 

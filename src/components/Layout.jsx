@@ -23,7 +23,7 @@ export function Layout({ children }) {
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <Navbar />
       <DeadlineBanner />
-      <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 sm:py-10 md:pb-10">
+      <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-24 sm:px-6 sm:py-10 md:pb-10">
         <PwaStatusBar />
         {children}
       </main>

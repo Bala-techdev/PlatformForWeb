@@ -21,12 +21,9 @@ const NAV_ITEMS = [
   { to: '/', key: 'home', end: true },
   { to: '/exam-kits', key: 'examKits' },
   { to: '/calculators', key: 'calculators' },
-  { to: '/custom-kb-resizer', key: 'customKbResizer' },
-  { to: '/document-tools', key: 'documentTools' },
-  { to: '/student-tools', key: 'studentTools' },
-  { to: '/pdf-tools', key: 'pdfTools' },
   { to: '/blog', key: 'blog' },
-  { to: '/exam-notifications', key: 'notifications' },
+  { to: '/about', key: 'about' },
+  { to: '/contact', key: 'contact' },
 ];
 
 const MORE_TOOLS = [
@@ -128,7 +125,7 @@ export function Navbar() {
           {t.nav.skipToContent}
         </a>
 
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-3">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-3">
           <Link
             to="/"
             className="flex min-h-[44px] items-center gap-2 rounded-lg text-slate-900 focus-visible:outline-indigo-600 dark:text-white"
@@ -219,11 +216,13 @@ export function Navbar() {
               onClick={() => setSearchOpen(true)}
               aria-label={t.nav.searchButton || 'Search exams or tools'}
               title="Search (Ctrl+K)"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-slate-700 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 sm:px-3"
+              className="inline-flex min-h-[42px] items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 text-slate-600 shadow-xs transition-colors hover:border-indigo-300 hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 sm:w-52 md:w-64"
             >
-              <Search className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden text-xs font-medium xl:inline">Search</span>
-              <kbd className="hidden rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-500 dark:bg-slate-700 dark:text-slate-300 xl:inline">
+              <span className="inline-flex items-center gap-2 truncate">
+                <Search className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                <span className="truncate text-xs font-medium">Search tools &amp; exams...</span>
+              </span>
+              <kbd className="hidden rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-500 shadow-xs dark:bg-slate-700 dark:text-slate-300 sm:inline">
                 ⌘K
               </kbd>
             </button>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Award, Calculator, Home, LayoutGrid, Menu, Moon, Sun, Trash2 } from 'lucide-react';
+import { Award, Home, LayoutGrid, Menu, Moon, Sparkles, Sun, Trash2 } from 'lucide-react';
 import { BottomSheet } from './ui/index.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
 import { useLanguage } from '../hooks/useLanguage.js';
@@ -17,7 +17,6 @@ export function MobileBottomNav() {
     { to: '/', label: 'Home', Icon: Home },
     { to: '/all-tools', label: 'Tools', Icon: LayoutGrid },
     { to: '/exam-kits', label: 'Exams', Icon: Award },
-    { to: '/calculators', label: 'Calcs', Icon: Calculator },
   ];
 
   const isActive = (to) => {
@@ -47,6 +46,14 @@ export function MobileBottomNav() {
               </Link>
             );
           })}
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent('formzilo:open-assistant'))}
+            className="flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400"
+          >
+            <Sparkles className="h-5 w-5" aria-hidden="true" />
+            <span>Assistant</span>
+          </button>
           <button
             type="button"
             onClick={() => setMoreOpen(true)}

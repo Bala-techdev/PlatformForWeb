@@ -110,6 +110,12 @@ export default function AboutPage() {
                 Every output badge checks the actual generated JPEG/PNG/PDF bytes (`Blob.size`), exact canvas pixel dimensions, JFIF `APP0` DPI headers, EXIF metadata stripping, and `pdf-lib` page count. Impossible target KB ranges are reported loudly and honestly.
               </p>
             </div>
+            <div className="space-y-1.5 sm:col-span-2">
+              <h3 className="font-semibold text-slate-800 dark:text-slate-100">Independent &amp; Non-Affiliated Service</h3>
+              <p>
+                Formzilo is independently operated and has no affiliation with TNPSC, UPSC, SSC, IBPS, SBI, NTA, RRB, GATE, UIDAI, or any government body. We never collect user files, never require account registration, and welcome community corrections via our Contact page whenever an official notification updates its upload rules.
+              </p>
+            </div>
           </div>
         </article>
 

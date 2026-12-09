@@ -198,13 +198,16 @@ export default function ContactPage() {
 
             <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-3">
               <h2 className="text-base font-semibold text-slate-900">
-                Support Scope &amp; Response Guidelines
+                Support Scope &amp; Response Time
               </h2>
+              <p className="text-sm leading-relaxed text-slate-600">
+                Direct email placeholder: <code>contact@&#123;&#123;DOMAIN&#125;&#125;</code> (TODO: replace with your live domain inbox). Expected response time: typically <strong>2–4 business days</strong> for preset correction reports and bug inquiries.
+              </p>
               <p className="text-sm leading-relaxed text-slate-600">
                 Formzilo is an independent browser-utility project, not an official examination authority or application portal. We cannot check admit card status, reset portal passwords, or accept exam fee payments. For application-specific queries, always contact the official helpdesk listed in your notification PDF.
               </p>
               <p className="text-sm leading-relaxed text-slate-600">
-                When reporting a bug in any image, PDF, Tamil font, or calculator tool, please mention your browser name (Chrome, Edge, Safari, or Firefox), device type (Android phone or desktop), and the exact tool route so we can reproduce and fix the issue quickly. We review correction requests and broken-link reports regularly to keep presets aligned with active Indian exam cycles.
+                When reporting a wrong preset or bug, please include: (1) exam name and recruitment year, (2) direct link to the official notification PDF, (3) which dimension, KB limit, or rule changed, and (4) your browser/device type so we can reproduce and update it promptly.
               </p>
             </article>
           </div>

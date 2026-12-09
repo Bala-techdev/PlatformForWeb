@@ -443,7 +443,8 @@ describe('Phase 5+ Launch Audit: Routes, SEO (<60 title / <160 desc), Blog Words
       });
       expect(container.querySelector('[role="menu"]')).not.toBeNull();
       expect(container.textContent).toContain('Signature Background Cleaner');
-      expect(container.textContent).toContain('Popular Exam Quick Launch');
+      expect(container.textContent).toContain('Quick Access — Most Popular Tools');
+      expect(container.textContent).toContain('All Tools & Exam Presets Directory');
       expect(container.textContent).toContain('Your Documents Stay Yours.');
       expect(container.textContent).toContain('Frequently Asked Questions');
 

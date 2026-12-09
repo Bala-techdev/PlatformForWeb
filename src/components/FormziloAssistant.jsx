@@ -62,8 +62,13 @@ export function FormziloAssistant() {
     const onKey = (e) => {
       if (e.key === 'Escape' && open) setOpen(false);
     };
+    const onOpenEvent = () => setOpen(true);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('formzilo:open-assistant', onOpenEvent);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('formzilo:open-assistant', onOpenEvent);
+    };
   }, [open]);
 
   if (!ASSISTANT_GUIDED_ENABLED && !ASSISTANT_AI_ENABLED) {
@@ -144,10 +149,10 @@ export function FormziloAssistant() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open Formzilo Assistant"
-          className="fixed bottom-20 right-4 z-[44] inline-flex min-h-[44px] items-center gap-2 rounded-full border border-indigo-200 bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-lg transition-transform hover:bg-indigo-700 md:bottom-5 md:right-5"
+          title="Formzilo Assistant"
+          className="fixed bottom-5 right-5 z-[44] hidden h-12 w-12 items-center justify-center rounded-full border border-indigo-200 bg-indigo-600 text-white shadow-lg transition-transform hover:scale-105 hover:bg-indigo-700 md:inline-flex"
         >
-          <Sparkles className="h-4 w-4" aria-hidden="true" />
-          <span>Formzilo Assistant</span>
+          <Sparkles className="h-5 w-5" aria-hidden="true" />
         </button>
       ) : null}
 

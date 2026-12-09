@@ -40,6 +40,16 @@ export default function PresetPage({ forcedSlug = null }) {
   const structuredData = [
     {
       '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: `${exam.name} Photo & Signature Resizer`,
+      url: `${SITE_ORIGIN}${exam.canonicalPath}`,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Any',
+      browserRequirements: 'Requires JavaScript and HTML5 Canvas',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+    },
+    {
+      '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
