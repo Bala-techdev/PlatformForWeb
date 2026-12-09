@@ -40,7 +40,7 @@ export default function PrivacyPolicyPage() {
             Privacy Policy
           </h1>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Last updated: 2026-12-08
+            Last updated: 2026-12-09
           </p>
         </header>
 
@@ -49,7 +49,7 @@ export default function PrivacyPolicyPage() {
             1. 100% Client-Side File Processing
           </h2>
           <p>
-            Formzilo processes all uploaded photographs, signatures, thumb impressions, Word documents (`.docx`), spreadsheets (`.xlsx`, `.csv`), and PDF files exclusively inside your web browser using local APIs (HTML5 Canvas 2D, ImageData, Web Workers, PDF-Lib, pdf.js, Mammoth, jsPDF, SheetJS, docx, Tesseract.js, and JSZip). Resume drafts, typing history, exam countdowns, and study timetables stay strictly in your browser&apos;s `localStorage` on your device. QR codes (including UPI, WiFi, and vCard QR payloads) are generated 100% locally in your browser without server transmission. Your files are never uploaded, transmitted, stored, or logged on any Formzilo backend server or third-party processing service. When you choose to run OCR on a scanned PDF, the selected language pack (English, Tamil, or Hindi) is downloaded once and cached on your device for offline use—your PDF document itself never leaves your browser.
+            Formzilo&apos;s browser-local tools process supported files directly on your device. File contents are not uploaded to Formzilo servers by these tools. All uploaded photographs, signatures, thumb impressions, Word documents (`.docx`), spreadsheets (`.xlsx`, `.csv`), and PDF files are processed exclusively inside your web browser using local APIs (HTML5 Canvas 2D, ImageData, Web Workers, PDF-Lib, pdf.js, Mammoth, jsPDF, SheetJS, docx, Tesseract.js, and JSZip). Resume drafts, typing history, exam countdowns, and study timetables stay strictly in your browser&apos;s `localStorage` on your device. QR codes (including UPI, WiFi, and vCard QR payloads) are generated 100% locally in your browser without server transmission. When you choose to run OCR on a scanned PDF, the selected language pack (English, Tamil, or Hindi) is downloaded once and cached on your device for offline use—your PDF document itself never leaves your browser.
           </p>
         </section>
 

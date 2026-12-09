@@ -542,6 +542,8 @@ export const FEATURE_REGISTRY = [
   })),
 ];
 
+export const TOOL_COUNT = FEATURE_REGISTRY.filter((item) => item.category !== 'Learn').length;
+
 export const FEATURE_BY_ROUTE = new Map(FEATURE_REGISTRY.map((item) => [item.route, item]));
 
 export function getSiblingFeatures(route, limit = 10) {

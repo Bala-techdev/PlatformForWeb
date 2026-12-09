@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Camera } from 'lucide-react';
+import { BrandLogo } from './ui/BrandLogo.jsx';
 import { useLanguage } from '../hooks/useLanguage.js';
 import { useConsent } from '../context/ConsentContext.jsx';
 import { CALCULATOR_TOOLS } from '../data/calculators/index.js';
@@ -89,18 +89,8 @@ export function Footer() {
         <div className="hidden gap-8 md:grid md:grid-cols-2 lg:grid-cols-12">
           {/* Brand Column */}
           <div className="lg:col-span-3 space-y-3">
-            <Link to="/" className="inline-flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
-                <Camera className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="flex flex-col">
-                <span className="text-base font-bold tracking-tight leading-tight text-slate-900 dark:text-white">
-                  Exam<span className="text-indigo-600 dark:text-indigo-400">Snap</span>
-                </span>
-                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                  100% Browser-Local
-                </span>
-              </span>
+            <Link to="/" className="inline-flex items-center">
+              <BrandLogo />
             </Link>
 
             <p className="max-w-xs text-sm leading-relaxed text-slate-600 dark:text-slate-300">

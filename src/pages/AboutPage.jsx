@@ -37,18 +37,37 @@ export default function AboutPage() {
           <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40 space-y-2 text-sm">
             <p className="font-semibold text-slate-900 dark:text-white">{AUTHOR_NAME}</p>
             <p className="text-slate-600 dark:text-slate-300">{AUTHOR_BIO}</p>
+            <p className="text-slate-600 dark:text-slate-300">
+              Formzilo is an independent web utility platform designed to simplify everyday digital tasks for students, examination applicants, and general users. Our goal is to provide accessible, practical, and privacy-conscious tools that work directly in the user&apos;s browser whenever possible.
+            </p>
             <div className="flex flex-wrap items-center gap-4 pt-1 text-xs">
-              <a
-                href={`mailto:${AUTHOR_EMAIL}`}
-                className="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
-              >
-                <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                {AUTHOR_EMAIL}
-              </a>
+              {AUTHOR_EMAIL ? (
+                <a
+                  href={`mailto:${AUTHOR_EMAIL}`}
+                  className="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                >
+                  <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                  {AUTHOR_EMAIL}
+                </a>
+              ) : (
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                >
+                  <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                  Contact &amp; Feedback Page
+                </Link>
+              )}
               {AUTHOR_LINKS.map((link) => (
-                <span key={link.label} className="text-slate-500 dark:text-slate-400">
-                  {link.label}: <code className="text-[11px]">{link.url}</code>
-                </span>
+                <a
+                  key={link.label}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-semibold text-slate-700 hover:text-indigo-600 hover:underline dark:text-slate-300 dark:hover:text-indigo-400"
+                >
+                  {link.label}
+                </a>
               ))}
             </div>
           </div>

@@ -39,6 +39,30 @@ function sanitizePdfText(str) {
     .replace(/\s+/g, ' ');
 }
 
+function sanitizeHtmlPreview(htmlString) {
+  const raw = String(htmlString || '');
+  if (typeof DOMParser === 'undefined') {
+    return raw.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+\s*=\s*(['"]).*?\1/gi, '');
+  }
+  const doc = new DOMParser().parseFromString(raw, 'text/html');
+  doc.querySelectorAll('script, iframe, object, embed, style, link, meta, base').forEach((el) => el.remove());
+  doc.querySelectorAll('*').forEach((el) => {
+    for (const attr of [...el.attributes]) {
+      const name = attr.name.toLowerCase();
+      const val = attr.value.trim().toLowerCase();
+      if (name.startsWith('on')) {
+        el.removeAttribute(attr.name);
+      } else if (
+        (name === 'href' || name === 'src' || name === 'xlink:href') &&
+        (val.startsWith('javascript:') || val.startsWith('vbscript:') || val.startsWith('data:text/html'))
+      ) {
+        el.removeAttribute(attr.name);
+      }
+    }
+  });
+  return doc.body.innerHTML;
+}
+
 function parseBlocksFromHtml(htmlString) {
   if (typeof DOMParser === 'undefined') {
     const plain = String(htmlString || '').replace(/<[^>]+>/g, '\n');
@@ -309,7 +333,7 @@ export async function convertDocxToPdf(docxArrayBuffer, options = {}) {
   const pdfBytes = await renderBlocksToJsPdf(blocks, options);
   return {
     pdfBytes,
-    htmlPreview: result.value,
+    htmlPreview: sanitizeHtmlPreview(result.value),
     warnings: (result.messages || []).map((m) => m.message),
     blockCount: blocks.length,
   };

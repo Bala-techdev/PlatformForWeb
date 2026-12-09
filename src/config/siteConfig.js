@@ -14,8 +14,7 @@ const rawOrigin =
 export const SITE_ORIGIN = String(rawOrigin).replace(/\/+$/, '');
 export const SITE_URL = SITE_ORIGIN;
 
-export const CONTACT_EMAIL =
-  (typeof import.meta !== 'undefined' && import.meta.env?.VITE_CONTACT_EMAIL) || '';
+export const CONTACT_EMAIL = 'contactformzilo@gmail.com';
 
 export const ADSENSE_CLIENT =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_ADSENSE_CLIENT) || '';

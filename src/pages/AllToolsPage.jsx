@@ -6,6 +6,7 @@ import { Breadcrumbs, Chip, EmptyState, ToolCard } from '../components/ui/index.
 import {
   FEATURE_BY_ROUTE,
   REGISTRY_CATEGORIES,
+  TOOL_COUNT,
   clearFeatureActivity,
   getFavouriteRoutes,
   getPopularThisWeek,
@@ -60,7 +61,7 @@ export default function AllToolsPage() {
   return (
     <>
       <SeoHead
-        title="All Formzilo Tools Directory (170+ Free Tools) | Formzilo"
+        title={`All Formzilo Tools Directory (${TOOL_COUNT} Free Tools) | Formzilo`}
         description="Browse, search, filter, and favourite every Formzilo photo resizer, PDF tool, Document Tool, Student Tool, calculator, and exam kit in one directory."
         path="/all-tools"
         structuredData={[

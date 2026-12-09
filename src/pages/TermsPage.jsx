@@ -10,16 +10,16 @@ export default function TermsPage() {
         description="Terms and Conditions governing the use of Formzilo's free browser-based exam photo, signature, and PDF tools."
         path="/terms"
       />
-      <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 space-y-6">
-        <header className="border-b border-slate-100 pb-5">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
+      <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8 space-y-6">
+        <header className="border-b border-slate-100 pb-5 dark:border-slate-800">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-300">
             <FileText className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Usage Terms</span>
           </div>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
             Terms and Conditions
           </h1>
-          <p className="mt-1 text-xs text-slate-500">Last updated: 2026-12-08</p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Last updated: 2026-12-09</p>
         </header>
 
         <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
@@ -76,7 +76,10 @@ export default function TermsPage() {
         <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
           <h2 className="text-base font-semibold text-slate-900 dark:text-white">6. Limitation of Liability &amp; Contact</h2>
           <p>
-            To the maximum extent permitted by applicable law, Formzilo and its maintainers shall not be liable for any indirect, incidental, or consequential damages arising from the use or inability to use these browser utilities. Questions regarding these Terms can be sent through our{' '}
+            To the maximum extent permitted by applicable law, Formzilo and its maintainers shall not be liable for any indirect, incidental, or consequential damages arising from the use or inability to use these browser utilities, including rejected application uploads, browser memory limits on mobile devices, or reliance on unconfirmed preset values.
+          </p>
+          <p>
+            Formzilo reserves the right to modify, suspend, or update any tool, preset, guide, or provision of these Terms and Conditions at any time without prior notice. Continued access to or use of the website after updates are posted constitutes acceptance of the revised Terms. Questions, correction requests, or legal inquiries regarding these Terms can be submitted through our{' '}
             <Link to="/contact" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
               Contact Us
             </Link>{' '}

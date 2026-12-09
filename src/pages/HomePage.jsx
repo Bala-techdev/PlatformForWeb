@@ -30,6 +30,7 @@ import { PortalDirectory } from '../components/PortalDirectory.jsx';
 import { HeroIllustration } from '../components/ui/Illustrations.jsx';
 import { TopToolsGrid } from '../components/TopToolsGrid.jsx';
 import { HomeToolsDirectory } from '../components/HomeToolsDirectory.jsx';
+import { TOOL_COUNT } from '../data/featureRegistry.js';
 import { EXAMS, POPULAR_EXAM_SLUGS } from '../data/exams.js';
 import guidesData from '../data/guides.json';
 import { CALCULATOR_GUIDES } from '../data/calculatorGuides.js';
@@ -241,7 +242,7 @@ export default function HomePage() {
                   to="/all-tools"
                   className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700"
                 >
-                  <span>Browse All 170+ Tools</span>
+                  <span>Browse All {TOOL_COUNT} Tools</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
                 <Link

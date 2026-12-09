@@ -5,18 +5,17 @@ export const SITE_URL = 'https://formzilo.in';
 
 /**
  * Author & publisher identity fields for About, Contact, Blog, and Exam pages.
- * Replace the TODO placeholders below with your real details before applying for Google AdSense.
+ * Contact email is configured via VITE_CONTACT_EMAIL in environment variables.
  */
-export const AUTHOR_NAME = 'TODO: Your Name (Formzilo Maintainer)';
+export const AUTHOR_NAME = 'Bala (Bala-techdev)';
 
 export const AUTHOR_BIO =
-  'TODO: Add 2-3 sentences about your background, why you maintain Formzilo, and how you test Indian exam document requirements.';
+  'Independent developer and maintainer of Formzilo (GitHub: Bala-techdev), focused on building privacy-first, 100% browser-local document, photo, and calculator utilities for Indian students and exam applicants.';
 
-export const AUTHOR_EMAIL = CONTACT_EMAIL || 'TODO-your-email@example.com';
+export const AUTHOR_EMAIL = CONTACT_EMAIL || '';
 
 export const AUTHOR_LINKS = [
-  { label: 'GitHub', url: 'TODO: https://github.com/your-handle' },
-  { label: 'LinkedIn', url: 'TODO: https://linkedin.com/in/your-handle' },
+  { label: 'GitHub', url: 'https://github.com/Bala-techdev' },
 ];
 
 export const SITE_REVIEWED_ON = '2026-12-09';

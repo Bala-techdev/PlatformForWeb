@@ -10,16 +10,16 @@ export default function DisclaimerPage() {
         description="Formzilo is an independent utility not affiliated with government authorities. Read our official notification verification disclaimer."
         path="/disclaimer"
       />
-      <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 space-y-6">
-        <header className="border-b border-slate-100 pb-5">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">
+      <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8 space-y-6">
+        <header className="border-b border-slate-100 pb-5 dark:border-slate-800">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-300">
             <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Important Notice</span>
           </div>
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
             Disclaimer
           </h1>
-          <p className="mt-1 text-xs text-slate-500">Last updated: 2026-12-08</p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Last updated: 2026-12-09</p>
         </header>
 
         <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
@@ -59,7 +59,10 @@ export default function DisclaimerPage() {
           <p>
             Because all file formatting runs locally inside your browser without server storage, Formzilo never retains copies of your documents and cannot recover accidentally overwritten files. Links to official government recruitment portals (such as TNPSC, UPSC, SSC, IBPS, NTA, or UIDAI) are provided strictly for user reference; we do not control external portal uptime, rule changes, or third-party privacy practices.
           </p>
-          <p className="pt-2 text-xs text-slate-500">
+          <p>
+            Similarly, Formzilo&apos;s calculators (age eligibility, CGPA conversion, education loan EMI, government salary estimation, and SIP illustration) and educational guides are for general informational planning only and do not constitute legal, financial, tax, or official recruitment advice. Always confirm eligibility, allowance orders, and institutional grading circulars directly with the concerned authority.
+          </p>
+          <p className="pt-2 text-xs text-slate-500 dark:text-slate-400">
             See also:{' '}
             <Link to="/terms" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
               Terms &amp; Conditions

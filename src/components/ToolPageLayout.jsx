@@ -70,10 +70,12 @@ export function ToolPageLayout({
   const handleReportSubmit = (e) => {
     e.preventDefault();
     const subject = encodeURIComponent(`[Formzilo Rule Report] ${exam?.name || title}`);
-    const body = encodeURIComponent(
-      `Exam / Page: ${exam?.fullName || title}\nURL: ${canonicalPath || ''}\nOfficial Notification Link: ${reportSourceUrl || officialSourceUrl || ''}\n\nWhat changed or needs correction:\n${reportText}`
-    );
-    window.location.href = `mailto:${AUTHOR_EMAIL}?subject=${subject}&body=${body}`;
+    const bodyText = `Exam / Page: ${exam?.fullName || title}\nURL: ${canonicalPath || ''}\nOfficial Notification Link: ${reportSourceUrl || officialSourceUrl || ''}\n\nWhat changed or needs correction:\n${reportText}`;
+    if (AUTHOR_EMAIL) {
+      window.location.href = `mailto:${AUTHOR_EMAIL}?subject=${subject}&body=${encodeURIComponent(bodyText)}`;
+    } else if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(bodyText).catch(() => {});
+    }
   };
 
   return (

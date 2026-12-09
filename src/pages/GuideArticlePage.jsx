@@ -45,6 +45,27 @@ export default function GuideArticlePage() {
     },
     {
       '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: guide.title,
+      description: guide.summary,
+      datePublished: guide.publishedAt,
+      dateModified: guide.publishedAt,
+      author: {
+        '@type': 'Person',
+        name: AUTHOR_NAME,
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'Formzilo',
+        url: `${SITE_ORIGIN}/`,
+      },
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': `${SITE_ORIGIN}${canonicalPath}`,
+      },
+    },
+    {
+      '@context': 'https://schema.org',
       '@type': 'HowTo',
       name: guide.title,
       description: guide.summary,

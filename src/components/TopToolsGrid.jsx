@@ -16,6 +16,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { getTop15Tools } from '../data/topTools.js';
+import { TOOL_COUNT } from '../data/featureRegistry.js';
 
 const ICON_MAP = {
   Award,
@@ -55,7 +56,7 @@ export function TopToolsGrid() {
           to="/all-tools"
           className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
         >
-          View All 170+ Tools &rarr;
+          View All {TOOL_COUNT} Tools &rarr;
         </Link>
       </div>
 

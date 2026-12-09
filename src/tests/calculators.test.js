@@ -20,6 +20,15 @@ describe('student calculator formulas', () => {
     expect(result.earliestEligibleDob).toBe('1995-08-02');
     expect(result.latestEligibleDob).toBe('2008-08-01');
     expect(result.remainingMonths).toBe(31);
+
+    const leapDob = calculateAgeEligibility({
+      dateOfBirth: '2000-02-29',
+      cutoffDate: '2026-02-28',
+      lowerAge: 18,
+      upperAge: 30,
+    });
+    expect(leapDob.age).toEqual({ years: 25, months: 11, days: 30 });
+    expect(leapDob.isEligible).toBe(true);
   });
 
   it('uses the selected CGPA formula and credit-weighted semester average', () => {
