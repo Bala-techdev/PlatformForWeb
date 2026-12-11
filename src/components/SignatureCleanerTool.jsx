@@ -27,6 +27,7 @@ const DEFAULT_SETTINGS = {
   threshold: 185,
   transparent: false,
   autoCrop: false,
+  cropPadding: 14,
 };
 
 /**
@@ -155,7 +156,7 @@ export function SignatureCleanerTool() {
       ...(cfg.useCustomThreshold ? { threshold: cfg.threshold } : {}),
     };
     const cleaned = cleanSignatureImageData(srcData, opts);
-    return cfg.autoCrop ? autoCropSignatureImageData(cleaned, 14) : cleaned;
+    return cfg.autoCrop ? autoCropSignatureImageData(cleaned, cfg.cropPadding ?? 14) : cleaned;
   };
 
   // Re-render cleaned ImageData whenever source or slider settings change
@@ -469,6 +470,38 @@ export function SignatureCleanerTool() {
                     className="h-4 w-4 rounded border-slate-300 text-indigo-600"
                   />
                 </label>
+                {settings.autoCrop ? (
+                  <div>
+                    <div className="flex justify-between text-[11px] text-slate-600">
+                      <label htmlFor="sig-crop-pad">Crop Margin Padding (px)</label>
+                      <span className="font-mono">{settings.cropPadding ?? 14} px</span>
+                    </div>
+                    <input
+                      id="sig-crop-pad"
+                      type="range"
+                      min={2}
+                      max={40}
+                      value={settings.cropPadding ?? 14}
+                      onChange={(e) =>
+                        applySettingChange({ cropPadding: Number(e.target.value) })
+                      }
+                      className="mt-1 w-full accent-indigo-600"
+                    />
+                  </div>
+                ) : null}
+
+                {(settings.strength >= 70 || (settings.useCustomThreshold && settings.threshold >= 210)) &&
+                settings.inkPreservation <= 55 ? (
+                  <div
+                    role="note"
+                    className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-[11px] text-amber-900"
+                  >
+                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden="true" />
+                    <span>
+                      Aggressive cleaning settings may erase faint blue or thin signature strokes. Inspect the preview or raise Thin Ink Preservation before exporting.
+                    </span>
+                  </div>
+                ) : null}
 
                 <label className="flex cursor-pointer items-center justify-between pt-1 text-xs font-medium text-slate-800">
                   <span>Transparent Paper Output (PNG)</span>

@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { canvasToBlob, decodeImageToSource } from '../utils/imageProcessor.js';
 import { patchJpegDpi, readJpegDpiMetadata } from '../utils/jpegDpi.js';
+import { patchPngDpi, readPngDpiMetadata } from '../utils/pngDpi.js';
 import { triggerBlobDownload } from '../utils/download.js';
 import {
   formatBytesToKb,
@@ -57,18 +58,37 @@ export function DpiChangerTool() {
 
       if (fileState?.revoke) fileState.revoke();
 
-      let jpegBytes;
+      let jpegBytes = null;
+      let pngBytes = null;
       let losslessPreserved = false;
       let previewUrl;
       let revoke;
+      let sourceMeta;
 
       if (check.detectedFormat === 'jpeg') {
         jpegBytes = await readBinaryBytes(file);
         losslessPreserved = true;
         previewUrl = URL.createObjectURL(file);
         revoke = () => URL.revokeObjectURL(previewUrl);
+        sourceMeta = readJpegDpiMetadata(jpegBytes);
+      } else if (check.detectedFormat === 'png') {
+        pngBytes = await readBinaryBytes(file);
+        losslessPreserved = true;
+        previewUrl = URL.createObjectURL(file);
+        revoke = () => URL.revokeObjectURL(previewUrl);
+        const pngMeta = readPngDpiMetadata(pngBytes);
+        sourceMeta = {
+          validJpeg: false,
+          validPng: pngMeta.validPng,
+          hasJfifApp0: pngMeta.hasPhys,
+          unitsLabel: pngMeta.hasPhys ? 'PNG pHYs (pixels/meter)' : 'No pHYs DPI chunk',
+          xDensity: pngMeta.dpiApprox,
+          yDensity: pngMeta.dpiApprox,
+          pixelWidth: pngMeta.pixelWidth,
+          pixelHeight: pngMeta.pixelHeight,
+        };
       } else {
-        // Non-JPEG input is decoded locally once to JPEG before JFIF APP0 patching
+        // Other input formats are decoded locally once to JPEG before JFIF APP0 patching
         const decoded = await decodeImageToSource(file);
         const img = await new Promise((resolve, reject) => {
           const el = new Image();
@@ -92,15 +112,16 @@ export function DpiChangerTool() {
         jpegBytes = await readBinaryBytes(jpgBlob);
         previewUrl = decoded.previewUrl;
         revoke = decoded.revoke;
+        sourceMeta = readJpegDpiMetadata(jpegBytes);
       }
 
-      const sourceMeta = readJpegDpiMetadata(jpegBytes);
       setFileState({
         fileName: file.name,
         sizeBytes: file.size,
         detectedFormat: check.detectedFormat,
         losslessPreserved,
         jpegBytes,
+        pngBytes,
         sourceMeta,
         previewUrl,
         revoke,
@@ -140,20 +161,43 @@ export function DpiChangerTool() {
   }, []);
 
   const handlePatchDpi = () => {
-    if (!fileState?.jpegBytes) return;
+    if (!fileState?.jpegBytes && !fileState?.pngBytes) return;
     setError('');
     try {
-      const patchedBytes = patchJpegDpi(fileState.jpegBytes, targetDpi);
-      const verifiedMeta = readJpegDpiMetadata(patchedBytes);
-      const blob = new Blob([patchedBytes], { type: 'image/jpeg' });
-      setResult({
-        blob,
-        meta: verifiedMeta,
-        sizeBytes: blob.size,
-        losslessPreserved: fileState.losslessPreserved,
-      });
+      if (fileState.pngBytes) {
+        const patchedPng = patchPngDpi(fileState.pngBytes, targetDpi);
+        const pngMeta = readPngDpiMetadata(patchedPng);
+        const blob = new Blob([patchedPng], { type: 'image/png' });
+        setResult({
+          blob,
+          outputExt: 'png',
+          meta: {
+            validJpeg: false,
+            validPng: pngMeta.validPng,
+            hasJfifApp0: pngMeta.hasPhys,
+            units: pngMeta.unit,
+            xDensity: pngMeta.dpiApprox,
+            yDensity: pngMeta.dpiApprox,
+            pixelWidth: pngMeta.pixelWidth,
+            pixelHeight: pngMeta.pixelHeight,
+          },
+          sizeBytes: blob.size,
+          losslessPreserved: true,
+        });
+      } else {
+        const patchedBytes = patchJpegDpi(fileState.jpegBytes, targetDpi);
+        const verifiedMeta = readJpegDpiMetadata(patchedBytes);
+        const blob = new Blob([patchedBytes], { type: 'image/jpeg' });
+        setResult({
+          blob,
+          outputExt: 'jpg',
+          meta: verifiedMeta,
+          sizeBytes: blob.size,
+          losslessPreserved: fileState.losslessPreserved,
+        });
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to patch JPEG JFIF DPI.');
+      setError(err instanceof Error ? err.message : 'Failed to patch image DPI metadata.');
     }
   };
 
@@ -167,15 +211,20 @@ export function DpiChangerTool() {
   const handleDownload = () => {
     if (!result?.blob) return;
     const baseName = (fileState?.fileName || 'image').replace(/\.[^.]+$/, '');
-    triggerBlobDownload(result.blob, `${baseName}-${targetDpi}dpi.jpg`);
+    const ext = result.outputExt || 'jpg';
+    triggerBlobDownload(result.blob, `${baseName}-${targetDpi}dpi.${ext}`);
   };
 
   const dpiVerified = Boolean(
-    result?.meta?.validJpeg &&
+    (result?.meta?.validJpeg &&
       result.meta.hasJfifApp0 &&
       result.meta.units === 1 &&
       result.meta.xDensity === targetDpi &&
-      result.meta.yDensity === targetDpi
+      result.meta.yDensity === targetDpi) ||
+      (result?.meta?.validPng &&
+        result.meta.hasJfifApp0 &&
+        result.meta.xDensity &&
+        Math.abs(result.meta.xDensity - targetDpi) <= 1)
   );
 
   return (

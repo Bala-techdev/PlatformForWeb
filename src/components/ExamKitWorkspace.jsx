@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Archive, Camera, CheckCircle2, Fingerprint, PenTool } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Archive, Camera, CheckCircle2, ExternalLink, Fingerprint, PenTool } from 'lucide-react';
 import { ImageEditorPanel, createInitialSlotState } from './ImageEditorPanel.jsx';
 import { createBatchZipBlob } from '../utils/batchProcessor.js';
 import { triggerBlobDownload } from '../utils/download.js';
+import { buildCustomPresetQuery } from '../utils/customPresetQuery.js';
 
 const MODE_ICONS = {
   photo: Camera,
@@ -143,7 +145,21 @@ export function ExamKitWorkspace({ preset }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600">
+          <Link
+            to={`/custom-kb-resizer${buildCustomPresetQuery({
+              widthPx: activeSlot.widthPx,
+              heightPx: activeSlot.heightPx,
+              minKB: activeSlot.minKB,
+              maxKB: activeSlot.maxKB,
+              dpi: activeSlot.dpi,
+              outputFormat: activeSlot.outputFormat || 'JPG',
+            })}`}
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          >
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Open Slot in Custom Resizer</span>
+          </Link>
+          <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
             {verifiedCount} of {preset.slots.length} files prepared
           </span>
           {readyOutputs.length >= 2 ? (

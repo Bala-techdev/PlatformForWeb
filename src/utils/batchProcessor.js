@@ -42,14 +42,17 @@ export async function runBatchResize(items, config, onItemUpdate, deps = {}) {
         onItemUpdate(item.id, { status: 'cancelled', error: 'Batch cancelled.' });
         break;
       }
+      const targetWidthPx = Math.round(item.override?.widthPx > 0 ? item.override.widthPx : config.targetWidthPx);
+      const targetHeightPx = Math.round(item.override?.heightPx > 0 ? item.override.heightPx : config.targetHeightPx);
+      const maxKB = item.override?.maxKB > 0 ? item.override.maxKB : config.maxKB;
       const result = await processImg({
         imageSrc: decoded.previewUrl,
         cropAreaPixels: null,
         rotationDeg: 0,
-        targetWidthPx: Math.round(config.targetWidthPx),
-        targetHeightPx: Math.round(config.targetHeightPx),
+        targetWidthPx,
+        targetHeightPx,
         minKB: config.minKB ?? 0,
-        maxKB: config.maxKB,
+        maxKB,
         stamp: config.stamp ?? { enabled: false },
       });
       if (result.canvas) {
@@ -96,6 +99,7 @@ export async function runBatchResize(items, config, onItemUpdate, deps = {}) {
     } finally {
       decoded?.revoke?.();
     }
+    await new Promise((r) => setTimeout(r, 0));
   }
 }
 

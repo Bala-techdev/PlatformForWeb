@@ -333,3 +333,110 @@ export async function exportResumeDocx(resume, sectionOrder = DEFAULT_SECTION_OR
   const doc = new Document({ creator: 'Formzilo', sections: [{ children }] });
   return Packer.toBlob(doc);
 }
+
+
+const JD_STOPWORDS = new Set([
+  'about', 'above', 'after', 'again', 'against', 'all', 'also', 'and', 'any', 'are',
+  'because', 'been', 'before', 'being', 'below', 'between', 'both', 'but', 'can',
+  'could', 'did', 'does', 'doing', 'down', 'during', 'each', 'few', 'for', 'from',
+  'further', 'had', 'has', 'have', 'having', 'her', 'here', 'hers', 'herself', 'him',
+  'himself', 'his', 'how', 'into', 'its', 'itself', 'just', 'more', 'most', 'must',
+  'not', 'now', 'off', 'once', 'only', 'other', 'our', 'ours', 'out', 'over', 'own',
+  'same', 'she', 'should', 'some', 'such', 'than', 'that', 'the', 'their', 'theirs',
+  'them', 'themselves', 'then', 'there', 'these', 'they', 'this', 'those', 'through',
+  'too', 'under', 'until', 'very', 'was', 'were', 'what', 'when', 'where', 'which',
+  'while', 'who', 'whom', 'why', 'will', 'with', 'would', 'you', 'your', 'yours',
+  'role', 'team', 'work', 'working', 'experience', 'required', 'preferred', 'skills',
+  'candidate', 'responsibilities', 'ability', 'strong', 'good', 'years', 'using',
+]);
+
+/**
+ * Compare resume text against a pasted job description locally.
+ * Never fabricates skills; returns matched vs missing keywords for user review.
+ */
+export function analyzeJdKeywords(resume, jdText) {
+  const jdClean = String(jdText || '').trim();
+  if (!jdClean) {
+    return { matched: [], missing: [], matchPct: 0, totalKeywords: 0 };
+  }
+
+  const resumeCorpus = [
+    resume?.summary,
+    resume?.skills,
+    ...(resume?.education || []),
+    ...(resume?.projects || []),
+    ...(resume?.experience || []),
+    ...(resume?.certifications || []),
+  ]
+    .join(' ')
+    .toLowerCase();
+
+  const freq = new Map();
+  const tokens = jdClean.toLowerCase().match(/[a-z0-9+#.-]{2,}/g) || [];
+  for (const tok of tokens) {
+    const cleanTok = tok.replace(/^[.-]+|[.-]+$/g, '');
+    if (cleanTok.length < 2 || JD_STOPWORDS.has(cleanTok) || /^\d+$/.test(cleanTok)) continue;
+    freq.set(cleanTok, (freq.get(cleanTok) || 0) + 1);
+  }
+
+  const topKeywords = Array.from(freq.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 25)
+    .map(([word]) => word);
+
+  const matched = [];
+  const missing = [];
+  for (const kw of topKeywords) {
+    if (resumeCorpus.includes(kw)) matched.push(kw);
+    else missing.push(kw);
+  }
+
+  const matchPct = topKeywords.length > 0 ? Math.round((matched.length / topKeywords.length) * 100) : 0;
+  return { matched, missing, matchPct, totalKeywords: topKeywords.length };
+}
+
+/**
+ * Generate the actual ATS PDF bytes and extract reading-order text via pdfjs-dist
+ * to verify structural readability locally.
+ */
+export async function testResumeAtsReadability(resume, options = {}) {
+  const pdfBytes = await exportResumePdf(resume, options);
+  const { loadPdfJs } = await import('./pdfJsLoader.js');
+  const pdfjs = await loadPdfJs();
+  const doc = await pdfjs.getDocument({ data: pdfBytes.slice() }).promise;
+  const pageCount = doc.numPages;
+  const pageTexts = [];
+
+  try {
+    for (let p = 1; p <= pageCount; p += 1) {
+      const page = await doc.getPage(p);
+      try {
+        const content = await page.getTextContent();
+        const text = (content.items || []).map((item) => item.str || '').join(' ').replace(/\s+/g, ' ').trim();
+        pageTexts.push(text);
+      } finally {
+        page.cleanup?.();
+      }
+    }
+  } finally {
+    await doc.destroy?.();
+  }
+
+  const extractedText = pageTexts.join('\n\n').trim();
+  const upper = extractedText.toUpperCase();
+  const expectedHeadings = ['SUMMARY', 'EDUCATION', 'SKILLS', 'PROJECTS', 'EXPERIENCE'].filter((h) => {
+    const key = h.toLowerCase();
+    const val = resume?.[key];
+    return Array.isArray(val) ? val.some((x) => String(x).trim()) : Boolean(String(val || '').trim());
+  });
+  const detectedSections = expectedHeadings.filter((h) => upper.includes(h));
+  const missingSections = expectedHeadings.filter((h) => !upper.includes(h));
+
+  return {
+    pageCount,
+    extractedText,
+    characterCount: extractedText.length,
+    detectedSections,
+    missingSections,
+  };
+}

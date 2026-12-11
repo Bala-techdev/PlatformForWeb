@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { Check, Copy } from 'lucide-react';
 import { ImageEditorPanel, createInitialSlotState } from './ImageEditorPanel.jsx';
+import { buildCustomPresetQuery, parseCustomPresetQuery } from '../utils/customPresetQuery.js';
 
 const QUICK_MODES = [
   { id: 'photo', label: 'Passport Photo (3.5:4.5)', widthPx: 413, heightPx: 531, minKB: 20, maxKB: 50 },
@@ -17,12 +20,29 @@ export function CustomCompressor({
   defaultHeightPx = 531,
   defaultMinKB = 20,
   defaultMaxKB = 50,
+  defaultDpi = 200,
+  defaultFormat = 'JPG',
 } = {}) {
-  const [mode, setMode] = useState(defaultHeightPx < defaultWidthPx ? 'signature' : 'photo');
-  const [widthPx, setWidthPx] = useState(defaultWidthPx);
-  const [heightPx, setHeightPx] = useState(defaultHeightPx);
-  const [minKB, setMinKB] = useState(defaultMinKB);
-  const [maxKB, setMaxKB] = useState(defaultMaxKB);
+  const location = useLocation();
+  const initialFromUrl = parseCustomPresetQuery(location?.search || '', {
+    widthPx: defaultWidthPx,
+    heightPx: defaultHeightPx,
+    minKB: defaultMinKB,
+    maxKB: defaultMaxKB,
+    dpi: defaultDpi,
+    outputFormat: defaultFormat,
+  });
+
+  const [mode, setMode] = useState(
+    initialFromUrl.heightPx < initialFromUrl.widthPx ? 'signature' : 'photo'
+  );
+  const [widthPx, setWidthPx] = useState(initialFromUrl.widthPx);
+  const [heightPx, setHeightPx] = useState(initialFromUrl.heightPx);
+  const [minKB, setMinKB] = useState(initialFromUrl.minKB);
+  const [maxKB, setMaxKB] = useState(initialFromUrl.maxKB);
+  const [dpi, setDpi] = useState(initialFromUrl.dpi);
+  const [outputFormat, setOutputFormat] = useState(initialFromUrl.outputFormat);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [dimensionMode, setDimensionMode] = useState('exact-pixel');
   const [matchOriginalSize, setMatchOriginalSize] = useState(false);
 
@@ -99,15 +119,45 @@ export function CustomCompressor({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
               Custom Target Settings &amp; Universal JPG Converter
             </h2>
-            <span className="text-xs text-slate-500">
-              Converts JPG, PNG, WebP, HEIC/HEIF &rarr; Standard .jpg
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                Converts JPG, PNG, WebP, HEIC/HEIF &rarr; .{outputFormat.toLowerCase()}
+              </span>
+              <button
+                type="button"
+                onClick={async () => {
+                  const qs = buildCustomPresetQuery({
+                    widthPx,
+                    heightPx,
+                    minKB,
+                    maxKB,
+                    dpi,
+                    outputFormat,
+                  });
+                  const shareUrl =
+                    typeof window !== 'undefined'
+                      ? `${window.location.origin}/custom-kb-resizer${qs}`
+                      : `/custom-kb-resizer${qs}`;
+                  try {
+                    await navigator.clipboard?.writeText(shareUrl);
+                    setCopiedLink(true);
+                    window.setTimeout(() => setCopiedLink(false), 2000);
+                  } catch {
+                    // Ignore clipboard restriction
+                  }
+                }}
+                className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              >
+                {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+                <span>{copiedLink ? 'Preset Link Copied' : 'Copy Preset URL'}</span>
+              </button>
+            </div>
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -118,8 +168,8 @@ export function CustomCompressor({
                 onClick={() => applyQuickMode(item)}
                 className={`min-h-[38px] rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors ${
                   mode === item.id && !matchOriginalSize
-                    ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:border-indigo-500 dark:bg-indigo-950/60 dark:text-indigo-300'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                 }`}
               >
                 {item.label}
@@ -129,7 +179,7 @@ export function CustomCompressor({
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <label htmlFor="custom-width" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="custom-width" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                 Width (px)
               </label>
               <input
@@ -142,12 +192,12 @@ export function CustomCompressor({
                   setMatchOriginalSize(false);
                   setWidthPx(Math.max(1, Number(e.target.value) || 1));
                 }}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
               />
             </div>
 
             <div>
-              <label htmlFor="custom-height" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="custom-height" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                 Height (px)
               </label>
               <input
@@ -160,12 +210,12 @@ export function CustomCompressor({
                   setMatchOriginalSize(false);
                   setHeightPx(Math.max(1, Number(e.target.value) || 1));
                 }}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
               />
             </div>
 
             <div>
-              <label htmlFor="custom-min-kb" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="custom-min-kb" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                 Minimum KB
               </label>
               <input
@@ -175,12 +225,12 @@ export function CustomCompressor({
                 max={5000}
                 value={minKB}
                 onChange={(e) => setMinKB(Math.max(0, Number(e.target.value) || 0))}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
               />
             </div>
 
             <div>
-              <label htmlFor="custom-max-kb" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="custom-max-kb" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                 Maximum KB
               </label>
               <input
@@ -190,13 +240,13 @@ export function CustomCompressor({
                 max={10000}
                 value={maxKB}
                 onChange={(e) => setMaxKB(Math.max(1, Number(e.target.value) || 1))}
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500"
+                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
               />
             </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
               <input
                 type="checkbox"
                 checked={matchOriginalSize}
@@ -208,7 +258,7 @@ export function CustomCompressor({
 
             {!matchOriginalSize && (
               <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                <span className="font-medium text-slate-600">Dimension Mode:</span>
+                <span className="font-medium text-slate-600 dark:text-slate-300">Dimension Mode:</span>
                 {[
                   { id: 'exact-pixel', label: 'Exact Pixel' },
                   { id: 'max-pixel', label: 'Max Fit (No Upscale)' },
@@ -220,8 +270,8 @@ export function CustomCompressor({
                     onClick={() => setDimensionMode(dm.id)}
                     className={`rounded-lg border px-2.5 py-1 font-medium transition-colors ${
                       dimensionMode === dm.id
-                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:border-indigo-500 dark:bg-indigo-950/60 dark:text-indigo-300'
+                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                     }`}
                   >
                     {dm.label}
@@ -233,7 +283,7 @@ export function CustomCompressor({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
         <ImageEditorPanel
           title="Custom JPG Processor"
           documentType={mode === 'signature' ? 'signature' : mode === 'thumb' ? 'thumb' : 'photo'}
@@ -241,11 +291,12 @@ export function CustomCompressor({
           targetHeightPx={effectiveDimensions.height}
           minKB={minKB}
           maxKB={maxKB}
-          dpi={200}
+          dpi={dpi}
+          outputFormat={outputFormat}
           requiresNameDate={false}
           allowStamp={mode !== 'signature'}
           notes="All decoding (including PNG, WebP, and HEIC/HEIF), cropping, stamping, and JPEG compression run locally in your browser."
-          filePrefix={`examsnap-${mode}-${effectiveDimensions.width}x${effectiveDimensions.height}`}
+          filePrefix={`formzilo-${mode}-${effectiveDimensions.width}x${effectiveDimensions.height}`}
           state={editorState}
           onStateChange={updateEditorState}
           onDimensionsDetected={handleDimensionsDetected}

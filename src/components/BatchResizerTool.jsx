@@ -178,22 +178,44 @@ export function BatchResizerTool() {
     }
   };
 
-  const completedCount = items.filter((i) => i.status === 'done' || i.status === 'error').length;
+  const completedCount = items.filter(
+    (i) => i.status === 'done' || i.status === 'error' || i.status === 'cancelled'
+  ).length;
   const successCount = items.filter((i) => i.status === 'done').length;
   const failedCount = items.filter((i) => i.status === 'error').length;
+  const cancelledCount = items.filter((i) => i.status === 'cancelled').length;
+  const currentItem = items.find((i) => i.status === 'processing');
   const progressPct = items.length > 0 ? Math.round((completedCount / items.length) * 100) : 0;
 
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
               Batch Dimensions &amp; KB Settings
             </h2>
-            <p className="mt-1 text-xs text-slate-600">
-              Applies common pixel size and KB target limits to every image locally. Failed files do not stop the batch.
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+              Applies common pixel size and KB target limits locally. Expand any queued file below for per-file overrides.
             </p>
+            <button
+              type="button"
+              disabled={running}
+              onClick={() => {
+                setWidthPx(413);
+                setHeightPx(531);
+                setMinKB(10);
+                setMaxKB(50);
+                try {
+                  window.localStorage.removeItem(BATCH_SETTINGS_KEY);
+                } catch {
+                  // Ignore storage errors
+                }
+              }}
+              className="mt-2 min-h-[32px] rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+            >
+              Reset Saved Settings
+            </button>
           </div>
           {items.length > 0 ? (
             <button
@@ -351,9 +373,10 @@ export function BatchResizerTool() {
 
             {(running || completedCount > 0) ? (
               <div className="space-y-1.5">
-                <div className="flex justify-between text-xs text-slate-600">
+                <div className="flex flex-wrap justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
                   <span>
-                    Progress: {completedCount} / {items.length} ({successCount} done, {failedCount} failed)
+                    Progress: {completedCount} / {items.length} ({successCount} done, {failedCount} failed{cancelledCount ? `, ${cancelledCount} cancelled` : ''})
+                    {currentItem ? ` • Current: ${currentItem.name}` : ''}
                   </span>
                   <span className="font-mono">{progressPct}%</span>
                 </div>
@@ -416,6 +439,50 @@ export function BatchResizerTool() {
                       {item.status === 'error' ? (
                         <p className="mt-1 text-[11px] font-medium text-rose-700">{item.error}</p>
                       ) : null}
+
+                      <details className="mt-2 text-[11px] text-slate-600 dark:text-slate-300">
+                        <summary className="cursor-pointer font-medium hover:text-indigo-600">
+                          Per-file override
+                        </summary>
+                        <div className="mt-1.5 grid grid-cols-3 gap-1.5">
+                          <input
+                            type="number"
+                            min={10}
+                            placeholder={`W (${widthPx})`}
+                            value={item.override?.widthPx || ''}
+                            onChange={(e) =>
+                              updateItem(item.id, {
+                                override: { ...(item.override || {}), widthPx: Number(e.target.value) || 0 },
+                              })
+                            }
+                            className="rounded border border-slate-300 px-1.5 py-0.5 text-[11px] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                          />
+                          <input
+                            type="number"
+                            min={10}
+                            placeholder={`H (${heightPx})`}
+                            value={item.override?.heightPx || ''}
+                            onChange={(e) =>
+                              updateItem(item.id, {
+                                override: { ...(item.override || {}), heightPx: Number(e.target.value) || 0 },
+                              })
+                            }
+                            className="rounded border border-slate-300 px-1.5 py-0.5 text-[11px] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                          />
+                          <input
+                            type="number"
+                            min={1}
+                            placeholder={`KB (${maxKB})`}
+                            value={item.override?.maxKB || ''}
+                            onChange={(e) =>
+                              updateItem(item.id, {
+                                override: { ...(item.override || {}), maxKB: Number(e.target.value) || 0 },
+                              })
+                            }
+                            className="rounded border border-slate-300 px-1.5 py-0.5 text-[11px] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                          />
+                        </div>
+                      </details>
                     </div>
 
                     <button

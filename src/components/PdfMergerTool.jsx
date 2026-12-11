@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowDown,
@@ -10,7 +11,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import { inspectAndValidatePdf, mergePdfFiles } from '../utils/pdfProcessor.js';
+import { inspectAndValidatePdf, mergePdfFiles, verifyPdfOutputIntegrity } from '../utils/pdfProcessor.js';
 import { triggerBlobDownload } from '../utils/download.js';
 import { formatBytesToKb } from '../utils/validation.js';
 
@@ -27,6 +28,7 @@ export function PdfMergerTool() {
   const [result, setResult] = useState(null);
 
   const totalPages = files.reduce((acc, item) => acc + item.pageCount, 0);
+  const totalInputBytes = files.reduce((acc, item) => acc + (item.sizeBytes || 0), 0);
 
   const addPdfList = async (selected) => {
     if (!selected || selected.length === 0) return;
@@ -44,6 +46,7 @@ export function PdfMergerTool() {
           name: file.name,
           pageCount: meta.pageCount,
           sizeBytes: meta.sizeBytes,
+          pageRange: '',
         });
       } catch (err) {
         errors.push(err instanceof Error ? err.message : `Invalid PDF: ${file.name}`);
@@ -109,7 +112,13 @@ export function PdfMergerTool() {
     setError('');
     try {
       const merged = await mergePdfFiles(files);
-      setResult(merged);
+      const verification = await verifyPdfOutputIntegrity(merged.blob, {
+        expectedPageCount: merged.pageCount,
+      });
+      if (!verification.valid) {
+        throw new Error(verification.error || 'Merged PDF failed integrity verification.');
+      }
+      setResult({ ...merged, verification });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'PDF merge failed.');
     } finally {
@@ -119,7 +128,7 @@ export function PdfMergerTool() {
 
   const handleDownload = () => {
     if (!result?.blob) return;
-    triggerBlobDownload(result.blob, 'examsnap-merged.pdf');
+    triggerBlobDownload(result.blob, 'formzilo-merged.pdf');
   };
 
   return (
@@ -161,7 +170,19 @@ export function PdfMergerTool() {
           className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
-          <span>{error}</span>
+          <div className="space-y-2">
+            <span>{error}</span>
+            {/password|encrypt|unlock/i.test(error) ? (
+              <div>
+                <Link
+                  to="/unlock-pdf"
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-indigo-300 bg-white px-3 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50"
+                >
+                  Open PDF Unlocker &rarr;
+                </Link>
+              </div>
+            ) : null}
+          </div>
         </div>
       ) : null}
 
@@ -192,8 +213,8 @@ export function PdfMergerTool() {
             <span>
               {files.length} PDF file{files.length === 1 ? '' : 's'} queued (drag rows to reorder)
             </span>
-            <span className="rounded-full bg-indigo-50 px-3 py-1 font-semibold text-indigo-700 border border-indigo-200">
-              Total Pages Preview: {totalPages}
+            <span className="rounded-full bg-indigo-50 px-3 py-1 font-semibold text-indigo-700 border border-indigo-200 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
+              Total Pages: {totalPages} &bull; Combined Input: {formatBytesToKb(totalInputBytes)} (Est. output: ~{formatBytesToKb(Math.round(totalInputBytes * 0.95))})
             </span>
           </div>
 
@@ -227,6 +248,22 @@ export function PdfMergerTool() {
                       {item.pageCount} page{item.pageCount === 1 ? '' : 's'} &bull;{' '}
                       {formatBytesToKb(item.sizeBytes)}
                     </p>
+                    <label className="mt-1.5 flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300">
+                      <span>Pages:</span>
+                      <input
+                        type="text"
+                        placeholder={`All (1-${item.pageCount})`}
+                        value={item.pageRange || ''}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setFiles((prev) =>
+                            prev.map((f) => (f.id === item.id ? { ...f, pageRange: val } : f))
+                          );
+                          setResult(null);
+                        }}
+                        className="w-28 rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                      />
+                    </label>
                   </div>
                 </div>
 
@@ -286,7 +323,11 @@ export function PdfMergerTool() {
               </div>
               <p>
                 Verified {result.pageCount} pages &bull; Final size: {result.actualKB} KB (
-                {result.sizeBytes} bytes).
+                {result.sizeBytes} bytes)
+                {result.verification?.firstPageDimensions
+                  ? ` • ${result.verification.firstPageDimensions.widthPt}×${result.verification.firstPageDimensions.heightPt} pt`
+                  : ''}
+                .
               </p>
               <button
                 type="button"

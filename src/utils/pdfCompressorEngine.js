@@ -48,39 +48,51 @@ function mapPdfError(err) {
  * Render lightweight thumbnail previews for every page in a PDF.
  * Returns { pageCount, thumbnails: [{ pageNumber, dataUrl, width, height }] }.
  */
-export async function renderPdfThumbnails(pdfBytes, { maxThumbWidth = 180, signal } = {}) {
+export async function renderPdfThumbnails(
+  pdfBytes,
+  { maxThumbWidth = 180, maxThumbPages = 24, signal } = {}
+) {
+  let pdfDoc = null;
   try {
     const pdfjs = await loadPdfJs();
     const loadingTask = pdfjs.getDocument({ data: pdfBytes.slice() });
-    const pdfDoc = await loadingTask.promise;
+    pdfDoc = await loadingTask.promise;
     const total = pdfDoc.numPages;
+    const limit = Math.min(total, Math.max(1, maxThumbPages));
     const thumbnails = [];
 
-    for (let p = 1; p <= total; p += 1) {
+    for (let p = 1; p <= limit; p += 1) {
       checkAborted(signal);
       const page = await pdfDoc.getPage(p);
-      const baseVp = page.getViewport({ scale: 1 });
-      const scale = Math.min(1, maxThumbWidth / Math.max(1, baseVp.width));
-      const vp = page.getViewport({ scale });
-      const canvas = createCanvas(vp.width, vp.height);
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      await page.render({ canvasContext: ctx, viewport: vp }).promise;
-      thumbnails.push({
-        pageNumber: p,
-        dataUrl: canvas.toDataURL('image/jpeg', 0.72),
-        width: canvas.width,
-        height: canvas.height,
-      });
-      canvas.width = 0;
-      canvas.height = 0;
+      try {
+        const baseVp = page.getViewport({ scale: 1 });
+        const scale = Math.min(1, maxThumbWidth / Math.max(1, baseVp.width));
+        const vp = page.getViewport({ scale });
+        const canvas = createCanvas(vp.width, vp.height);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+        thumbnails.push({
+          pageNumber: p,
+          dataUrl: canvas.toDataURL('image/jpeg', 0.72),
+          width: canvas.width,
+          height: canvas.height,
+        });
+        canvas.width = 0;
+        canvas.height = 0;
+      } finally {
+        page.cleanup?.();
+      }
+      await new Promise((r) => setTimeout(r, 0));
     }
 
-    await pdfDoc.destroy();
-    return { pageCount: total, thumbnails };
+    return { pageCount: total, thumbnails, thumbnailsTruncated: total > limit };
   } catch (err) {
     throw mapPdfError(err);
+  } finally {
+    await pdfDoc?.cleanup?.();
+    await pdfDoc?.destroy?.();
   }
 }
 
@@ -152,27 +164,38 @@ async function renderPagesAsCanvases(pdfBytes, activeOps, scale, signal, onProgr
   const srcPdf = await loadingTask.promise;
   const rendered = [];
 
-  for (let i = 0; i < activeOps.length; i += 1) {
-    checkAborted(signal);
-    const op = activeOps[i];
-    const page = await srcPdf.getPage(op.pageNumber);
-    const vp = page.getViewport({ scale, rotation: (page.rotate + (op.rotate || 0)) % 360 });
-    const canvas = createCanvas(vp.width, vp.height);
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    await page.render({ canvasContext: ctx, viewport: vp }).promise;
-    rendered.push({
-      canvas,
-      widthPt: (vp.width / scale),
-      heightPt: (vp.height / scale),
-    });
-    const pct = startPct + ((i + 1) / activeOps.length) * (endPct - startPct);
-    onProgress?.(Math.round(pct), `Rendering page ${i + 1} of ${activeOps.length}...`);
+  try {
+    for (let i = 0; i < activeOps.length; i += 1) {
+      checkAborted(signal);
+      const op = activeOps[i];
+      const page = await srcPdf.getPage(op.pageNumber);
+      try {
+        const vp = page.getViewport({ scale, rotation: (page.rotate + (op.rotate || 0)) % 360 });
+        const canvas = createCanvas(vp.width, vp.height);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+        rendered.push({
+          canvas,
+          widthPt: vp.width / scale,
+          heightPt: vp.height / scale,
+        });
+      } finally {
+        page.cleanup?.();
+      }
+      const pct = startPct + ((i + 1) / activeOps.length) * (endPct - startPct);
+      onProgress?.(Math.round(pct), `Rendering page ${i + 1} of ${activeOps.length}...`);
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    return rendered;
+  } catch (err) {
+    disposeCanvases(rendered);
+    throw err;
+  } finally {
+    await srcPdf?.cleanup?.();
+    await srcPdf?.destroy?.();
   }
-
-  await srcPdf.destroy();
-  return rendered;
 }
 
 async function buildPdfFromRenderedCanvases(rendered, quality, signal) {

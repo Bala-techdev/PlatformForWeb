@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Cropper from 'react-easy-crop';
 import {
   AlertTriangle,
@@ -79,6 +80,7 @@ export function ImageEditorPanel({
   const opTokenRef = useRef(0);
   const [localBusy, setLocalBusy] = useState(false);
   const [decodingHint, setDecodingHint] = useState('');
+  const [stageLabel, setStageLabel] = useState('');
   const [isDragging, setIsDragging] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [cameraError, setCameraError] = useState('');
@@ -306,9 +308,17 @@ export function ImageEditorPanel({
 
     const token = opTokenRef.current + 1;
     opTokenRef.current = token;
+    setStageLabel('Validating parameters...');
     onStateChange({ processing: true, error: '' });
     try {
+      setStageLabel('Preparing & resizing image...');
+      await new Promise((r) => setTimeout(r, 0));
       const processor = normalizedFormat === 'PNG' ? processImageToPng : processImageToTargetJpg;
+      setStageLabel(
+        normalizedFormat === 'PNG'
+          ? 'Encoding PNG output...'
+          : `Compressing to ${minKB}–${maxKB} KB...`
+      );
       const result = await processor({
         imageSrc: state.source.previewUrl,
         cropAreaPixels: state.croppedAreaPixels,
@@ -333,6 +343,7 @@ export function ImageEditorPanel({
         return;
       }
 
+      setStageLabel('Verifying dimensions & output size...');
       revokeOutputUrl(state.output);
       const outputPreviewUrl = URL.createObjectURL(result.blob);
 
@@ -442,11 +453,43 @@ export function ImageEditorPanel({
       {state.error ? (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+          className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-200"
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
-          <span>{state.error}</span>
+          <div className="space-y-1.5">
+            <span>{state.error}</span>
+            {/heic|heif/i.test(state.error) ? (
+              <div>
+                <Link
+                  to="/heic-to-jpg"
+                  className="inline-flex min-h-[36px] items-center rounded-lg border border-indigo-300 bg-white px-3 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-700 dark:bg-slate-900 dark:text-indigo-300"
+                >
+                  Open HEIC to JPG Converter &rarr;
+                </Link>
+              </div>
+            ) : null}
+          </div>
         </div>
+      ) : null}
+
+      {state.source &&
+      (state.source.fileSize > 5 * 1024 * 1024 ||
+        state.source.width * state.source.height > 10_000_000) ? (
+        <div
+          role="note"
+          className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+          <span>
+            Large image detected ({formatBytesToKb(state.source.fileSize)}, {state.source.width}&times;{state.source.height} px). Processing stays local in your browser and speed depends on your device&apos;s available memory and CPU.
+          </span>
+        </div>
+      ) : null}
+
+      {state.processing && stageLabel ? (
+        <p role="status" aria-live="polite" className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+          Stage: {stageLabel}
+        </p>
       ) : null}
 
       {!state.source ? (

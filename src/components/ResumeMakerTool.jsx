@@ -17,9 +17,11 @@ import {
   DEFAULT_SECTION_ORDER,
   FRESHER_PRESETS,
   RESUME_TEMPLATES,
+  analyzeJdKeywords,
   calculateResumeScore,
   exportResumeDocx,
   exportResumePdf,
+  testResumeAtsReadability,
 } from '../utils/resumeEngine.js';
 import { convertPlainTextToPdf } from '../utils/wordToPdf.js';
 import { generateFormattedDocxFromText } from '../utils/docxFormatter.js';
@@ -62,6 +64,9 @@ export function ResumeMakerTool({ defaultPreset = 'campus' }) {
   const [includePhoto, setIncludePhoto] = useState(false);
   const [photoDataUrl, setPhotoDataUrl] = useState('');
   const [error, setError] = useState('');
+  const [atsReport, setAtsReport] = useState(null);
+  const [atsTesting, setAtsTesting] = useState(false);
+  const [jdText, setJdText] = useState('');
 
   // Cover letter state
   const [clTemplateId, setClTemplateId] = useState('fresher-campus');
@@ -629,7 +634,90 @@ export function ResumeMakerTool({ defaultPreset = 'campus' }) {
                       <FileText className="h-4 w-4" aria-hidden="true" />
                       Download DOCX
                     </button>
+                    <button
+                      type="button"
+                      disabled={atsTesting}
+                      onClick={async () => {
+                        setAtsTesting(true);
+                        setError('');
+                        try {
+                          const rep = await testResumeAtsReadability(resume, {
+                            sectionOrder,
+                            templateId,
+                            accentHex,
+                            fontFamily,
+                          });
+                          setAtsReport(rep);
+                        } catch (err) {
+                          setError(err instanceof Error ? err.message : 'ATS readability test failed.');
+                        } finally {
+                          setAtsTesting(false);
+                        }
+                      }}
+                      className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-indigo-300 bg-indigo-50 px-4 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
+                    >
+                      {atsTesting ? 'Extracting PDF Text...' : 'Test ATS Readability (PDF Text Check)'}
+                    </button>
                   </div>
+
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Note: Microsoft Word, LibreOffice, and Google Docs may render DOCX spacing and fonts slightly differently.
+                  </p>
+
+                  {atsReport ? (
+                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs space-y-2 dark:border-slate-700 dark:bg-slate-800/50">
+                      <p className="font-semibold text-slate-900 dark:text-white">
+                        ATS readability check — structural text-extraction test ({atsReport.pageCount} page, {atsReport.characterCount} chars), not a guarantee of acceptance by a specific ATS.
+                      </p>
+                      <p className="text-emerald-700 dark:text-emerald-300">
+                        Detected sections: {atsReport.detectedSections.join(', ') || 'None'}
+                        {atsReport.missingSections.length > 0 ? ` • Missing: ${atsReport.missingSections.join(', ')}` : ''}
+                      </p>
+                      <pre className="max-h-36 overflow-y-auto whitespace-pre-wrap rounded-lg bg-white p-2 font-mono text-[11px] text-slate-700 dark:bg-slate-950 dark:text-slate-200">
+                        {atsReport.extractedText || '(No text extracted)'}
+                      </pre>
+                    </div>
+                  ) : null}
+
+                  <details className="rounded-xl border border-slate-200 p-3 text-xs dark:border-slate-700">
+                    <summary className="cursor-pointer font-semibold text-slate-800 dark:text-slate-200">
+                      Job Description Keyword Analyzer (100% Local)
+                    </summary>
+                    <div className="mt-2.5 space-y-2">
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Paste a job description below to compare keywords locally. Add only skills and experience you genuinely possess.
+                      </p>
+                      <textarea
+                        rows={3}
+                        aria-label="Paste job description text"
+                        placeholder="Paste job description..."
+                        value={jdText}
+                        onChange={(e) => setJdText(e.target.value)}
+                        className="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                      />
+                      {(() => {
+                        const jd = analyzeJdKeywords(resume, jdText);
+                        if (!jdText.trim()) return null;
+                        return (
+                          <div className="space-y-1.5 text-[11px]">
+                            <p className="font-semibold text-slate-800 dark:text-slate-200">
+                              Keyword overlap: {jd.matchPct}% ({jd.matched.length}/{jd.totalKeywords})
+                            </p>
+                            {jd.matched.length > 0 ? (
+                              <p className="text-emerald-700 dark:text-emerald-300">
+                                Matched: {jd.matched.join(', ')}
+                              </p>
+                            ) : null}
+                            {jd.missing.length > 0 ? (
+                              <p className="text-amber-700 dark:text-amber-300">
+                                Not found in resume: {jd.missing.join(', ')}
+                              </p>
+                            ) : null}
+                          </div>
+                        );
+                      })()}
+                    </div>
+                  </details>
                 </div>
               </div>
             </div>

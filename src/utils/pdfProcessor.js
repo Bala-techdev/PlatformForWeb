@@ -100,14 +100,18 @@ export async function decodeCertificateImage(file) {
  * @param {number} jpegQuality
  * @returns {Promise<{ jpegBytes: Uint8Array, width: number, height: number }>}
  */
-export async function renderCertificateJpegBytes(imageUrl, maxSidePx, jpegQuality) {
+export async function renderCertificateJpegBytes(imageUrl, maxSidePx, jpegQuality, rotationDeg = 0) {
   const img = await loadHtmlImage(imageUrl);
   const srcW = img.naturalWidth || img.width;
   const srcH = img.naturalHeight || img.height;
+  const rot = ((rotationDeg % 360) + 360) % 360;
+  const rotated = rot === 90 || rot === 270;
 
-  const scale = Math.min(1, maxSidePx / Math.max(srcW, srcH));
-  const targetW = Math.max(1, Math.round(srcW * scale));
-  const targetH = Math.max(1, Math.round(srcH * scale));
+  const baseW = rotated ? srcH : srcW;
+  const baseH = rotated ? srcW : srcH;
+  const scale = Math.min(1, maxSidePx / Math.max(baseW, baseH));
+  const targetW = Math.max(1, Math.round(baseW * scale));
+  const targetH = Math.max(1, Math.round(baseH * scale));
 
   const canvas = document.createElement('canvas');
   canvas.width = targetW;
@@ -121,7 +125,15 @@ export async function renderCertificateJpegBytes(imageUrl, maxSidePx, jpegQualit
   ctx.fillRect(0, 0, targetW, targetH);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(img, 0, 0, targetW, targetH);
+  if (rot) {
+    ctx.translate(targetW / 2, targetH / 2);
+    ctx.rotate((rot * Math.PI) / 180);
+    const drawW = rotated ? targetH : targetW;
+    const drawH = rotated ? targetW : targetH;
+    ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+  } else {
+    ctx.drawImage(img, 0, 0, targetW, targetH);
+  }
 
   const blob = await canvasToBlob(canvas, 'image/jpeg', jpegQuality);
   const jpegBytes = await readBinaryBytes(blob);
@@ -222,7 +234,7 @@ export async function buildCompressedCertificatePdf(items, options) {
   const pageSize = options?.pageSize ?? 'a4';
   const encodePage =
     options?.encodePage ??
-    ((item, maxSide, q) => renderCertificateJpegBytes(item.previewUrl, maxSide, q));
+    ((item, maxSide, q) => renderCertificateJpegBytes(item.previewUrl, maxSide, q, item.rotationDeg || 0));
   const targetMaxBytes = Math.round(targetKB * 1024);
 
   const resolutionLadder = [1400, 1050, 800, 600, 450];
@@ -398,7 +410,14 @@ export async function mergePdfFiles(entries) {
 
     try {
       const srcDoc = await PDFDocument.load(bytes, { ignoreEncryption: false });
-      const indices = srcDoc.getPageIndices();
+      const total = srcDoc.getPageCount();
+      let indices = srcDoc.getPageIndices();
+      if (entry && !(entry instanceof File) && typeof entry.pageRange === 'string' && entry.pageRange.trim()) {
+        indices = parsePageRangeSpec(entry.pageRange, total);
+        if (indices.length === 0) {
+          throw new Error(`Page range "${entry.pageRange}" matched 0 pages in "${file.name}" (${total} pages).`);
+        }
+      }
       const copiedPages = await mergedDoc.copyPages(srcDoc, indices);
       copiedPages.forEach((page) => mergedDoc.addPage(page));
       expectedPageCount += indices.length;
@@ -971,4 +990,54 @@ export async function transformPdfPages(file, pageOps, { stripRestrictions = tru
     pageCount: outDoc.getPageCount(),
     verified: blob.size > 0 && detectFormatFromBytes(outBytes) === 'pdf',
   };
+}
+
+
+/**
+ * Re-open a generated PDF Blob or Uint8Array with pdf-lib to confirm structural integrity,
+ * exact page count, and first-page dimensions.
+ */
+export async function verifyPdfOutputIntegrity(blobOrBytes, { expectedPageCount } = {}) {
+  try {
+    const bytes =
+      blobOrBytes instanceof Uint8Array
+        ? blobOrBytes
+        : blobOrBytes instanceof Blob
+          ? new Uint8Array(await blobOrBytes.arrayBuffer())
+          : new Uint8Array(blobOrBytes || []);
+
+    if (bytes.byteLength === 0 || detectFormatFromBytes(bytes) !== 'pdf') {
+      return { valid: false, error: 'Generated output is not a valid PDF header.' };
+    }
+
+    const { PDFDocument } = await loadPdfLib();
+    const doc = await PDFDocument.load(bytes, { ignoreEncryption: false });
+    const pageCount = doc.getPageCount();
+    if (pageCount <= 0) {
+      return { valid: false, error: 'Generated PDF contains 0 pages.' };
+    }
+    if (typeof expectedPageCount === 'number' && expectedPageCount > 0 && pageCount !== expectedPageCount) {
+      return {
+        valid: false,
+        pageCount,
+        error: `Page count mismatch: expected ${expectedPageCount}, got ${pageCount}.`,
+      };
+    }
+
+    const first = doc.getPage(0).getSize();
+    return {
+      valid: true,
+      pageCount,
+      sizeBytes: bytes.byteLength,
+      firstPageDimensions: {
+        widthPt: Math.round(first.width),
+        heightPt: Math.round(first.height),
+      },
+    };
+  } catch (err) {
+    return {
+      valid: false,
+      error: err instanceof Error ? err.message : 'PDF integrity check failed.',
+    };
+  }
 }

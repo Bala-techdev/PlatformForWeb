@@ -114,3 +114,48 @@ export async function replacePhotoBackgroundAsync(sourceImageData, options = {})
     return replacePhotoBackground(sourceImageData, options);
   }
 }
+
+export function isOffscreenWorkerSupported() {
+  return (
+    typeof Worker !== 'undefined' &&
+    typeof OffscreenCanvas !== 'undefined' &&
+    typeof OffscreenCanvas.prototype?.convertToBlob === 'function' &&
+    typeof createImageBitmap === 'function'
+  );
+}
+
+/**
+ * Offload JPEG resize/encode to Web Worker + OffscreenCanvas when supported.
+ * Returns null if unsupported or failed so callers can fall back to main-thread Canvas cleanly.
+ */
+export async function compressImageOffscreenAsync(fileOrBlob, { width, height, quality = 0.85 } = {}) {
+  if (!isOffscreenWorkerSupported() || !fileOrBlob) {
+    return null;
+  }
+  const worker = getWorker();
+  if (!worker) return null;
+  try {
+    const id = ++msgSeq;
+    const buffer = await fileOrBlob.arrayBuffer();
+    const res = await new Promise((resolve, reject) => {
+      pending.set(id, { resolve, reject });
+      worker.postMessage(
+        {
+          id,
+          task: 'compressOffscreen',
+          payload: {
+            buffer,
+            mimeType: fileOrBlob.type || 'image/jpeg',
+            width,
+            height,
+            quality,
+          },
+        },
+        [buffer]
+      );
+    });
+    return new Blob([res.buffer], { type: 'image/jpeg' });
+  } catch {
+    return null;
+  }
+}

@@ -9,7 +9,7 @@
  * @param {string} [fallback]
  * @returns {string}
  */
-export function sanitizeFilename(filename, fallback = 'examsnap-output') {
+export function sanitizeFilename(filename, fallback = 'formzilo-output') {
   if (typeof filename !== 'string') {
     return fallback;
   }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   Archive,
@@ -23,6 +24,7 @@ import {
   compressPdfStrong,
   renderPdfThumbnails,
 } from '../utils/pdfCompressorEngine.js';
+import { verifyPdfOutputIntegrity } from '../utils/pdfProcessor.js';
 import { triggerBlobDownload } from '../utils/download.js';
 
 const TARGET_PRESETS_KB = [
@@ -149,6 +151,12 @@ export function PdfCompressorTool({ defaultTargetKb = 200 }) {
               });
 
         const blob = new Blob([res.bytes], { type: 'application/pdf' });
+        const verification = await verifyPdfOutputIntegrity(blob, {
+          expectedPageCount: res.pageCount,
+        });
+        if (!verification.valid) {
+          throw new Error(verification.error || 'Compressed PDF failed integrity verification.');
+        }
         const baseName = item.file.name.replace(/\.pdf$/i, '');
         setResult({
           blob,
@@ -161,6 +169,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200 }) {
           scale: res.scale,
           mode: res.mode,
           pageCount: res.pageCount,
+          verification,
         });
       } else {
         const JSZip = (await import('jszip')).default;
@@ -454,6 +463,16 @@ export function PdfCompressorTool({ defaultTargetKb = 200 }) {
         ) : null}
 
         <ToolErrorAlert error={error} />
+        {/password|encrypt|unlock/i.test(error) ? (
+          <div className="flex items-center">
+            <Link
+              to="/unlock-pdf"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-indigo-300 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
+            >
+              Open PDF Unlocker &rarr;
+            </Link>
+          </div>
+        ) : null}
 
         {result ? (
           <div className="space-y-3">
@@ -476,6 +495,15 @@ export function PdfCompressorTool({ defaultTargetKb = 200 }) {
               }
               onReset={resetAll}
             />
+
+            {result.verification?.valid && result.verification.firstPageDimensions ? (
+              <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                Integrity verified: {result.verification.pageCount} page(s) &bull;{' '}
+                {result.verification.firstPageDimensions.widthPt}&times;
+                {result.verification.firstPageDimensions.heightPt} pt
+                {result.mode === 'light' ? ' • Vector text preserved' : ''}
+              </p>
+            ) : null}
 
             <button
               type="button"
