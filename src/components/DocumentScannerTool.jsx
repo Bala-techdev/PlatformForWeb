@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowDown, ArrowUp, Camera, Download, Trash2, Upload } from 'lucide-react';
 import { applyScanFilterToImageData } from '../utils/documentScanner.js';
+import { triggerBlobDownload } from '../utils/download.js';
 
 const FILTERS = [
   { id: 'original', label: 'Original' },
@@ -16,6 +17,7 @@ export function DocumentScannerTool() {
   const [trimMarginPct, setTrimMarginPct] = useState(0);
   const [jpegQuality, setJpegQuality] = useState(82);
   const [exporting, setExporting] = useState(false);
+  const [error, setError] = useState('');
 
   const handleFiles = async (fileList) => {
     const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'));
@@ -56,6 +58,7 @@ export function DocumentScannerTool() {
   const exportPdf = async () => {
     if (pages.length === 0) return;
     setExporting(true);
+    setError('');
     try {
       const { PDFDocument } = await import('pdf-lib');
       const pdfDoc = await PDFDocument.create();
@@ -92,8 +95,16 @@ export function DocumentScannerTool() {
           ctx.putImageData(imgData, 0, 0);
         }
 
-        const jpgDataUrl = canvas.toDataURL('image/jpeg', jpegQuality / 100);
-        const jpgBytes = await fetch(jpgDataUrl).then((r) => r.arrayBuffer());
+        const jpgBlob = await new Promise((resolve, reject) => {
+          canvas.toBlob(
+            (b) => (b ? resolve(b) : reject(new Error('Failed to encode scanned page JPEG.'))),
+            'image/jpeg',
+            jpegQuality / 100
+          );
+        });
+        const jpgBytes = await jpgBlob.arrayBuffer();
+        canvas.width = 0;
+        canvas.height = 0;
         const embedded = await pdfDoc.embedJpg(jpgBytes);
         const page = pdfDoc.addPage([cw, ch]);
         page.drawImage(embedded, { x: 0, y: 0, width: cw, height: ch });
@@ -101,14 +112,9 @@ export function DocumentScannerTool() {
 
       const bytes = await pdfDoc.save();
       const blob = new Blob([bytes], { type: 'application/pdf' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `formzilo-scanned-${pages.length}pages.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      triggerBlobDownload(blob, `formzilo-scanned-${pages.length}pages.pdf`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to export scanned PDF.');
     } finally {
       setExporting(false);
     }
@@ -118,6 +124,11 @@ export function DocumentScannerTool() {
     <div className="space-y-6">
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6 space-y-5">
         <div className="flex flex-wrap gap-3">
+          {error ? (
+            <p role="alert" className="w-full rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-200">
+              {error}
+            </p>
+          ) : null}
           <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">
             <Upload className="h-4 w-4" aria-hidden="true" />
             <span>Add Pages (Upload)</span>

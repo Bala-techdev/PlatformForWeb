@@ -10,6 +10,8 @@ import { AppRoutes } from './routes/AppRoutes.jsx';
 
 const LAZY_PAGES = {
   HomePage: lazy(() => import('./pages/HomePage.jsx')),
+  FlowPage: lazy(() => import('./pages/FlowPage.jsx')),
+  DataLabPage: lazy(() => import('./pages/DataLabPage.jsx')),
   AllToolsPage: lazy(() => import('./pages/AllToolsPage.jsx')),
   CalculatorsPage: lazy(() => import('./pages/CalculatorsPage.jsx')),
   AgeEligibilityCalculatorPage: lazy(() => import('./pages/AgeEligibilityCalculatorPage.jsx')),

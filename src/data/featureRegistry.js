@@ -59,6 +59,30 @@ export const REGISTRY_CATEGORIES = [
 
 const STANDALONE_TOOLS = [
   {
+    id: 'formzilo-flow',
+    title: 'Formzilo Flow — File Workspace',
+    route: '/flow',
+    category: 'Image Tools',
+    tags: ['free', 'offline', 'popular', 'new'],
+    searchKeywords: ['flow', 'batch', 'resize', 'crop', 'pdf', 'zip', 'webp', 'image workspace'],
+    shortDescription: 'Drop, process, transform, and batch-export images and PDFs locally in one workspace.',
+    icon: 'Layers',
+    popularity: 99,
+    status: 'new',
+  },
+  {
+    id: 'formzilo-datalab',
+    title: 'Formzilo DataLab — Data & Dev Workspace',
+    route: '/datalab',
+    category: 'Document Tools',
+    tags: ['free', 'offline', 'popular', 'new'],
+    searchKeywords: ['datalab', 'csv', 'tsv', 'json', 'xml', 'yaml', 'sql', 'regex', 'diff', 'charts'],
+    shortDescription: 'Clean CSV/TSV datasets, format/validate JSON, XML, YAML, SQL, test regex, and render local charts.',
+    icon: 'FileSpreadsheet',
+    popularity: 98,
+    status: 'new',
+  },
+  {
     id: 'all-tools',
     title: 'All Tools Directory',
     route: '/all-tools',

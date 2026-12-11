@@ -71,10 +71,10 @@ function loadHtmlImage(src) {
 export async function decodeCertificateImage(file) {
   const check = await validateImageFileWithContent(file, {
     allowHeic: false,
-    allowedFormats: ['jpeg', 'png'],
+    allowedFormats: ['jpeg', 'png', 'webp', 'bmp', 'gif'],
   });
   if (!check.valid) {
-    throw new Error(check.error || 'Only valid JPG and PNG images are supported.');
+    throw new Error(check.error || 'Only valid JPG, PNG, WebP, BMP, or GIF images are supported.');
   }
 
   const previewUrl = URL.createObjectURL(file);

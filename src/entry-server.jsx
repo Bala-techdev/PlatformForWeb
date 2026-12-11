@@ -11,6 +11,8 @@ import { EXAMS, TOP_LEVEL_EXAM_ROUTES } from './data/exams.js';
 export { EXAMS, TOP_LEVEL_EXAM_ROUTES };
 
 import HomePage from './pages/HomePage.jsx';
+import FlowPage from './pages/FlowPage.jsx';
+import DataLabPage from './pages/DataLabPage.jsx';
 import AllToolsPage from './pages/AllToolsPage.jsx';
 import CalculatorsPage from './pages/CalculatorsPage.jsx';
 import AgeEligibilityCalculatorPage from './pages/AgeEligibilityCalculatorPage.jsx';
@@ -56,6 +58,8 @@ import NotFoundPage from './pages/NotFoundPage.jsx';
 
 const SYNC_PAGES = {
   HomePage,
+  FlowPage,
+  DataLabPage,
   AllToolsPage,
   CalculatorsPage,
   AgeEligibilityCalculatorPage,

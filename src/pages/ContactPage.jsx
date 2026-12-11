@@ -238,6 +238,9 @@ export default function ContactPage() {
               <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                 Formzilo is an independent browser-utility project, not an official examination authority. We cannot check admit card status, reset portal passwords, or accept exam fee payments.
               </p>
+              <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                Whether you are using Formzilo&apos;s Indian exam photo resizers, student calculators, Formzilo Flow batch workspace, or Formzilo DataLab developer utilities, clear technical feedback helps us keep every client-side tool accurate, accessible, and fast across desktop and mobile browsers.
+              </p>
             </article>
           </div>
         </div>

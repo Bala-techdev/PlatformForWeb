@@ -15,6 +15,8 @@ const EXAM_LINKS = [
 ];
 
 const TOOL_LINKS = [
+  { to: '/flow', label: 'Formzilo Flow (File Workspace)' },
+  { to: '/datalab', label: 'Formzilo DataLab (CSV/JSON/SQL)' },
   { to: '/custom-kb-resizer', label: 'Custom KB Resizer' },
   { to: '/photo-name-date-strip', label: 'Name & Date Photo Strip' },
   { to: '/signature-cleaner', label: 'Signature Cleaner' },

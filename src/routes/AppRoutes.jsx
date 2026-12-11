@@ -7,6 +7,8 @@ import { PHASE3_TOOLS } from '../data/phase3Tools.js';
 function RouteSet({ pages }) {
   const {
     HomePage,
+    FlowPage,
+    DataLabPage,
     AllToolsPage,
     CalculatorsPage,
     AgeEligibilityCalculatorPage,
@@ -51,9 +53,17 @@ function RouteSet({ pages }) {
     NotFoundPage,
   } = pages;
 
+  const FlowComp = FlowPage || NotFoundPage;
+  const DataLabComp = DataLabPage || NotFoundPage;
+
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
+      <Route path="/flow" element={<FlowComp />} />
+      <Route path="/flow/image-workspace" element={<FlowComp initialTab="image" canonicalPath="/flow/image-workspace" />} />
+      <Route path="/flow/pdf-workspace" element={<FlowComp initialTab="pdf" canonicalPath="/flow/pdf-workspace" />} />
+      <Route path="/flow/batch-processing" element={<FlowComp initialTab="batch" canonicalPath="/flow/batch-processing" />} />
+      <Route path="/datalab" element={<DataLabComp />} />
       <Route path="/all-tools" element={<AllToolsPage />} />
       <Route path="/calculators" element={<CalculatorsPage />} />
       <Route path="/age-eligibility-calculator" element={<AgeEligibilityCalculatorPage />} />

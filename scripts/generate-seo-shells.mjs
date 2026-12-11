@@ -72,6 +72,11 @@ function injectPreRenderedPage(routePath) {
 
 const staticToolAndLegalRoutes = [
   '/',
+  '/flow',
+  '/flow/image-workspace',
+  '/flow/pdf-workspace',
+  '/flow/batch-processing',
+  '/datalab',
   '/all-tools',
   '/exam-kits',
   '/custom-kb-resizer',

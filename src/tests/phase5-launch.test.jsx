@@ -25,6 +25,8 @@ import { extractPdfPages, loadPdfLib } from '../utils/pdfProcessor.js';
 import { autoCropSignatureImageData } from '../utils/signatureCleaner.js';
 
 import HomePage from '../pages/HomePage.jsx';
+import FlowPage from '../pages/FlowPage.jsx';
+import DataLabPage from '../pages/DataLabPage.jsx';
 import AllToolsPage from '../pages/AllToolsPage.jsx';
 import ExamKitsPage from '../pages/ExamKitsPage.jsx';
 import PresetPage from '../pages/PresetPage.jsx';
@@ -72,6 +74,8 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const PAGES = {
   HomePage,
+  FlowPage,
+  DataLabPage,
   AllToolsPage,
   ExamKitsPage,
   PresetPage,

@@ -10,6 +10,8 @@
     },
     "nav": {
       "home": "Home",
+      "flow": "Flow",
+      "datalab": "DataLab",
       "examKits": "Exam Kits",
       "calculators": "Calculators",
       "customKbResizer": "Custom KB Resizer",
@@ -149,6 +151,8 @@
     },
     "nav": {
       "home": "முகப்பு",
+      "flow": "Flow",
+      "datalab": "DataLab",
       "examKits": "தேர்வு தொகுப்புகள்",
       "calculators": "கணிப்பான்கள்",
       "customKbResizer": "KB அளவு மாற்றி",
@@ -288,6 +292,8 @@
     },
     "nav": {
       "home": "होम",
+      "flow": "Flow",
+      "datalab": "DataLab",
       "examKits": "एग्ज़ाम किट्स",
       "calculators": "कैलकुलेटर",
       "customKbResizer": "कस्टम KB रीसाइज़र",

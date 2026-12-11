@@ -19,6 +19,8 @@ import { FEATURE_REGISTRY, REGISTRY_CATEGORIES } from '../data/featureRegistry.j
 
 const NAV_ITEMS = [
   { to: '/', key: 'home', end: true },
+  { to: '/flow', key: 'flow' },
+  { to: '/datalab', key: 'datalab' },
   { to: '/exam-kits', key: 'examKits' },
   { to: '/calculators', key: 'calculators' },
   { to: '/blog', key: 'blog' },
