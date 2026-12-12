@@ -25,6 +25,8 @@ import gate from './gate.js';
 import cuet from './cuet.js';
 import tnusrb from './tnusrb.js';
 import trb from './trb.js';
+import australia from './australia.js';
+import uae from './uae.js';
 
 export const EXAM_DATA_LIST = [
   tnpsc,
@@ -54,6 +56,8 @@ export const EXAM_DATA_LIST = [
   cuet,
   tnusrb,
   trb,
+  australia,
+  uae,
 ];
 
 export const EXAM_DATA_BY_SLUG = Object.fromEntries(

@@ -5196,6 +5196,156 @@
           "changeLog": []
         }
       ]
+    },
+    "australia": {
+      "slug": "australia",
+      "name": "Australia",
+      "fullName": "Australian Passport & Visa Digital Photo",
+      "sourceId": "australia",
+      "suggestedOfficialSite": "https://www.passports.gov.au/getting-passport-how-it-works/photo-guidelines",
+      "rules": [
+        {
+          "ruleKey": "photo-dimensions",
+          "label": "Australia Digital Photograph — Dimensions",
+          "value": "413x531",
+          "unit": "px",
+          "sourceUrl": "https://www.passports.gov.au/getting-passport-how-it-works/photo-guidelines",
+          "sourceDocTitle": "",
+          "notificationNo": "",
+          "notificationYear": 2026,
+          "retrievedOn": "",
+          "verifiedBy": "",
+          "verifiedOn": "",
+          "nextReviewOn": "",
+          "status": "unverified",
+          "evidence": {
+            "type": "official-page",
+            "pageOrSection": "",
+            "contentHash": "",
+            "archivedNote": ""
+          },
+          "changeLog": []
+        },
+        {
+          "ruleKey": "photo-file-size",
+          "label": "Australia Digital Photograph — File Size",
+          "value": "20-500",
+          "unit": "KB",
+          "sourceUrl": "https://www.passports.gov.au/getting-passport-how-it-works/photo-guidelines",
+          "sourceDocTitle": "",
+          "notificationNo": "",
+          "notificationYear": 2026,
+          "retrievedOn": "",
+          "verifiedBy": "",
+          "verifiedOn": "",
+          "nextReviewOn": "",
+          "status": "unverified",
+          "evidence": {
+            "type": "official-page",
+            "pageOrSection": "",
+            "contentHash": "",
+            "archivedNote": ""
+          },
+          "changeLog": []
+        },
+        {
+          "ruleKey": "photo-dpi-format",
+          "label": "Australia Digital Photograph — DPI & Format",
+          "value": "300 DPI JPG",
+          "unit": "metadata",
+          "sourceUrl": "https://www.passports.gov.au/getting-passport-how-it-works/photo-guidelines",
+          "sourceDocTitle": "",
+          "notificationNo": "",
+          "notificationYear": 2026,
+          "retrievedOn": "",
+          "verifiedBy": "",
+          "verifiedOn": "",
+          "nextReviewOn": "",
+          "status": "unverified",
+          "evidence": {
+            "type": "official-page",
+            "pageOrSection": "",
+            "contentHash": "",
+            "archivedNote": ""
+          },
+          "changeLog": []
+        }
+      ]
+    },
+    "uae": {
+      "slug": "uae",
+      "name": "UAE",
+      "fullName": "UAE ICP & GDRFA Digital Photo",
+      "sourceId": "uae",
+      "suggestedOfficialSite": "https://icp.gov.ae/",
+      "rules": [
+        {
+          "ruleKey": "photo-dimensions",
+          "label": "UAE Digital Photograph — Dimensions",
+          "value": "508x650",
+          "unit": "px",
+          "sourceUrl": "https://icp.gov.ae/",
+          "sourceDocTitle": "",
+          "notificationNo": "",
+          "notificationYear": 2026,
+          "retrievedOn": "",
+          "verifiedBy": "",
+          "verifiedOn": "",
+          "nextReviewOn": "",
+          "status": "unverified",
+          "evidence": {
+            "type": "official-page",
+            "pageOrSection": "",
+            "contentHash": "",
+            "archivedNote": ""
+          },
+          "changeLog": []
+        },
+        {
+          "ruleKey": "photo-file-size",
+          "label": "UAE Digital Photograph — File Size",
+          "value": "20-500",
+          "unit": "KB",
+          "sourceUrl": "https://icp.gov.ae/",
+          "sourceDocTitle": "",
+          "notificationNo": "",
+          "notificationYear": 2026,
+          "retrievedOn": "",
+          "verifiedBy": "",
+          "verifiedOn": "",
+          "nextReviewOn": "",
+          "status": "unverified",
+          "evidence": {
+            "type": "official-page",
+            "pageOrSection": "",
+            "contentHash": "",
+            "archivedNote": ""
+          },
+          "changeLog": []
+        },
+        {
+          "ruleKey": "photo-dpi-format",
+          "label": "UAE Digital Photograph — DPI & Format",
+          "value": "300 DPI JPG",
+          "unit": "metadata",
+          "sourceUrl": "https://icp.gov.ae/",
+          "sourceDocTitle": "",
+          "notificationNo": "",
+          "notificationYear": 2026,
+          "retrievedOn": "",
+          "verifiedBy": "",
+          "verifiedOn": "",
+          "nextReviewOn": "",
+          "status": "unverified",
+          "evidence": {
+            "type": "official-page",
+            "pageOrSection": "",
+            "contentHash": "",
+            "archivedNote": ""
+          },
+          "changeLog": []
+        }
+      ]
     }
   }
 }

@@ -20,6 +20,8 @@ export const TOP_LEVEL_EXAM_ROUTES = {
   '/trb-photo-resizer': 'trb',
   '/passport-seva-photo': 'passport-seva',
   '/visa-photo-resizer': 'us-ds-160',
+  '/australia-photo-resizer': 'australia',
+  '/uae-photo-resizer': 'uae',
 };
 
 const EXTRA_EXAMS = [
@@ -647,22 +649,27 @@ function padFaqs(preset) {
   return base;
 }
 
-function buildSeoTitle(name) {
-  const full = `${name} Photo & Signature Resizer | Formzilo`;
+function buildSeoTitle(preset) {
+  const hasSig = Array.isArray(preset.slots) && preset.slots.some((s) => s.documentType === 'signature');
+  const noun = hasSig ? 'Photo & Signature' : 'Photo';
+  const full = `${preset.name} ${noun} Resizer | Formzilo`;
   if (full.length <= 60) return full;
-  const medium = `${name} Photo Resizer | Formzilo`;
+  const medium = `${preset.name} Photo Resizer | Formzilo`;
   if (medium.length <= 60) return medium;
-  return `${name.slice(0, 38)} Tool | Formzilo`;
+  return `${preset.name.slice(0, 38)} Tool | Formzilo`;
 }
 
 function buildSeoDescription(preset) {
-  return `Prepare ${preset.name} photos and signatures in your browser. Confirm exact requirements in the current official notification.`;
+  const hasSig = Array.isArray(preset.slots) && preset.slots.some((s) => s.documentType === 'signature');
+  return hasSig
+    ? `Prepare ${preset.name} photos and signatures in your browser. Confirm exact requirements in the current official notification.`
+    : `Prepare ${preset.name} photos in your browser. Confirm exact requirements on the official source linked on this page.`;
 }
 
 const DEFAULT_RELATED_EXAMS = {
   Exam: ['tnpsc', 'upsc', 'ssc-cgl', 'ibps-po', 'sbi', 'gate', 'neet-ug'],
   'Government ID': ['pan-nsdl', 'pan-utiitsl', 'passport-seva', 'india-post-gds'],
-  International: ['us-ds-160', 'uk-passport', 'schengen-visa', 'canada-ircc', 'passport-seva'],
+  International: ['us-ds-160', 'uk-passport', 'schengen-visa', 'canada-ircc', 'australia', 'uae'],
 };
 
 const DEFAULT_RELATED_TOOLS = [
@@ -696,7 +703,7 @@ export const EXAMS = ALL_RAW_EXAMS.map((preset) => {
   return {
     ...preset,
     canonicalPath,
-    seoTitle: buildSeoTitle(preset.name),
+    seoTitle: buildSeoTitle(preset),
     seoDescription: buildSeoDescription(preset),
     overview: preset.overview || buildDefaultOverview(preset),
     rejectionReasons: preset.rejectionReasons || buildDefaultRejectionReasons(preset),

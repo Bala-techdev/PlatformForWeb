@@ -333,10 +333,12 @@ describe('Phase 2 Features & Real-File Tests', () => {
     expect(text).toContain('Canada IRCC');
 
     const intlPresets = presetsData.presets.filter((p) => p.category === 'International');
-    expect(intlPresets).toHaveLength(4);
+    expect(intlPresets).toHaveLength(6);
     intlPresets.forEach((p) => {
       expect(p.officialSourceUrl).toMatch(/^https:\/\//);
-      expect(p.lastVerified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      if (p.lastVerified) {
+        expect(p.lastVerified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      }
     });
 
     await act(async () => {

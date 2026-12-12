@@ -913,7 +913,7 @@
           "dpi": 300,
           "requiresNameDate": false,
           "outputFormat": "JPG",
-          "notes": "Minimum 600 x 750 px, 50 KB – 10 MB JPEG (capped at 2000 KB here for fast uploads). Include head, shoulders, and upper body; avoid over-cropping."
+          "notes": "600 x 750 px (4:5 aspect ratio). Official GOV.UK max is 10 MB; Formzilo caps at 2000 KB for browser upload speed."
         }
       ],
       "guideSteps": [
@@ -999,6 +999,88 @@
         {
           "question": "Does Canada IRCC have different sizes for PR vs Visitor Visa?",
           "answer": "Yes. Permanent Resident portals require 715 x 1000 px to 2000 x 2800 px, whereas temporary resident (visitor/study/work) forms accept at least 420 x 540 px."
+        }
+      ]
+    },
+    {
+      "slug": "australia",
+      "name": "Australia",
+      "fullName": "Australian Passport & Visa Digital Photo",
+      "category": "International",
+      "officialSourceUrl": "https://www.passports.gov.au/getting-passport-how-it-works/photo-guidelines",
+      "notificationYear": 2026,
+      "lastVerified": "2026-12-12",
+      "verificationStatus": "unverified",
+      "verificationNote": "Marked unverified: Australian Passport Office and Home Affairs visa portals differ in digital pixel/KB requirements. Verify the active portal before submitting.",
+      "slots": [
+        {
+          "id": "photo",
+          "label": "Australian Digital Photograph",
+          "documentType": "photo",
+          "widthPx": 413,
+          "heightPx": 531,
+          "minKB": 20,
+          "maxKB": 500,
+          "dpi": 300,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "35 x 45 mm at 300 DPI (within 35-40 x 45-50 mm printed spec). Plain light background, neutral expression, no glasses or filters."
+        }
+      ],
+      "guideSteps": [
+        "Use a recent colour photograph against a plain light-coloured background with a neutral expression and mouth closed.",
+        "Ensure no glasses, no filters, no shadows across the face, and both edges of the face visible.",
+        "Crop to the 35 x 45 mm frame at 300 DPI (413 x 531 px) and confirm the exported JPG stays within portal KB limits."
+      ],
+      "FAQs": [
+        {
+          "question": "Does Australia require a specific digital file size for passport photos?",
+          "answer": "The Australian Passport Office specifies physical dimensions and photo quality rules, while digital KB caps vary between AusPassport and Home Affairs visa portals. Confirm the exact upload rule on your active portal."
+        },
+        {
+          "question": "Can I wear glasses in an Australian passport photo?",
+          "answer": "No. Glasses and filters are not permitted in standard Australian passport photographs."
+        }
+      ]
+    },
+    {
+      "slug": "uae",
+      "name": "UAE",
+      "fullName": "UAE ICP & GDRFA Digital Photo",
+      "category": "International",
+      "officialSourceUrl": "https://icp.gov.ae/",
+      "notificationYear": 2026,
+      "lastVerified": "2026-12-12",
+      "verificationStatus": "unverified",
+      "verificationNote": "Marked unverified: UAE photo specs vary by service and emirate (ICP vs GDRFA Dubai, Emirates ID vs visa). Verify the specific portal before submitting.",
+      "slots": [
+        {
+          "id": "photo",
+          "label": "UAE Digital Photograph",
+          "documentType": "photo",
+          "widthPx": 508,
+          "heightPx": 650,
+          "minKB": 20,
+          "maxKB": 500,
+          "dpi": 300,
+          "requiresNameDate": false,
+          "outputFormat": "JPG",
+          "notes": "43 x 55 mm at 300 DPI. White background, neutral expression, no glasses. Actual pixel and KB rules vary between ICP and GDRFA Dubai."
+        }
+      ],
+      "guideSteps": [
+        "Take a recent frontal colour photograph against a pure white background with even lighting.",
+        "Ensure a neutral closed-mouth expression and no glasses or heavy filters.",
+        "Crop to 43 x 55 mm at 300 DPI (508 x 650 px) and confirm on your specific UAE portal (ICP or GDRFA Dubai) before uploading."
+      ],
+      "FAQs": [
+        {
+          "question": "Do all UAE services use the same photo size?",
+          "answer": "No. 43 x 55 mm is common for Emirates ID and many visa applications, but GDRFA Dubai and individual visa services can ask for different dimensions or KB caps."
+        },
+        {
+          "question": "Is a white background mandatory for UAE photos?",
+          "answer": "A plain white background is standard for UAE identity and visa photographs; confirm on your active application portal."
         }
       ]
     }

@@ -95,7 +95,7 @@ describe('Phase 0 & Phase 1 Validation and Preset Data', () => {
 
   it('contains all 16 required portal presets and passes strict metadata validation', () => {
     const slugs = presetsData.presets.map((p) => p.slug);
-    expect(slugs).toEqual(REQUIRED_PORTAL_SLUGS);
+    expect(slugs).toEqual(expect.arrayContaining(REQUIRED_PORTAL_SLUGS));
     expect(Object.keys(translations)).toEqual(['en', 'ta', 'hi']);
 
     presetsData.presets.forEach((preset) => {

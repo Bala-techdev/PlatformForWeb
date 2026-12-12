@@ -54,11 +54,13 @@ export default function PresetPage({ forcedSlug = null }) {
         }]),
   ];
 
+  const hasSigSlot = Array.isArray(exam.slots) && exam.slots.some((s) => s.documentType === 'signature');
+  const kitNoun = hasSigSlot ? 'Photo & Signature Resizer' : 'Photo Resizer';
   const structuredData = [
     {
       '@context': 'https://schema.org',
       '@type': 'WebApplication',
-      name: `${exam.name} Photo & Signature Resizer`,
+      name: `${exam.name} ${kitNoun}`,
       url: `${SITE_ORIGIN}${exam.canonicalPath}`,
       applicationCategory: 'UtilitiesApplication',
       operatingSystem: 'Any',
@@ -82,7 +84,7 @@ export default function PresetPage({ forcedSlug = null }) {
         {
           '@type': 'ListItem',
           position: 3,
-          name: `${exam.name} Photo & Signature Resizer`,
+          name: `${exam.name} ${kitNoun}`,
           item: `${SITE_ORIGIN}${exam.canonicalPath}`,
         },
       ],
@@ -133,7 +135,7 @@ export default function PresetPage({ forcedSlug = null }) {
         backTo="/exam-kits"
         backLabel="All Exam Kits"
         badgeCategory={exam.category}
-        title={`${exam.name} Photo & Signature Resizer`}
+        title={`${exam.name} ${kitNoun}`}
         subtitle={rulesVerified
           ? exam.verificationNote
           : 'This preset is a preparation aid, not an official specification. Please confirm all exact requirements in the current official notification.'}
