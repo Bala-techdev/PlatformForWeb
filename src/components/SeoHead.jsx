@@ -19,6 +19,7 @@ export function SeoHead({
   const basePath = stripLangPrefix(path.startsWith('/') ? path : `/${path}`);
   const localizedPath = withLangPrefix(basePath, language);
   const canonicalUrl = `${SITE_ORIGIN}${localizedPath === '/' ? '/' : localizedPath}`;
+  const canonicalBaseUrl = `${SITE_ORIGIN}${basePath === '/' ? '/' : basePath}`;
 
   const enUrl = `${SITE_ORIGIN}${basePath === '/' ? '/' : basePath}`;
   const taUrl = `${SITE_ORIGIN}${withLangPrefix(basePath, 'ta')}`;
@@ -29,28 +30,30 @@ export function SeoHead({
     : structuredData
       ? [structuredData]
       : [];
+  const ogImage = `${SITE_ORIGIN}/icon-512.png`;
 
   return (
     <Helmet>
       <html lang={language} />
       <title>{title}</title>
       <meta name="description" content={description} />
-      <link rel="canonical" href={canonicalUrl} />
+      <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
+      <link rel="canonical" href={canonicalBaseUrl} />
       <link rel="alternate" hrefLang="en" href={enUrl} />
       <link rel="alternate" hrefLang="ta" href={taUrl} />
       <link rel="alternate" hrefLang="hi" href={hiUrl} />
       <link rel="alternate" hrefLang="x-default" href={enUrl} />
-      {noindex ? <meta name="robots" content="noindex, nofollow" /> : null}
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content="Formzilo" />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
-      <meta property="og:url" content={canonicalUrl} />
-      <meta property="og:image" content={`${SITE_ORIGIN}/icon-512.png`} />
+      <meta property="og:url" content={canonicalBaseUrl} />
+      <meta property="og:image" content={ogImage} />
+      <meta property="og:locale" content={language === 'hi' ? 'hi_IN' : language === 'ta' ? 'ta_IN' : 'en_IN'} />
       <meta name="twitter:card" content="summary" />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={`${SITE_ORIGIN}/icon-512.png`} />
+      <meta name="twitter:image" content={ogImage} />
       {ldItems.map((item, idx) => (
         <script key={idx} type="application/ld+json">
           {JSON.stringify(item)}

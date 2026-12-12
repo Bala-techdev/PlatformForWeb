@@ -3,7 +3,7 @@ import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { PdfTool } from '../components/PdfTool.jsx';
 import { useLanguage } from '../hooks/useLanguage.js';
 import toolContent from '../data/toolContent.json';
-import { SITE_ORIGIN } from '../config/siteConfig.js';
+import { buildToolJsonLd } from '../utils/toolSeo.js';
 
 export default function PdfToolsPage({ canonicalPath = '/pdf-tools' }) {
   const { t } = useLanguage();
@@ -12,6 +12,14 @@ export default function PdfToolsPage({ canonicalPath = '/pdf-tools' }) {
     canonicalPath === '/pdf-compressor'
       ? 'PDF Compressor to Target KB | Formzilo'
       : page.seoTitle;
+  const structuredData = buildToolJsonLd({
+    name: canonicalPath === '/pdf-compressor' ? 'PDF Compressor' : 'PDF Tools',
+    description: page.seoDescription,
+    path: canonicalPath,
+    steps: toolContent.pdfTools?.steps,
+    faqs: toolContent.pdfTools?.faqs,
+    breadcrumbName: canonicalPath === '/pdf-compressor' ? 'PDF Compressor' : 'PDF Tools',
+  });
 
   return (
     <>
@@ -19,19 +27,7 @@ export default function PdfToolsPage({ canonicalPath = '/pdf-tools' }) {
         title={title}
         description={page.seoDescription}
         path={canonicalPath}
-        structuredData={{
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: canonicalPath === '/pdf-compressor' ? 'PDF Compressor' : 'PDF Tools',
-              item: `${SITE_ORIGIN}${canonicalPath}`,
-            },
-          ],
-        }}
+        structuredData={structuredData}
       />
       <ToolPageLayout
         toolId="pdf-tools"

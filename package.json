@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "lint": "npm run check:rules && npm run check:content",
     "build": "npm run check:rules && vite build && vite build --ssr src/entry-server.jsx --outDir .ssr-tmp && node scripts/generate-seo-shells.mjs",
     "check:content": "node scripts/check-content.mjs",
     "check:rules": "node scripts/check-rules.mjs",

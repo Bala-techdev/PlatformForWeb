@@ -41,23 +41,8 @@ export const PHASE3_TOOLS = [
     subtitle:
       'Draw, type, or upload a signature, place it accurately on any PDF page, add a date stamp, and download privately.',
     badge: 'PDF Signature',
-    relatedPaths: ['/add-signature-to-pdf', '/signature-cleaner', '/pdf-merger', '/pdf-compressor'],
+    relatedPaths: ['/signature-cleaner', '/pdf-merger', '/pdf-compressor'],
     keywords: ['sign pdf online', 'digital signature pdf local'],
-  },
-  {
-    id: 'add-signature-to-pdf',
-    path: '/add-signature-to-pdf',
-    kind: 'sign-pdf',
-    name: 'Add Signature to PDF Pages',
-    h1: 'Add Handwritten Signature & Date to PDF',
-    seoTitle: 'Add Signature to PDF Free | Formzilo',
-    seoDescription:
-      'Insert a drawn or scanned signature onto declaration forms, affidavits, and admission PDFs locally with zero server upload.',
-    subtitle:
-      'Ideal for self-attested declarations, undertaking forms, and college admission PDFs—processed 100% on your device.',
-    badge: 'PDF Stamp',
-    relatedPaths: ['/sign-pdf', '/signature-cleaner', '/document-scanner', '/pdf-tools'],
-    keywords: ['add signature to pdf', 'self attest pdf online'],
   },
   {
     id: 'document-scanner',
@@ -71,23 +56,8 @@ export const PHASE3_TOOLS = [
     subtitle:
       'Turn phone photos of marksheets and certificates into clean, enhanced multi-page PDFs without watermarks or cloud uploads.',
     badge: 'Scanner to PDF',
-    relatedPaths: ['/scan-to-pdf', '/image-to-pdf', '/compress-pdf-to-200kb', '/image-to-text'],
+    relatedPaths: ['/image-to-pdf', '/pdf-tools', '/compress-pdf-to-200kb', '/image-to-text'],
     keywords: ['document scanner', 'mobile pdf scanner no watermark'],
-  },
-  {
-    id: 'scan-to-pdf',
-    path: '/scan-to-pdf',
-    kind: 'document-scanner',
-    name: 'Scan Documents to PDF',
-    h1: 'Scan Paper Documents to Clean PDF',
-    seoTitle: 'Scan Documents to PDF Online | Formzilo',
-    seoDescription:
-      'Capture paper forms, trim margins, remove shadows, reorder pages, and save a compressed PDF locally in your browser.',
-    subtitle:
-      'Clean paper shadows, enhance ink contrast, reorder scanned pages, and export compact PDFs directly in your browser.',
-    badge: 'Scan to PDF',
-    relatedPaths: ['/document-scanner', '/pdf-compressor', '/compress-marksheet-pdf', '/sign-pdf'],
-    keywords: ['scan to pdf', 'camscanner alternative browser'],
   },
   {
     id: 'image-to-text',

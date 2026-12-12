@@ -2,28 +2,25 @@ import { SeoHead } from '../components/SeoHead.jsx';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { PhotoSignatureJoinerTool } from '../components/PhotoSignatureJoinerTool.jsx';
 import toolContent from '../data/toolContent.json';
-import { SITE_ORIGIN } from '../config/siteConfig.js';
+import { buildToolJsonLd } from '../utils/toolSeo.js';
 
 export default function PhotoSignatureJoinerPage() {
+  const structuredData = buildToolJsonLd({
+    name: 'Photo and Signature Joiner',
+    description: 'Merge a passport photo and handwritten signature into a single JPG locally.',
+    path: '/photo-signature-joiner',
+    steps: toolContent.photoSignatureJoiner?.steps,
+    faqs: toolContent.photoSignatureJoiner?.faqs,
+    breadcrumbName: 'Photo + Signature Joiner',
+  });
+
   return (
     <>
       <SeoHead
         title="Photo + Signature Joiner | Formzilo"
         description="Merge a passport photo and handwritten signature vertically or horizontally into a single JPG locally in your browser."
         path="/photo-signature-joiner"
-        structuredData={{
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: 'Photo + Signature Joiner',
-              item: `${SITE_ORIGIN}/photo-signature-joiner`,
-            },
-          ],
-        }}
+        structuredData={structuredData}
       />
       <ToolPageLayout
         toolId="photo-signature-joiner"

@@ -4,6 +4,7 @@ import { SeoHead } from '../components/SeoHead.jsx';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { findPhase3ToolByPath } from '../data/phase3Tools.js';
 import { PHASE3_TOOL_CONTENT } from '../data/phase3ToolContent.js';
+import { findExamBySlug } from '../data/exams.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
 import NotFoundPage from './NotFoundPage.jsx';
 
@@ -38,6 +39,18 @@ export default function Phase3ToolRoutePage({ toolPath }) {
 
   const editorial = PHASE3_TOOL_CONTENT[tool.id] || null;
   const effectivePath = routeExamSlug ? `/document-pack/${routeExamSlug}` : tool.path;
+  const exam = routeExamSlug ? findExamBySlug(routeExamSlug) : null;
+  if (routeExamSlug && !exam) return <NotFoundPage />;
+
+  const displayName = exam
+    ? `${exam.name} Document Pack`
+    : tool.name;
+  const seoTitle = exam
+    ? `${exam.name} Document Pack ZIP Maker | Formzilo`
+    : tool.seoTitle;
+  const seoDescription = exam
+    ? `Prepare a browser-local ${exam.name} document pack with checklists and downloadable files. Files remain on your device.`
+    : tool.seoDescription;
 
   const relatedToolLinks = (tool.relatedPaths || []).map((p) => {
     const match = findPhase3ToolByPath(p);
@@ -52,7 +65,7 @@ export default function Phase3ToolRoutePage({ toolPath }) {
     {
       '@context': 'https://schema.org',
       '@type': 'WebApplication',
-      name: tool.name,
+      name: displayName,
       url: `${SITE_ORIGIN}${effectivePath}`,
       applicationCategory: 'UtilitiesApplication',
       operatingSystem: 'Any (Browser-Local)',
@@ -63,7 +76,7 @@ export default function Phase3ToolRoutePage({ toolPath }) {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
-        { '@type': 'ListItem', position: 2, name: tool.name, item: `${SITE_ORIGIN}${effectivePath}` },
+        { '@type': 'ListItem', position: 2, name: displayName, item: `${SITE_ORIGIN}${effectivePath}` },
       ],
     },
     ...(editorial?.faqs?.length
@@ -103,9 +116,10 @@ export default function Phase3ToolRoutePage({ toolPath }) {
   return (
     <>
       <SeoHead
-        title={tool.seoTitle}
-        description={tool.seoDescription}
+        title={seoTitle}
+        description={seoDescription}
         path={effectivePath}
+        noindex={!routeExamSlug && tool.kind === 'document-pack'}
         structuredData={structuredData}
       />
 
@@ -115,8 +129,10 @@ export default function Phase3ToolRoutePage({ toolPath }) {
         backTo="/document-tools"
         backLabel="Document & Photo Tools"
         badgeCategory={tool.badge}
-        title={tool.h1}
-        subtitle={tool.subtitle}
+        title={exam ? `${exam.name} Document Pack` : tool.h1}
+        subtitle={exam
+          ? `Build and download a local ${exam.name} document preparation pack.`
+          : tool.subtitle}
         toolEditorial={editorial}
         relatedToolLinks={relatedToolLinks}
       >

@@ -7,6 +7,9 @@ import { LanguageProvider } from '../context/LanguageContext.jsx';
 import { ThemeProvider } from '../context/ThemeContext.jsx';
 import { ConsentProvider } from '../context/ConsentContext.jsx';
 import { Layout } from '../components/Layout.jsx';
+import { PdfPageNumbersTool } from '../components/PdfPageNumbersTool.jsx';
+import { PdfMergerTool } from '../components/PdfMergerTool.jsx';
+import { PdfWatermarkTool } from '../components/PdfWatermarkTool.jsx';
 import { AppRoutes } from '../routes/AppRoutes.jsx';
 import DocumentToolsPage from '../pages/DocumentToolsPage.jsx';
 import DocumentToolRoutePage from '../pages/DocumentToolRoutePage.jsx';
@@ -31,7 +34,11 @@ import {
   fixPdfLineBreaksText,
   removeBlankLinesText,
 } from '../utils/wordCounter.js';
-import { buildDocxFromPages, clusterTextItemsIntoBlocks } from '../utils/pdfToWord.js';
+import {
+  buildDocxFromPages,
+  clusterTextItemsIntoBlocks,
+  extractPdfStructure,
+} from '../utils/pdfToWord.js';
 import {
   addPageNumbersToPdf,
   addWatermarkToPdf,
@@ -39,7 +46,10 @@ import {
 } from '../utils/pdfCompressorEngine.js';
 import { formatDocxInPlace, generateFormattedDocxFromText } from '../utils/docxFormatter.js';
 import { loadPdfLib } from '../utils/pdfProcessor.js';
-import { parsePageRangeString } from '../utils/pdfJsLoader.js';
+import * as pdfProcessor from '../utils/pdfProcessor.js';
+import * as pdfCompressorEngine from '../utils/pdfCompressorEngine.js';
+import * as pdfJsLoader from '../utils/pdfJsLoader.js';
+import { destroyPdfJsDocument, parsePageRangeString } from '../utils/pdfJsLoader.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -249,6 +259,300 @@ describe('Document Tools Suite: SEO, Core Engines & Route Rendering', () => {
     expect(watermarked.byteLength).toBeGreaterThan(rawBytes.byteLength * 0.5);
 
     expect(parsePageRangeString('1-2, 4', 5)).toEqual([1, 2, 4]);
+  });
+
+  it('cleans up PDF.js documents across API variants without throwing', async () => {
+    const cleanup = vi.fn().mockResolvedValue(undefined);
+    await expect(
+      destroyPdfJsDocument({ cleanup }, {
+        destroy: vi.fn().mockResolvedValue(undefined),
+      })
+    ).resolves.toBeUndefined();
+
+    await expect(destroyPdfJsDocument({}, null)).resolves.toBeUndefined();
+
+    await expect(
+      destroyPdfJsDocument(
+        {
+          cleanup: vi.fn().mockRejectedValue(new Error('cleanup unavailable')),
+          destroy: vi.fn().mockRejectedValue(new Error('destroy unavailable')),
+        },
+        { destroy: vi.fn().mockRejectedValue(new Error('i.destroy is not a function')) }
+      )
+    ).resolves.toBeUndefined();
+  });
+
+  it('extracts selectable PDF text without relying on a removed document destroy method', async () => {
+    const cleanup = vi.fn().mockResolvedValue(undefined);
+    const pageCleanup = vi.fn();
+    const mockPdfDoc = {
+      numPages: 1,
+      getPage: vi.fn().mockResolvedValue({
+        getTextContent: vi.fn().mockResolvedValue({
+          items: [
+            {
+              str: 'PDF text extraction smoke test',
+              transform: [1, 0, 0, 12, 50, 780],
+              width: 180,
+            },
+          ],
+        }),
+        cleanup: pageCleanup,
+      }),
+      cleanup,
+    };
+    vi.spyOn(pdfJsLoader, 'loadPdfJs').mockResolvedValue({
+      getDocument: () => ({ promise: Promise.resolve(mockPdfDoc) }),
+    });
+
+    const result = await extractPdfStructure(new Uint8Array([1, 2, 3]));
+    expect(result.pageCount).toBe(1);
+    expect(result.pages[0].plainText).toContain('PDF text extraction smoke test');
+    expect(pageCleanup).toHaveBeenCalledOnce();
+    expect(cleanup).toHaveBeenCalledOnce();
+  });
+
+  it('shows a numbered PDF preview before offering download and revokes its preview URL', async () => {
+    const createObjectUrlDescriptor = Object.getOwnPropertyDescriptor(URL, 'createObjectURL');
+    const revokeObjectUrlDescriptor = Object.getOwnPropertyDescriptor(URL, 'revokeObjectURL');
+    const createObjectURL = vi.fn().mockReturnValue('blob:numbered-pdf-preview');
+    const revokeObjectURL = vi.fn();
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: createObjectURL,
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', {
+      configurable: true,
+      value: revokeObjectURL,
+    });
+    vi.spyOn(pdfCompressorEngine, 'addPageNumbersToPdf').mockResolvedValue(
+      new Uint8Array([37, 80, 68, 70])
+    );
+
+    rootContainer = document.createElement('div');
+    document.body.appendChild(rootContainer);
+    root = createRoot(rootContainer);
+
+    try {
+      await act(async () => {
+        root.render(
+          <MemoryRouter>
+            <PdfPageNumbersTool />
+          </MemoryRouter>
+        );
+      });
+
+      const file = new File([new Uint8Array([37, 80, 68, 70])], 'sample.pdf', {
+        type: 'application/pdf',
+      });
+      file.arrayBuffer = async () => new Uint8Array([37, 80, 68, 70]).buffer;
+      const fileInput = rootContainer.querySelector('input[type="file"]');
+      Object.defineProperty(fileInput, 'files', { configurable: true, value: [file] });
+      await act(async () => {
+        fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+
+      const applyButton = Array.from(rootContainer.querySelectorAll('button')).find((button) =>
+        button.textContent.includes('Add Page Numbers')
+      );
+      await act(async () => {
+        applyButton.click();
+      });
+
+      expect(rootContainer.querySelector('iframe[title="Numbered PDF preview"]')?.getAttribute('src'))
+        .toBe('blob:numbered-pdf-preview');
+      expect(rootContainer.textContent).toContain('Download Numbered PDF');
+
+      await act(async () => {
+        root.unmount();
+      });
+      root = null;
+      expect(revokeObjectURL).toHaveBeenCalledWith('blob:numbered-pdf-preview');
+    } finally {
+      if (root) {
+        await act(async () => root.unmount());
+        root = null;
+      }
+      rootContainer?.remove();
+      rootContainer = null;
+      if (createObjectUrlDescriptor) {
+        Object.defineProperty(URL, 'createObjectURL', createObjectUrlDescriptor);
+      } else {
+        delete URL.createObjectURL;
+      }
+      if (revokeObjectUrlDescriptor) {
+        Object.defineProperty(URL, 'revokeObjectURL', revokeObjectUrlDescriptor);
+      } else {
+        delete URL.revokeObjectURL;
+      }
+    }
+  });
+
+  it('shows a watermarked PDF preview before offering download and revokes its preview URL', async () => {
+    const createObjectUrlDescriptor = Object.getOwnPropertyDescriptor(URL, 'createObjectURL');
+    const revokeObjectUrlDescriptor = Object.getOwnPropertyDescriptor(URL, 'revokeObjectURL');
+    const createObjectURL = vi.fn().mockReturnValue('blob:watermarked-pdf-preview');
+    const revokeObjectURL = vi.fn();
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: createObjectURL,
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', {
+      configurable: true,
+      value: revokeObjectURL,
+    });
+    vi.spyOn(pdfCompressorEngine, 'addWatermarkToPdf').mockResolvedValue(
+      new Uint8Array([37, 80, 68, 70])
+    );
+
+    rootContainer = document.createElement('div');
+    document.body.appendChild(rootContainer);
+    root = createRoot(rootContainer);
+
+    try {
+      await act(async () => {
+        root.render(
+          <MemoryRouter>
+            <PdfWatermarkTool />
+          </MemoryRouter>
+        );
+      });
+
+      const file = new File([new Uint8Array([37, 80, 68, 70])], 'sample.pdf', {
+        type: 'application/pdf',
+      });
+      file.arrayBuffer = async () => new Uint8Array([37, 80, 68, 70]).buffer;
+      const fileInput = rootContainer.querySelector('input[type="file"]');
+      Object.defineProperty(fileInput, 'files', { configurable: true, value: [file] });
+      await act(async () => {
+        fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+
+      const applyButton = Array.from(rootContainer.querySelectorAll('button')).find((button) =>
+        button.textContent.includes('Add Watermark to PDF')
+      );
+      await act(async () => {
+        applyButton.click();
+      });
+
+      expect(
+        rootContainer
+          .querySelector('iframe[title="Watermarked PDF preview"]')
+          ?.getAttribute('src')
+      ).toBe('blob:watermarked-pdf-preview');
+      expect(rootContainer.textContent).toContain('Download Watermarked PDF');
+
+      await act(async () => {
+        root.unmount();
+      });
+      root = null;
+      expect(revokeObjectURL).toHaveBeenCalledWith('blob:watermarked-pdf-preview');
+    } finally {
+      if (root) {
+        await act(async () => root.unmount());
+        root = null;
+      }
+      rootContainer?.remove();
+      rootContainer = null;
+      if (createObjectUrlDescriptor) {
+        Object.defineProperty(URL, 'createObjectURL', createObjectUrlDescriptor);
+      } else {
+        delete URL.createObjectURL;
+      }
+      if (revokeObjectUrlDescriptor) {
+        Object.defineProperty(URL, 'revokeObjectURL', revokeObjectUrlDescriptor);
+      } else {
+        delete URL.revokeObjectURL;
+      }
+    }
+  });
+
+  it('shows a merged PDF preview before offering download and revokes its preview URL', async () => {
+    const createObjectUrlDescriptor = Object.getOwnPropertyDescriptor(URL, 'createObjectURL');
+    const revokeObjectUrlDescriptor = Object.getOwnPropertyDescriptor(URL, 'revokeObjectURL');
+    const createObjectURL = vi.fn().mockReturnValue('blob:merged-pdf-preview');
+    const revokeObjectURL = vi.fn();
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: createObjectURL,
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', {
+      configurable: true,
+      value: revokeObjectURL,
+    });
+    vi.spyOn(pdfProcessor, 'inspectAndValidatePdf').mockImplementation(async (file) => ({
+      pageCount: 1,
+      sizeBytes: file.size,
+    }));
+    vi.spyOn(pdfProcessor, 'mergePdfFiles').mockResolvedValue({
+      blob: new Blob([new Uint8Array([37, 80, 68, 70])], { type: 'application/pdf' }),
+      pageCount: 2,
+      actualKB: 0.01,
+      sizeBytes: 4,
+      verified: true,
+    });
+    vi.spyOn(pdfProcessor, 'verifyPdfOutputIntegrity').mockResolvedValue({
+      valid: true,
+      firstPageDimensions: { widthPt: 595, heightPt: 842 },
+    });
+
+    rootContainer = document.createElement('div');
+    document.body.appendChild(rootContainer);
+    root = createRoot(rootContainer);
+
+    try {
+      await act(async () => {
+        root.render(
+          <MemoryRouter>
+            <PdfMergerTool />
+          </MemoryRouter>
+        );
+      });
+
+      const files = [
+        new File([new Uint8Array([37, 80, 68, 70])], 'first.pdf', { type: 'application/pdf' }),
+        new File([new Uint8Array([37, 80, 68, 70])], 'second.pdf', { type: 'application/pdf' }),
+      ];
+      const fileInput = rootContainer.querySelector('input[type="file"]');
+      Object.defineProperty(fileInput, 'files', { configurable: true, value: files });
+      await act(async () => {
+        fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+
+      const mergeButton = Array.from(rootContainer.querySelectorAll('button')).find((button) =>
+        button.textContent.includes('Merge 2 PDFs')
+      );
+      await act(async () => {
+        mergeButton.click();
+      });
+
+      expect(rootContainer.querySelector('iframe[title="Merged PDF preview"]')?.getAttribute('src'))
+        .toBe('blob:merged-pdf-preview');
+      expect(rootContainer.textContent).toContain('Download Merged PDF');
+
+      await act(async () => {
+        root.unmount();
+      });
+      root = null;
+      expect(revokeObjectURL).toHaveBeenCalledWith('blob:merged-pdf-preview');
+    } finally {
+      if (root) {
+        await act(async () => root.unmount());
+        root = null;
+      }
+      rootContainer?.remove();
+      rootContainer = null;
+      if (createObjectUrlDescriptor) {
+        Object.defineProperty(URL, 'createObjectURL', createObjectUrlDescriptor);
+      } else {
+        delete URL.createObjectURL;
+      }
+      if (revokeObjectUrlDescriptor) {
+        Object.defineProperty(URL, 'revokeObjectURL', revokeObjectUrlDescriptor);
+      } else {
+        delete URL.revokeObjectURL;
+      }
+    }
   });
 
   it('generates and formats .docx XML in-place while preserving text content', async () => {

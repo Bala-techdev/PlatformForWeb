@@ -1,9 +1,11 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { FEATURE_REGISTRY, FEATURE_BY_ROUTE } from '../data/featureRegistry.js';
 import { EXAMS } from '../data/exams.js';
 import { DOCUMENT_TOOLS } from '../data/documentTools.js';
 import { STUDENT_TOOLS } from '../data/studentTools.js';
-import { PHASE3_TOOLS } from '../data/phase3Tools.js';
+import { findPhase3ToolByPath, PHASE3_TOOLS } from '../data/phase3Tools.js';
 import { CALCULATOR_TOOLS } from '../data/calculators/index.js';
 import guidesData from '../data/guides.json';
 
@@ -43,5 +45,16 @@ describe('Phase 0: Feature Registry & Route Parity Safety Net', () => {
     for (const guide of guidesData.guides) {
       expect(FEATURE_BY_ROUTE.has(`/blog/${guide.slug}`)).toBe(true);
     }
+  });
+
+  it('redirects the legacy scan-to-pdf route to the single document scanner tool', () => {
+    expect(findPhase3ToolByPath('/document-scanner')?.kind).toBe('document-scanner');
+    expect(findPhase3ToolByPath('/scan-to-pdf')).toBeNull();
+    expect(FEATURE_BY_ROUTE.has('/scan-to-pdf')).toBe(false);
+
+    const redirects = readFileSync(resolve(process.cwd(), 'public/_redirects'), 'utf8');
+    expect(redirects).toContain('/scan-to-pdf /document-scanner 301');
+    expect(redirects).toContain('/ta/scan-to-pdf /ta/document-scanner 301');
+    expect(redirects).toContain('/hi/scan-to-pdf /hi/document-scanner 301');
   });
 });

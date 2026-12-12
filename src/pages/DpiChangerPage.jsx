@@ -2,28 +2,25 @@ import { SeoHead } from '../components/SeoHead.jsx';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { DpiChangerTool } from '../components/DpiChangerTool.jsx';
 import toolContent from '../data/toolContent.json';
-import { SITE_ORIGIN } from '../config/siteConfig.js';
+import { buildToolJsonLd } from '../utils/toolSeo.js';
 
 export default function DpiChangerPage() {
+  const structuredData = buildToolJsonLd({
+    name: 'JPEG DPI Changer',
+    description: 'Update JPEG JFIF APP0 density headers to 200 or 300 DPI locally in your browser.',
+    path: '/dpi-changer',
+    steps: toolContent.dpiChanger?.steps,
+    faqs: toolContent.dpiChanger?.faqs,
+    breadcrumbName: 'JPEG DPI Changer',
+  });
+
   return (
     <>
       <SeoHead
         title="JPEG DPI Changer (200 / 300 DPI) | Formzilo"
         description="Update JPEG JFIF APP0 density headers to 200 or 300 DPI locally in your browser while preserving pixel dimensions."
         path="/dpi-changer"
-        structuredData={{
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: 'JPEG DPI Changer',
-              item: `${SITE_ORIGIN}/dpi-changer`,
-            },
-          ],
-        }}
+        structuredData={structuredData}
       />
       <ToolPageLayout
         toolId="dpi-changer"

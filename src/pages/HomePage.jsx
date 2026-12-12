@@ -165,6 +165,8 @@ export default function HomePage() {
       name: 'Formzilo',
       url: `${SITE_ORIGIN}/`,
       logo: `${SITE_ORIGIN}/icon-512.png`,
+      email: 'contactformzilo@gmail.com',
+      description: 'Independent browser-local utilities for exam documents, PDFs, images, and student work.',
     },
     {
       '@context': 'https://schema.org',
@@ -180,6 +182,18 @@ export default function HomePage() {
         priceCurrency: 'INR',
       },
       description: page.seoDescription,
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: HOME_FAQS.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.answer,
+        },
+      })),
     },
   ];
 

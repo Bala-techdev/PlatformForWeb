@@ -2,28 +2,27 @@ import { SeoHead } from '../components/SeoHead.jsx';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { PdfMergerTool } from '../components/PdfMergerTool.jsx';
 import toolContent from '../data/toolContent.json';
-import { SITE_ORIGIN } from '../config/siteConfig.js';
+import { buildToolJsonLd } from '../utils/toolSeo.js';
 
 export default function PdfMergerPage() {
+  const structuredData = buildToolJsonLd({
+    name: 'PDF Merger',
+    description: 'Merge multiple exam certificate PDFs into one verified document in your browser.',
+    path: '/pdf-merger',
+    steps: toolContent.pdfMerger?.steps,
+    faqs: toolContent.pdfMerger?.faqs,
+    breadcrumbName: 'PDF Merger',
+    parentPath: '/pdf-tools',
+    parentName: 'PDF Tools',
+  });
+
   return (
     <>
       <SeoHead
         title="PDF Merger — Combine PDFs Locally | Formzilo"
         description="Merge multiple exam certificate PDFs into one verified document cleanly ordered in your browser using PDF-Lib."
         path="/pdf-merger"
-        structuredData={{
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: 'PDF Merger',
-              item: `${SITE_ORIGIN}/pdf-merger`,
-            },
-          ],
-        }}
+        structuredData={structuredData}
       />
       <ToolPageLayout
         toolId="pdf-merger"

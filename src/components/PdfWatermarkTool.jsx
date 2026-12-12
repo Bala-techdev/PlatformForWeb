@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Download, Stamp } from 'lucide-react';
 import { FileDropZone } from './FileDropZone.jsx';
 import {
@@ -23,6 +23,18 @@ export function PdfWatermarkTool() {
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState('');
   const [resultBlob, setResultBlob] = useState(null);
+  const [resultPreviewUrl, setResultPreviewUrl] = useState('');
+
+  useEffect(() => {
+    if (!resultBlob) {
+      setResultPreviewUrl('');
+      return undefined;
+    }
+
+    const previewUrl = URL.createObjectURL(resultBlob);
+    setResultPreviewUrl(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [resultBlob]);
 
   const handleFilesSelected = (incoming) => {
     setError('');
@@ -39,6 +51,7 @@ export function PdfWatermarkTool() {
   const handleApply = async () => {
     if (!file) return;
     setError('');
+    setResultBlob(null);
     setProcessing(true);
     try {
       const buf = await file.arrayBuffer();
@@ -185,6 +198,40 @@ export function PdfWatermarkTool() {
               resultBytes={resultBlob.size}
               onReset={resetAll}
             />
+            <section
+              aria-labelledby="watermarked-pdf-preview-heading"
+              className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800/60">
+                <h2
+                  id="watermarked-pdf-preview-heading"
+                  className="text-sm font-semibold text-slate-900 dark:text-white"
+                >
+                  Preview watermarked PDF
+                </h2>
+                {resultPreviewUrl ? (
+                  <a
+                    href={resultPreviewUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[40px] items-center rounded-lg px-3 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-slate-700"
+                  >
+                    Open preview in new tab
+                  </a>
+                ) : null}
+              </div>
+              {resultPreviewUrl ? (
+                <iframe
+                  src={resultPreviewUrl}
+                  title="Watermarked PDF preview"
+                  className="h-[70vh] min-h-[420px] w-full bg-slate-100 dark:bg-slate-950"
+                />
+              ) : (
+                <p role="status" className="p-4 text-sm text-slate-600 dark:text-slate-300">
+                  Preparing PDF preview...
+                </p>
+              )}
+            </section>
             <button
               type="button"
               onClick={() => {

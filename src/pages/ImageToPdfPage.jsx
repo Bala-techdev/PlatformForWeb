@@ -3,11 +3,21 @@ import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { PdfTool } from '../components/PdfTool.jsx';
 import { useLanguage } from '../hooks/useLanguage.js';
 import toolContent from '../data/toolContent.json';
-import { SITE_ORIGIN } from '../config/siteConfig.js';
+import { buildToolJsonLd } from '../utils/toolSeo.js';
 
 export default function ImageToPdfPage() {
   const { t } = useLanguage();
   const page = t.pages.imageToPdf;
+  const structuredData = buildToolJsonLd({
+    name: 'Image to PDF Converter',
+    description: page.seoDescription,
+    path: '/image-to-pdf',
+    steps: toolContent.imageToPdf?.steps,
+    faqs: toolContent.imageToPdf?.faqs,
+    breadcrumbName: 'Image to PDF',
+    parentPath: '/pdf-tools',
+    parentName: 'PDF Tools',
+  });
 
   return (
     <>
@@ -15,19 +25,7 @@ export default function ImageToPdfPage() {
         title={page.seoTitle}
         description={page.seoDescription}
         path="/image-to-pdf"
-        structuredData={{
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: 'Image to PDF',
-              item: `${SITE_ORIGIN}/image-to-pdf`,
-            },
-          ],
-        }}
+        structuredData={structuredData}
       />
       <ToolPageLayout
         toolId="image-to-pdf"

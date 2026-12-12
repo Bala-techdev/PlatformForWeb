@@ -13,6 +13,7 @@ import { patchPngDpi, readPngDpiMetadata } from '../utils/pngDpi.js';
 import { runBatchResize } from '../utils/batchProcessor.js';
 import { analyzeJdKeywords } from '../utils/resumeEngine.js';
 import DocumentToolsPage from '../pages/DocumentToolsPage.jsx';
+import { BrandLogo } from '../components/ui/BrandLogo.jsx';
 
 function makeMinimalPngBytes(width = 10, height = 10) {
   // Minimal valid PNG header + IHDR + IEND
@@ -181,6 +182,37 @@ describe('Phase 4 workflow & usability enhancements', () => {
     });
     expect(container.textContent).toContain('What would you like to do?');
     expect(container.querySelector('a[href="/pdf-compressor"]')).not.toBeNull();
+    await act(async () => {
+      root.unmount();
+    });
+    container.remove();
+  });
+
+  it('keeps the BrandLogo visible in both themes and gives repeated logos unique gradient ids', async () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(
+        <ThemeProvider>
+          <div data-theme-test="light">
+            <BrandLogo />
+            <BrandLogo compact />
+          </div>
+        </ThemeProvider>
+      );
+    });
+
+    const gradients = Array.from(container.querySelectorAll('linearGradient'));
+    expect(gradients).toHaveLength(2);
+    expect(new Set(gradients.map((gradient) => gradient.id).filter(Boolean)).size).toBe(2);
+
+    const fallbackRects = Array.from(container.querySelectorAll('rect')).filter(
+      (rect) => rect.getAttribute('fill') === '#4F46E5'
+    );
+    expect(fallbackRects).toHaveLength(2);
+
     await act(async () => {
       root.unmount();
     });

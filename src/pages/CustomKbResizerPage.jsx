@@ -3,11 +3,19 @@ import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { CustomCompressor } from '../components/CustomCompressor.jsx';
 import { useLanguage } from '../hooks/useLanguage.js';
 import toolContent from '../data/toolContent.json';
-import { SITE_ORIGIN } from '../config/siteConfig.js';
+import { buildToolJsonLd } from '../utils/toolSeo.js';
 
 export default function CustomKbResizerPage() {
   const { t } = useLanguage();
   const page = t.pages.customKbResizer;
+  const structuredData = buildToolJsonLd({
+    name: 'Custom KB Image Resizer',
+    description: page.seoDescription,
+    path: '/custom-kb-resizer',
+    steps: toolContent.customKbResizer?.steps,
+    faqs: toolContent.customKbResizer?.faqs,
+    breadcrumbName: 'Custom KB Resizer',
+  });
 
   return (
     <>
@@ -15,19 +23,7 @@ export default function CustomKbResizerPage() {
         title={page.seoTitle}
         description={page.seoDescription}
         path="/custom-kb-resizer"
-        structuredData={{
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: 'Custom KB Resizer',
-              item: `${SITE_ORIGIN}/custom-kb-resizer`,
-            },
-          ],
-        }}
+        structuredData={structuredData}
       />
       <ToolPageLayout
         toolId="custom-kb-resizer"

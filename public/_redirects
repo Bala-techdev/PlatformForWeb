@@ -1,7 +1,9 @@
-# Domain redirect from old workers.dev host to https://formzilo.in (keeping paths).
-# Uncomment the line below once you purchase formzilo.in and attach it to Cloudflare:
-# https://*.workers.dev/*   https://formzilo.in/:splat   301!
-
-# Cloudflare Pages / Workers SPA fallback rule
-# Serves pre-rendered static HTML when /route/index.html exists, otherwise /index.html
-/*    /index.html   200
+/privacy       /privacy-policy       301
+/exam-checklist /document-checklist    301
+/photo-background /background-tools   301
+/add-signature-to-pdf /sign-pdf 301
+/ta/add-signature-to-pdf /ta/sign-pdf 301
+/hi/add-signature-to-pdf /hi/sign-pdf 301
+/scan-to-pdf /document-scanner 301
+/ta/scan-to-pdf /ta/document-scanner 301
+/hi/scan-to-pdf /hi/document-scanner 301

@@ -1,7 +1,11 @@
+import { useId } from 'react';
+
 /**
  * Original SVG brand mark & wordmark for Formzilo.
  */
 export function BrandLogo({ compact = false }) {
+  const gradientId = `formzilo_grad_${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+
   return (
     <span className="inline-flex items-center gap-2.5 select-none">
       <svg
@@ -13,7 +17,8 @@ export function BrandLogo({ compact = false }) {
         aria-hidden="true"
         className="shrink-0"
       >
-        <rect width="36" height="36" rx="10" fill="url(#formzilo_grad)" />
+        <rect width="36" height="36" rx="10" fill="#4F46E5" />
+        <rect width="36" height="36" rx="10" fill={`url(#${gradientId})`} />
         <path
           d="M12.5 25V11H24.5M12.5 18H21.5"
           stroke="white"
@@ -23,7 +28,7 @@ export function BrandLogo({ compact = false }) {
         />
         <circle cx="25.5" cy="24.5" r="2.5" fill="#34D399" />
         <defs>
-          <linearGradient id="formzilo_grad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+          <linearGradient id={gradientId} x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
             <stop stopColor="#4F46E5" />
             <stop offset="1" stopColor="#3730A3" />
           </linearGradient>

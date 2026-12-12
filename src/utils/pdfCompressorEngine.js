@@ -1,5 +1,5 @@
 import { loadPdfLib } from './pdfProcessor.js';
-import { loadPdfJs, parsePageRangeString } from './pdfJsLoader.js';
+import { destroyPdfJsDocument, loadPdfJs, parsePageRangeString } from './pdfJsLoader.js';
 
 function checkAborted(signal) {
   if (signal?.aborted) {
@@ -53,9 +53,10 @@ export async function renderPdfThumbnails(
   { maxThumbWidth = 180, maxThumbPages = 24, signal } = {}
 ) {
   let pdfDoc = null;
+  let loadingTask = null;
   try {
     const pdfjs = await loadPdfJs();
-    const loadingTask = pdfjs.getDocument({ data: pdfBytes.slice() });
+    loadingTask = pdfjs.getDocument({ data: pdfBytes.slice() });
     pdfDoc = await loadingTask.promise;
     const total = pdfDoc.numPages;
     const limit = Math.min(total, Math.max(1, maxThumbPages));
@@ -91,8 +92,7 @@ export async function renderPdfThumbnails(
   } catch (err) {
     throw mapPdfError(err);
   } finally {
-    await pdfDoc?.cleanup?.();
-    await pdfDoc?.destroy?.();
+    await destroyPdfJsDocument(pdfDoc, loadingTask);
   }
 }
 
@@ -193,8 +193,7 @@ async function renderPagesAsCanvases(pdfBytes, activeOps, scale, signal, onProgr
     disposeCanvases(rendered);
     throw err;
   } finally {
-    await srcPdf?.cleanup?.();
-    await srcPdf?.destroy?.();
+    await destroyPdfJsDocument(srcPdf, loadingTask);
   }
 }
 
@@ -232,7 +231,7 @@ export async function compressPdfStrong(
     const probeTask = pdfjs.getDocument({ data: pdfBytes.slice() });
     const probeDoc = await probeTask.promise;
     const total = probeDoc.numPages;
-    await probeDoc.destroy();
+    await destroyPdfJsDocument(probeDoc, probeTask);
 
     const activeOps =
       Array.isArray(pageOps) && pageOps.length > 0
@@ -326,10 +325,12 @@ export async function pdfToImages(
   pdfBytes,
   { format = 'jpeg', scale = 1.5, quality = 0.9, pageRange = '', signal, onProgress } = {}
 ) {
+  let pdfDoc = null;
+  let loadingTask = null;
   try {
     const pdfjs = await loadPdfJs();
-    const loadingTask = pdfjs.getDocument({ data: pdfBytes.slice() });
-    const pdfDoc = await loadingTask.promise;
+    loadingTask = pdfjs.getDocument({ data: pdfBytes.slice() });
+    pdfDoc = await loadingTask.promise;
     const total = pdfDoc.numPages;
     const pages = parsePageRangeString(pageRange, total);
     if (pages.length === 0) {
@@ -368,10 +369,11 @@ export async function pdfToImages(
       onProgress?.(Math.round(((i + 1) / pages.length) * 100), `Rendered page ${p}`);
     }
 
-    await pdfDoc.destroy();
     return results;
   } catch (err) {
     throw mapPdfError(err);
+  } finally {
+    await destroyPdfJsDocument(pdfDoc, loadingTask);
   }
 }
 
@@ -537,7 +539,7 @@ export async function unlockPdfDocument(pdfBytes, { password = '', signal, onPro
       onProgress?.(Math.round((p / total) * 100), `Decrypted page ${p} of ${total}`);
     }
 
-    await pdfDoc.destroy();
+    await destroyPdfJsDocument(pdfDoc, loadingTask);
     const out = await outDoc.save({ useObjectStreams: true });
     return { bytes: out, method: 'decrypted', pageCount: total };
   } catch (err) {

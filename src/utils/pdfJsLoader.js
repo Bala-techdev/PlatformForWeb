@@ -20,6 +20,31 @@ export async function loadPdfJs() {
   return pdfJsPromise;
 }
 
+export async function destroyPdfJsDocument(pdfDoc, loadingTask) {
+  if (loadingTask && typeof loadingTask.destroy === 'function') {
+    try {
+      await loadingTask.destroy();
+      return;
+    } catch {
+      // Fall through to proxy cleanup.
+    }
+  }
+  if (pdfDoc && typeof pdfDoc.cleanup === 'function') {
+    try {
+      await pdfDoc.cleanup();
+    } catch {
+      // Cleanup is optional and must not replace the real processing result/error.
+    }
+  }
+  if (pdfDoc && typeof pdfDoc.destroy === 'function') {
+    try {
+      await pdfDoc.destroy();
+    } catch {
+      // Cleanup is optional and must not replace the real processing result/error.
+    }
+  }
+}
+
 /**
  * Parse a 1-indexed page range string (e.g. "1-3,5") into sorted unique 1-based page numbers.
  * Empty/blank string returns all pages [1..totalPages].

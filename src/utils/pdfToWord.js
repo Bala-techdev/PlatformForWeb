@@ -1,4 +1,4 @@
-import { loadPdfJs } from './pdfJsLoader.js';
+import { destroyPdfJsDocument, loadPdfJs } from './pdfJsLoader.js';
 
 let docxPromise = null;
 let tesseractPromise = null;
@@ -135,35 +135,41 @@ export async function extractPdfStructure(pdfBytes, { signal, onProgress } = {})
   const pdfjs = await loadPdfJs();
   const loadingTask = pdfjs.getDocument({ data: pdfBytes.slice() });
   const pdfDoc = await loadingTask.promise;
-  const pageCount = pdfDoc.numPages;
+  try {
+    const pageCount = pdfDoc.numPages;
+    const pages = [];
+    let totalChars = 0;
 
-  const pages = [];
-  let totalChars = 0;
+    for (let p = 1; p <= pageCount; p += 1) {
+      checkAborted(signal);
+      const page = await pdfDoc.getPage(p);
+      try {
+        const content = await page.getTextContent();
+        const { blocks, charCount } = clusterTextItemsIntoBlocks(content.items, p);
+        totalChars += charCount;
 
-  for (let p = 1; p <= pageCount; p += 1) {
-    checkAborted(signal);
-    const page = await pdfDoc.getPage(p);
-    const content = await page.getTextContent();
-    const { blocks, charCount } = clusterTextItemsIntoBlocks(content.items, p);
-    totalChars += charCount;
+        const plainText = blocks
+          .map((b) =>
+            b.type === 'table'
+              ? b.rows.map((r) => r.join(' | ')).join('\n')
+              : b.type === 'list'
+                ? `- ${b.text}`
+                : b.text
+          )
+          .join('\n\n');
 
-    const plainText = blocks
-      .map((b) =>
-        b.type === 'table'
-          ? b.rows.map((r) => r.join(' | ')).join('\n')
-          : b.type === 'list'
-            ? `- ${b.text}`
-            : b.text
-      )
-      .join('\n\n');
+        pages.push({ pageNumber: p, blocks, plainText, charCount });
+        onProgress?.(Math.round((p / pageCount) * 100), `Extracted page ${p} of ${pageCount}`);
+      } finally {
+        page.cleanup?.();
+      }
+    }
 
-    pages.push({ pageNumber: p, blocks, plainText, charCount });
-    onProgress?.(Math.round((p / pageCount) * 100), `Extracted page ${p} of ${pageCount}`);
+    const isScanned = totalChars < Math.max(15, pageCount * 15);
+    return { pageCount, pages, totalChars, isScanned };
+  } finally {
+    await destroyPdfJsDocument(pdfDoc, loadingTask);
   }
-
-  await pdfDoc.destroy();
-  const isScanned = totalChars < Math.max(15, pageCount * 15);
-  return { pageCount, pages, totalChars, isScanned };
 }
 
 /**
@@ -189,51 +195,58 @@ export async function runPdfOcr(
   try {
     const loadingTask = pdfjs.getDocument({ data: pdfBytes.slice() });
     const pdfDoc = await loadingTask.promise;
-    const pageCount = pdfDoc.numPages;
-    const scale = accuracyMode === 'accurate' ? 2.2 : 1.5;
-    const pages = [];
+    try {
+      const pageCount = pdfDoc.numPages;
+      const scale = accuracyMode === 'accurate' ? 2.2 : 1.5;
+      const pages = [];
 
-    for (let p = 1; p <= pageCount; p += 1) {
-      checkAborted(signal);
-      onProgress?.(
-        Math.round(10 + ((p - 1) / pageCount) * 85),
-        `Running OCR on page ${p} of ${pageCount}...`
-      );
-      const page = await pdfDoc.getPage(p);
-      const vp = page.getViewport({ scale });
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(vp.width));
-      canvas.height = Math.max(1, Math.round(vp.height));
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      for (let p = 1; p <= pageCount; p += 1) {
+        checkAborted(signal);
+        onProgress?.(
+          Math.round(10 + ((p - 1) / pageCount) * 85),
+          `Running OCR on page ${p} of ${pageCount}...`
+        );
+        const page = await pdfDoc.getPage(p);
+        const canvas = document.createElement('canvas');
+        try {
+          const vp = page.getViewport({ scale });
+          canvas.width = Math.max(1, Math.round(vp.width));
+          canvas.height = Math.max(1, Math.round(vp.height));
+          const ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('Unable to prepare a canvas for local OCR.');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          await page.render({ canvasContext: ctx, viewport: vp }).promise;
 
-      const {
-        data: { text },
-      } = await worker.recognize(canvas);
+          const {
+            data: { text },
+          } = await worker.recognize(canvas);
 
-      canvas.width = 0;
-      canvas.height = 0;
+          const cleanText = String(text || '').trim();
+          const blocks = cleanText
+            .split(/\n{2,}/)
+            .map((para) => para.trim())
+            .filter(Boolean)
+            .map((para) => ({ type: 'paragraph', text: para, pageNumber: p }));
 
-      const cleanText = String(text || '').trim();
-      const blocks = cleanText
-        .split(/\n{2,}/)
-        .map((para) => para.trim())
-        .filter(Boolean)
-        .map((para) => ({ type: 'paragraph', text: para, pageNumber: p }));
+          pages.push({
+            pageNumber: p,
+            blocks,
+            plainText: cleanText,
+            charCount: cleanText.length,
+          });
+        } finally {
+          canvas.width = 0;
+          canvas.height = 0;
+          page.cleanup?.();
+        }
+      }
 
-      pages.push({
-        pageNumber: p,
-        blocks,
-        plainText: cleanText,
-        charCount: cleanText.length,
-      });
+      onProgress?.(100, 'OCR completed');
+      return { pageCount, pages, isScanned: true };
+    } finally {
+      await destroyPdfJsDocument(pdfDoc, loadingTask);
     }
-
-    await pdfDoc.destroy();
-    onProgress?.(100, 'OCR completed');
-    return { pageCount, pages, isScanned: true };
   } finally {
     await worker.terminate();
   }

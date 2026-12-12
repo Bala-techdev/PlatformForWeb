@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -26,6 +26,18 @@ export function PdfMergerTool() {
   const [merging, setMerging] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
+  const [resultPreviewUrl, setResultPreviewUrl] = useState('');
+
+  useEffect(() => {
+    if (!result?.blob) {
+      setResultPreviewUrl('');
+      return undefined;
+    }
+
+    const previewUrl = URL.createObjectURL(result.blob);
+    setResultPreviewUrl(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [result?.blob]);
 
   const totalPages = files.reduce((acc, item) => acc + item.pageCount, 0);
   const totalInputBytes = files.reduce((acc, item) => acc + (item.sizeBytes || 0), 0);
@@ -110,6 +122,7 @@ export function PdfMergerTool() {
 
     setMerging(true);
     setError('');
+    setResult(null);
     try {
       const merged = await mergePdfFiles(files);
       const verification = await verifyPdfOutputIntegrity(merged.blob, {
@@ -312,23 +325,61 @@ export function PdfMergerTool() {
           </div>
 
           {result ? (
-            <div className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900">
-              <div className="flex items-center gap-2 font-semibold">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-                <span>
-                  {result.verified
-                    ? 'Merged PDF Verified & Ready'
-                    : 'Merged PDF Generated (Verification Warning)'}
-                </span>
+            <div className="space-y-3">
+              <div className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900">
+                <div className="flex items-center gap-2 font-semibold">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                  <span>
+                    {result.verified
+                      ? 'Merged PDF Verified & Ready'
+                      : 'Merged PDF Generated (Verification Warning)'}
+                  </span>
+                </div>
+                <p>
+                  Verified {result.pageCount} pages &bull; Final size: {result.actualKB} KB (
+                  {result.sizeBytes} bytes)
+                  {result.verification?.firstPageDimensions
+                    ? ` • ${result.verification.firstPageDimensions.widthPt}×${result.verification.firstPageDimensions.heightPt} pt`
+                    : ''}
+                  .
+                </p>
               </div>
-              <p>
-                Verified {result.pageCount} pages &bull; Final size: {result.actualKB} KB (
-                {result.sizeBytes} bytes)
-                {result.verification?.firstPageDimensions
-                  ? ` • ${result.verification.firstPageDimensions.widthPt}×${result.verification.firstPageDimensions.heightPt} pt`
-                  : ''}
-                .
-              </p>
+
+              <section
+                aria-labelledby="merged-pdf-preview-heading"
+                className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800/60">
+                  <h3
+                    id="merged-pdf-preview-heading"
+                    className="text-sm font-semibold text-slate-900 dark:text-white"
+                  >
+                    Preview merged PDF
+                  </h3>
+                  {resultPreviewUrl ? (
+                    <a
+                      href={resultPreviewUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[40px] items-center rounded-lg px-3 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-slate-700"
+                    >
+                      Open preview in new tab
+                    </a>
+                  ) : null}
+                </div>
+                {resultPreviewUrl ? (
+                  <iframe
+                    src={resultPreviewUrl}
+                    title="Merged PDF preview"
+                    className="h-[70vh] min-h-[420px] w-full bg-slate-100 dark:bg-slate-950"
+                  />
+                ) : (
+                  <p role="status" className="p-4 text-sm text-slate-600 dark:text-slate-300">
+                    Preparing PDF preview...
+                  </p>
+                )}
+              </section>
+
               <button
                 type="button"
                 onClick={handleDownload}

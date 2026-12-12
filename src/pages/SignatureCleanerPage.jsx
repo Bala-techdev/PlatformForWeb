@@ -2,28 +2,25 @@ import { SeoHead } from '../components/SeoHead.jsx';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { SignatureCleanerTool } from '../components/SignatureCleanerTool.jsx';
 import toolContent from '../data/toolContent.json';
-import { SITE_ORIGIN } from '../config/siteConfig.js';
+import { buildToolJsonLd } from '../utils/toolSeo.js';
 
 export default function SignatureCleanerPage() {
+  const structuredData = buildToolJsonLd({
+    name: 'Signature Background Cleaner',
+    description: 'Clean scanned signature backgrounds to pure white or transparent PNG locally.',
+    path: '/signature-cleaner',
+    steps: toolContent.signatureCleaner?.steps,
+    faqs: toolContent.signatureCleaner?.faqs,
+    breadcrumbName: 'Signature Cleaner',
+  });
+
   return (
     <>
       <SeoHead
         title="Signature Background Cleaner | Formzilo"
         description="Clean scanned signature backgrounds to pure white or transparent PNG while keeping thin dark ink strokes crisp locally."
         path="/signature-cleaner"
-        structuredData={{
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: 'Signature Cleaner',
-              item: `${SITE_ORIGIN}/signature-cleaner`,
-            },
-          ],
-        }}
+        structuredData={structuredData}
       />
       <ToolPageLayout
         toolId="signature-cleaner"

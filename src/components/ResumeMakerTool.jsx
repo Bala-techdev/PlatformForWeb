@@ -588,7 +588,7 @@ export function ResumeMakerTool({ defaultPreset = 'campus' }) {
                         </p>
                       </div>
                       {includePhoto && photoDataUrl ? (
-                        <img src={photoDataUrl} alt="Candidate" className="h-20 w-16 rounded object-cover" />
+                        <img src={photoDataUrl} alt="Candidate photograph preview" className="h-20 w-16 rounded object-cover" />
                       ) : null}
                     </div>
 

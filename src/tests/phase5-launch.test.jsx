@@ -290,6 +290,45 @@ describe('Phase 5+ Launch Audit: Routes, SEO (<60 title / <160 desc), Blog Words
     });
   });
 
+  it('renders an unknown exam document pack slug as a noindex 404', async () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(
+        <HelmetProvider>
+          <ThemeProvider>
+            <ConsentProvider>
+              <LanguageProvider>
+                <MemoryRouter
+                  initialEntries={['/document-pack/not-a-real-exam']}
+                  future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+                >
+                  <Layout>
+                    <AppRoutes pages={PAGES} />
+                  </Layout>
+                </MemoryRouter>
+              </LanguageProvider>
+            </ConsentProvider>
+          </ThemeProvider>
+        </HelmetProvider>
+      );
+    });
+
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    });
+
+    expect(container.querySelector('h1')?.textContent).toBe('Page Not Found');
+    expect(document.head.querySelector('meta[name="robots"]')?.content).toContain('noindex');
+    expect(container.textContent).not.toContain('Guided Exam Application Document Pack Maker');
+
+    await act(async () => {
+      root.unmount();
+    });
+  });
+
   it('tests KB binary search accuracy, autoCrop ink bounding box, share URL encoding, and PDF split', async () => {
     // 1. KB binary search accuracy
     const fakeCanvas = {};

@@ -88,9 +88,11 @@ export const PHASE3_TOOL_CONTENT = {
     tips: [
       'Use Signature Background Cleaner first if your uploaded signature photo has a grey paper background.',
       'Your drawn signature can be saved locally in browser storage for quick reuse on future forms.',
+      'On mobile phones, rotate your screen to landscape for more room to draw and position a signature.',
     ],
     limitations: [
       'This adds a visual handwritten/image signature to PDF pages (ideal for self-attestation and declarations). It is not a hardware USB/Aadhaar eSign cryptographic certificate.',
+      'Password-protected PDFs must be unlocked before adding a signature.',
     ],
     faqs: [
       { question: 'Is this a legal cryptographic DSC token?', answer: 'No, it places a visual handwritten/image signature onto PDF pages for self-attested forms, undertakings, and declarations.' },
@@ -98,31 +100,10 @@ export const PHASE3_TOOL_CONTENT = {
       { question: 'Can I sign multiple pages at once?', answer: 'Yes, select All Pages in the placement panel.' },
       { question: 'Can I add today’s date below my signature?', answer: 'Yes, enable the Stamp Date Below Signature checkbox.' },
       { question: 'Can I clear my saved signature?', answer: 'Yes, click Clear Saved Local Signature anytime.' },
-    ],
-  }),
-
-  'add-signature-to-pdf': buildEditorial({
-    whatItDoes:
-      'Add Handwritten Signature & Date to PDF is built for Indian students, job applicants, and professionals who need to self-attest marksheets, sign internship undertakings, or complete PDF declaration forms on mobile without printing and re-scanning paper. Everything executes locally using pdf.js for preview and pdf-lib for PDF embedding, keeping sensitive personal records off third-party servers. You can save your drawn signature locally for faster reuse across multiple application forms.',
-    steps: [
-      'Select the PDF form or certificate you need to sign.',
-      'Draw your signature with a finger/stylus, type it, or upload a clean signature PNG/JPG.',
-      'Tap the exact box on the PDF preview where the signature belongs and fine-tune width and angle.',
-      'Download your signed PDF ready for email or portal upload.',
-    ],
-    tips: [
-      'On mobile phones, rotate your screen or use landscape mode for a wider drawing pad.',
-      'If the resulting PDF exceeds a portal KB limit, run it through Formzilo PDF Compressor afterward.',
-    ],
-    limitations: [
-      'Password-protected or owner-restricted PDFs must be unlocked first using Unlock PDF before embedding signatures.',
-    ],
-    faqs: [
-      { question: 'Can I rotate a slightly tilted signature?', answer: 'Yes, use the rotation slider from -45° to +45°.' },
-      { question: 'Does it work on Android and iPhone?', answer: 'Yes, the drawing pad supports touch events natively.' },
-      { question: 'Can I sign only page 3 of a 5-page PDF?', answer: 'Yes, navigate to page 3 and keep Apply To set to Current Page.' },
-      { question: 'Does it add any watermark?', answer: 'Never.' },
-      { question: 'Is my signature stored on your server?', answer: 'No, optional local saving uses browser localStorage only.' },
+      { question: 'Can I sign only a specific page?', answer: 'Yes, navigate to the page and choose Current Page before downloading the signed PDF.' },
+      { question: 'Does it work on Android and iPhone?', answer: 'Yes, the signature pad supports touch input on mobile devices.' },
+      { question: 'Can I rotate a tilted signature?', answer: 'Yes, adjust the rotation control before downloading.' },
+      { question: 'Does the tool add a watermark?', answer: 'No, it embeds your signature and optional date stamp without adding a Formzilo watermark.' },
     ],
   }),
 
@@ -138,9 +119,12 @@ export const PHASE3_TOOL_CONTENT = {
     tips: [
       'Place dark-bordered documents on a contrasting desk surface and shoot straight from above for minimal distortion.',
       'Use Shadow Removal when indoor ceiling lights cast a phone shadow across the page.',
+      'Avoid using flash over laminated marksheets or ID cards to prevent glare.',
+      'Keep JPEG quality around 75–85% for a balance between readable text and a smaller PDF.',
     ],
     limitations: [
       'Extremely large batches (25+ high-megapixel photos) can use significant mobile RAM; scan 5–10 pages per PDF and merge if needed.',
+      'Margin trimming crops uniformly around page edges; straighten or crop heavily angled photos before scanning.',
     ],
     faqs: [
       { question: 'Does it add a scanner watermark?', answer: 'No, exported PDFs are 100% watermark-free.' },
@@ -148,31 +132,11 @@ export const PHASE3_TOOL_CONTENT = {
       { question: 'Can I reorder pages before exporting?', answer: 'Yes, use the Up and Down buttons on each page card.' },
       { question: 'Are my scanned certificates uploaded?', answer: 'No, everything runs locally in your browser.' },
       { question: 'Can I compress the scanned PDF further?', answer: 'Lower the PDF Compression Quality slider or use our PDF Compressor.' },
-    ],
-  }),
-
-  'scan-to-pdf': buildEditorial({
-    whatItDoes:
-      'Scan Paper Documents to Clean PDF helps students and applicants digitize multi-page certificates, caste/income proofs, and handwritten assignments without installing bloated mobile scanner apps. By combining local HTML5 Canvas image filters with lazy-loaded pdf-lib PDF assembly, your private documents remain strictly on your device from capture to download. Reorder pages anytime, control JPEG compression to stay under portal KB caps, and export cleanly.',
-    steps: [
-      'Upload photos or capture pages directly with your rear camera.',
-      'Select Enhance Document, Grayscale, Black & White, or Shadow Removal.',
-      'Trim outer edges and arrange pages in the exact order required by your portal.',
-      'Download the multi-page PDF locally.',
-    ],
-    tips: [
-      'Avoid using flash directly over laminated marksheets or Aadhaar cards to prevent bright white glare.',
-      'Keep JPEG quality around 75–85% for a great balance between sharp text and small KB size.',
-    ],
-    limitations: [
-      'Manual margin trimming crops uniformly around edges; for heavily angled photos, crop tightly first before scanning.',
-    ],
-    faqs: [
-      { question: 'Can I scan multiple pages into one PDF?', answer: 'Yes, add as many pages as your device memory supports and export one combined PDF.' },
-      { question: 'Does Shadow Removal work on phone shadows?', answer: 'Yes, it lifts midtone paper shadows while keeping dark pen and printer ink legible.' },
-      { question: 'Does it work without internet?', answer: 'Yes, once loaded, scanning and PDF creation work offline.' },
-      { question: 'Can I extract text from my scan afterward?', answer: 'Yes, open our Image & Scanned PDF to Text (OCR) tool.' },
-      { question: 'Are files saved on Formzilo?', answer: 'Never.' },
+      { question: 'Can I scan multiple pages into one PDF?', answer: 'Yes, add multiple pages and export them together as one PDF, subject to your device memory.' },
+      { question: 'Can I remove shadows from phone photos?', answer: 'Yes, Shadow Removal reduces midtone paper shadows while keeping printed text and ink visible.' },
+      { question: 'Can I extract text from the scanned PDF?', answer: 'Yes, open the Image & Scanned PDF to Text (OCR) tool after exporting.' },
+      { question: 'Does scanning work offline?', answer: 'After the scanner and its required resources are loaded, page processing and PDF creation happen locally in your browser.' },
+      { question: 'Are scanned files stored by Formzilo?', answer: 'No, files are processed in your browser and are not uploaded to Formzilo.' },
     ],
   }),
 

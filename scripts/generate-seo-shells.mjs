@@ -89,6 +89,7 @@ const staticToolAndLegalRoutes = [
   '/student-tools',
   ...STUDENT_TOOLS.map((tool) => tool.path),
   ...PHASE3_TOOLS.map((tool) => tool.path),
+  ...EXAMS.map((exam) => `/document-pack/${exam.slug}`),
   '/signature-cleaner',
   '/dpi-changer',
   '/pdf-merger',
@@ -120,30 +121,29 @@ const staticToolAndLegalRoutes = [
 
 const topLevelExamPaths = Object.keys(TOP_LEVEL_EXAM_ROUTES);
 const examKitSlugPaths = EXAMS.map((e) => `/exam-kits/${e.slug}`);
+const documentPackSlugPaths = EXAMS.map((e) => `/document-pack/${e.slug}`);
 const blogPaths = [...guidesData.guides, ...CALCULATOR_GUIDES].map((g) => `/blog/${g.slug}`);
 const guideAliasPaths = guidesData.guides.flatMap((g) => [
   `/guides/${g.slug}`,
   ...(Array.isArray(g.aliases) ? g.aliases.map((a) => `/guides/${a}`) : []),
 ]);
 
-const localizedLandingRoutes = [
-  '/ta',
-  '/hi',
-  '/ta/tnpsc-photo-resizer',
-  '/hi/upsc-photo-resizer',
-  '/hi/ssc-photo-signature',
-];
-
-const allPrerenderRoutes = Array.from(
+const basePrerenderRoutes = Array.from(
   new Set([
     ...staticToolAndLegalRoutes,
     ...topLevelExamPaths,
     ...examKitSlugPaths,
+    ...documentPackSlugPaths,
     ...blogPaths,
     ...guideAliasPaths,
-    ...localizedLandingRoutes,
   ])
 );
+
+const localizedRoutes = basePrerenderRoutes.flatMap((route) =>
+  route === '/' ? ['/ta', '/hi'] : [`/ta${route}`, `/hi${route}`]
+);
+
+const allPrerenderRoutes = Array.from(new Set([...basePrerenderRoutes, ...localizedRoutes]));
 
 for (const route of allPrerenderRoutes) {
   injectPreRenderedPage(route);
@@ -166,7 +166,7 @@ const canonicalSitemapPaths = Array.from(
     ...DOCUMENT_TOOLS.map((tool) => tool.path),
     '/student-tools',
     ...STUDENT_TOOLS.map((tool) => tool.path),
-    ...PHASE3_TOOLS.map((tool) => tool.path),
+    ...PHASE3_TOOLS.filter((tool) => tool.path !== '/document-pack').map((tool) => tool.path),
     '/signature-cleaner',
     '/dpi-changer',
     '/pdf-merger',
@@ -191,21 +191,15 @@ const canonicalSitemapPaths = Array.from(
     '/privacy-policy',
     '/disclaimer',
     '/terms',
-    '/ta',
-    '/hi',
   ])
 );
 
-const todayIso = new Date().toISOString().slice(0, 10);
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${canonicalSitemapPaths
   .map(
     (p) => `  <url>
     <loc>${SITE_ORIGIN}${p === '/' ? '/' : p}</loc>
-    <lastmod>${todayIso}</lastmod>
-    <changefreq>${p === '/' || p === '/exam-notifications' ? 'weekly' : 'monthly'}</changefreq>
-    <priority>${p === '/' ? '1.0' : topLevelExamPaths.includes(p) ? '0.9' : '0.8'}</priority>
   </url>`
   )
   .join('\n')}

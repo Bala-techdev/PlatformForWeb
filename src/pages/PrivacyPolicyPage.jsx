@@ -135,7 +135,7 @@ export default function PrivacyPolicyPage() {
             When configured and only after you grant analytics consent, Formzilo may load lightweight aggregated analytics (such as Cloudflare Web Analytics or Plausible) to count aggregate page visits without cookies, cross-site profiling, or filenames. Standard HTTPS infrastructure logs are handled by the static host solely for reliability and security.
           </p>
           <p>
-            <strong>EEA, UK &amp; Switzerland Visitors:</strong> Ad and analytics scripts are gated by our consent banner before loading. {/* TODO: Integrate a Google-certified TCF v2.2 Consent Management Platform (CMP) before serving personalized AdSense ads to users in the EEA, UK, or Switzerland. */}
+            <strong>EEA, UK &amp; Switzerland Visitors:</strong> Ad and analytics scripts are gated by our consent banner before loading. Before personalized advertising is enabled for users in these regions, the advertising configuration must also use a Google-certified Consent Management Platform (CMP) and its required TCF v2.2 signals. Formzilo&apos;s current consent controls disable ads and analytics until the user chooses advertising or analytics consent.
           </p>
           <div className="pt-1">
             <button
