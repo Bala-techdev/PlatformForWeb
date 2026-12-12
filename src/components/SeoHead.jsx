@@ -2,6 +2,11 @@ import { Helmet } from 'react-helmet-async';
 import { useLanguage } from '../hooks/useLanguage.js';
 import { stripLangPrefix, withLangPrefix } from '../context/LanguageContext.jsx';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
+import {
+  hasCompletePageContent,
+  PAGE_CONTENT_BY_PATH,
+  TOOL_SEO_PATHS,
+} from '../data/pageContent/index.js';
 
 /**
  * Reusable SEO metadata wrapper using React Helmet Async.
@@ -20,6 +25,10 @@ export function SeoHead({
   const localizedPath = withLangPrefix(basePath, language);
   const canonicalUrl = `${SITE_ORIGIN}${localizedPath === '/' ? '/' : localizedPath}`;
   const canonicalBaseUrl = `${SITE_ORIGIN}${basePath === '/' ? '/' : basePath}`;
+  const contentRequiresCompletion = TOOL_SEO_PATHS.has(basePath);
+  const incompleteToolContent =
+    contentRequiresCompletion && !hasCompletePageContent(PAGE_CONTENT_BY_PATH[basePath]);
+  const shouldNoindex = noindex || incompleteToolContent;
 
   const enUrl = `${SITE_ORIGIN}${basePath === '/' ? '/' : basePath}`;
   const taUrl = `${SITE_ORIGIN}${withLangPrefix(basePath, 'ta')}`;
@@ -37,7 +46,7 @@ export function SeoHead({
       <html lang={language} />
       <title>{title}</title>
       <meta name="description" content={description} />
-      <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
+      <meta name="robots" content={shouldNoindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
       <link rel="canonical" href={canonicalBaseUrl} />
       <link rel="alternate" hrefLang="en" href={enUrl} />
       <link rel="alternate" hrefLang="ta" href={taUrl} />

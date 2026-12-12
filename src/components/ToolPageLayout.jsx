@@ -10,7 +10,7 @@ import {
   Info,
   ShieldCheck,
 } from 'lucide-react';
-import { AUTHOR_EMAIL, AUTHOR_NAME } from '../data/site.js';
+import { AUTHOR_CONFIGURED, AUTHOR_EMAIL, AUTHOR_NAME } from '../data/site.js';
 import verifiedRulesData from '../data/verifiedRules.json';
 import guidesData from '../data/guides.json';
 import { getExamRuleSummary } from '../utils/ruleVerification.js';
@@ -21,7 +21,16 @@ import { AdSlot } from './AdSlot.jsx';
 import { RelatedToolsBar } from './RelatedToolsBar.jsx';
 import { ToolEditorialSection } from './ToolEditorialSection.jsx';
 import { ToolFeedbackAndShare } from './ToolFeedbackAndShare.jsx';
+import { PageContentSections } from './PageContentSections.jsx';
+import { ExamKitRichSections } from './ExamKitRichSections.jsx';
+import { HomePhotoSvgGuide } from './HomePhotoSvgGuide.jsx';
+import { getExamStructuredData } from '../data/exams/index.js';
 import { useLanguage } from '../hooks/useLanguage.js';
+import {
+  getExamPublicContent,
+  getVerifiedSlotRules,
+  UNVERIFIED_RULE_MESSAGE,
+} from '../utils/examPublicContent.js';
 
 /**
  * Unified SEO & AdSense-compliant wrapper for every exam kit and standalone tool page.
@@ -45,6 +54,7 @@ export function ToolPageLayout({
   exam = null,
   relatedExams = [],
   toolEditorial = null,
+  pageContent = null,
   relatedToolLinks = [],
   showAds = true,
 }) {
@@ -56,6 +66,36 @@ export function ToolPageLayout({
   const [reportText, setReportText] = useState('');
   const [reportSourceUrl, setReportSourceUrl] = useState('');
   const ruleSummary = exam ? getExamRuleSummary(exam.slug, verifiedRulesData) : null;
+  const rulesVerified = ruleSummary?.overallStatus === 'verified';
+  const examData = exam ? getExamStructuredData(exam.slug) : null;
+  const isPhotoOrSigTool = Boolean(
+    exam ||
+      /photo|signature|thumb|resizer|background|dpi|joiner|sheet/i.test(canonicalPath || toolId || '')
+  );
+  const nextStepTools = (() => {
+    const path = canonicalPath || '';
+    if (/resizer|background|photo-name-date|dpi/i.test(path) || exam) {
+      return [
+        { to: '/photo-signature-joiner', label: 'Join Photo + Signature' },
+        { to: '/passport-photo-sheet', label: 'Make Printable A4 Photo Sheet' },
+        { to: '/image-to-pdf', label: 'Convert Images to PDF' },
+      ];
+    }
+    if (/signature|thumb/i.test(path)) {
+      return [
+        { to: '/photo-signature-joiner', label: 'Join Photo + Signature' },
+        { to: '/custom-kb-resizer', label: 'Resize to Exact KB' },
+      ];
+    }
+    if (/image-to-pdf/i.test(path)) {
+      return [
+        { to: '/pdf-compressor', label: 'Compress PDF to Target KB' },
+        { to: '/pdf-merger', label: 'Merge Multiple PDFs' },
+      ];
+    }
+    return [];
+  })();
+  const examContent = exam ? getExamPublicContent(exam, rulesVerified) : null;
   const siblingTools = getSiblingFeatures(canonicalPath, 8);
   const relevantGuides = (() => {
     const kw = (exam?.name || title || '').toLowerCase().split(/\s+/)[0] || '';
@@ -80,7 +120,7 @@ export function ToolPageLayout({
 
   return (
     <div className="space-y-6">
-      {exam ? (
+      {exam && !pageContent ? (
         <div
           role="note"
           className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-200"
@@ -151,9 +191,9 @@ export function ToolPageLayout({
           <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
             {badgeCategory}
           </span>
-          {lastVerified ? (
+          {rulesVerified && lastVerified ? (
             <span className="text-xs text-slate-500 dark:text-slate-400">
-              By {AUTHOR_NAME} &bull; Reviewed on {lastVerified}
+              {AUTHOR_CONFIGURED ? `By ${AUTHOR_NAME} · ` : ''}Rules verified on {lastVerified}
             </span>
           ) : null}
         </div>
@@ -187,7 +227,7 @@ export function ToolPageLayout({
               </span>
             </div>
 
-            {exam ? (
+            {exam && !pageContent ? (
               <button
                 type="button"
                 onClick={() => setReportOpen((v) => !v)}
@@ -243,17 +283,19 @@ export function ToolPageLayout({
         ) : null}
       </header>
 
-      {/* Below-intro ad placement (renders nothing unless VITE_ADSENSE_CLIENT is set) */}
-      {showAds ? <AdSlot label="Advertisement" /> : null}
-
       {/* Main Interactive Tool Area */}
       <div>{children}</div>
+
+      {/* Keep the primary tool close to the H1 before any ad slot. */}
+      {showAds ? <AdSlot label="Advertisement" /> : null}
 
       {/* Neutral Rule Status Bar (placed below the tool widget) */}
       {(exam && ruleSummary) || verificationStatus ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-2">
           <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
-            Specs based on official notification — always verify before submitting.
+            {rulesVerified
+              ? 'Requirements have current verification evidence. Always confirm the active notification before submitting.'
+              : 'Requirements are not yet confirmed. Please confirm exact values in the current official notification.'}
           </p>
           {exam && ruleSummary ? (
             <RuleVerificationBadge
@@ -279,14 +321,19 @@ export function ToolPageLayout({
       {exam ? (
         <>
           {/* Requirements at a glance table */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+          <section
+            id="requirements"
+            className="scroll-mt-28 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6"
+          >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                 {exam.name} {ui.requirementsTitle || 'Requirements at a Glance'}
               </h2>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
-                {ui.lastVerifiedLabel || 'Last verified on'} {exam.lastVerified}
-              </span>
+              {rulesVerified && ruleSummary.rulesLastVerified ? (
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  {ui.lastVerifiedLabel || 'Last verified on'} {ruleSummary.rulesLastVerified}
+                </span>
+              ) : null}
             </div>
 
             <div className="mt-4 overflow-x-auto">
@@ -294,35 +341,56 @@ export function ToolPageLayout({
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-200">
                     <th className="px-3 py-2.5 font-semibold">Document Type</th>
-                    <th className="px-3 py-2.5 font-semibold">Pixels (W &times; H)</th>
-                    <th className="px-3 py-2.5 font-semibold">Target KB</th>
-                    <th className="px-3 py-2.5 font-semibold">DPI</th>
+                    <th className="px-3 py-2.5 font-semibold">Dimensions</th>
+                    <th className="px-3 py-2.5 font-semibold">File size</th>
+                    <th className="px-3 py-2.5 font-semibold">DPI / format</th>
                     <th className="px-3 py-2.5 font-semibold">Name &amp; Date</th>
-                    <th className="px-3 py-2.5 font-semibold">Format</th>
+                    <th className="px-3 py-2.5 font-semibold">Verification</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-slate-700 dark:divide-slate-800 dark:text-slate-300">
                   {exam.slots.map((slot) => (
                     <tr key={slot.id}>
+                      {(() => {
+                        const rules = getVerifiedSlotRules(ruleSummary, slot);
+                        const rowVerified = Boolean(rules.dimensions && rules.fileSize && rules.dpiFormat);
+                        const rowStatus = rowVerified ? 'verified' : 'unverified';
+                        const dimensionText = rules.dimensions
+                          ? `${rules.dimensions.value} ${rules.dimensions.unit || ''}`.trim()
+                          : UNVERIFIED_RULE_MESSAGE;
+                        const sizeText = rules.fileSize
+                          ? `${rules.fileSize.value} ${rules.fileSize.unit || ''}`.trim()
+                          : UNVERIFIED_RULE_MESSAGE;
+                        const dpiFormatText = rules.dpiFormat
+                          ? `${rules.dpiFormat.value} ${rules.dpiFormat.unit || ''}`.trim()
+                          : UNVERIFIED_RULE_MESSAGE;
+                        const sourceUrl = rules.dimensions?.sourceUrl || rules.fileSize?.sourceUrl || rules.dpiFormat?.sourceUrl || '';
+
+                        return (
+                          <>
                       <td className="px-3 py-3 font-medium text-slate-900 dark:text-white">
                         {slot.label}
-                        {slot.notes ? (
+                        {rulesVerified && slot.notes ? (
                           <p className="mt-0.5 text-[11px] font-normal text-slate-500 dark:text-slate-400">
                             {slot.notes}
                           </p>
                         ) : null}
                       </td>
-                      <td className="px-3 py-3 font-mono">
-                        {slot.widthPx} &times; {slot.heightPx}
-                      </td>
+                      <td className="px-3 py-3">{dimensionText}</td>
+                      <td className="px-3 py-3">{sizeText}</td>
+                      <td className="px-3 py-3">{dpiFormatText}</td>
+                      <td className="px-3 py-3">{UNVERIFIED_RULE_MESSAGE}</td>
                       <td className="px-3 py-3">
-                        {slot.minKB} &ndash; {slot.maxKB} KB
+                        <RuleVerificationBadge
+                          compact
+                          status={rowStatus}
+                          sourceUrl={sourceUrl}
+                          rulesLastVerified={rowVerified ? ruleSummary.rulesLastVerified : ''}
+                        />
                       </td>
-                      <td className="px-3 py-3">{slot.dpi} DPI</td>
-                      <td className="px-3 py-3">
-                        {slot.requiresNameDate ? 'Recommended / Check Notice' : 'Optional'}
-                      </td>
-                      <td className="px-3 py-3">{slot.outputFormat}</td>
+                          </>
+                        );
+                      })()}
                     </tr>
                   ))}
                 </tbody>
@@ -332,7 +400,16 @@ export function ToolPageLayout({
 
           {showAds ? <AdSlot label="Advertisement" /> : null}
 
+          {examData ? (
+            <ExamKitRichSections
+              exam={exam}
+              examData={examData}
+              hasPageContent={Boolean(pageContent)}
+            />
+          ) : null}
+
           {/* Overview + Desktop Sidebar with Guide Summary / Sidebar AdSlot */}
+          {!pageContent ? (
           <div className="grid gap-6 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-8">
               <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
@@ -340,7 +417,7 @@ export function ToolPageLayout({
                   {ui.aboutExamTitle || `About ${exam.name} Photo & Signature Rules`}
                 </h2>
                 <div className="mt-3 space-y-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-                  {exam.overview.map((p, idx) => (
+                  {examContent.overview.map((p, idx) => (
                     <p key={idx}>{p}</p>
                   ))}
                 </div>
@@ -349,7 +426,7 @@ export function ToolPageLayout({
                   {ui.howToTitle || `How to Prepare ${exam.name} Files`}
                 </h3>
                 <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-                  {exam.guideSteps.map((step) => (
+                  {examContent.guideSteps.map((step) => (
                     <li key={step}>{step}</li>
                   ))}
                 </ol>
@@ -360,7 +437,7 @@ export function ToolPageLayout({
                   {ui.rejectionsTitle || 'Common Rejection Reasons & Fixes'}
                 </h2>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  {exam.rejectionReasons.map((item) => (
+                  {examContent.rejectionReasons.map((item) => (
                     <div
                       key={item.reason}
                       className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-800/50"
@@ -382,7 +459,7 @@ export function ToolPageLayout({
                   {exam.name} {ui.faqsTitle || 'Frequently Asked Questions'}
                 </h2>
                 <div className="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
-                  {exam.FAQs.map((faq, index) => {
+                  {examContent.FAQs.map((faq, index) => {
                     const isOpen = openFaq === index;
                     return (
                       <div key={faq.question} className="py-3 first:pt-0 last:pb-0">
@@ -400,11 +477,12 @@ export function ToolPageLayout({
                             aria-hidden="true"
                           />
                         </button>
-                        {isOpen ? (
-                          <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                            {faq.answer}
-                          </p>
-                        ) : null}
+                        <p
+                          hidden={!isOpen}
+                          className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300"
+                        >
+                          {faq.answer}
+                        </p>
                       </div>
                     );
                   })}
@@ -466,14 +544,55 @@ export function ToolPageLayout({
               {showAds ? <AdSlot variant="sidebar" label="Advertisement" className="my-0" /> : null}
             </div>
           </div>
+          ) : null}
         </>
       ) : null}
 
       {/* Standalone Tool Editorial Content (300+ words) */}
-      {toolEditorial ? (
+      {pageContent ? (
+        <PageContentSections
+          content={pageContent}
+          showRuleStatus={Boolean(exam)}
+          rulesVerified={rulesVerified}
+          rulesLastVerified={rulesVerified ? ruleSummary?.rulesLastVerified : null}
+          recentChanges={ruleSummary?.rules?.flatMap((rule) =>
+            (rule.changeLog || []).map((change) => ({
+              date: change.date,
+              label: rule.label,
+              reason: change.reason || `${change.from} → ${change.to}`,
+              sourceUrl: rule.sourceUrl,
+            }))
+          ) || []}
+        />
+      ) : null}
+
+      {toolEditorial && !pageContent ? (
         <>
           <AdSlot label="Advertisement" />
           <ToolEditorialSection content={toolEditorial} />
+          {isPhotoOrSigTool ? <HomePhotoSvgGuide /> : null}
+          {nextStepTools.length > 0 ? (
+            <section className="rounded-2xl border border-slate-200 bg-indigo-50/50 p-5 shadow-sm dark:border-slate-800 dark:bg-indigo-950/20 sm:p-6">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                Next Step (100% Local Workflow)
+              </h2>
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                Continue preparing your application files directly in your browser without uploading anything.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {nextStepTools.map((next) => (
+                  <Link
+                    key={next.to}
+                    to={next.to}
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-300"
+                  >
+                    <span>{next.label}</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                ))}
+              </div>
+            </section>
+          ) : null}
           {relevantGuides.length > 0 ? (
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">

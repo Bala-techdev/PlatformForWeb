@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { SeoHead } from '../components/SeoHead.jsx';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { STUDENT_TOOLS_BY_PATH } from '../data/studentTools.js';
+import { PAGE_CONTENT_BY_PATH } from '../data/pageContent/index.js';
 import { STUDENT_TOOL_CONTENT } from '../data/studentToolContent.js';
 import { DOCUMENT_TOOLS_BY_PATH } from '../data/documentTools.js';
 import { buildDocumentToolJsonLd } from '../utils/documentSeo.js';
@@ -115,14 +117,21 @@ const EXTRA_TOOL_LOOKUP = {
 
 export default function StudentToolRoutePage({ toolPath }) {
   const [typingRunning, setTypingRunning] = useState(false);
+  const [searchParams] = useSearchParams();
   const tool = STUDENT_TOOLS_BY_PATH[toolPath];
   if (!tool) return null;
 
   const editorial = STUDENT_TOOL_CONTENT[tool.id] || null;
+  const canonicalPath = tool.canonicalPath || tool.path;
+  const pageContent = PAGE_CONTENT_BY_PATH[canonicalPath] || null;
+  const requestedTargetKb = Number(searchParams.get('target'));
+  const targetKb = [50, 100, 200, 500, 1024, 2048].includes(requestedTargetKb)
+    ? requestedTargetKb
+    : tool.defaultTargetKb || 200;
   const schemas = buildDocumentToolJsonLd({
     name: tool.h1,
     description: tool.seoDescription,
-    path: tool.path,
+    path: canonicalPath,
     steps: editorial?.steps || [],
     faqs: editorial?.faqs || [],
     breadcrumbName: tool.name,
@@ -148,7 +157,7 @@ export default function StudentToolRoutePage({ toolPath }) {
       return <ImageConverterTool defaultToFormat={tool.toFormat} />;
     }
     if (tool.docKind === 'pdf-compress') {
-      return <PdfCompressorTool defaultTargetKb={tool.defaultTargetKb || 200} />;
+      return <PdfCompressorTool defaultTargetKb={targetKb} />;
     }
     if (tool.docKind === 'image-kb') {
       return (
@@ -195,12 +204,12 @@ export default function StudentToolRoutePage({ toolPath }) {
       <SeoHead
         title={tool.seoTitle}
         description={tool.seoDescription}
-        path={tool.path}
+        path={canonicalPath}
         structuredData={schemas}
       />
       <ToolPageLayout
         toolId={tool.id}
-        canonicalPath={tool.path}
+        canonicalPath={canonicalPath}
         backTo="/student-tools"
         backLabel="Student Tools"
         badgeCategory={tool.badge}
@@ -208,6 +217,7 @@ export default function StudentToolRoutePage({ toolPath }) {
         subtitle={tool.subtitle}
         lastVerified={tool.lastVerified}
         toolEditorial={editorial}
+        pageContent={pageContent}
         relatedToolLinks={relatedLinks}
         showAds={!typingRunning}
       >

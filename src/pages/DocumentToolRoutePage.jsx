@@ -1,8 +1,10 @@
 import { SeoHead } from '../components/SeoHead.jsx';
+import { useSearchParams } from 'react-router-dom';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { DOCUMENT_TOOLS_BY_PATH } from '../data/documentTools.js';
 import { DOCUMENT_TOOL_CONTENT } from '../data/documentToolContent.js';
 import { buildDocumentToolJsonLd } from '../utils/documentSeo.js';
+import { PAGE_CONTENT_BY_PATH } from '../data/pageContent/index.js';
 import { PdfCompressorTool } from '../components/PdfCompressorTool.jsx';
 import { WordToPdfTool } from '../components/WordToPdfTool.jsx';
 import { PdfToWordTool } from '../components/PdfToWordTool.jsx';
@@ -37,13 +39,13 @@ const RELATED_LOOKUP = {
   },
 };
 
-function renderWorkspace(tool) {
+function renderWorkspace(tool, defaultTargetKb) {
   switch (tool.id) {
     case 'pdf-compressor':
     case 'compress-pdf-to-200kb':
     case 'compress-pdf-to-100kb':
     case 'compress-pdf-to-50kb':
-      return <PdfCompressorTool defaultTargetKb={tool.defaultTargetKb || 200} />;
+      return <PdfCompressorTool defaultTargetKb={defaultTargetKb || tool.defaultTargetKb || 200} />;
     case 'word-to-pdf':
       return <WordToPdfTool />;
     case 'pdf-to-word':
@@ -77,18 +79,34 @@ function renderWorkspace(tool) {
 }
 
 export default function DocumentToolRoutePage({ toolPath }) {
+  const [searchParams] = useSearchParams();
   const tool = DOCUMENT_TOOLS_BY_PATH[toolPath];
   if (!tool) return null;
+  const queryTargetKb = Number(searchParams.get('target'));
+  const defaultTargetKb = [50, 100, 200, 500, 1024, 2048].includes(queryTargetKb)
+    ? queryTargetKb
+    : tool.defaultTargetKb || 200;
 
   const editorial = DOCUMENT_TOOL_CONTENT[tool.id] || null;
+  const canonicalPath = tool.canonicalPath || tool.path;
+  const pageContent = PAGE_CONTENT_BY_PATH[canonicalPath] || null;
   const schemas = buildDocumentToolJsonLd({
     name: tool.h1,
     description: tool.seoDescription,
-    path: tool.path,
-    steps: editorial?.steps || [],
-    faqs: editorial?.faqs || [],
-    breadcrumbName: tool.name,
+    path: canonicalPath,
+    breadcrumbName: tool.h1,
   });
+  if (pageContent?.faqs?.length) {
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: pageContent.faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+      })),
+    });
+  }
 
   const relatedLinks = (tool.relatedPaths || [])
     .map((p) => {
@@ -105,12 +123,12 @@ export default function DocumentToolRoutePage({ toolPath }) {
       <SeoHead
         title={tool.seoTitle}
         description={tool.seoDescription}
-        path={tool.path}
+        path={canonicalPath}
         structuredData={schemas}
       />
       <ToolPageLayout
         toolId={tool.id}
-        canonicalPath={tool.path}
+        canonicalPath={canonicalPath}
         backTo="/document-tools"
         backLabel="Document Tools"
         badgeCategory={tool.badge}
@@ -118,9 +136,10 @@ export default function DocumentToolRoutePage({ toolPath }) {
         subtitle={tool.subtitle}
         lastVerified={tool.lastVerified}
         toolEditorial={editorial}
+        pageContent={pageContent}
         relatedToolLinks={relatedLinks}
       >
-        {renderWorkspace(tool)}
+        {renderWorkspace(tool, defaultTargetKb)}
       </ToolPageLayout>
     </>
   );

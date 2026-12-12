@@ -9,8 +9,13 @@
     "lint": "npm run check:rules && npm run check:content",
     "build": "npm run check:rules && vite build && vite build --ssr src/entry-server.jsx --outDir .ssr-tmp && node scripts/generate-seo-shells.mjs",
     "check:content": "node scripts/check-content.mjs",
+    "check:placeholders": "node scripts/check-placeholders.mjs",
+    "check:duplicates": "node --expose-gc scripts/check-duplicates.mjs",
+    "check:schema": "node --expose-gc scripts/check-schema.mjs",
+    "check:links": "node --expose-gc scripts/check-links.mjs",
     "check:rules": "node scripts/check-rules.mjs",
     "verify:rule": "node scripts/verify-rule.mjs",
+    "fill:exam": "node scripts/fill-exam.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest"

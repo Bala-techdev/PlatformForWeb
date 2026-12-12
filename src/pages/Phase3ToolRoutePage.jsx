@@ -42,9 +42,9 @@ export default function Phase3ToolRoutePage({ toolPath }) {
   const exam = routeExamSlug ? findExamBySlug(routeExamSlug) : null;
   if (routeExamSlug && !exam) return <NotFoundPage />;
 
-  const displayName = exam
+  const visibleTitle = exam
     ? `${exam.name} Document Pack`
-    : tool.name;
+    : tool.h1;
   const seoTitle = exam
     ? `${exam.name} Document Pack ZIP Maker | Formzilo`
     : tool.seoTitle;
@@ -65,7 +65,7 @@ export default function Phase3ToolRoutePage({ toolPath }) {
     {
       '@context': 'https://schema.org',
       '@type': 'WebApplication',
-      name: displayName,
+      name: visibleTitle,
       url: `${SITE_ORIGIN}${effectivePath}`,
       applicationCategory: 'UtilitiesApplication',
       operatingSystem: 'Any (Browser-Local)',
@@ -76,7 +76,8 @@ export default function Phase3ToolRoutePage({ toolPath }) {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
-        { '@type': 'ListItem', position: 2, name: displayName, item: `${SITE_ORIGIN}${effectivePath}` },
+        { '@type': 'ListItem', position: 2, name: 'Document & Photo Tools', item: `${SITE_ORIGIN}/document-tools` },
+        { '@type': 'ListItem', position: 3, name: visibleTitle, item: `${SITE_ORIGIN}${effectivePath}` },
       ],
     },
     ...(editorial?.faqs?.length
@@ -119,7 +120,7 @@ export default function Phase3ToolRoutePage({ toolPath }) {
         title={seoTitle}
         description={seoDescription}
         path={effectivePath}
-        noindex={!routeExamSlug && tool.kind === 'document-pack'}
+        noindex={tool.kind === 'document-pack'}
         structuredData={structuredData}
       />
 

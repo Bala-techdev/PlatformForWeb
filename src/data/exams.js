@@ -656,13 +656,7 @@ function buildSeoTitle(name) {
 }
 
 function buildSeoDescription(preset) {
-  const first = preset.slots[0];
-  const base = `Free browser-local ${preset.name} photo & signature resizer (${first.widthPx}x${first.heightPx} px, ${first.minKB}-${first.maxKB} KB). Zero server upload.`;
-  if (base.length <= 160) return base;
-  return `${preset.name} photo & signature resizer in your browser with exact pixels and KB limits. 100% private.`.slice(
-    0,
-    158
-  );
+  return `Prepare ${preset.name} photos and signatures in your browser. Confirm exact requirements in the current official notification.`;
 }
 
 const DEFAULT_RELATED_EXAMS = {

@@ -6,15 +6,21 @@
 
 export const SITE_NAME = 'Formzilo';
 
-const rawOrigin =
-  (typeof import.meta !== 'undefined' &&
-    (import.meta.env?.VITE_SITE_URL || import.meta.env?.SITE_URL)) ||
-  'https://formzilo.in';
+const viteOrigin =
+  typeof import.meta !== 'undefined'
+    ? import.meta.env?.VITE_SITE_URL || import.meta.env?.SITE_URL
+    : '';
+const processOrigin =
+  typeof process !== 'undefined' ? process.env?.VITE_SITE_URL || process.env?.SITE_URL : '';
+const rawOrigin = viteOrigin || processOrigin || 'https://formzilo.in';
 
 export const SITE_ORIGIN = String(rawOrigin).replace(/\/+$/, '');
 export const SITE_URL = SITE_ORIGIN;
 
-export const CONTACT_EMAIL = 'contactformzilo@gmail.com';
+export const CONTACT_EMAIL =
+  (typeof import.meta !== 'undefined' && import.meta.env?.VITE_CONTACT_EMAIL) ||
+  (typeof process !== 'undefined' && process.env?.VITE_CONTACT_EMAIL) ||
+  'contactformzilo@gmail.com';
 
 export const ADSENSE_CLIENT =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_ADSENSE_CLIENT) || '';

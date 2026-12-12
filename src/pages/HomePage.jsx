@@ -427,11 +427,12 @@ export default function HomePage() {
                       aria-hidden="true"
                     />
                   </button>
-                  {isOpen ? (
-                    <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                      {faq.answer}
-                    </p>
-                  ) : null}
+                  <p
+                    hidden={!isOpen}
+                    className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300"
+                  >
+                    {faq.answer}
+                  </p>
                 </div>
               );
             })}

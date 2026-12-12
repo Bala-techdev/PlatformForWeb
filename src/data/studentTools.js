@@ -260,6 +260,7 @@ export const STUDENT_TOOLS = [
   {
     id: 'compress-pdf-under-200kb',
     path: '/compress-pdf-under-200kb',
+    canonicalPath: '/pdf-compressor',
     category: 'image',
     name: 'Compress PDF Under 200 KB',
     h1: 'Compress PDF Under 200 KB Offline',

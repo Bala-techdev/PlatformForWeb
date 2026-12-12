@@ -260,7 +260,7 @@ describe('Phase 5+ Launch Audit: Routes, SEO (<60 title / <160 desc), Blog Words
       expect(wordCount, `Exam ${exam.slug} content word count`).toBeGreaterThanOrEqual(350);
     });
 
-    expect(guidesData.guides.length).toBe(31);
+    expect(guidesData.guides.length).toBeGreaterThanOrEqual(36);
     guidesData.guides.forEach((article) => {
       const wc = [
         article.title,

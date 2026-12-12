@@ -43,9 +43,12 @@ function RouteSet({ pages }) {
     HowItWorksPrivacyPage,
     HowWeVerifyPage,
     RuleChangesPage,
+    ChangelogPage,
     SitemapPage,
     GuidesPage,
     GuideArticlePage,
+    ResourcesPage,
+    OfficialPortalsPage,
     ContactPage,
     PrivacyPolicyPage,
     DisclaimerPage,
@@ -55,6 +58,9 @@ function RouteSet({ pages }) {
 
   const FlowComp = FlowPage || NotFoundPage;
   const DataLabComp = DataLabPage || NotFoundPage;
+  const ChangelogComp = ChangelogPage || NotFoundPage;
+  const ResourcesComp = ResourcesPage || NotFoundPage;
+  const OfficialPortalsComp = OfficialPortalsPage || NotFoundPage;
 
   return (
     <Routes>
@@ -135,10 +141,13 @@ function RouteSet({ pages }) {
       <Route path="/blog/:slug" element={<GuideArticlePage />} />
       <Route path="/guides" element={<GuidesPage />} />
       <Route path="/guides/:slug" element={<GuideArticlePage />} />
+      <Route path="/resources" element={<ResourcesComp />} />
+      <Route path="/official-portals" element={<OfficialPortalsComp />} />
       <Route path="/about" element={<AboutPage />} />
       <Route path="/how-it-works-privacy" element={<HowItWorksPrivacyPage />} />
       <Route path="/how-we-verify" element={<HowWeVerifyPage />} />
       <Route path="/rule-changes" element={<RuleChangesPage />} />
+      <Route path="/changelog" element={<ChangelogComp />} />
       <Route path="/sitemap" element={<SitemapPage />} />
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />

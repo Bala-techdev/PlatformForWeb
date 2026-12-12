@@ -4,6 +4,11 @@ import { SeoHead } from '../components/SeoHead.jsx';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { ExamKitWorkspace } from '../components/ExamKitWorkspace.jsx';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
+import verifiedRulesData from '../data/verifiedRules.json';
+import { getExamRuleSummary } from '../utils/ruleVerification.js';
+import { getExamPublicContent } from '../utils/examPublicContent.js';
+import { PAGE_CONTENT_BY_PATH } from '../data/pageContent/index.js';
+import { getExamStructuredData, isExamContentComplete } from '../data/exams/index.js';
 import NotFoundPage from './NotFoundPage.jsx';
 
 export default function PresetPage({ forcedSlug = null }) {
@@ -14,6 +19,18 @@ export default function PresetPage({ forcedSlug = null }) {
   if (!exam) {
     return <NotFoundPage />;
   }
+  const ruleSummary = getExamRuleSummary(exam.slug, verifiedRulesData);
+  const rulesVerified = ruleSummary.overallStatus === 'verified';
+  const publicContent = getExamPublicContent(exam, rulesVerified);
+  const pageContent = PAGE_CONTENT_BY_PATH[exam.canonicalPath] || null;
+  const examData = getExamStructuredData(exam.slug);
+  const examContentComplete = isExamContentComplete(examData);
+  const visibleFaqs =
+    Array.isArray(pageContent?.faqs) && pageContent.faqs.length > 0
+      ? pageContent.faqs
+      : examContentComplete && Array.isArray(examData?.faqs)
+        ? examData.faqs
+        : [];
 
   const relatedExams = exam.relatedExamSlugs
     .map((s) => EXAMS.find((item) => item.slug === s))
@@ -46,6 +63,9 @@ export default function PresetPage({ forcedSlug = null }) {
       applicationCategory: 'UtilitiesApplication',
       operatingSystem: 'Any',
       browserRequirements: 'Requires JavaScript and HTML5 Canvas',
+      description: rulesVerified
+        ? exam.seoDescription
+        : `${exam.name} browser-local photo and signature preparation tool. Please confirm exact requirements in the current official notification.`,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
     },
     {
@@ -56,23 +76,23 @@ export default function PresetPage({ forcedSlug = null }) {
         {
           '@type': 'ListItem',
           position: 2,
-          name: 'Exam Kits',
+          name: 'All Exam Kits',
           item: `${SITE_ORIGIN}/exam-kits`,
         },
         {
           '@type': 'ListItem',
           position: 3,
-          name: exam.name,
+          name: `${exam.name} Photo & Signature Resizer`,
           item: `${SITE_ORIGIN}${exam.canonicalPath}`,
         },
       ],
     },
-    ...(Array.isArray(exam.FAQs) && exam.FAQs.length > 0
+    ...(visibleFaqs.length > 0
       ? [
           {
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: exam.FAQs.map((faq) => ({
+            mainEntity: visibleFaqs.map((faq) => ({
               '@type': 'Question',
               name: faq.question,
               acceptedAnswer: {
@@ -83,16 +103,18 @@ export default function PresetPage({ forcedSlug = null }) {
           },
         ]
       : []),
-    {
-      '@context': 'https://schema.org',
-      '@type': 'HowTo',
-      name: `How to prepare ${exam.name} photo and signature locally`,
-      step: exam.guideSteps.map((stepText, idx) => ({
-        '@type': 'HowToStep',
-        position: idx + 1,
-        text: stepText,
-      })),
-    },
+    ...(Array.isArray(pageContent?.steps) && pageContent.steps.length > 0
+      ? [{
+          '@context': 'https://schema.org',
+          '@type': 'HowTo',
+          name: 'How to use this tool',
+          step: pageContent.steps.map((stepText, idx) => ({
+            '@type': 'HowToStep',
+            position: idx + 1,
+            text: stepText,
+          })),
+        }]
+      : []),
   ];
 
   return (
@@ -101,6 +123,7 @@ export default function PresetPage({ forcedSlug = null }) {
         title={exam.seoTitle}
         description={exam.seoDescription}
         path={exam.canonicalPath}
+        noindex={!examContentComplete}
         structuredData={structuredData}
       />
 
@@ -110,13 +133,16 @@ export default function PresetPage({ forcedSlug = null }) {
         backTo="/exam-kits"
         backLabel="All Exam Kits"
         badgeCategory={exam.category}
-        title={exam.fullName}
-        subtitle={exam.verificationNote}
-        verificationStatus={exam.verificationStatus}
+        title={`${exam.name} Photo & Signature Resizer`}
+        subtitle={rulesVerified
+          ? exam.verificationNote
+          : 'This preset is a preparation aid, not an official specification. Please confirm all exact requirements in the current official notification.'}
+        verificationStatus={ruleSummary.overallStatus}
         notificationYear={exam.notificationYear}
-        lastVerified={exam.lastVerified}
+        lastVerified={rulesVerified ? ruleSummary.rulesLastVerified : null}
         officialSourceUrl={exam.officialSourceUrl}
-        exam={exam}
+        exam={{ ...exam, lastVerified: rulesVerified ? ruleSummary.rulesLastVerified : null }}
+        pageContent={pageContent}
         relatedExams={relatedExams}
         relatedToolLinks={[
           ...exam.relatedTools,

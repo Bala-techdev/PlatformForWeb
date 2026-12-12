@@ -43,7 +43,7 @@ export function RuleVerificationBadge({
           wrapperClass:
             'border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200',
           Icon: Info,
-          label: 'Not yet confirmed - always check the latest official notification',
+          label: 'Please confirm exact requirements in the official notification',
         };
 
   const { Icon } = badgeConfig;

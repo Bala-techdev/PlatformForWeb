@@ -6,15 +6,14 @@ import { CALCULATOR_GUIDES } from '../src/data/calculatorGuides.js';
 import { DOCUMENT_TOOLS } from '../src/data/documentTools.js';
 import { STUDENT_TOOLS } from '../src/data/studentTools.js';
 import { PHASE3_TOOLS } from '../src/data/phase3Tools.js';
+import { SITE_URL } from '../src/config/siteConfig.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const distDir = path.join(rootDir, 'dist');
 const ssrDir = path.join(rootDir, '.ssr-tmp');
 
-const SITE_ORIGIN = String(
-  process.env.VITE_SITE_URL || process.env.SITE_URL || 'https://formzilo.in'
-).replace(/\/+$/, '');
+const SITE_ORIGIN = SITE_URL;
 
 const guidesData = JSON.parse(
   fs.readFileSync(path.join(rootDir, 'src', 'data', 'guides.json'), 'utf8')
@@ -107,10 +106,13 @@ const staticToolAndLegalRoutes = [
   ...CALCULATOR_TOOLS.map((tool) => tool.path),
   '/blog',
   '/guides',
+  '/resources',
+  '/official-portals',
   '/about',
   '/how-it-works-privacy',
   '/how-we-verify',
   '/rule-changes',
+  '/changelog',
   '/sitemap',
   '/contact',
   '/privacy-policy',
@@ -182,6 +184,8 @@ const canonicalSitemapPaths = Array.from(
     ...CALCULATOR_TOOLS.map((tool) => tool.path),
     '/blog',
     ...blogPaths,
+    '/resources',
+    '/official-portals',
     '/about',
     '/how-it-works-privacy',
     '/how-we-verify',
@@ -194,9 +198,31 @@ const canonicalSitemapPaths = Array.from(
   ])
 );
 
+const indexableCanonicalSitemapPaths = canonicalSitemapPaths.filter((routePath) => {
+  const htmlPath =
+    routePath === '/'
+      ? path.join(distDir, 'index.html')
+      : path.join(distDir, routePath.replace(/^\/+/, ''), 'index.html');
+  if (!fs.existsSync(htmlPath)) return false;
+
+  const html = fs.readFileSync(htmlPath, 'utf8');
+  const robotsMatch = html.match(/<meta\b[^>]*\bname=["']robots["'][^>]*\bcontent=["']([^"']+)["']/i);
+  if (robotsMatch && /\bnoindex\b/i.test(robotsMatch[1])) return false;
+
+  const canonicalMatch = html.match(/<link\b[^>]*\brel=["']canonical["'][^>]*\bhref=["']([^"']+)["']/i);
+  if (!canonicalMatch) return false;
+
+  try {
+    const canonicalPath = new URL(canonicalMatch[1], SITE_ORIGIN).pathname.replace(/\/$/, '') || '/';
+    return canonicalPath === routePath;
+  } catch {
+    return false;
+  }
+});
+
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${canonicalSitemapPaths
+${indexableCanonicalSitemapPaths
   .map(
     (p) => `  <url>
     <loc>${SITE_ORIGIN}${p === '/' ? '/' : p}</loc>
@@ -228,5 +254,5 @@ if (fs.existsSync(ssrDir)) {
 }
 
 console.log(
-  `Pre-rendered static HTML for ${allPrerenderRoutes.length} routes and wrote ${canonicalSitemapPaths.length} URLs to sitemap.xml (${SITE_ORIGIN}).`
+  `Pre-rendered static HTML for ${allPrerenderRoutes.length} routes and wrote ${indexableCanonicalSitemapPaths.length} indexable canonical URLs to sitemap.xml (${SITE_ORIGIN}).`
 );

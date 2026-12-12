@@ -1,15 +1,12 @@
 import { SITE_ORIGIN } from '../config/siteConfig.js';
 
 /**
- * Builds the full JSON-LD structured data array (WebApplication, FAQPage, HowTo, BreadcrumbList)
- * for every Document Tool route.
+ * Builds the WebApplication and BreadcrumbList structured data for a document tool.
  */
 export function buildDocumentToolJsonLd({
   name,
   description,
   path,
-  steps = [],
-  faqs = [],
   breadcrumbName,
   parentPath = '/document-tools',
   parentName = 'Document Tools',
@@ -44,36 +41,5 @@ export function buildDocumentToolJsonLd({
     ],
   };
 
-  const schemas = [webApp, breadcrumb];
-
-  if (Array.isArray(steps) && steps.length > 0) {
-    schemas.push({
-      '@context': 'https://schema.org',
-      '@type': 'HowTo',
-      name: `How to use ${name}`,
-      description,
-      step: steps.map((text, idx) => ({
-        '@type': 'HowToStep',
-        position: idx + 1,
-        text,
-      })),
-    });
-  }
-
-  if (Array.isArray(faqs) && faqs.length > 0) {
-    schemas.push({
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: faqs.map((faq) => ({
-        '@type': 'Question',
-        name: faq.question || faq.q,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: faq.answer || faq.a,
-        },
-      })),
-    });
-  }
-
-  return schemas;
+  return [webApp, breadcrumb];
 }

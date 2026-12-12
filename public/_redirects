@@ -7,3 +7,7 @@
 /scan-to-pdf /document-scanner 301
 /ta/scan-to-pdf /ta/document-scanner 301
 /hi/scan-to-pdf /hi/document-scanner 301
+/compress-pdf-to-50kb /pdf-compressor?target=50 301
+/compress-pdf-to-100kb /pdf-compressor?target=100 301
+/compress-pdf-to-200kb /pdf-compressor?target=200 301
+/compress-pdf-under-200kb /pdf-compressor?target=200 301

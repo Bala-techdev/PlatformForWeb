@@ -4,8 +4,6 @@ export function buildToolJsonLd({
   name,
   description,
   path,
-  steps = [],
-  faqs = [],
   breadcrumbName,
   parentPath = null,
   parentName = null,
@@ -51,36 +49,6 @@ export function buildToolJsonLd({
       ],
     },
   ];
-
-  if (Array.isArray(steps) && steps.length > 0) {
-    schemas.push({
-      '@context': 'https://schema.org',
-      '@type': 'HowTo',
-      name: `How to use ${name}`,
-      description,
-      step: steps.map((text, index) => ({
-        '@type': 'HowToStep',
-        position: index + 1,
-        name: `Step ${index + 1}`,
-        text,
-      })),
-    });
-  }
-
-  if (Array.isArray(faqs) && faqs.length > 0) {
-    schemas.push({
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: faqs.map((faq) => ({
-        '@type': 'Question',
-        name: faq.question || faq.q,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: faq.answer || faq.a,
-        },
-      })),
-    });
-  }
 
   return schemas;
 }

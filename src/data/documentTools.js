@@ -34,6 +34,7 @@ export const DOCUMENT_TOOLS = [
   {
     id: 'compress-pdf-to-200kb',
     path: '/compress-pdf-to-200kb',
+    canonicalPath: '/pdf-compressor',
     category: 'pdf',
     name: 'Compress PDF to 200 KB',
     h1: 'Compress PDF to 200 KB Online Free',
@@ -51,6 +52,7 @@ export const DOCUMENT_TOOLS = [
   {
     id: 'compress-pdf-to-100kb',
     path: '/compress-pdf-to-100kb',
+    canonicalPath: '/pdf-compressor',
     category: 'pdf',
     name: 'Compress PDF to 100 KB',
     h1: 'Compress PDF to 100 KB for Portals',
@@ -68,6 +70,7 @@ export const DOCUMENT_TOOLS = [
   {
     id: 'compress-pdf-to-50kb',
     path: '/compress-pdf-to-50kb',
+    canonicalPath: '/pdf-compressor',
     category: 'pdf',
     name: 'Compress PDF to 50 KB',
     h1: 'Compress PDF to 50 KB Without Upload',

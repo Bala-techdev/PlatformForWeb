@@ -145,6 +145,7 @@ export default function MyExamsPage() {
         title="My Exams & Application Tracker | Formzilo"
         description="Track Indian exam application statuses, deadlines, notes, and document checklists locally in your browser with JSON backup and .ics reminders."
         path="/my-exams"
+        noindex
         structuredData={{
           '@context': 'https://schema.org',
           '@type': 'BreadcrumbList',

@@ -7,7 +7,7 @@ import { ToolFeedbackAndShare } from '../components/ToolFeedbackAndShare.jsx';
 import guidesData from '../data/guides.json';
 import { CALCULATOR_GUIDES } from '../data/calculatorGuides.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
-import { AUTHOR_NAME } from '../data/site.js';
+import { AUTHOR_CONFIGURED, AUTHOR_NAME } from '../data/site.js';
 import NotFoundPage from './NotFoundPage.jsx';
 
 export default function GuideArticlePage() {
@@ -48,12 +48,15 @@ export default function GuideArticlePage() {
       '@type': 'Article',
       headline: guide.title,
       description: guide.summary,
-      datePublished: guide.publishedAt,
-      dateModified: guide.publishedAt,
-      author: {
-        '@type': 'Person',
-        name: AUTHOR_NAME,
-      },
+      ...(guide.publishedAtVerified
+        ? { datePublished: guide.publishedAt, dateModified: guide.publishedAt }
+        : {}),
+      ...(AUTHOR_CONFIGURED ? {
+        author: {
+          '@type': 'Person',
+          name: AUTHOR_NAME,
+        },
+      } : {}),
       publisher: {
         '@type': 'Organization',
         name: 'Formzilo',
@@ -63,18 +66,6 @@ export default function GuideArticlePage() {
         '@type': 'WebPage',
         '@id': `${SITE_ORIGIN}${canonicalPath}`,
       },
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'HowTo',
-      name: guide.title,
-      description: guide.summary,
-      step: guide.sections.map((sec, idx) => ({
-        '@type': 'HowToStep',
-        position: idx + 1,
-        name: sec.heading,
-        text: sec.paragraphs.join(' '),
-      })),
     },
   ];
 
@@ -110,14 +101,18 @@ export default function GuideArticlePage() {
           </p>
 
           <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
-              <UserCheck className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-              By {AUTHOR_NAME}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-              Reviewed on {guide.publishedAt}
-            </span>
+            {AUTHOR_CONFIGURED ? (
+              <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
+                <UserCheck className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                By {AUTHOR_NAME}
+              </span>
+            ) : null}
+            {guide.publishedAtVerified ? (
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                Published on {guide.publishedAt}
+              </span>
+            ) : null}
             <span className="inline-flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               {guide.readingTime}

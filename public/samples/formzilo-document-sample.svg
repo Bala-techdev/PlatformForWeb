@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000" role="img" aria-labelledby="title description">
+  <title id="title">Formzilo sample portrait illustration</title>
+  <desc id="description">An original geometric illustration for demonstrating browser-local image resizing.</desc>
+  <rect width="800" height="1000" fill="#eef2ff"/>
+  <rect x="48" y="48" width="704" height="904" rx="36" fill="#fff" stroke="#c7d2fe" stroke-width="8"/>
+  <circle cx="400" cy="350" r="152" fill="#f3c6a5"/>
+  <path d="M248 350c8-138 78-220 155-220 94 0 158 77 157 220-43-42-92-64-157-64-61 0-111 21-155 64Z" fill="#334155"/>
+  <path d="M181 854c17-193 107-309 219-309s202 116 219 309H181Z" fill="#4f46e5"/>
+  <path d="M308 413c22 16 45 24 72 24s50-8 72-24" fill="none" stroke="#7c3f2a" stroke-linecap="round" stroke-width="12"/>
+  <circle cx="347" cy="347" r="10" fill="#1e293b"/>
+  <circle cx="453" cy="347" r="10" fill="#1e293b"/>
+  <path d="M110 893h580" stroke="#c7d2fe" stroke-width="6" stroke-linecap="round"/>
+</svg>

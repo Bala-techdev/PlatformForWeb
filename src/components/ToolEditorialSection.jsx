@@ -21,7 +21,7 @@ export function ToolEditorialSection({ content }) {
   if (!content) return null;
 
   return (
-    <section className="space-y-6">
+    <section data-seo-content className="space-y-6">
       {content.whatItDoes ? (
         <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
           <div className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
@@ -171,11 +171,12 @@ export function ToolEditorialSection({ content }) {
                       aria-hidden="true"
                     />
                   </button>
-                  {isOpen ? (
-                    <p className="pb-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                      {answer}
-                    </p>
-                  ) : null}
+                  <p
+                    hidden={!isOpen}
+                    className="pb-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300"
+                  >
+                    {answer}
+                  </p>
                 </div>
               );
             })}

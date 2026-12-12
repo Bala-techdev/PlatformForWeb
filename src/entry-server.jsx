@@ -47,9 +47,12 @@ import AboutPage from './pages/AboutPage.jsx';
 import HowItWorksPrivacyPage from './pages/HowItWorksPrivacyPage.jsx';
 import HowWeVerifyPage from './pages/HowWeVerifyPage.jsx';
 import RuleChangesPage from './pages/RuleChangesPage.jsx';
+import ChangelogPage from './pages/ChangelogPage.jsx';
 import SitemapPage from './pages/SitemapPage.jsx';
 import GuidesPage from './pages/GuidesPage.jsx';
 import GuideArticlePage from './pages/GuideArticlePage.jsx';
+import ResourcesPage from './pages/ResourcesPage.jsx';
+import OfficialPortalsPage from './pages/OfficialPortalsPage.jsx';
 import ContactPage from './pages/ContactPage.jsx';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage.jsx';
 import DisclaimerPage from './pages/DisclaimerPage.jsx';
@@ -94,9 +97,12 @@ const SYNC_PAGES = {
   HowItWorksPrivacyPage,
   HowWeVerifyPage,
   RuleChangesPage,
+  ChangelogPage,
   SitemapPage,
   GuidesPage,
   GuideArticlePage,
+  ResourcesPage,
+  OfficialPortalsPage,
   ContactPage,
   PrivacyPolicyPage,
   DisclaimerPage,

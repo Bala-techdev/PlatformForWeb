@@ -24,6 +24,7 @@ export default function RuleChangesPage() {
         title="Exam Rule Changelog & Verification Log | Formzilo"
         description="Public changelog of every exam photo, signature, and document specification verification or update on Formzilo, with dates and official source links."
         path="/rule-changes"
+        noindex={changes.length === 0}
         structuredData={structuredData}
       />
 
@@ -37,10 +38,10 @@ export default function RuleChangesPage() {
             Public Exam Rule Changelog
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            Every verification review, status transition (such as a 90-day re-check downgrade), and updated exam specification is recorded here with its review date and official source citation. Formzilo is independent; the active official notification always decides.
+            Confirmed rule changes are recorded here with their review date and official source citation. No verified rule changes are currently recorded. Formzilo is independent; the active official notification always decides.
           </p>
           <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            Last updated: {ruleChangesData?.lastUpdated || '2026-12-09'} &bull;{' '}
+            {ruleChangesData?.lastUpdated ? `Last updated: ${ruleChangesData.lastUpdated} · ` : 'No verified rule changes are recorded yet · '}
             <Link to="/how-we-verify" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
               Read verification methodology &rarr;
             </Link>

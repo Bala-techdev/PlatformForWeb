@@ -1,5 +1,5 @@
 {
-  "editorialVerificationNote": "How we verify: Every guide in the Formzilo Blog is written and reviewed by the Formzilo Team against publicly published recruitment brochures (TNPSC, UPSC, SSC, IBPS, NTA, Passport Seva) and tested directly against HTML5 Canvas, JFIF APP0 byte headers, and PDF-Lib output behavior. Because examination boards update specifications between cycles, always confirm final upload numbers in your current official notification PDF.",
+  "editorialVerificationNote": "These guides provide general preparation information and do not replace current official notifications. Confirm portal-specific file sizes, dimensions, dates, and fees in the active official source. Author identity and review dates are shown only after they are confirmed.",
   "guides": [
     {
       "slug": "reduce-photo-to-50kb",
@@ -1992,6 +1992,463 @@
         }
       ],
       "summary": "Eliminate the top technical mistakes that trigger Indian exam portal rejections before the final submit button."
+    },
+    {
+      "slug": "how-to-calculate-age-for-government-exams",
+      "aliases": [],
+      "title": "How to Calculate Age for Government Exams Without Cut-Off Mistakes",
+      "summary": "Learn how Indian recruitment boards evaluate age cut-off dates, inclusive birth-date boundaries, and category relaxations using your browser.",
+      "category": "Eligibility Guides",
+      "author": "Formzilo Editorial Team",
+      "publishedAt": "2026-12-12",
+      "readingTime": "6 min read",
+      "relatedTools": [
+        {
+          "to": "/age-eligibility-calculator",
+          "label": "Age Eligibility Calculator"
+        },
+        {
+          "to": "/exam-kits",
+          "label": "All Exam Kits"
+        },
+        {
+          "to": "/official-portals",
+          "label": "Official Portals Directory"
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Why Today’s Date Is Rarely the Official Age Cut-Off Date",
+          "paragraphs": [
+            "One of the most frequent reasons Indian applicants misjudge their eligibility is checking their age against the calendar day they fill out the form rather than the cut-off date specified in the recruitment notification. Central and state commissions—including UPSC, SSC, IBPS, SBI, TNPSC, and Railway Recruitment Boards—almost always anchor age eligibility to a fixed reference date such as January 1, July 1, or August 1 of the examination year.",
+            "Even a difference of two days around that cut-off boundary determines whether an applicant qualifies for the cycle. Because recruitment fees are typically non-refundable and incorrect declarations can lead to disqualification during document verification, calculating your exact years, months, and days against the official notice date is essential before starting One-Time Registration.",
+            "You should also read the exact phrasing in the notice. Some boards publish a straightforward maximum age on a single cut-off date, while others print an explicit inclusive birth-date window—stating that a candidate must not have been born earlier than one date and not later than another date."
+          ]
+        },
+        {
+          "heading": "Step-by-Step Method to Verify Your Exact Age on the Cut-Off Date",
+          "paragraphs": [
+            "First, open the active official notification PDF on the commission website and locate the Age Limit paragraph. Write down the exact reference date (for example, the first day of the specified month) and confirm whether the notification treats the boundary date as inclusive.",
+            "Second, take your Date of Birth strictly from your Class 10 / SSLC / Matriculation certificate rather than from an Aadhaar card or college ID if there is any mismatch. Examination boards in India uniformly rely on the matriculation certificate as the primary legal proof of birth date.",
+            "Third, subtract your birth date from the cut-off date using calendar month lengths—accounting for leap years (29 days in February) and 30-day versus 31-day months—or enter both dates into Formzilo’s browser-local Age Eligibility Calculator to inspect the exact years, months, and days readout."
+          ]
+        },
+        {
+          "heading": "Understanding Upper-Age Relaxations and Supporting Certificates",
+          "paragraphs": [
+            "Most public-sector recruitments provide statutory upper-age relaxations for reserved categories (SC, ST, OBC-NCL, EWS where applicable), Persons with Benchmark Disabilities (PwBD), Ex-Servicemen, widows or divorced women in specific posts, and regular government servants. However, relaxation rules are never identical across every exam or post.",
+            "For example, cumulative relaxation (such as belonging to both a reserved category and PwBD) depends on the specific notification’s rules, and OBC-NCL or EWS relaxations require valid certificates issued within the financial-year validity window stated in the notice. Always confirm the exact relaxation table in the active PDF before assuming an extended upper limit applies.",
+            "If you plan to claim an age relaxation, verify that your community, disability, or service discharge certificate is dated properly and matches your OTR profile spelling before the closing date of the application."
+          ]
+        },
+        {
+          "heading": "Common Age-Calculation Pitfalls to Avoid Before Fee Payment",
+          "paragraphs": [
+            "Do not rely on rounded mental math or third-party summary blogs that copy previous-year cut-off dates. Notification calendars shift when recruitment cycles are delayed or rescheduled, and a single calendar shift can move the reference date by six months or a full year.",
+            "Also double-check post-specific age brackets inside multi-post exams such as SSC CGL or TNPSC Combined Services, where different posts within the same advertisement carry different minimum and maximum age ceilings. Verifying both minimum and maximum thresholds prevents last-minute form errors."
+          ]
+        },
+        {
+          "heading": "Worked Examples: Inclusive Windows, Leap Years, and Post-Wise Rules",
+          "paragraphs": [
+            "Consider a practical illustration of why manual subtraction often misleads applicants. Suppose an examination advertisement states that candidates must be between 18 and 30 years of age as on July 1 of the recruitment year, and an applicant was born on July 2, 1996. Counting purely by subtracting 1996 from 2026 makes the candidate think they are 30 years old, yet on July 1 they are actually 29 years, 11 months, and 29 days old—still inside the 30-year upper limit by a single day. Conversely, an applicant born on June 30, 1996 has already completed 30 years and 1 day on July 1, placing them over the ceiling unless a statutory category relaxation applies.",
+            "Many notifications publish explicit birth-date bounds instead of expecting you to perform calendar math—for instance, stating that a candidate must have been born not earlier than a specific date and not later than another date, both dates inclusive. When both dates inclusive is printed, a person born on either boundary date qualifies; when not earlier than or strictly below is used without inclusive wording, verify the exact clause carefully.",
+            "Finally, remember that different cadres within the same recruitment cycle often carry distinct upper-age caps. A Combined Graduate Level notification may set 27 years for certain clerical or tax assistant roles, 30 years for inspector posts, and 32 years for specialized statistical roles. Always match your post preference order against the exact age table in the official PDF before locking your application."
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Which document is accepted as proof of Date of Birth in Indian government exams?",
+          "answer": "Almost all Indian recruitment boards accept the Class 10 / SSLC / Matriculation certificate or mark sheet as the primary proof of Date of Birth. Check the active notification for acceptable alternatives."
+        },
+        {
+          "question": "Does the Age Eligibility Calculator store my birth date on any server?",
+          "answer": "No. Formzilo’s Age Eligibility Calculator computes all date differences locally inside your browser tab without transmitting or storing your birth date on any server."
+        },
+        {
+          "question": "What does “both dates inclusive” mean in an exam notification?",
+          "answer": "It means candidates born on the earliest permitted date or the latest permitted date—as well as any date in between—are eligible under that specific age clause."
+        },
+        {
+          "question": "Can I apply if I turn the minimum age one week after the cut-off date?",
+          "answer": "No, unless the official notification explicitly sets a later cut-off date. You must meet the minimum age on or before the reference date stated in the active notice."
+        },
+        {
+          "question": "Do category age relaxations apply automatically without a certificate?",
+          "answer": "No. You must hold a valid, properly dated category or disability certificate meeting the format requirements of the recruiting authority at the time of document verification."
+        }
+      ]
+    },
+    {
+      "slug": "how-cgpa-conversion-works",
+      "aliases": [],
+      "title": "How CGPA Conversion Works and Why Universities Differ",
+      "summary": "Understand why Indian universities use different CGPA-to-percentage formulas, how to check your official transcript rules, and how to avoid form-fill errors.",
+      "category": "Academic Guides",
+      "author": "Formzilo Editorial Team",
+      "publishedAt": "2026-12-12",
+      "readingTime": "6 min read",
+      "relatedTools": [
+        {
+          "to": "/cgpa-to-percentage-calculator",
+          "label": "CGPA to Percentage Calculator"
+        },
+        {
+          "to": "/resume-maker",
+          "label": "ATS Resume Builder"
+        },
+        {
+          "to": "/document-checklist",
+          "label": "Document Checklist"
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Why There Is No Single Universal CGPA-to-Percentage Formula in India",
+          "paragraphs": [
+            "Students applying for campus placements, bank PO/Clerk recruitments, PSU forms, or postgraduate admissions frequently ask whether to multiply their 10-point CGPA by 9.5 or by 10, or subtract 0.75 before multiplying by 10. The honest answer is that no single multiplier applies across every Indian board or university.",
+            "Each university’s Academic Council or examination controller publishes its own official conversion rule—often printed on the back of the consolidated mark sheet, inside the degree ordinance, or as a separate registrar circular. For example, some boards historically used a 9.5 multiplier for specific 10-point grading scales, several engineering universities subtract a fixed offset such as 0.75 or 0.5 before multiplying by 10, and other institutions issue direct percentage equivalents alongside letter grades.",
+            "Because recruitment portals verify declared percentages against original transcripts during document verification, guessing a multiplier without checking your own university’s rule can create an unnecessary discrepancy."
+          ]
+        },
+        {
+          "heading": "How to Find Your University’s Official Conversion Rule",
+          "paragraphs": [
+            "Start by checking the reverse side of your final consolidated mark sheet or provisional degree certificate. Many universities print the exact conversion equation—or state clearly that no conversion formula is prescribed—directly below the grade-point legend.",
+            "If your mark sheet does not print a formula, search your university’s official examination branch portal for a CGPA-to-percentage equivalence certificate or ordinance PDF. When an employer or recruitment portal asks for proof of conversion during document verification, that official university circular is the document they ask to inspect.",
+            "In addition, read the recruitment notification itself carefully. Several national recruiting agencies include a fallback clause instructing applicants how to enter marks when their university awards only CGPA and does not publish an official conversion formula."
+          ]
+        },
+        {
+          "heading": "Using a Local CGPA Converter Safely Without Guessing Rules",
+          "paragraphs": [
+            "Formzilo’s CGPA to Percentage Calculator runs locally in your browser and lets you select common scale patterns or enter your university’s exact custom multiplier and offset. Treat the default presets only as mathematical helpers once you have verified which formula your institution uses.",
+            "Also pay attention to rounding rules stated on the application portal. Some forms truncate or round to two decimal places (for instance, 74.99% may not be rounded up to 75.00% if a strict 75% cutoff applies). Never round 59.8% up to 60% on an eligibility form unless the official notification explicitly permits rounding.",
+            "For 4-point or international grading scales, avoid applying Indian 10-point multipliers directly; always check whether the target university or employer expects a credential evaluation or raw GPA entry."
+          ]
+        },
+        {
+          "heading": "Keeping Your Transcripts and Calculations Consistent Across Forms",
+          "paragraphs": [
+            "Save a small note in your personal academic folder recording your exact numerator, denominator, CGPA, official conversion circular link, and resulting two-decimal percentage. Reusing the exact verified figure across resumes, campus portals, and government applications prevents accidental mismatches between your CV and submitted forms."
+          ]
+        },
+        {
+          "heading": "Worked Examples: Offset Formulas, Direct Multipliers, and Weighted Semesters",
+          "paragraphs": [
+            "To see why blindly using a single multiplier causes errors, compare three common grading patterns used across Indian higher education. Under a traditional CBSE-style 10-point multiplier of 9.5, a CGPA of 8.0 converts to 76.00%. Under several state engineering university ordinances that subtract 0.75 before multiplying by 10, that exact same 8.0 CGPA converts to (8.0 - 0.75) x 10 = 72.50%. Meanwhile, institutions that define CGPA directly on a 10x scale report 8.0 as 80.00%. Across those three valid university systems, the identical 8.0 grade point spans a 7.5 percentage-point gap.",
+            "Credit-weighted semesters also matter when computing overall aggregate percentage manually. If Semester 3 carried 24 credits and Semester 7 carried 18 credits, taking a simple arithmetic average of individual semester SGPAs produces a slightly different result from the true credit-weighted CGPA printed on your consolidated transcript. Always copy the official final CGPA from your university-issued consolidated mark sheet rather than averaging semester SGPAs yourself.",
+            "When an application form asks for Total Marks and Marks Obtained even though your university only issues grades, check the FAQ or instructions section of the recruitment notice first. Many Indian recruitment portals publish an official rule such as entering CGPA out of 10 in the obtained/maximum fields or multiplying by a stated factor only when the university does not specify one."
+          ]
+        },
+        {
+          "heading": "Practical Checklist Before Submitting Academic Marks Online",
+          "paragraphs": [
+            "Before typing your marks into any One-Time Registration or job application screen, verify four items against your original documents: whether your university prints a semester-wise percentage or only an overall CGPA, whether failed or backlog re-attempt papers are excluded or averaged under your university ordinance, whether honors or minor-degree credits count toward the core aggregate, and whether the recruiting authority checks aggregate marks across all semesters or only final-year marks. Taking five minutes to confirm those four details prevents stressful clarification requests during document verification."
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Is multiplying CGPA by 9.5 valid for every Indian university?",
+          "answer": "No. Different universities and boards specify different formulas (such as multiplying by 10, subtracting 0.75 then multiplying by 10, or using custom tables). Always check your own university’s official rule."
+        },
+        {
+          "question": "Can I round 59.9% up to 60% on an exam or job application?",
+          "answer": "No, unless the official notification explicitly permits rounding. Most portals treat 59.99% as strictly below a 60% eligibility threshold."
+        },
+        {
+          "question": "What if my university does not provide a CGPA conversion formula?",
+          "answer": "Check the recruitment notification’s mark-entry instructions first, and contact your university examination cell for an official equivalence letter if needed."
+        },
+        {
+          "question": "Does Formzilo store my marks or CGPA?",
+          "answer": "No. All calculations happen locally inside your browser without sending academic data to any server."
+        },
+        {
+          "question": "Should I put both CGPA and percentage on a fresher resume?",
+          "answer": "Listing your official CGPA as printed on your transcript—and adding the converted percentage only if derived from your university’s verified formula—keeps your resume accurate and transparent."
+        }
+      ]
+    },
+    {
+      "slug": "how-to-take-passport-photo-at-home",
+      "aliases": [],
+      "title": "How to Take a Passport-Style Photo at Home for Exam & ID Forms",
+      "summary": "Practical daylight setup, wall background, camera distance, and local cropping steps to capture a crisp passport-style photograph on your phone.",
+      "category": "Photo Guides",
+      "author": "Formzilo Editorial Team",
+      "publishedAt": "2026-12-12",
+      "readingTime": "6 min read",
+      "relatedTools": [
+        {
+          "to": "/custom-kb-resizer",
+          "label": "Custom KB Resizer"
+        },
+        {
+          "to": "/photo-background",
+          "label": "Photo Background Tools"
+        },
+        {
+          "to": "/passport-photo-sheet",
+          "label": "Passport Photo Sheet Maker"
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Setting Up Even Daylight and a Clean Light Background at Home",
+          "paragraphs": [
+            "You do not need studio strobe lights or an expensive camera to capture a compliant exam or ID photograph at home. Most smartphone cameras produce sharp portraits as long as you control two things: background simplicity and light direction.",
+            "Stand about 60 to 90 centimeters in front of a plain white or light cream wall during daytime, facing a window or open doorway so soft natural light illuminates your face evenly from the front. Standing slightly away from the wall prevents your head from casting a dark shadow outline behind your neck and ears.",
+            "Avoid standing directly beneath a bright overhead tube light or ceiling bulb, which creates dark shadows under the eyebrows, nose, and chin. Turn off your phone camera’s flash completely, as direct flash causes harsh skin reflections and glaring hotspots on eyeglasses."
+          ]
+        },
+        {
+          "heading": "Camera Distance, Framing, and Posture Rules",
+          "paragraphs": [
+            "Ask someone else to hold the phone at eye level roughly 1.2 to 1.5 meters away rather than taking a close-up arm’s-length selfie. Wide-angle front selfie lenses held too close distort facial proportions and often mirror text or parting lines.",
+            "Keep your shoulders straight, look directly at the rear camera lens with a neutral expression (mouth closed, both eyes open), and ensure both ears and the top of your hair are clearly visible inside the frame. Remove caps, tinted sunglasses, headphones, and heavy reflective glasses unless medically required without glare.",
+            "Wear plain, slightly darker everyday clothing against a white wall so your shoulders separate cleanly from the background without blending into the wall."
+          ]
+        },
+        {
+          "heading": "Cropping, Optional Name/Date Strip, and Local KB Compression",
+          "paragraphs": [
+            "Once you have a sharp original photo in your gallery, avoid sending it through messaging apps before editing, as chat apps strip resolution and re-compress the file.",
+            "Open the original image directly in Formzilo’s Exam Kit or Custom KB Resizer inside your browser. Crop cleanly around head and shoulders so your face occupies roughly 70% to 80% of the vertical frame, add a Name & Date strip only if your active exam notification requires it, and export to the verified pixel dimensions and KB range.",
+            "If you also need physical prints for exam-day admit cards or counselling, use the Passport Photo Sheet Maker locally to arrange copies on an A4 or 4x6 printable sheet."
+          ]
+        },
+        {
+          "heading": "Quick Quality Check Before Uploading to Any Portal",
+          "paragraphs": [
+            "Open the exported JPG at 100% zoom and check four details: sharp iris clarity, clean plain background, natural skin tones without heavy filters, and zero clipped hair or shoulders. Keeping your original uncropped shot in a safe folder also lets you re-export instantly if another exam asks for different dimensions later."
+          ]
+        },
+        {
+          "heading": "Common Lighting, Wardrobe, and Background Mistakes at Home",
+          "paragraphs": [
+            "Even when applicants stand in front of a white wall, subtle lighting errors can ruin an otherwise sharp portrait. Standing too close to a warm yellow ceiling bulb introduces an orange color cast across the skin and wall, while standing sideways to a window leaves one cheek brightly lit and the opposite side of the face and ear in deep shadow. Facing a window directly during daylight—with curtains open and indoor yellow lights switched off—produces neutral, balanced skin tones and bright, clear eyes.",
+            "Wardrobe choice also makes a noticeable difference during automated portal face checks. Wearing a white shirt or light beige top against a white wall makes your shoulders blend into the background, which can confuse automated portrait croppers. Choosing a plain medium-to-dark solid shirt, kurta, or formal top creates crisp shoulder separation while keeping attention on your face.",
+            "If you capture multiple shots in a single session, avoid applying phone gallery edits such as Vivid filters, vignette borders, or AI portrait background blur. Portrait mode blurs stray hair edges unevenly and often leaves a soft halo around the ears. Shoot in standard Photo mode, keep the camera steady at eye height, inspect the raw capture at full zoom, and then crop and compress locally inside Formzilo."
+          ]
+        },
+        {
+          "heading": "Preparing Physical Prints and Digital Portal Copies Together",
+          "paragraphs": [
+            "Many Indian examinations—especially medical, engineering, and public-sector banking recruitments—require you to bring physical passport-size or postcard-size prints of the exact same photograph you uploaded online when you appear at the examination center. Once you crop and adjust your portrait locally in Formzilo, save one high-resolution master copy before compressing down to 20–50 KB for the web form. You can then arrange multiple copies of that crisp master portrait onto an A4 or 4x6 layout in Formzilo’s Passport Photo Sheet Maker for clean, inexpensive studio printing.",
+            "Checking both digital portal previews and printed edges ensures consistent facial verification from application day through final document scrutiny."
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Can I use the phone front selfie camera for an exam photo?",
+          "answer": "A rear camera held 1.2–1.5 meters away by another person—or a timer on a steady surface—gives better sharpness and natural facial proportions than a close-up front selfie."
+        },
+        {
+          "question": "What if my wall is slightly off-white or cream instead of pure white?",
+          "answer": "Even daylight on a clean light wall usually works well, and you can inspect or adjust background uniformity locally using Formzilo’s Photo Background Tools if needed."
+        },
+        {
+          "question": "Should I apply beauty or portrait-blur filters?",
+          "answer": "No. Heavy beauty smoothing or artificial background blur can distort hair edges and facial landmarks, increasing the risk of automated portal rejection."
+        },
+        {
+          "question": "Can I wear spectacles in my exam photograph?",
+          "answer": "Only if allowed by the active notification and completely free of flash glare or tinted lenses. Many portals prefer clear, glare-free eyes without reflections."
+        },
+        {
+          "question": "Are my home photos uploaded to Formzilo servers?",
+          "answer": "No. Cropping, background adjustment, and KB resizing happen 100% inside your browser memory with zero server uploads."
+        }
+      ]
+    },
+    {
+      "slug": "what-to-do-when-portal-rejects-upload",
+      "aliases": [],
+      "title": "What to Do When an Exam Portal Rejects Your Photo, Signature, or PDF",
+      "summary": "Diagnose and fix common Indian recruitment portal upload errors—wrong file type, KB bounds, pixel ratio, encrypted PDFs, and blurry scans—step by step.",
+      "category": "Troubleshooting Guides",
+      "author": "Formzilo Editorial Team",
+      "publishedAt": "2026-12-12",
+      "readingTime": "6 min read",
+      "relatedTools": [
+        {
+          "to": "/custom-kb-resizer",
+          "label": "Custom KB Resizer"
+        },
+        {
+          "to": "/pdf-compressor",
+          "label": "PDF Compressor"
+        },
+        {
+          "to": "/signature-cleaner",
+          "label": "Signature Cleaner"
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Read the Exact Portal Error Message Before Re-Exporting",
+          "paragraphs": [
+            "When an application portal blocks your upload with a red alert, resist the urge to repeatedly compress the same file over and over. Repeatedly re-encoding a compressed JPEG degrades image edges rapidly while often failing to fix the real constraint the portal is checking.",
+            "Instead, check which of the five standard checks triggered the rejection: file format (for example, JPG vs. PNG vs. PDF), file size in kilobytes (both minimum and maximum), pixel width and height or aspect ratio, filename characters (spaces or special symbols), or PDF encryption/password protection."
+          ]
+        },
+        {
+          "heading": "Fixing File Format and Renamed-Extension Errors",
+          "paragraphs": [
+            "A surprisingly common error occurs when someone downloads an image from WhatsApp or takes a screenshot (saved as PNG or WebP) and manually renames the filename ending to .jpg. Portal validators inspect the internal binary file header rather than just the filename, and immediately reject fake JPEGs.",
+            "Always re-export through a genuine encoder such as Formzilo’s Custom KB Resizer or Image Converter so the internal JPEG (FF D8 FF) or PDF (%PDF-) header matches the file extension. Also keep filenames short and alphanumeric—such as photo.jpg or signature.jpg—without spaces, brackets, or extra dots."
+          ]
+        },
+        {
+          "heading": "Fixing KB Range, Dimension, and Blurry-Signature Rejections",
+          "paragraphs": [
+            "If the portal complains that your file is too large or too small, start from your original high-resolution capture rather than from the already-compressed output. Set the exact pixel dimensions confirmed in the official notification first, then run binary-search KB compression to land cleanly inside the allowed min-to-max KB window.",
+            "If a portal rejects your signature for being faint or unclear, photograph it again in bright daylight with a bold black pen on unruled white paper, clean the grey paper background first using Signature Background Cleaner, and then resize. Trying to sharpen a tiny, shadowy screenshot never restores missing ink strokes."
+          ]
+        },
+        {
+          "heading": "Fixing PDF Upload Rejections (Size Caps and Password Locks)",
+          "paragraphs": [
+            "Certificate PDFs exported from mobile scanner apps often exceed 1 MB or 2 MB because they embed uncompressed camera frames. Use Formzilo’s PDF Compressor in Strong target-KB mode (or Light lossless mode for text-only documents) to fit inside the portal cap while checking legibility at 100% zoom.",
+            "If you are uploading an e-Aadhaar or bank statement PDF that asks for a password to open, recruitment portals cannot read encrypted PDFs and reject them automatically. Unlock your owned PDF locally first using Unlock PDF before merging or compressing."
+          ]
+        },
+        {
+          "heading": "Step-by-Step Recovery Checklist When a Deadline Is Hours Away",
+          "paragraphs": [
+            "When an upload fails right before a closing deadline, following a calm five-minute checklist prevents wasted attempts and corrupted files. First, read the exact validator text: separate size-bound rejections (KB too high or too low) from dimension/aspect-ratio rejections (width or height mismatch) and format rejections (invalid JPEG/PDF header). Never guess which rule failed if the portal tells you.",
+            "Second, always return to your untouched original source photo, scanned signature, or raw PDF before re-exporting. Running a 25 KB JPEG through a second compressor to reach 20 KB introduces noticeable ringing around eyes and text strokes, whereas starting from the clean original at the right pixel dimensions keeps quality crisp.",
+            "Third, check for hidden browser and network issues on busy portal days. Disable aggressive ad-blockers or script blockers temporarily on the government portal if the preview widget fails to render, clear stale cached form drafts if an old file keeps reappearing, and verify the downloaded output locally in your device viewer—checking dimensions, file size in KB, and visual clarity—before uploading again."
+          ]
+        },
+        {
+          "heading": "Preventing Future Upload Rejections Across Multiple Exam Cycles",
+          "paragraphs": [
+            "Applicants who sit for multiple state and national examinations during the same year often keep a small local checklist of verified file specs per portal. Remember that a photograph prepared for one recruitment board—such as a 200x230 pixel portrait for banking forms—may fail the aspect-ratio validator on a state PSC or university portal that expects 3.5 x 4.5 cm proportions or a Name & Date footer strip. Always keep your uncropped original portrait, high-resolution white-paper signature scan, and raw PDFs archived locally so you can generate a fresh, portal-compliant export in seconds without quality loss.",
+            "Following this structured diagnostic order eliminates guesswork, preserves sharp facial and signature detail, and keeps every sensitive document strictly inside your own browser.",
+            "When an application portal still rejects an upload despite matching file size and pixel dimensions, test opening the exported file in a fresh browser tab to confirm it is not zero-byte or truncated, and check whether your internet connection timed out mid-upload on a busy server evening. Saving a clean backup copy under a short filename and retrying during off-peak morning hours resolves most transient portal gateway rejections cleanly."
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Why did the portal reject my photo even though its size is under 50 KB?",
+          "answer": "Many portals enforce both a minimum KB floor (such as 20 KB) and specific pixel dimensions or aspect ratios, as well as genuine JPEG binary headers and clean filenames."
+        },
+        {
+          "question": "Can spaces or parentheses in a filename cause an upload error?",
+          "answer": "Yes. Several older government portals reject filenames containing spaces, parentheses, &, or multiple dots. Rename files simply like photo.jpg or sign.jpg."
+        },
+        {
+          "question": "Why was my e-Aadhaar PDF rejected immediately?",
+          "answer": "Downloaded e-Aadhaar PDFs are password-protected by default. Portals cannot preview encrypted PDFs, so unlock your PDF locally first if permitted."
+        },
+        {
+          "question": "How do I fix a signature that looks blacked-out or grey on the portal preview?",
+          "answer": "Avoid uploading transparent PNGs to JPG-only slots and remove dull paper shadows on a pure white background before exporting to JPEG."
+        },
+        {
+          "question": "Should I compress the already-compressed output a second time?",
+          "answer": "No. Always go back to your clean original file when adjusting dimensions or KB targets so compression artifacts do not stack."
+        }
+      ]
+    },
+    {
+      "slug": "government-job-application-document-checklist",
+      "aliases": [],
+      "title": "Checklist of Documents for Any Government Job Application in India",
+      "summary": "A practical pre-application checklist covering IDs, educational certificates, category proofs, and digital photo/signature files to keep ready.",
+      "category": "Application Checklists",
+      "author": "Formzilo Editorial Team",
+      "publishedAt": "2026-12-12",
+      "readingTime": "6 min read",
+      "relatedTools": [
+        {
+          "to": "/document-checklist",
+          "label": "Interactive Document Checklist"
+        },
+        {
+          "to": "/pdf-merger",
+          "label": "PDF Merger"
+        },
+        {
+          "to": "/exam-kits",
+          "label": "Exam Kits"
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Why Preparing a Master Document Folder Saves Hours Before Deadlines",
+          "paragraphs": [
+            "Almost every Indian government recruitment cycle—whether UPSC, SSC, IBPS, SBI, RRB, or state PSCs like TNPSC—opens for a fixed three-to-four-week window and sees heavy server traffic during the final 72 hours. Gathering certificates only after opening the form often leads to rushed scans, spelling mismatches, or expired category certificates.",
+            "Preparing one organized folder on your phone or laptop ahead of time lets you complete One-Time Registration (OTR) and post applications calmly in a single sitting. Keep both raw high-resolution originals and resized portal-ready copies in separate subfolders so originals are never overwritten."
+          ]
+        },
+        {
+          "heading": "1. Identity, Address, and Contact Proof",
+          "paragraphs": [
+            "Keep your primary photo ID card ready (Aadhaar, PAN, Passport, Voter ID, or Driving Licence) and verify that your name, parent’s name, and date of birth match your Class 10 / SSLC certificate. Remember that the exact ID number you enter during application is usually required in physical original form at the examination hall.",
+            "Also confirm that your active personal email address and mobile number (not a shared cyber-cafe number) work reliably for OTPs, admit card alerts, and OTR password resets."
+          ]
+        },
+        {
+          "heading": "2. Educational Certificates & Mark Sheets",
+          "paragraphs": [
+            "Collect your Class 10 / SSLC certificate (proof of Date of Birth), Class 12 / Diploma mark sheets, and semester-wise plus consolidated degree mark sheets or provisional degree certificate. Note down exact roll numbers, board/university names, year of passing, and verified percentage or CGPA figures.",
+            "If your degree uses CGPA, keep your university’s official CGPA-to-percentage conversion rule handy so you enter consistent numbers across every section."
+          ]
+        },
+        {
+          "heading": "3. Category, Disability, Experience & Digital Upload Files",
+          "paragraphs": [
+            "If applying under SC, ST, OBC-NCL, EWS, PwBD, Ex-Servicemen, or state-specific priority quotas (such as PSTM in Tamil Nadu), verify the certificate validity date and issuing authority format required by the active notification well before the closing date.",
+            "Finally, prepare your clean digital upload set locally in your browser: a fresh plain-background passport photograph, a dark-ink running signature on unruled white paper, a left thumb impression or handwritten declaration if requested by the board, and crisp readable PDF scans of any required certificates."
+          ]
+        },
+        {
+          "heading": "Pre-Submission Digital Verification and Backup Routine",
+          "paragraphs": [
+            "Gathering physical certificates is only half of a smooth application; verifying the digital files before opening the portal eliminates almost all last-minute stress. Create two separate folders on your device: a master Originals folder containing high-resolution, uncropped scans of your Aadhaar/ID, Class 10 SSLC certificate, Class 12 and degree mark sheets, and category certificates, and a separate Portal-Ready folder containing only the resized JPGs and compressed PDFs formatted for the current exam.",
+            "Check every file name before logging into the recruitment portal. Use simple lowercase alphanumeric names without spaces, brackets, or special symbols—for example, passport_photo.jpg, signature.jpg, left_thumb.jpg, and degree_certificate.pdf. Many legacy government portals reject uploads silently or throw generic server errors when filenames contain parentheses like photo (1).jpg.",
+            "Finally, after submitting the form and paying the fee, immediately download both the final submitted application PDF and the payment receipt, and save them alongside the exact photo and signature files you uploaded. Having the exact matching photograph ready makes admit-card downloads, biometric verification, and document verification months later completely stress-free."
+          ]
+        },
+        {
+          "heading": "Handling Name Mismatches, Renewals, and Gazetted Updates Early",
+          "paragraphs": [
+            "If you spot a spelling difference between your Class 10 / SSLC certificate, Aadhaar card, and degree certificate—such as an expanded initial, missing middle name, or swapped surname order—start the correction or affidavit process months before peak recruitment season. Most Indian examination boards treat the Class 10 certificate as the authoritative record for name and date of birth, while Aadhaar OTP verification checks against your Aadhaar spelling. Resolving mismatches early ensures smooth e-KYC, hall ticket entry, and final joining verification without last-minute panic.",
+            "Organizing your identity proofs, educational transcripts, category certificates, and browser-prepared uploads in advance turns every new recruitment notification into a calm, repeatable workflow.",
+            "For candidates applying under state-level priority categories, service quotas, or departmental no-objection certificates (NOC), verify signing dates and official seal clarity before scanning. Combining multi-page declarations or semester mark sheets into one clean chronological PDF locally in your browser ensures that reviewing officers can read every page without squinting, rotating sideways, or encountering corrupted attachments during final scrutiny.",
+            "Finally, keep a simple checklist file alongside your digital folder noting which exams you have applied to, the exact photograph date printed on each upload, and the confirmation page reference number so admit-card retrieval and interview document checks stay effortless."
+          ]
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Which certificate should my name spelling match on government exam forms?",
+          "answer": "Your name, father’s/mother’s name, and Date of Birth should match your Class 10 / SSLC / Matriculation certificate. Resolve discrepancies in ID cards well ahead of application."
+        },
+        {
+          "question": "Should I use a cyber cafe’s email or mobile number on my OTR?",
+          "answer": "Never. Always use your own active mobile number and email address so you receive OTPs, correction alerts, and hall ticket updates directly."
+        },
+        {
+          "question": "How should I organize scanned certificates on my device?",
+          "answer": "Keep an Originals folder with clear full-resolution scans and a Portal-Ready subfolder with resized JPGs and compressed PDFs so you never lose source quality."
+        },
+        {
+          "question": "Can I track my readiness offline on Formzilo?",
+          "answer": "Yes. Formzilo’s interactive Document Checklist saves your ticks strictly in your browser’s localStorage without uploading anything."
+        },
+        {
+          "question": "What if an application asks for multiple semester mark sheets in one PDF?",
+          "answer": "Use Formzilo’s PDF Merger locally to combine mark sheets in chronological order, then compress to fit the portal’s KB limit."
+        }
+      ]
     }
   ]
 }

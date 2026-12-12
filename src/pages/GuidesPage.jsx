@@ -5,6 +5,7 @@ import { AdSlot } from '../components/AdSlot.jsx';
 import guidesData from '../data/guides.json';
 import { CALCULATOR_GUIDES } from '../data/calculatorGuides.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
+import { AUTHOR_CONFIGURED, AUTHOR_NAME } from '../data/site.js';
 
 export default function GuidesPage() {
   const guides = [...CALCULATOR_GUIDES, ...guidesData.guides];
@@ -79,12 +80,16 @@ export default function GuidesPage() {
                   {guide.summary}
                 </p>
 
-                <p className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                  <UserCheck className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-                  <span>
-                    Written by {guide.author || 'Formzilo Team'} &bull; {guide.publishedAt}
-                  </span>
-                </p>
+                {AUTHOR_CONFIGURED || guide.publishedAtVerified ? (
+                  <p className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    <UserCheck className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                    <span>
+                      {AUTHOR_CONFIGURED ? `By ${AUTHOR_NAME}` : ''}
+                      {AUTHOR_CONFIGURED && guide.publishedAtVerified ? ' · ' : ''}
+                      {guide.publishedAtVerified ? `Published ${guide.publishedAt}` : ''}
+                    </span>
+                  </p>
+                ) : null}
               </div>
 
               <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800">

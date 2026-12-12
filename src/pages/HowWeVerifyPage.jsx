@@ -3,7 +3,7 @@ import { CheckCircle2, Clock, Info, ShieldCheck } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
 import { OFFICIAL_DOMAINS, REVIEW_DAYS } from '../config/officialDomains.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
-import { AUTHOR_NAME, SITE_REVIEWED_ON } from '../data/site.js';
+import { AUTHOR_CONFIGURED, AUTHOR_NAME, SITE_REVIEWED_ON } from '../data/site.js';
 
 export default function HowWeVerifyPage() {
   const structuredData = [
@@ -12,7 +12,7 @@ export default function HowWeVerifyPage() {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
-        { '@type': 'ListItem', position: 2, name: 'How We Verify Rules', item: `${SITE_ORIGIN}/how-we-verify` },
+        { '@type': 'ListItem', position: 2, name: 'How Formzilo Verifies Official Exam Rules', item: `${SITE_ORIGIN}/how-we-verify` },
       ],
     },
   ];
@@ -38,9 +38,13 @@ export default function HowWeVerifyPage() {
           <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
             Formzilo is an independent utility platform. The official recruitment notification or portal instructions always decide final eligibility and upload requirements. This page explains how we track, review, and label every dimension, file-size, DPI, age, and deadline rule.
           </p>
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            Maintained by {AUTHOR_NAME} &bull; Methodology reviewed on {SITE_REVIEWED_ON}
-          </p>
+          {AUTHOR_CONFIGURED || SITE_REVIEWED_ON ? (
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+              {AUTHOR_CONFIGURED ? `Maintained by ${AUTHOR_NAME}` : ''}
+              {AUTHOR_CONFIGURED && SITE_REVIEWED_ON ? ' · ' : ''}
+              {SITE_REVIEWED_ON ? `Methodology reviewed on ${SITE_REVIEWED_ON}` : ''}
+            </p>
+          ) : null}
         </header>
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4">

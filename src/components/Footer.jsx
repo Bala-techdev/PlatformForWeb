@@ -37,12 +37,15 @@ const TOOL_LINKS = [
 ];
 
 const LEGAL_LINKS = [
+  { to: '/resources', label: 'Resources Hub' },
+  { to: '/official-portals', label: 'Official Exam Portals' },
   { to: '/blog', label: 'Blog & Guides' },
   { to: '/exam-notifications', label: 'Exam Notifications' },
   { to: '/my-exams', label: 'My Exams Tracker' },
   { to: '/about', label: 'About Us' },
   { to: '/how-we-verify', label: 'How We Verify Rules' },
   { to: '/rule-changes', label: 'Rule Changelog' },
+  { to: '/changelog', label: 'Site Changelog' },
   { to: '/how-it-works-privacy', label: 'How Privacy Works' },
   { to: '/sitemap', label: 'HTML Sitemap' },
   { to: '/contact', label: 'Contact Us' },

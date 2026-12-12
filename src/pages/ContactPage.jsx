@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Copy, Mail, MessageSquareWarning, ShieldCheck } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
-import { AUTHOR_EMAIL, AUTHOR_LINKS, AUTHOR_NAME } from '../data/site.js';
+import { AUTHOR_CONFIGURED, AUTHOR_EMAIL, AUTHOR_LINKS, AUTHOR_NAME } from '../data/site.js';
 
 export default function ContactPage() {
   const [topic, setTopic] = useState('Exam Notification Update');
@@ -171,7 +171,10 @@ export default function ContactPage() {
                 Maintainer &amp; Direct Contact
               </h2>
               <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                Maintained by <strong>{AUTHOR_NAME}</strong>. Every exam preset tracks its official notification URL, notification year, and last checked date so corrections can be reviewed against authoritative PDFs.
+                {AUTHOR_CONFIGURED ? (
+                  <>Maintained by <strong>{AUTHOR_NAME}</strong>. </>
+                ) : null}
+                Every exam preset links to an official source where available. Always confirm current requirements with the active notification.
               </p>
               {AUTHOR_EMAIL ? (
                 <p className="text-sm font-medium text-slate-800 dark:text-slate-200">

@@ -1,0 +1,185 @@
+import { Link } from 'react-router-dom';
+import { SampleImageExample } from './SampleImageExample.jsx';
+import { SamplePdfExample } from './SamplePdfExample.jsx';
+import { AUTHOR_BIO, AUTHOR_CONFIGURED, AUTHOR_NAME } from '../data/site.js';
+
+function ListSection({ title, items, renderItem }) {
+  if (!items?.length) return null;
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+      <h2 className="text-lg font-bold text-slate-900 dark:text-white">{title}</h2>
+      <ul className="mt-4 space-y-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+        {items.map((item, index) => (
+          <li key={`${title}-${index}`} className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+            {renderItem ? renderItem(item) : item}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function PageContentSections({
+  content,
+  recentChanges = [],
+  showRuleStatus = false,
+  rulesVerified = false,
+  rulesLastVerified = null,
+}) {
+  if (!content) return null;
+
+  return (
+    <div data-seo-content className="space-y-6">
+      {content.intro ? (
+        <p className="rounded-xl border border-slate-200 bg-white p-4 text-sm leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+          {content.intro}
+        </p>
+      ) : null}
+
+      <ListSection title="How to use this tool" items={content.steps} />
+
+      <ListSection
+        title="Why applications can be rejected"
+        items={content.whyRejected}
+        renderItem={(item) => (
+          <>
+            <h3 className="font-semibold text-slate-900 dark:text-white">{item.reason}</h3>
+            <p className="mt-1">{item.detail}</p>
+          </>
+        )}
+      />
+
+      <ListSection title="Before you upload" items={content.beforeUpload} />
+
+      <ListSection
+        title="Common mistakes and fixes"
+        items={content.mistakes}
+        renderItem={(item) => (
+          <>
+            <h3 className="font-semibold text-slate-900 dark:text-white">{item.mistake}</h3>
+            <p className="mt-1">{item.fix}</p>
+          </>
+        )}
+      />
+
+      {content.deviceTips ? (
+        <section className="grid gap-4 md:grid-cols-2">
+          {[
+            ['Phone tips', content.deviceTips.phone],
+            ['Laptop tips', content.deviceTips.laptop],
+          ].map(([title, tips]) => (
+            <div key={title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">{title}</h2>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                {(tips || []).map((tip) => <li key={tip}>{tip}</li>)}
+              </ul>
+            </div>
+          ))}
+        </section>
+      ) : null}
+
+      {content.workedExample?.type === 'pdf' ? (
+        <SamplePdfExample
+          asset={content.workedExample.asset}
+          alt={content.workedExample.alt}
+          caption={content.workedExample.caption}
+        />
+      ) : content.workedExample ? (
+        <SampleImageExample
+          asset={content.workedExample.asset}
+          alt={content.workedExample.alt}
+          caption={content.workedExample.caption}
+        />
+      ) : null}
+
+      {recentChanges.length > 0 ? (
+        <ListSection
+          title="What changed recently"
+          items={recentChanges}
+          renderItem={(change) => (
+            <>
+              <h3 className="font-semibold text-slate-900 dark:text-white">
+                {change.date} · {change.label}
+              </h3>
+              <p className="mt-1">{change.reason}</p>
+              {change.sourceUrl ? (
+                <a
+                  href={change.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-block font-semibold text-indigo-600 underline dark:text-indigo-400"
+                >
+                  Open official source
+                </a>
+              ) : null}
+            </>
+          )}
+        />
+      ) : null}
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+        <h2 className="text-lg font-bold text-slate-900 dark:text-white">Frequently asked questions</h2>
+        <div className="mt-3 divide-y divide-slate-200 dark:divide-slate-800">
+          {content.faqs.map((faq) => (
+            <details key={faq.question} className="py-3">
+              <summary className="cursor-pointer font-semibold text-slate-900 dark:text-white">
+                {faq.question}
+              </summary>
+              <p className="pt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                {faq.answer}
+              </p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-sm dark:border-slate-800 dark:bg-slate-900/70">
+        {AUTHOR_CONFIGURED ? (
+          <>
+            <p className="font-semibold text-slate-900 dark:text-white">Reviewed by {AUTHOR_NAME}</p>
+            <p className="mt-1 text-slate-600 dark:text-slate-300">{AUTHOR_BIO}</p>
+          </>
+        ) : (
+          <p className="text-slate-600 dark:text-slate-300">
+            Author attribution is pending confirmation; no individual author is claimed.
+          </p>
+        )}
+        {showRuleStatus ? (
+          <p className="mt-2 text-slate-600 dark:text-slate-300">
+            {rulesVerified && rulesLastVerified
+              ? `Rules last verified: ${rulesLastVerified}.`
+              : 'Exam requirements are not marked verified here. Confirm them in the current official notification.'}
+          </p>
+        ) : null}
+        <div className="mt-3 flex flex-wrap gap-4 font-semibold">
+          <Link to="/how-we-verify" className="text-indigo-700 underline dark:text-indigo-300">
+            How we verify rules
+          </Link>
+          <Link to="/how-it-works-privacy" className="text-indigo-700 underline dark:text-indigo-300">
+            How local processing works
+          </Link>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 dark:border-emerald-900/60 dark:bg-emerald-950/20">
+        <h2 className="text-base font-bold text-emerald-950 dark:text-emerald-200">
+          Your files stay on your device
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-emerald-950/90 dark:text-emerald-200/90">
+          Supported file operations run in your browser. To verify it yourself, open your browser&apos;s Network panel before selecting a file and check that the file contents are not sent in a request. Network requests for the site, scripts, or static assets are separate from uploading your document.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-4 text-sm font-semibold">
+          <Link to="/how-it-works-privacy" className="text-indigo-700 underline dark:text-indigo-300">
+            How local processing works
+          </Link>
+          <Link to="/privacy-policy" className="text-indigo-700 underline dark:text-indigo-300">
+            Privacy policy
+          </Link>
+          <Link to="/how-we-verify" className="text-indigo-700 underline dark:text-indigo-300">
+            How we verify rules
+          </Link>
+        </div>
+      </section>
+    </div>
+  );
+}

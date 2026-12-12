@@ -6,6 +6,7 @@ import { useLanguage } from '../hooks/useLanguage.js';
 import {
   ABOUT_STORY,
   AUTHOR_BIO,
+  AUTHOR_CONFIGURED,
   AUTHOR_EMAIL,
   AUTHOR_LINKS,
   AUTHOR_NAME,
@@ -29,14 +30,24 @@ export default function AboutPage() {
               <User className="h-5 w-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
               <h2>Who Built Formzilo &amp; Why</h2>
             </div>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
-              Reviewed on {SITE_REVIEWED_ON}
-            </span>
+            {SITE_REVIEWED_ON ? (
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                Reviewed on {SITE_REVIEWED_ON}
+              </span>
+            ) : null}
           </div>
 
           <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40 space-y-2 text-sm">
-            <p className="font-semibold text-slate-900 dark:text-white">{AUTHOR_NAME}</p>
-            <p className="text-slate-600 dark:text-slate-300">{AUTHOR_BIO}</p>
+            {AUTHOR_CONFIGURED ? (
+              <>
+                <p className="font-semibold text-slate-900 dark:text-white">{AUTHOR_NAME}</p>
+                <p className="text-slate-600 dark:text-slate-300">{AUTHOR_BIO}</p>
+              </>
+            ) : (
+              <p className="text-slate-600 dark:text-slate-300">
+                Maintainer name and biography are pending confirmation.
+              </p>
+            )}
             <p className="text-slate-600 dark:text-slate-300">
               Formzilo is an independent web utility platform designed to simplify everyday digital tasks for students, examination applicants, and general users. Our goal is to provide accessible, practical, and privacy-conscious tools that work directly in the user&apos;s browser whenever possible.
             </p>
