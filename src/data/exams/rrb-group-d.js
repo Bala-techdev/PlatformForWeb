@@ -2,34 +2,39 @@ export default {
   "slug": "rrb-group-d",
   "name": "RRB Group D",
   "conductingBody": {
-    "value": null,
+    "value": "Railway Recruitment Boards / Cells (RRB / RRC)",
     "source": "https://www.rrbapply.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "officialWebsite": {
     "value": "https://www.rrbapply.gov.in/",
     "source": "https://www.rrbapply.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "mode": {
-    "value": null,
+    "value": "Computer-Based Test (CBT) + Physical Efficiency Test (PET)",
     "source": "https://www.rrbapply.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "frequency": {
-    "value": null,
+    "value": "Centralized Employment Notice (CEN) cycles",
     "source": "https://www.rrbapply.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "examLevel": {
-    "value": null,
+    "value": "Central Government Level-1 Railway Recruitment",
     "source": "https://www.rrbapply.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "eligibility": {
     "age": {
@@ -58,5 +63,6 @@ export default {
   "preparationTips": [],
   "commonRejectionReasons": [],
   "faqs": [],
-  "resourceIds": []
+  "resourceIds": [],
+  "annualCycleSummary": "RRB Level-1 (Group D) recruitment schedules are published via official CEN notices on rrbapply.gov.in."
 };

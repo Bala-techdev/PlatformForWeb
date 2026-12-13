@@ -213,7 +213,7 @@ export const STUDENT_TOOLS = [
     defaultTargetKb: 200,
     source: 'Formzilo local PDF compressor (verify portal limit in official notice)',
     lastVerified: STUDENT_TOOLS_LAST_VERIFIED,
-    relatedPaths: ['/unlock-pdf', '/compress-pan-card-pdf', '/compress-pdf-under-200kb', '/watermark-pdf'],
+    relatedPaths: ['/unlock-pdf', '/compress-pan-card-pdf', '/compress-pdf-to-200kb', '/watermark-pdf'],
     relatedExamPaths: ['/tnpsc-photo-resizer', '/upsc-photo-resizer'],
     keywords: ['compress aadhaar pdf', 'aadhaar pdf 200kb', 'reduce aadhaar pdf size'],
   },
@@ -233,7 +233,7 @@ export const STUDENT_TOOLS = [
     defaultTargetKb: 200,
     source: 'Formzilo local PDF compressor (verify portal limit in official notice)',
     lastVerified: STUDENT_TOOLS_LAST_VERIFIED,
-    relatedPaths: ['/compress-aadhaar-pdf', '/compress-pdf-under-200kb', '/watermark-pdf', '/pdf-compressor'],
+    relatedPaths: ['/compress-aadhaar-pdf', '/compress-pdf-to-200kb', '/watermark-pdf', '/pdf-compressor'],
     relatedExamPaths: ['/ibps-po-clerk-kit', '/sbi-po-clerk-kit'],
     keywords: ['compress pan card pdf', 'pan pdf size reducer'],
   },
@@ -253,30 +253,9 @@ export const STUDENT_TOOLS = [
     defaultTargetKb: 200,
     source: 'Formzilo local PDF compressor (verify portal limit in official notice)',
     lastVerified: STUDENT_TOOLS_LAST_VERIFIED,
-    relatedPaths: ['/compress-pdf-under-200kb', '/jpg-to-pdf-under-100kb', '/image-to-pdf', '/pdf-merger'],
+    relatedPaths: ['/compress-pdf-to-200kb', '/image-to-pdf', '/pdf-merger', '/compress-pdf-to-100kb'],
     relatedExamPaths: ['/neet-jee-photo', '/gate-photo-resizer'],
     keywords: ['compress marksheet pdf', 'reduce mark sheet pdf size'],
-  },
-  {
-    id: 'compress-pdf-under-200kb',
-    path: '/compress-pdf-under-200kb',
-    canonicalPath: '/pdf-compressor',
-    category: 'image',
-    name: 'Compress PDF Under 200 KB',
-    h1: 'Compress PDF Under 200 KB Offline',
-    seoTitle: 'Compress PDF Under 200 KB Free | Formzilo',
-    seoDescription:
-      'Compress certificates and forms strictly under 200 KB in your browser using adaptive JPEG binary search and zero uploads.',
-    subtitle:
-      'Pre-selected 200 KB ceiling for Indian portal submissions. Verify final KB badge and legibility before uploading.',
-    badge: 'Under 200 KB',
-    docKind: 'pdf-compress',
-    defaultTargetKb: 200,
-    source: 'Formzilo local PDF compressor',
-    lastVerified: STUDENT_TOOLS_LAST_VERIFIED,
-    relatedPaths: ['/compress-pdf-to-100kb', '/compress-pdf-to-50kb', '/compress-marksheet-pdf', '/pdf-compressor'],
-    relatedExamPaths: ['/upsc-photo-resizer', '/tnpsc-photo-resizer'],
-    keywords: ['compress pdf under 200kb', 'pdf under 200 kb'],
   },
   {
     id: 'resize-photo-20kb',
@@ -416,26 +395,6 @@ export const STUDENT_TOOLS = [
     relatedExamPaths: ['/tnpsc-photo-resizer', '/tnpsc-group-4-photo'],
     keywords: ['tnpsc signature resizer', 'tnpsc signature size 10 to 20 kb', 'tnpsc otr signature'],
   },
-  {
-    id: 'jpg-to-pdf-under-100kb',
-    path: '/jpg-to-pdf-under-100kb',
-    category: 'image',
-    name: 'JPG to PDF Under 100 KB',
-    h1: 'Convert JPG to PDF Under 100 KB',
-    seoTitle: 'JPG to PDF Under 100 KB Free | Formzilo',
-    seoDescription:
-      'Convert certificate JPG/PNG scans into a clean A4 PDF strictly under 100 KB locally in your browser with adaptive binary search.',
-    subtitle:
-      'Pre-set to 100 KB ceiling using Formzilo Image-to-PDF engine. Ideal for 1–2 page certificates.',
-    badge: 'PDF Under 100 KB',
-    docKind: 'image-to-pdf',
-    defaultTargetKb: 100,
-    source: 'Formzilo local Image-to-PDF engine',
-    lastVerified: STUDENT_TOOLS_LAST_VERIFIED,
-    relatedPaths: ['/image-to-pdf', '/compress-pdf-to-100kb', '/compress-marksheet-pdf', '/compress-aadhaar-pdf'],
-    relatedExamPaths: ['/upsc-photo-resizer', '/tnpsc-photo-resizer'],
-    keywords: ['jpg to pdf under 100kb', 'image to pdf 100kb'],
-  },
 
   // Tool 4: QR Code Generator
   {
@@ -526,7 +485,7 @@ export const STUDENT_TOOLS = [
     seoDescription:
       'Practice timed exam typing with configurable WPM, key depressions per hour (KDPH), error limits, and backspace off/on locally.',
     subtitle:
-      'Configurable exam skill-test mode (WPM, KDPH, error tolerance). Presets are placeholders—verify exact rules in your official notification.',
+      'Configurable exam skill-test mode (35 WPM English / 30 WPM Hindi standard baselines — adjust WPM, KDPH, and error tolerance to match your notification).',
     badge: 'Exam Typing',
     defaultLang: 'en',
     examMode: true,

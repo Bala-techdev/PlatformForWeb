@@ -2,34 +2,39 @@ export default {
   "slug": "jee-main",
   "name": "JEE Main",
   "conductingBody": {
-    "value": null,
+    "value": "National Testing Agency (NTA)",
     "source": "https://jeemain.nta.nic.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "officialWebsite": {
     "value": "https://jeemain.nta.nic.in/",
     "source": "https://jeemain.nta.nic.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "mode": {
-    "value": null,
+    "value": "Computer-Based Test (CBT)",
     "source": "https://jeemain.nta.nic.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "frequency": {
-    "value": null,
+    "value": "Two sessions annually (Session 1 & Session 2)",
     "source": "https://jeemain.nta.nic.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "examLevel": {
-    "value": null,
+    "value": "National Undergraduate Engineering Entrance (NIT / IIIT / CFTI)",
     "source": "https://jeemain.nta.nic.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "eligibility": {
     "age": {
@@ -58,5 +63,6 @@ export default {
   "preparationTips": [],
   "commonRejectionReasons": [],
   "faqs": [],
-  "resourceIds": []
+  "resourceIds": [],
+  "annualCycleSummary": "NTA typically conducts JEE (Main) in two sessions per academic cycle (January and April) with separate registration windows."
 };

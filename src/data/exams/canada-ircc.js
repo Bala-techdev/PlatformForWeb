@@ -2,34 +2,39 @@ export default {
   "slug": "canada-ircc",
   "name": "Canada IRCC",
   "conductingBody": {
-    "value": null,
-    "source": "https://www.canada.ca/en/immigration-refugees-citizenship/services/new-immigrants/pr-card/apply-renew-replace/photo.html",
+    "value": "Immigration, Refugees and Citizenship Canada (IRCC)",
+    "source": "https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/temporary-resident-visa-application-photograph-specifications.html",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "officialWebsite": {
-    "value": "https://www.canada.ca/en/immigration-refugees-citizenship/services/new-immigrants/pr-card/apply-renew-replace/photo.html",
-    "source": "https://www.canada.ca/en/immigration-refugees-citizenship/services/new-immigrants/pr-card/apply-renew-replace/photo.html",
+    "value": "https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/temporary-resident-visa-application-photograph-specifications.html",
+    "source": "https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/temporary-resident-visa-application-photograph-specifications.html",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "mode": {
-    "value": null,
-    "source": "https://www.canada.ca/en/immigration-refugees-citizenship/services/new-immigrants/pr-card/apply-renew-replace/photo.html",
+    "value": "Online IRCC Portal Digital Upload",
+    "source": "https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/temporary-resident-visa-application-photograph-specifications.html",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "frequency": {
-    "value": null,
-    "source": "https://www.canada.ca/en/immigration-refugees-citizenship/services/new-immigrants/pr-card/apply-renew-replace/photo.html",
+    "value": "35 × 45 mm (min 420 × 540 px; 715 × 1000 px target), JPG",
+    "source": "https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/temporary-resident-visa-application-photograph-specifications.html",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "examLevel": {
-    "value": null,
-    "source": "https://www.canada.ca/en/immigration-refugees-citizenship/services/new-immigrants/pr-card/apply-renew-replace/photo.html",
+    "value": "Canada Visitor, Study, Work & PR Applications",
+    "source": "https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/temporary-resident-visa-application-photograph-specifications.html",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "eligibility": {
     "age": {
@@ -58,5 +63,6 @@ export default {
   "preparationTips": [],
   "commonRejectionReasons": [],
   "faqs": [],
-  "resourceIds": []
+  "resourceIds": [],
+  "annualCycleSummary": "IRCC online portals accept digital photographs year-round as part of visitor, study permit, work permit, and PR submissions."
 };

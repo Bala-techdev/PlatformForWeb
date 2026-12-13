@@ -11,3 +11,4 @@
 /compress-pdf-to-100kb /pdf-compressor?target=100 301
 /compress-pdf-to-200kb /pdf-compressor?target=200 301
 /compress-pdf-under-200kb /pdf-compressor?target=200 301
+/jpg-to-pdf-under-100kb /image-to-pdf 301

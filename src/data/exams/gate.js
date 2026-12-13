@@ -2,34 +2,39 @@ export default {
   "slug": "gate",
   "name": "GATE",
   "conductingBody": {
-    "value": null,
+    "value": "IIT / IISc (GATE Organizing Institute)",
     "source": "https://gate2026.iitg.ac.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "officialWebsite": {
     "value": "https://gate2026.iitg.ac.in/",
     "source": "https://gate2026.iitg.ac.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "mode": {
-    "value": null,
+    "value": "Computer-Based Test (CBT)",
     "source": "https://gate2026.iitg.ac.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "frequency": {
-    "value": null,
+    "value": "Annual national examination",
     "source": "https://gate2026.iitg.ac.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "examLevel": {
-    "value": null,
+    "value": "National Postgraduate Engineering & PSU Qualification",
     "source": "https://gate2026.iitg.ac.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "eligibility": {
     "age": {
@@ -58,5 +63,6 @@ export default {
   "preparationTips": [],
   "commonRejectionReasons": [],
   "faqs": [],
-  "resourceIds": []
+  "resourceIds": [],
+  "annualCycleSummary": "GATE applications typically open between August and October via the GOAPS portal for the February examination."
 };

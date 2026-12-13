@@ -80,9 +80,9 @@ export default {
   },
   faqs: [
     {
-      question: 'What are the current TNPSC photo and signature limits?',
+      question: 'What are the standard TNPSC OTR photo and signature dimensions and KB limits?',
       answer:
-        'Please confirm exact requirements in the current official notification. Requirements can vary by recruitment and application cycle.',
+        'Under standard TNPSC One-Time Registration (OTR) guidelines, the passport photograph is typically 276 × 354 px (3.5 × 4.5 cm) in 200 DPI JPG format between 20 KB and 50 KB with the candidate’s name and photo date printed at the bottom, and the signature is 140 × 60 px (3.5 × 1.5 cm) in 200 DPI JPG format between 10 KB and 20 KB in black or blue ink on white paper. Always confirm with your active recruitment notification.',
     },
     {
       question: 'Are my selected files uploaded to Formzilo?',

@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { TOP_LEVEL_EXAM_ROUTES } from '../data/exams.js';
 import { DOCUMENT_TOOLS } from '../data/documentTools.js';
 import { STUDENT_TOOLS } from '../data/studentTools.js';
@@ -111,6 +111,8 @@ function RouteSet({ pages }) {
           element={<StudentToolRoutePage toolPath={tool.path} />}
         />
       ))}
+      <Route path="/compress-pdf-under-200kb" element={<Navigate to="/pdf-compressor?target=200" replace />} />
+      <Route path="/jpg-to-pdf-under-100kb" element={<Navigate to="/image-to-pdf" replace />} />
       <Route path="/signature-cleaner" element={<SignatureCleanerPage />} />
       {PHASE3_TOOLS.map((tool) => (
         <Route

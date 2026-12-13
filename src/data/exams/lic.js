@@ -2,34 +2,39 @@ export default {
   "slug": "lic",
   "name": "LIC AAO / ADO",
   "conductingBody": {
-    "value": null,
-    "source": "https://licindia.in/bottom-links/careers",
+    "value": "Life Insurance Corporation of India (LIC)",
+    "source": "https://licindia.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "officialWebsite": {
-    "value": "https://licindia.in/bottom-links/careers",
-    "source": "https://licindia.in/bottom-links/careers",
+    "value": "https://licindia.in/",
+    "source": "https://licindia.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "mode": {
-    "value": null,
-    "source": "https://licindia.in/bottom-links/careers",
+    "value": "Online Computer-Based Test (Prelims, Mains & Interview)",
+    "source": "https://licindia.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "frequency": {
-    "value": null,
-    "source": "https://licindia.in/bottom-links/careers",
+    "value": "Cycle-based recruitment (AAO, ADO, Apprentice)",
+    "source": "https://licindia.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "examLevel": {
-    "value": null,
-    "source": "https://licindia.in/bottom-links/careers",
+    "value": "National Public-Sector Insurance Recruitment",
+    "source": "https://licindia.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "eligibility": {
     "age": {
@@ -58,5 +63,6 @@ export default {
   "preparationTips": [],
   "commonRejectionReasons": [],
   "faqs": [],
-  "resourceIds": []
+  "resourceIds": [],
+  "annualCycleSummary": "LIC publishes recruitment notifications for AAO and ADO cadres periodically on licindia.in/careers."
 };

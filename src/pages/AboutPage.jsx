@@ -71,13 +71,13 @@ export default function AboutPage() {
               )}
               {AUTHOR_LINKS.map((link) => (
                 <a
-                  key={link.label}
+                  key={link.url || link.label || link.name}
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 font-semibold text-slate-700 hover:text-indigo-600 hover:underline dark:text-slate-300 dark:hover:text-indigo-400"
                 >
-                  {link.label}
+                  {link.label || link.name}
                 </a>
               ))}
             </div>

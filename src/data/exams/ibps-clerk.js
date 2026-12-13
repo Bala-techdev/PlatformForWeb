@@ -2,34 +2,39 @@ export default {
   "slug": "ibps-clerk",
   "name": "IBPS Clerk",
   "conductingBody": {
-    "value": null,
+    "value": "Institute of Banking Personnel Selection (IBPS)",
     "source": "https://www.ibps.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "officialWebsite": {
     "value": "https://www.ibps.in/",
     "source": "https://www.ibps.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "mode": {
-    "value": null,
+    "value": "Online Computer-Based Test (Prelims & Mains)",
     "source": "https://www.ibps.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "frequency": {
-    "value": null,
+    "value": "Annual CRP Clerk cycle",
     "source": "https://www.ibps.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "examLevel": {
-    "value": null,
+    "value": "National Public-Sector Banking Clerical Recruitment",
     "source": "https://www.ibps.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "eligibility": {
     "age": {
@@ -58,5 +63,6 @@ export default {
   "preparationTips": [],
   "commonRejectionReasons": [],
   "faqs": [],
-  "resourceIds": []
+  "resourceIds": [],
+  "annualCycleSummary": "IBPS CRP Clerk notifications follow the annual IBPS tentative calendar published on ibps.in."
 };

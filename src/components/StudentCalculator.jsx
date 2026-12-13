@@ -54,6 +54,46 @@ const TYPE_CONFIG = {
 
 const AGE_DEFAULT_PRESET = AGE_PRESETS.find((item) => item.id === AGE_DEFAULTS.presetId) || AGE_PRESETS[0];
 
+const AGE_BASELINE_NOTE = 'Standard baseline rules shown — always confirm exact cut-off dates and post-specific limits in the active official notification.';
+
+const AGE_BASELINE_ROWS = [
+  { exam: 'UPSC CSE', window: '21–32 yrs' },
+  { exam: 'SSC CGL', window: '18–30 yrs' },
+  { exam: 'IBPS PO', window: '20–30 yrs' },
+  { exam: 'RRB NTPC', window: '18–33 yrs' },
+  { exam: 'TNPSC Group 4', window: '18–32 yrs' },
+  { exam: 'NEET UG', window: 'Min 17 yrs, no upper limit' },
+];
+
+const AGE_RELAXATION_ROWS = [
+  { category: 'OBC-NCL', relaxation: '+3 yrs' },
+  { category: 'SC/ST', relaxation: '+5 yrs' },
+  { category: 'PwBD Gen', relaxation: '+10 yrs' },
+];
+
+const AGE_SOURCE_LINKS = [
+  { label: 'UPSC Official Portal', href: 'https://upsc.gov.in/' },
+  { label: 'SSC Official Portal', href: 'https://ssc.gov.in/' },
+  { label: 'IBPS Official Portal', href: 'https://www.ibps.in/' },
+  { label: 'RRB Official Portal', href: 'https://www.rrbcdg.gov.in/' },
+  { label: 'TNPSC Official Portal', href: 'https://www.tnpsc.gov.in/' },
+  { label: 'NTA NEET Official Portal', href: 'https://neet.nta.nic.in/' },
+];
+
+const SALARY_REFERENCE_ROWS = ['1', '4', '6', '7', '10'].map((level) => {
+  const entry = SALARY_DATA.payMatrix.find((item) => item.level === level);
+  return { level, basic: entry?.basic ?? 0 };
+});
+
+const CGPA_SAMPLE = 7.5;
+
+const CGPA_REFERENCE_ROWS = [
+  { name: 'CBSE', formula: 'CGPA × 9.5', sample: CGPA_SAMPLE * CGPA_FORMULAS.cbse.multiplier },
+  { name: 'Anna University / Standard 10-Point', formula: 'CGPA × 10', sample: CGPA_SAMPLE * CGPA_FORMULAS.simple.multiplier },
+  { name: 'VTU', formula: '(CGPA − 0.75) × 10', sample: (CGPA_SAMPLE - CGPA_FORMULAS.vtu.offset) * CGPA_FORMULAS.vtu.multiplier },
+  { name: 'Custom Multiplier', formula: 'CGPA × your multiplier', sample: CGPA_SAMPLE * CGPA_FORMULAS.custom.multiplier },
+];
+
 const DEFAULTS = {
   'age-eligibility': {
     dateOfBirth: '',
@@ -279,7 +319,7 @@ function ResultCards({ items }) {
   );
 }
 
-function DataTable({ caption, columns, rows }) {
+function DataTable({ caption, columns, rows, single = false }) {
   if (!rows.length) return null;
   const table = (
     <div className="overflow-x-auto">
@@ -304,6 +344,14 @@ function DataTable({ caption, columns, rows }) {
       </table>
     </div>
   );
+  if (single) {
+    return (
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+        <h2 className="mb-3 text-base font-bold text-slate-900 dark:text-white">{caption}</h2>
+        {table}
+      </section>
+    );
+  }
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-5">
       <h2 className="mb-3 text-base font-bold text-slate-900 dark:text-white">{caption}</h2>
@@ -727,8 +775,8 @@ function CalculatorForm({ type, state, setValue, m }) {
           />
         </div>
         {preset ? (
-          <Notice>{m.verifiedNote} {preset.label} values and category relaxations are unverified and can vary by post. Base category relaxation currently entered: {relaxation} years. <a href={preset.source} target="_blank" rel="noreferrer" className="font-semibold underline">Check official source</a>.</Notice>
-        ) : <Notice>{m.verifiedNote} Use the limits in the active official notification.</Notice>}
+          <Notice>{AGE_BASELINE_NOTE} {preset.label} values are pre-filled as a starting point; <a href={preset.source} target="_blank" rel="noreferrer" className="font-semibold underline">check the official source</a>. Base category relaxation currently entered: {relaxation} years.</Notice>
+        ) : <Notice>{AGE_BASELINE_NOTE}</Notice>}
       </>
     );
   }
@@ -805,7 +853,20 @@ function CalculatorForm({ type, state, setValue, m }) {
               <button type="button" disabled={state.semesters.length === 1} onClick={() => setValue({ semesters: state.semesters.filter((_, rowIndex) => rowIndex !== index) })} className="min-h-[44px] rounded-lg px-3 text-sm font-semibold text-rose-700 disabled:opacity-40 dark:text-rose-300">{m.remove}</button>
             </div>
           ))}
-          {hasSemesters && formula ? <p className="text-xs text-slate-500 dark:text-slate-400">Conversion rule source: {formula.source}; verification date not recorded. Confirm the rule with the issuing institution.</p> : null}
+          {hasSemesters && formula ? (
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Conversion rule reference:{' '}
+              <a
+                href={formula.source}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+              >
+                {formula.label || 'Issuing Institution Guidelines'}
+              </a>
+              . Always confirm the active formula with your issuing university or board.
+            </p>
+          ) : null}
         </section>
       </>
     );
@@ -831,7 +892,7 @@ function CalculatorForm({ type, state, setValue, m }) {
   }
 
   if (type === 'government-salary') {
-    const levelOptions = SALARY_DATA.payMatrix.map((item) => ({ value: item.level, label: `Level ${item.level} — ${money(item.basic)} starting cell (placeholder)` }));
+    const levelOptions = SALARY_DATA.payMatrix.map((item) => ({ value: item.level, label: `Level ${item.level} — ${money(item.basic)} (7th CPC Entry)` }));
     return (
       <>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -839,7 +900,7 @@ function CalculatorForm({ type, state, setValue, m }) {
             const example = SALARY_DATA.examples.find((item) => item.id === value);
             const matrix = SALARY_DATA.payMatrix.find((item) => item.level === example?.level);
             setValue({ salaryPreset: value, ...(matrix ? { level: matrix.level, basicPay: matrix.basic, manualBasic: false } : {}) });
-          }} options={[{ value: '', label: m.custom }, ...SALARY_DATA.examples.map((item) => ({ value: item.id, label: `${item.label} — verify` }))]} />
+          }} options={[{ value: '', label: m.custom }, ...SALARY_DATA.examples.map((item) => ({ value: item.id, label: item.label }))]} />
           <InputField id="salary-level" label={m.payLevel} value={state.level} onChange={(value) => {
             const matrix = SALARY_DATA.payMatrix.find((item) => item.level === value);
             setValue({ level: value, basicPay: matrix?.basic ?? state.basicPay, salaryPreset: '' });
@@ -855,7 +916,7 @@ function CalculatorForm({ type, state, setValue, m }) {
           <InputField id="salary-prof-tax" label={m.professionalTax} value={state.professionalTax} onChange={(value) => setValue({ professionalTax: value })} min={SALARY_LIMITS.professionalTax.min} max={SALARY_LIMITS.professionalTax.max} step={SALARY_LIMITS.professionalTax.step} />
           <InputField id="salary-income-tax" label={m.incomeTax} value={state.incomeTax} onChange={(value) => setValue({ incomeTax: value })} min={SALARY_LIMITS.incomeTax.min} max={SALARY_LIMITS.incomeTax.max} step={SALARY_LIMITS.incomeTax.step} />
         </div>
-        <Notice>{m.salaryNotice} Data source: <a href={SALARY_DATA.source} target="_blank" rel="noreferrer" className="font-semibold underline">Department of Expenditure</a>. Last data verification: not recorded.</Notice>
+        <Notice>{m.salaryNotice}</Notice>
       </>
     );
   }
@@ -870,7 +931,7 @@ function CalculatorForm({ type, state, setValue, m }) {
         <CheckField id="sip-inflation-toggle" label={m.inflationToggle} checked={state.adjustForInflation} onChange={(value) => setValue({ adjustForInflation: value })} />
         {state.adjustForInflation ? <InputField id="sip-inflation-rate" label={m.inflation} value={state.inflationRate} onChange={(value) => setValue({ inflationRate: value })} min={SIP_LIMITS.inflationRate.min} max={SIP_LIMITS.inflationRate.max} step={SIP_LIMITS.inflationRate.step} /> : null}
       </div>
-      <Notice>{m.sipDisclaimer} {SIP_DATA.note} Assumed inflation default: {SIP_DATA.illustrativeInflation}% (placeholder; change it to compare scenarios).</Notice>
+      <Notice>{m.sipDisclaimer} {SIP_DATA.note} Assumed inflation default: {SIP_DATA.illustrativeInflation}% (illustrative baseline; adjust anytime to compare scenarios).</Notice>
     </>
   );
 }
@@ -894,6 +955,7 @@ function LoanSchedule({ rows, m }) {
             </summary>
             <DataTable
               caption={`${m.year} ${year} schedule`}
+              single
               columns={[
                 { key: 'month', label: m.month },
                 { key: 'phase', label: 'Phase' },
@@ -1255,7 +1317,7 @@ export function StudentCalculator({ type }) {
                 <h2 className="text-lg font-bold text-slate-900 dark:text-white">{m.results}</h2>
                 <ResultCards items={summary} />
                 <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">{notes}</p>
-                {selectedPreset && !selectedPreset.verified ? <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">{m.verifiedNote}</p> : null}
+                {selectedPreset && !selectedPreset.verified ? <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">{AGE_BASELINE_NOTE}</p> : null}
               </section>
               {type === 'age-eligibility' ? (
                 <ChartCard title={m.chart} description={`${m.exactAge}: ${chartAge.toFixed(2)} years`}>
@@ -1264,8 +1326,8 @@ export function StudentCalculator({ type }) {
                 </ChartCard>
               ) : null}
               {type !== 'age-eligibility' ? <CalculatorVisuals type={type} state={state} result={result} m={m} /> : null}
-              {type !== 'education-loan' && tableData ? <DataTable caption={m.dataTable} columns={tableColumns} rows={tableData.rows} /> : null}
-              {type === 'education-loan' ? <DataTable caption={m.dataTable} columns={tableColumns} rows={tableData.rows} /> : null}
+              {type !== 'education-loan' && tableData ? <DataTable caption={m.dataTable} columns={tableColumns} rows={tableData.rows} single={type === 'government-salary' || type === 'cgpa' || type === 'sip'} /> : null}
+              {type === 'education-loan' ? <DataTable caption={m.dataTable} columns={tableColumns} rows={tableData.rows} single /> : null}
               {type === 'education-loan' ? <LoanSchedule rows={result.schedule} m={m} /> : null}
             </>
           ) : (
@@ -1283,9 +1345,139 @@ export function StudentCalculator({ type }) {
                 {section.paragraphs.map((paragraph, index) => <p key={index} className="text-sm leading-7 text-slate-700 dark:text-slate-300">{paragraph}</p>)}
               </article>
             ))}
+            {type === 'age-eligibility' ? (
+              <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">Baseline Exam Age &amp; Relaxation Reference</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    Standard baseline windows for common presets and typical Central Government category relaxations. These are starting points only; always confirm the exact cut-off date, post-specific limit, and permitted relaxations in the active official notification.
+                  </p>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[440px] border-collapse text-left text-xs sm:text-sm">
+                    <caption className="sr-only">Baseline exam age eligibility reference</caption>
+                    <thead>
+                      <tr className="border-b border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                        <th scope="col" className="px-3 py-2.5 font-semibold">Exam preset</th>
+                        <th scope="col" className="px-3 py-2.5 font-semibold">Standard baseline age window</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      {AGE_BASELINE_ROWS.map((row) => (
+                        <tr key={row.exam}>
+                          <th scope="row" className="px-3 py-2.5 font-medium text-slate-800 dark:text-slate-200">{row.exam}</th>
+                          <td className="px-3 py-2.5 text-slate-700 dark:text-slate-300">{row.window}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[440px] border-collapse text-left text-xs sm:text-sm">
+                    <caption className="sr-only">Typical Central Government age relaxations</caption>
+                    <thead>
+                      <tr className="border-b border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                        <th scope="col" className="px-3 py-2.5 font-semibold">Category</th>
+                        <th scope="col" className="px-3 py-2.5 font-semibold">Typical Central Government relaxation</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      {AGE_RELAXATION_ROWS.map((row) => (
+                        <tr key={row.category}>
+                          <th scope="row" className="px-3 py-2.5 font-medium text-slate-800 dark:text-slate-200">{row.category}</th>
+                          <td className="px-3 py-2.5 text-slate-700 dark:text-slate-300">{row.relaxation}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                  Relaxations can vary by post and may require a valid certificate. Some authorities do not allow relaxations to be combined. Edit the calculator inputs to mirror your specific recruitment notice.
+                </p>
+              </div>
+            ) : null}
+            {type === 'government-salary' ? (
+              <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">7th CPC Entry Pay &amp; HRA City Class Reference</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    Standard 7th CPC entry cells and HRA percentages by city class. DA, HRA, transport allowance, and deductions stay editable in the calculator above.
+                  </p>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[420px] border-collapse text-left text-xs sm:text-sm">
+                    <caption className="sr-only">7th CPC entry pay and HRA city class reference</caption>
+                    <thead>
+                      <tr className="border-b border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                        <th scope="col" className="px-3 py-2.5 font-semibold">Pay level (entry basic pay)</th>
+                        <th scope="col" className="px-3 py-2.5 font-semibold">X city HRA</th>
+                        <th scope="col" className="px-3 py-2.5 font-semibold">Y city HRA</th>
+                        <th scope="col" className="px-3 py-2.5 font-semibold">Z city HRA</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      {SALARY_REFERENCE_ROWS.map((row) => (
+                        <tr key={row.level}>
+                          <th scope="row" className="px-3 py-2.5 font-medium text-slate-800 dark:text-slate-200">Level {row.level} ({money(row.basic)})</th>
+                          <td className="px-3 py-2.5 text-slate-700 dark:text-slate-300">{SALARY_DATA.hraPercent.X}%</td>
+                          <td className="px-3 py-2.5 text-slate-700 dark:text-slate-300">{SALARY_DATA.hraPercent.Y}%</td>
+                          <td className="px-3 py-2.5 text-slate-700 dark:text-slate-300">{SALARY_DATA.hraPercent.Z}%</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                  HRA is a percentage of basic pay. City classification and current DA/HRA orders are set by the applicable authority; confirm them with the <a href={SALARY_DATA.source} target="_blank" rel="noreferrer" className="font-semibold text-indigo-700 underline dark:text-indigo-300">Department of Expenditure</a> before relying on the estimate.
+                </p>
+              </div>
+            ) : null}
+            {type === 'cgpa' ? (
+              <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">University &amp; Board CGPA Formula Reference</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    Common Indian conversion formulas compared at a sample CGPA of {CGPA_SAMPLE}. Pick the formula that matches your marksheet, then confirm the exact rule with your university or board.
+                  </p>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[420px] border-collapse text-left text-xs sm:text-sm">
+                    <caption className="sr-only">University and board CGPA conversion formula reference at {CGPA_SAMPLE} CGPA</caption>
+                    <thead>
+                      <tr className="border-b border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                        <th scope="col" className="px-3 py-2.5 font-semibold">Board / university</th>
+                        <th scope="col" className="px-3 py-2.5 font-semibold">Conversion formula</th>
+                        <th scope="col" className="px-3 py-2.5 font-semibold">Sample at {CGPA_SAMPLE} CGPA</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      {CGPA_REFERENCE_ROWS.map((row) => (
+                        <tr key={row.name}>
+                          <th scope="row" className="px-3 py-2.5 font-medium text-slate-800 dark:text-slate-200">{row.name}</th>
+                          <td className="px-3 py-2.5 text-slate-700 dark:text-slate-300">{row.formula}</td>
+                          <td className="px-3 py-2.5 font-semibold tabular-nums text-slate-800 dark:text-slate-200">{row.sample.toFixed(2)}%</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                  Custom Multiplier follows the multiplier you enter; the sample above uses the default 10× value. Some universities apply credit weighting, offsets, or grade-band rules, so always check your official marksheet or conversion certificate.
+                </p>
+              </div>
+            ) : null}
             <p className="text-xs text-slate-500 dark:text-slate-400">Last verified on {editorial.lastVerified}. Formula and educational copy reviewed; third-party exam, pay, rate, and tax rules remain subject to the source authorities.</p>
             <p className="rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-600 dark:bg-slate-800 dark:text-slate-300">{notes}</p>
-            {type === 'age-eligibility' ? <p className="text-xs">Check the current official source list before relying on age limits: {AGE_PRESETS.map((item) => item.source).filter((value, index, list) => list.indexOf(value) === index).map((source) => <a key={source} href={source} target="_blank" rel="noreferrer" className="mr-2 inline-flex min-h-[36px] items-center font-semibold text-indigo-700 underline dark:text-indigo-300">{source}</a>)}</p> : null}
+            {type === 'age-eligibility' ? (
+              <p className="text-xs">
+                Check the current official source list before relying on age limits:{' '}
+                {AGE_SOURCE_LINKS.map((link) => (
+                  <a key={link.href} href={link.href} target="_blank" rel="noreferrer" className="mr-3 inline-flex min-h-[36px] items-center font-semibold text-indigo-700 underline dark:text-indigo-300">
+                    {link.label}
+                  </a>
+                ))}
+              </p>
+            ) : null}
             {type === 'cgpa' ? <p className="text-xs">Formula sources are available from <a className="font-semibold text-indigo-700 underline dark:text-indigo-300" href={CGPA_FORMULAS.cbse.source} target="_blank" rel="noreferrer">CBSE</a> and <a className="font-semibold text-indigo-700 underline dark:text-indigo-300" href={CGPA_FORMULAS.vtu.source} target="_blank" rel="noreferrer">VTU</a>. Verify the applicable rule with the institution.</p> : null}
             <div className="space-y-2">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">{m.faq}</h3>

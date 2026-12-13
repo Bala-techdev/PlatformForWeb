@@ -137,74 +137,120 @@
     ]
   },
   "dpiChanger": {
-    "whatItDoes": "The JPEG DPI Changer losslessly reads and patches the JFIF APP0 header density bytes inside existing JPG/JPEG photographs and signatures (200 DPI, 300 DPI, or custom DPI) without decoding pixels or shifting compression quality.",
-    "howToTitle": "How to Set 200 or 300 DPI Metadata Without Altering Pixels",
+    "whyAndWhen": "Many Indian recruitment portals, university forms, and passport print labs inspect the physical DPI metadata tag stored inside JPEG JFIF APP0 headers or PNG pHYs chunks—often asking for 200 DPI or 300 DPI—even when your image already has the right pixel width and height. Smartphone cameras and chat apps routinely tag photos at 72 DPI or 96 DPI, causing strict validators or studio print software to reject or mis-scale them. Re-saving your photo inside a regular image editor just to change DPI re-compresses pixels and can push a carefully tuned 48 KB portrait over a 50 KB portal cap. Formzilo’s DPI Changer patches only the binary density header inside your browser without touching pixel data, preserving 100% of your original sharpness and file size.",
+    "inputLabel": "Original File (72 / 96 DPI)",
+    "outputLabel": "Patched File (200 / 300 DPI)",
+    "formatComparison": [
+      {
+        "aspect": "Pixel Re-encoding",
+        "inputValue": "Untouched original pixels",
+        "outputValue": "Zero re-encoding (lossless header patch)"
+      },
+      {
+        "aspect": "Pixel Dimensions",
+        "inputValue": "e.g. 276 × 354 px",
+        "outputValue": "Identical 276 × 354 px"
+      },
+      {
+        "aspect": "JPEG JFIF / PNG pHYs",
+        "inputValue": "72 DPI or missing density block",
+        "outputValue": "Explicit 200 DPI or 300 DPI metadata"
+      },
+      {
+        "aspect": "File Size Change",
+        "inputValue": "e.g. 42.1 KB",
+        "outputValue": "Same size (+0 to 18 bytes if inserting header)"
+      }
+    ],
+    "howToTitle": "How to Patch JPEG or PNG DPI Metadata in 4 Steps",
     "steps": [
-      "Upload, drop, or paste a valid JPG/JPEG photograph or signature file.",
-      "Inspect the live binary readout showing current SOF pixel dimensions and JFIF X/Y DPI tags.",
-      "Select 200 DPI, 300 DPI, or a custom integer DPI value, click Apply & Verify, confirm verified units = DPI (pixels/inch), and download."
+      "Drop or select a valid JPG/JPEG or PNG photograph, signature, or document scan from your device.",
+      "Check the live binary inspection card showing detected SOF/IHDR pixel dimensions and current X/Y DPI tags.",
+      "Pick 200 DPI, 300 DPI, or enter a custom integer DPI value, then click Apply & Verify.",
+      "Confirm the verified post-patch DPI readout matches your target and download the untouched-pixel file."
     ],
-    "guidanceTitle": "Tips & Privacy Guarantee",
+    "guidanceTitle": "DPI Metadata Tips & Local Privacy",
     "guidancePoints": [
-      "Changing DPI updates only bytes inside the JFIF APP0 header (units = 1, X/Y density = target DPI) — pixel width, pixel height, and visual clarity remain 100% identical.",
-      "For non-JPEG uploads (PNG/HEIC), Formzilo alerts you cleanly instead of writing invalid fake headers.",
-      "100% Browser-Local Privacy: header inspection and binary patching operate solely on local Uint8Array buffers.",
-      "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
-      "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
-      "No mobile app download, account creation, or email verification is needed — Formzilo even remains usable offline via progressive web app caching after your first visit."
+      "Use 200 DPI for standard Indian exam OTR workflows (TNPSC, IBPS, SSC) and 300 DPI for passport prints and NTA/visa sheets.",
+      "PNG files are patched losslessly via standard PNG pHYs chunks (pixels-per-meter) with recalculated CRC32 checksums.",
+      "All Uint8Array binary header reads and patches execute strictly inside browser RAM with zero server uploads."
     ],
+    "flowBanner": true,
     "faqs": [
       {
-        "question": "Will switching from 72 DPI to 300 DPI make a blurry photo clearer?",
-        "answer": "No. DPI tells printers and portal validators how densely existing pixels print per inch without modifying pixel data."
+        "question": "Does changing DPI from 72 to 300 make a low-resolution photo sharper?",
+        "answer": "No. DPI is a print-density tag telling software how many pixels fit per inch; it does not add new pixels or sharpen a blurry capture."
       },
       {
-        "question": "Does patching DPI push my 48 KB file over 50 KB?",
-        "answer": "Because no re-encoding happens, an existing JFIF header changes zero bytes in length (or adds just 18 bytes when inserting a missing APP0 block)."
+        "question": "Will patching DPI push my 48 KB exam photo over a 50 KB limit?",
+        "answer": "No. Because Formzilo patches binary header bytes without re-encoding pixels, an existing JFIF header changes 0 bytes in size (or adds only ~18 bytes if creating a missing APP0 block)."
       },
       {
-        "question": "How do I verify 200 or 300 DPI after download?",
-        "answer": "Our output verification panel re-parses the finished JPEG bytes immediately, and Windows Explorer Properties → Details reads Horizontal/Vertical resolution directly."
+        "question": "Does the DPI Changer support PNG files without converting them to JPEG?",
+        "answer": "Yes. PNG inputs receive a lossless binary pHYs chunk patch so dimensions, transparency, and pixel clarity stay identical."
       },
       {
-        "question": "Does this browser utility work smoothly on mobile phones without lag?",
-        "answer": "Yes. Formzilo bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+        "question": "How can I double-check the new DPI on Windows or macOS?",
+        "answer": "Formzilo immediately re-parses the output bytes to verify the new DPI, and you can also inspect Properties → Details on Windows or Preview Inspector on macOS."
       }
     ]
   },
   "pdfMerger": {
-    "whatItDoes": "PDF Merger combines multiple local PDF certificates, mark sheets, or scanned application appendices into one cleanly ordered, verified multi-page PDF directly inside your browser using lazy-loaded pdf-lib.",
-    "howToTitle": "How to Combine Multiple Exam PDFs in Exact Order",
+    "whyAndWhen": "Indian recruitment portals (UPSC DAF, TNPSC, IBPS, SSC) and university counselling sites frequently provide only a single PDF upload slot for all academic transcripts, experience letters, or category certificates combined. Instead of uploading private mark sheets to cloud PDF mergers, Formzilo’s PDF Merger combines multiple local PDFs directly inside your browser using lazy-loaded pdf-lib. You can reorder files, select specific page ranges (such as extracting only pages 1–2 of a 10-page document), inspect the combined size estimate, and verify total page count automatically after merging.",
+    "inputLabel": "Separate PDF Documents",
+    "outputLabel": "Single Ordered PDF",
+    "formatComparison": [
+      {
+        "aspect": "Page Selection",
+        "inputValue": "Entire multi-page files",
+        "outputValue": "Optional per-file page ranges (e.g. 1-3, 5)"
+      },
+      {
+        "aspect": "File Ordering",
+        "inputValue": "Scattered semester/ID PDFs",
+        "outputValue": "Reordered via Up/Down controls"
+      },
+      {
+        "aspect": "Output Integrity",
+        "inputValue": "Unverified raw files",
+        "outputValue": "Re-parsed via pdf-lib to confirm page count"
+      },
+      {
+        "aspect": "Encrypted PDFs",
+        "inputValue": "Password-locked e-Aadhaar/statements",
+        "outputValue": "Safe error with direct Unlock PDF link"
+      }
+    ],
+    "howToTitle": "How to Combine Multiple Exam PDFs in 4 Steps",
     "steps": [
-      "Drop, paste, or select two or more local PDF files (mark sheets, community certificates, degree transcripts, or ID proofs).",
-      "Inspect detected page count and KB weight per file, then drag rows or tap Up/Down arrows to lock the sequence.",
-      "Click Merge PDF Files — Formzilo combines pages locally, re-parses the output bytes to verify exact total page count, and enables download."
+      "Drop or select two or more local PDF files (mark sheets, degree certificates, or ID proofs).",
+      "Inspect each file’s page count and byte size, and enter an optional page range (such as 1-2) if you only want specific pages.",
+      "Use the Up/Down controls to put your main certificate first followed chronologically by supporting sheets.",
+      "Click Merge PDF Files, review the verified total page count readout, and download your combined PDF."
     ],
-    "guidanceTitle": "Tips & Privacy Guarantee",
+    "guidanceTitle": "Practical Merging Tips & Privacy",
     "guidancePoints": [
-      "Put your degree or main provisional certificate first, followed chronologically by individual semester transcripts.",
-      "If any input PDF contains an open password lock, unlock/print it as PDF locally before merging.",
-      "100% Browser-Local Privacy: up to 50 MB per local PDF is processed completely inside browser memory without server queuing.",
-      "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
-      "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
-      "No mobile app download, account creation, or email verification is needed — Formzilo even remains usable offline via progressive web app caching after your first visit."
+      "If the merged PDF exceeds your portal’s 200 KB or 500 KB cap, pass it straight into PDF Compressor afterward.",
+      "Unlock password-protected e-Aadhaar or bank statement PDFs locally in Unlock PDF before merging.",
+      "All page copying and pdf-lib serialization execute strictly inside browser RAM with zero server uploads."
     ],
+    "flowBanner": true,
     "faqs": [
       {
-        "question": "Why does Formzilo verify the merged PDF after creating it?",
-        "answer": "We immediately parse the output Uint8Array back through pdf-lib to confirm exact combined page count and valid %PDF headers before you rely on it."
+        "question": "Why does Formzilo re-parse the merged PDF after creating it?",
+        "answer": "We immediately verify the generated Uint8Array back through pdf-lib to confirm exact combined page count and valid %PDF headers before you download."
       },
       {
-        "question": "Can I merge image JPG scans directly with existing PDFs?",
-        "answer": "Convert JPG/PNG certificate pages to A4 PDF using Image to PDF first, then combine everything cleanly here."
+        "question": "Can I merge only specific pages from a larger PDF?",
+        "answer": "Yes. Enter a page range like 1-3 or 2,4 in the Pages box next to any queued PDF before clicking Merge."
       },
       {
-        "question": "Is there any limit on number of files?",
-        "answer": "Files up to 50 MB each merge cleanly depending only on available device memory."
+        "question": "What happens if one of my PDFs is password-protected?",
+        "answer": "Formzilo detects encrypted PDFs safely without crashing and links you directly to Unlock PDF so you can decrypt your owned file locally first."
       },
       {
-        "question": "Does this browser utility work smoothly on mobile phones without lag?",
-        "answer": "Yes. Formzilo bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+        "question": "Does merging PDFs reduce text sharpness or vector quality?",
+        "answer": "No. pdf-lib copies original PDF pages losslessly, keeping vector text selectable and scans at their original resolution."
       }
     ]
   },
@@ -281,74 +327,120 @@
     ]
   },
   "batchResizer": {
-    "whatItDoes": "Batch Image Resizer processes multiple student photos, scanned documents, or batch ID uploads sequentially through unified pixel dimensions and KB constraints with live individual previews, per-file error isolation, remembered settings, and single ZIP download via JSZip.",
-    "howToTitle": "How to Resize Multiple Images Together & Download ZIP",
+    "whyAndWhen": "When you are applying across multiple exams, uploading coaching-center student batches, or preparing a folder of scanned mark sheets and ID cards, resizing images one at a time is tedious and error-prone. Standard bulk resizers either force identical quality across every file—leaving dark scans unreadable or oversized—or require uploading private student photos to cloud servers. Formzilo’s Batch Image Resizer applies unified pixel dimensions, target KB ranges, and DPI metadata sequentially across an entire queue inside your browser, while letting you set per-file overrides whenever one specific photo or signature needs custom dimensions or a tighter KB limit.",
+    "inputLabel": "Mixed Raw Folder",
+    "outputLabel": "Uniform Portal-Ready Batch",
+    "formatComparison": [
+      {
+        "aspect": "Processing Order",
+        "inputValue": "Separate uncropped/oversized files",
+        "outputValue": "Sequential local queue with live progress & cancel"
+      },
+      {
+        "aspect": "Per-File Flexibility",
+        "inputValue": "Fixed global settings only",
+        "outputValue": "Global defaults + optional per-file width/height/KB override"
+      },
+      {
+        "aspect": "Error Handling",
+        "inputValue": "One bad file aborts batch",
+        "outputValue": "Per-item error isolation; valid files still complete"
+      },
+      {
+        "aspect": "Download Options",
+        "inputValue": "Manual save one by one",
+        "outputValue": "Individual downloads or single JSZip archive"
+      }
+    ],
+    "howToTitle": "How to Batch Resize Multiple Images in 4 Steps",
     "steps": [
-      "Drop or select multiple local image files (JPG, PNG, WebP, or HEIC) and confirm target width, height, min/max KB, and DPI rules.",
-      "Formzilo automatically remembers your last batch configuration locally in browser storage for repeat workflows.",
-      "Monitor genuine per-file completion progress, inspect any individual warning flags, and download files individually or bundled in one ZIP."
+      "Drop or select multiple JPG, PNG, WebP, or HEIC images into the batch queue.",
+      "Set your default target width, height, min/max KB range, and DPI (settings save locally for your next visit).",
+      "Optionally customize individual row overrides if one file in the queue needs different dimensions or a smaller KB cap.",
+      "Click Start Batch Resize, monitor per-file status cards, and download files individually or as one ZIP."
     ],
-    "guidanceTitle": "Tips & Privacy Guarantee",
+    "guidanceTitle": "Batch Processing Tips & Privacy",
     "guidancePoints": [
-      "Sequential processing releases canvas memory between files so mid-range Android devices never run out of RAM on larger batches.",
-      "Corrupted or unreadable files report friendly per-item errors without halting valid images remaining in your queue.",
-      "100% Browser-Local Privacy: JSZip archives are assembled directly inside browser memory with zero network transfer.",
-      "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
-      "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
-      "No mobile app download, account creation, or email verification is needed — Formzilo even remains usable offline via progressive web app caching after your first visit."
+      "Sequential processing frees temporary canvas buffers between files so mobile browsers stay responsive on 15–30 image batches.",
+      "Use the Reset Saved Settings button anytime to clear remembered numeric rules from localStorage.",
+      "Both image resizing and JSZip packaging happen 100% inside your browser without uploading files."
     ],
+    "flowBanner": true,
     "faqs": [
       {
-        "question": "What happens if one image in my 15-file upload is corrupted?",
-        "answer": "That specific row catches the error clearly with a helpful diagnostic note while the rest of the valid queue completes normally."
+        "question": "What happens if one file in my 20-image batch is corrupted or unsupported?",
+        "answer": "Formzilo isolates errors per row—displaying a clear message on that specific item while continuing to process every valid image in the queue."
       },
       {
-        "question": "Can I stop a running batch midway?",
-        "answer": "Yes. Abort signals halt remaining items cleanly right after the current file finishes and clean up object URLs."
+        "question": "Can I give one photo in the batch a different pixel size or KB limit?",
+        "answer": "Yes. Expand the per-file override controls on any queued item to set a custom width, height, or max KB without changing the rest of the batch."
       },
       {
-        "question": "Are my batch target dimensions saved?",
-        "answer": "Yes, numeric size rules are saved locally in localStorage so returning later restores your preferred settings (images are never stored)."
+        "question": "Can I cancel a batch while it is running?",
+        "answer": "Yes. Clicking Cancel stops the queue cleanly after the active file finishes and revokes unused ObjectURLs."
       },
       {
-        "question": "Does this browser utility work smoothly on mobile phones without lag?",
-        "answer": "Yes. Formzilo bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+        "question": "Are my batch images saved in localStorage?",
+        "answer": "Never. Only numeric width, height, KB, and DPI preferences are stored locally in localStorage; image bytes stay in temporary RAM only."
       }
     ]
   },
   "photoBackground": {
-    "whatItDoes": "Photo Background Tools cleans uneven room wall backgrounds or replaces plain studio backdrops with Pure White (#FFFFFF), Off-White, Light Grey, Studio Sky Blue, custom hex colors, or Transparent PNG locally using Canvas ImageData plus a Manual Touch-up Eraser/Restore brush.",
-    "howToTitle": "How to Clean or Replace Portrait Backgrounds Locally",
+    "whyAndWhen": "Taking a passport or exam photograph at home often leaves an uneven cream wall, doorway edge, or soft indoor shadow behind your head and shoulders. Recruitment portals such as NEET UG, UPSC, SSC, and international visa systems (US DS-160, UK, Schengen, Canada, UAE) routinely require a plain white or light neutral backdrop so facial detection checks can isolate your head cleanly. Re-shooting in a studio takes time and money, while uploading personal portraits to remote AI background websites exposes your face and metadata. Formzilo’s Photo Background Tools runs border-seeded Canvas ImageData segmentation directly inside your browser to replace uneven wall backdrops with Pure White (#FFFFFF), Light Grey, Studio Blue, or Transparent PNG—complete with a Manual Touch-Up Brush for hair and collar edges.",
+    "inputLabel": "Home / Raw Portrait",
+    "outputLabel": "Cleaned Studio Backdrop",
+    "formatComparison": [
+      {
+        "aspect": "Background Tone",
+        "inputValue": "Uneven wall, cream tint, soft shadow",
+        "outputValue": "Uniform Pure White, Light Grey, Studio Blue, or Transparent"
+      },
+      {
+        "aspect": "Output Format",
+        "inputValue": "Camera JPG / PNG / WebP",
+        "outputValue": "JPG (solid backdrop) or PNG (transparent alpha)"
+      },
+      {
+        "aspect": "Edge Refinement",
+        "inputValue": "Raw unmasked border",
+        "outputValue": "Tolerance + Feathering + Manual Restore/Erase brush"
+      },
+      {
+        "aspect": "Portal Compatibility",
+        "inputValue": "Risk of backdrop rejection",
+        "outputValue": "Ready for Custom KB Resizer or Exam Kits"
+      }
+    ],
+    "howToTitle": "How to Clean or Replace Portrait Backgrounds in 4 Steps",
     "steps": [
-      "Upload or drop a recent frontal photograph taken against a relatively plain wall with contrasting dark clothing.",
-      "Select a target backdrop (Pure White, Light Grey, Studio Blue, Custom Color, or Transparent PNG) and tune Tolerance and Feathering sliders.",
-      "Optionally switch to the Manual Touch-Up Brush (Restore Subject or Erase Backdrop) directly over the live canvas before exporting JPG or PNG."
+      "Upload a front-facing portrait taken against a relatively plain wall while wearing dark or contrasting clothing.",
+      "Choose your target backdrop preset (Pure White #FFFFFF, Light Grey, Studio Sky Blue, Custom Hex, or Transparent PNG).",
+      "Adjust Tolerance and Edge Feathering sliders until wall shadows clear cleanly without clipping hair or shirt edges.",
+      "Use the Manual Restore/Erase brush if any small area needs touch-up, then export JPG or PNG locally."
     ],
-    "guidanceTitle": "Tips & Privacy Guarantee",
+    "guidanceTitle": "Backdrop Cleanup Tips & Privacy",
     "guidancePoints": [
-      "Formzilo measures outer backdrop variance honestly and alerts you when complex home rooms need careful preview checks.",
-      "Use Transparent PNG output when compositing onto custom studio card sizes, or Pure White JPG for immediate Indian exam uploads.",
-      "100% Browser-Local Privacy: pixel segmentation runs completely inside browser ImageData memory—zero face images leave your device.",
-      "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
-      "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
-      "No mobile app download, account creation, or email verification is needed — Formzilo even remains usable offline via progressive web app caching after your first visit."
+      "Clean the background at full resolution first, then pass the result into Custom KB Resizer or an Exam Kit to hit exact KB and pixel limits.",
+      "Transparent PNG output is ideal for placing portraits onto custom ID cards, while Pure White JPG is best for government exam uploads.",
+      "All pixel segmentation runs strictly inside your browser Canvas memory—your face photograph never leaves your device."
     ],
+    "flowBanner": true,
     "faqs": [
       {
-        "question": "Does it remove cluttered outdoor trees or bookshelves accurately?",
-        "answer": "Local border-seeded segmentation excels on plain/uneven solid walls and flags complex busy rooms honestly rather than fabricating messy hair cutouts."
+        "question": "Can this tool remove busy outdoor trees or bookshelves behind me?",
+        "answer": "Border-seeded segmentation works best on plain or lightly textured indoor walls. For busy cluttered rooms, stand in front of a plain wall in daylight for the cleanest cutout."
       },
       {
-        "question": "How do I fix a small bright spot inside my hair or shirt?",
-        "answer": "Pick the Manual Restore Brush right below the sliders and gently paint over affected hair strands or shirt areas on the canvas."
+        "question": "What if the tool accidentally lightens part of my white shirt collar?",
+        "answer": "Lower the Tolerance slider slightly or select the Manual Restore Brush below the canvas and paint back over the collar."
       },
       {
-        "question": "Should I resize pixels before or after changing background?",
-        "answer": "Clean your backdrop first at full resolution, download the crisp result, then crop and compress inside Exam Kits or Custom KB Resizer."
+        "question": "Should I choose White JPG or Transparent PNG for exam forms?",
+        "answer": "Almost all Indian and international exam portals expect a solid white or off-white JPEG; transparent PNGs can turn solid black when flattened by legacy portal validators."
       },
       {
-        "question": "Does this browser utility work smoothly on mobile phones without lag?",
-        "answer": "Yes. Formzilo bounds huge 24-megapixel camera inputs cleanly in memory, releases temporary canvas buffers immediately after encoding, and lays out touch targets at 44px or taller so you can prepare documents on budget Android Chrome or iOS Safari."
+        "question": "Are my portraits sent to any external AI server?",
+        "answer": "No. Every segmentation pass and brush stroke runs 100% locally in your browser using HTML5 Canvas ImageData."
       }
     ]
   },

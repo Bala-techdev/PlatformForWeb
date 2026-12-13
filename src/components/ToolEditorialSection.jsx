@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
+  ArrowRight,
   BookOpen,
   CheckCircle2,
   ChevronDown,
@@ -22,15 +24,46 @@ export function ToolEditorialSection({ content }) {
 
   return (
     <section data-seo-content className="space-y-6">
-      {content.whatItDoes ? (
+      {content.whyAndWhen || content.whatItDoes ? (
         <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
           <div className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
             <Info className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-            <h2>What This Tool Does</h2>
+            <h2>{content.whyAndWhen ? 'Why & When to Use This Tool' : 'What This Tool Does'}</h2>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-            {content.whatItDoes}
+            {content.whyAndWhen || content.whatItDoes}
           </p>
+        </article>
+      ) : null}
+
+      {Array.isArray(content.formatComparison) && content.formatComparison.length > 0 ? (
+        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+          <div className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
+            <Scale className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+            <h2>{content.comparisonTitle || 'Format & Feature Comparison'}</h2>
+          </div>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[460px] border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                  <th className="py-2.5 pr-4 font-semibold">Feature</th>
+                  <th className="py-2.5 pr-4 font-semibold">{content.inputLabel || 'Input'}</th>
+                  <th className="py-2.5 font-semibold">{content.outputLabel || 'Output'}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {content.formatComparison.map((row) => (
+                  <tr key={row.aspect}>
+                    <td className="py-3 pr-4 font-semibold text-slate-900 dark:text-white">
+                      {row.aspect}
+                    </td>
+                    <td className="py-3 pr-4 text-slate-700 dark:text-slate-300">{row.inputValue}</td>
+                    <td className="py-3 text-slate-700 dark:text-slate-300">{row.outputValue}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </article>
       ) : null}
 
@@ -141,6 +174,26 @@ export function ToolEditorialSection({ content }) {
           <p className="mt-2 text-sm leading-relaxed text-emerald-900/90 dark:text-emerald-200/90">
             {content.privacyExplanation}
           </p>
+        </article>
+      ) : null}
+
+      {content.flowBanner ? (
+        <article className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-indigo-200 bg-indigo-50/70 p-5 shadow-sm dark:border-indigo-900/60 dark:bg-indigo-950/30">
+          <div className="space-y-1">
+            <p className="text-sm font-bold text-indigo-950 dark:text-indigo-200">
+              Need to process mixed images and PDFs together?
+            </p>
+            <p className="text-xs text-indigo-900/80 dark:text-indigo-300/90">
+              Try Formzilo Flow to crop, resize, convert, merge PDFs, and export a single ZIP privately in your browser.
+            </p>
+          </div>
+          <Link
+            to="/flow"
+            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+          >
+            <span>Try Formzilo Flow — Browser File Workspace</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
         </article>
       ) : null}
 

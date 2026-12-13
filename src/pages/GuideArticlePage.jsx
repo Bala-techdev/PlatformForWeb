@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Calendar, Clock, ShieldCheck, UserCheck } from 'lucide-react';
+import { ArrowLeft, BookOpen, Calendar, CheckCircle2, Clock, ShieldCheck, UserCheck } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
 import { AdSlot } from '../components/AdSlot.jsx';
 import { RelatedToolsBar } from '../components/RelatedToolsBar.jsx';
@@ -7,8 +7,9 @@ import { ToolFeedbackAndShare } from '../components/ToolFeedbackAndShare.jsx';
 import guidesData from '../data/guides.json';
 import { CALCULATOR_GUIDES } from '../data/calculatorGuides.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
-import { AUTHOR_CONFIGURED, AUTHOR_NAME } from '../data/site.js';
 import NotFoundPage from './NotFoundPage.jsx';
+
+const EDITORIAL_AUTHOR = 'Formzilo Editorial Team';
 
 export default function GuideArticlePage() {
   const { slug } = useParams();
@@ -51,12 +52,11 @@ export default function GuideArticlePage() {
       ...(guide.publishedAtVerified
         ? { datePublished: guide.publishedAt, dateModified: guide.publishedAt }
         : {}),
-      ...(AUTHOR_CONFIGURED ? {
-        author: {
-          '@type': 'Person',
-          name: AUTHOR_NAME,
-        },
-      } : {}),
+      author: {
+        '@type': 'Organization',
+        name: guide.author || EDITORIAL_AUTHOR,
+        url: `${SITE_ORIGIN}/about`,
+      },
       publisher: {
         '@type': 'Organization',
         name: 'Formzilo',
@@ -101,12 +101,10 @@ export default function GuideArticlePage() {
           </p>
 
           <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
-            {AUTHOR_CONFIGURED ? (
-              <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
-                <UserCheck className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-                By {AUTHOR_NAME}
-              </span>
-            ) : null}
+            <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
+              <UserCheck className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+              {`By ${guide.author || EDITORIAL_AUTHOR}`}
+            </span>
             {guide.publishedAtVerified ? (
               <span className="inline-flex items-center gap-1.5">
                 <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
@@ -139,6 +137,26 @@ export default function GuideArticlePage() {
               ))}
             </section>
           ))}
+
+          {Array.isArray(guide.checklist) && guide.checklist.length > 0 ? (
+            <section className="mt-2 rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 dark:border-indigo-900 dark:bg-indigo-950/40">
+              <h2 className="flex items-center gap-2 text-base font-bold text-indigo-900 dark:text-indigo-100">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                <span>Quick Pre-Submission Checklist</span>
+              </h2>
+              <ul className="mt-3 space-y-2">
+                {guide.checklist.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2 text-sm leading-relaxed text-indigo-900/90 dark:text-indigo-100/90"
+                  >
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-500 dark:text-indigo-400" aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
           {/* How We Verify Box */}
           <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">

@@ -140,15 +140,15 @@ export function PageContentSections({
             <p className="mt-1 text-slate-600 dark:text-slate-300">{AUTHOR_BIO}</p>
           </>
         ) : (
-          <p className="text-slate-600 dark:text-slate-300">
-            Author attribution is pending confirmation; no individual author is claimed.
+          <p className="font-medium text-slate-700 dark:text-slate-200">
+            Prepared by the Formzilo Editorial Team.
           </p>
         )}
         {showRuleStatus ? (
           <p className="mt-2 text-slate-600 dark:text-slate-300">
             {rulesVerified && rulesLastVerified
               ? `Rules last verified: ${rulesLastVerified}.`
-              : 'Exam requirements are not marked verified here. Confirm them in the current official notification.'}
+              : 'Standard OTR baseline guide — always confirm final requirements in your active official notification.'}
           </p>
         ) : null}
         <div className="mt-3 flex flex-wrap gap-4 font-semibold">

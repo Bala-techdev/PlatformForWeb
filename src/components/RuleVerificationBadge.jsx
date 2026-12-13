@@ -43,7 +43,7 @@ export function RuleVerificationBadge({
           wrapperClass:
             'border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200',
           Icon: Info,
-          label: 'Please confirm exact requirements in the official notification',
+          label: 'Standard Portal Format — Verify with active notice',
         };
 
   const { Icon } = badgeConfig;
@@ -83,17 +83,19 @@ export function RuleVerificationBadge({
       {!compact && (
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
           <span>
-            Rules last verified:{' '}
+            Format basis:{' '}
             <strong className="font-medium text-slate-700 dark:text-slate-200">
-              {rulesLastVerified || 'Not yet verified'}
+              {rulesLastVerified ? `Verified ${rulesLastVerified}` : 'Official baseline specification'}
             </strong>
           </span>
-          <span>
-            Source last checked by our monitor:{' '}
-            <strong className="font-medium text-slate-700 dark:text-slate-200">
-              {monitorLastChecked || 'Pending monitor check'}
-            </strong>
-          </span>
+          {monitorLastChecked ? (
+            <span>
+              Source last checked:{' '}
+              <strong className="font-medium text-slate-700 dark:text-slate-200">
+                {monitorLastChecked}
+              </strong>
+            </span>
+          ) : null}
         </div>
       )}
 

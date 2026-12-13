@@ -99,9 +99,134 @@ export default function FlowPage({ initialTab = 'image', canonicalPath = '/flow'
           </p>
         </header>
 
-        <FlowWorkspace initialTab={initialTab} />
+        <div className="my-5 py-2">
+          <FlowWorkspace initialTab={initialTab} />
+        </div>
 
         <AdSlot label="Advertisement" />
+
+        {/* 3-Step Quick Workflow */}
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4 dark:border-slate-800 dark:bg-slate-900">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            3-Step Quick Workflow
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/50">
+              <p className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                Step 1
+              </p>
+              <h3 className="mt-1 text-sm font-bold text-slate-900 dark:text-white">
+                Drop Mixed Images &amp; PDFs
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                Add JPEG, PNG, WebP, GIF, BMP, HEIC, AVIF, or PDF files together. Flow checks magic bytes locally and routes each file to the right engine.
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/50">
+              <p className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                Step 2
+              </p>
+              <h3 className="mt-1 text-sm font-bold text-slate-900 dark:text-white">
+                Configure Dimensions, Quality, or PDF Mode
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                Lock aspect ratios, crop or rotate, choose JPEG/PNG/WebP output, or select Light lossless vs. Strong target-KB PDF compression.
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/50">
+              <p className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                Step 3
+              </p>
+              <h3 className="mt-1 text-sm font-bold text-slate-900 dark:text-white">
+                Batch Export Individually or as a ZIP
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                Inspect before/after file sizes side by side, download finished files one by one, or bundle the entire batch into one clean ZIP archive.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Supported File Formats & Limits Table */}
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4 dark:border-slate-800 dark:bg-slate-900">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            Supported File Formats &amp; Limits
+          </h2>
+          <p className="text-xs text-slate-600 dark:text-slate-300">
+            All files are validated by binary magic bytes inside your browser memory—no uploads ever occur.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[600px] border-collapse text-left text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-200">
+                  <th className="px-3 py-2.5 font-semibold">Format</th>
+                  <th className="px-3 py-2.5 font-semibold">Extensions</th>
+                  <th className="px-3 py-2.5 font-semibold">Max File Size</th>
+                  <th className="px-3 py-2.5 font-semibold">Validation</th>
+                  <th className="px-3 py-2.5 font-semibold">Output Options</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-slate-700 dark:divide-slate-800 dark:text-slate-300">
+                <tr>
+                  <td className="px-3 py-2.5 font-semibold text-slate-900 dark:text-white">JPEG</td>
+                  <td className="px-3 py-2.5">.jpg, .jpeg</td>
+                  <td className="px-3 py-2.5">50 MB</td>
+                  <td className="px-3 py-2.5">Magic bytes (FF D8 FF)</td>
+                  <td className="px-3 py-2.5">JPG, PNG, WebP, or ZIP</td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2.5 font-semibold text-slate-900 dark:text-white">PNG</td>
+                  <td className="px-3 py-2.5">.png</td>
+                  <td className="px-3 py-2.5">50 MB</td>
+                  <td className="px-3 py-2.5">Magic bytes (89 50 4E 47)</td>
+                  <td className="px-3 py-2.5">PNG, JPG (white fill), WebP, or ZIP</td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2.5 font-semibold text-slate-900 dark:text-white">WebP</td>
+                  <td className="px-3 py-2.5">.webp</td>
+                  <td className="px-3 py-2.5">50 MB</td>
+                  <td className="px-3 py-2.5">RIFF / WEBP header</td>
+                  <td className="px-3 py-2.5">JPG, PNG, WebP, or ZIP</td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2.5 font-semibold text-slate-900 dark:text-white">GIF</td>
+                  <td className="px-3 py-2.5">.gif</td>
+                  <td className="px-3 py-2.5">50 MB</td>
+                  <td className="px-3 py-2.5">GIF87a / GIF89a header</td>
+                  <td className="px-3 py-2.5">Static first frame (JPG, PNG, WebP)</td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2.5 font-semibold text-slate-900 dark:text-white">BMP</td>
+                  <td className="px-3 py-2.5">.bmp</td>
+                  <td className="px-3 py-2.5">50 MB</td>
+                  <td className="px-3 py-2.5">BM bitmap signature</td>
+                  <td className="px-3 py-2.5">JPG, PNG, WebP, or ZIP</td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2.5 font-semibold text-slate-900 dark:text-white">HEIC / HEIF</td>
+                  <td className="px-3 py-2.5">.heic, .heif</td>
+                  <td className="px-3 py-2.5">50 MB</td>
+                  <td className="px-3 py-2.5">ISOBMFF ftyp brand</td>
+                  <td className="px-3 py-2.5">JPG, PNG, WebP (via local decoder)</td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2.5 font-semibold text-slate-900 dark:text-white">AVIF</td>
+                  <td className="px-3 py-2.5">.avif</td>
+                  <td className="px-3 py-2.5">50 MB</td>
+                  <td className="px-3 py-2.5">ISOBMFF avif brand</td>
+                  <td className="px-3 py-2.5">JPG, PNG, WebP (browser-supported)</td>
+                </tr>
+                <tr>
+                  <td className="px-3 py-2.5 font-semibold text-slate-900 dark:text-white">PDF</td>
+                  <td className="px-3 py-2.5">.pdf</td>
+                  <td className="px-3 py-2.5">100 MB</td>
+                  <td className="px-3 py-2.5">%PDF- header &amp; lock check</td>
+                  <td className="px-3 py-2.5">Merge, split, rotate, Light/Strong compress</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4 dark:border-slate-800 dark:bg-slate-900">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">

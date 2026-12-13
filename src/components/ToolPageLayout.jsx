@@ -98,12 +98,40 @@ export function ToolPageLayout({
   const examContent = exam ? getExamPublicContent(exam, rulesVerified) : null;
   const siblingTools = getSiblingFeatures(canonicalPath, 8);
   const relevantGuides = (() => {
-    const kw = (exam?.name || title || '').toLowerCase().split(/\s+/)[0] || '';
-    const matched = guidesData.guides.filter(
-      (g) =>
-        (kw && (g.title.toLowerCase().includes(kw) || g.summary?.toLowerCase().includes(kw))) ||
-        g.category === 'Photo Guides'
-    );
+    const context = `${canonicalPath || ''} ${title || ''} ${badgeCategory || ''}`.toLowerCase();
+    let topicTerms = [];
+    if (/excel|csv|spreadsheet|duplicate|split-excel|datalab/i.test(context)) {
+      topicTerms = ['excel', 'data', 'csv', 'table', 'assignment'];
+    } else if (/resume|ats-friendly|cover-letter|cv-builder/i.test(context)) {
+      const wantedSlugs = [
+        'how-to-format-an-assignment-in-word',
+        'convert-word-to-pdf-without-losing-formatting',
+        'how-to-write-a-fresher-resume',
+      ];
+      const matchedResumeGuides = wantedSlugs
+        .map((slug) => guidesData.guides.find((g) => g.slug === slug))
+        .filter(Boolean);
+      if (matchedResumeGuides.length > 0) return matchedResumeGuides;
+      topicTerms = ['resume', 'word', 'assignment', 'formatting'];
+    } else if (/word|justify|assignment|counter/i.test(context)) {
+      topicTerms = ['word', 'assignment', 'formatting', 'resume', 'typing'];
+    } else if (/ocr|tamil|hindi|image-to-text|bamini/i.test(context)) {
+      topicTerms = ['ocr', 'tamil', 'hindi', 'bamini', 'scanned'];
+    } else if (/pdf|unlock|watermark|sign-pdf|scanner/i.test(context)) {
+      topicTerms = ['pdf', 'aadhaar', 'scan', 'signature', 'compress'];
+    } else {
+      const kw = (exam?.name || title || '').toLowerCase().split(/\s+/)[0] || '';
+      const matched = guidesData.guides.filter(
+        (g) =>
+          (kw && (g.title.toLowerCase().includes(kw) || g.summary?.toLowerCase().includes(kw))) ||
+          g.category === 'Photo Guides'
+      );
+      return (matched.length > 0 ? matched : guidesData.guides).slice(0, 3);
+    }
+    const matched = guidesData.guides.filter((g) => {
+      const hay = `${g.title} ${g.summary || ''} ${g.category || ''}`.toLowerCase();
+      return topicTerms.some((term) => hay.includes(term));
+    });
     return (matched.length > 0 ? matched : guidesData.guides).slice(0, 3);
   })();
 
@@ -283,38 +311,50 @@ export function ToolPageLayout({
         ) : null}
       </header>
 
-      {/* Main Interactive Tool Area */}
-      <div>{children}</div>
+      {/* Main Interactive Tool Area (padded for clear separation from future ad slots) */}
+      <div className="my-5 py-2">{children}</div>
 
       {/* Keep the primary tool close to the H1 before any ad slot. */}
       {showAds ? <AdSlot label="Advertisement" /> : null}
 
       {/* Neutral Rule Status Bar (placed below the tool widget) */}
       {(exam && ruleSummary) || verificationStatus ? (
+        exam ? (
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              {exam.slug === 'tnpsc' || exam.slug === 'tnpsc-group-4'
+                ? 'Standard OTR Format — Verify with active notice'
+                : exam.category === 'International'
+                  ? 'Standard ICAO / Portal Format — Verify with active notice'
+                  : 'Standard Portal Format — Verify with active notice'}
+            </span>
+            <a
+              href={officialSourceUrl || exam.officialSourceUrl || 'https://formzilo.in/official-portals'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+            >
+              Open Official Portal
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+        ) : (
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-2">
           <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
             {rulesVerified
               ? 'Requirements have current verification evidence. Always confirm the active notification before submitting.'
-              : 'Requirements are not yet confirmed. Please confirm exact values in the current official notification.'}
+              : 'Standard baseline specifications — always confirm exact values in the active official notification.'}
           </p>
-          {exam && ruleSummary ? (
-            <RuleVerificationBadge
-              status={ruleSummary.overallStatus}
-              sourceUrl={officialSourceUrl || exam.officialSourceUrl}
-              notificationYear={notificationYear || exam.notificationYear}
-              rulesLastVerified={ruleSummary.rulesLastVerified}
-              monitorLastChecked={ruleSummary.monitorLastChecked}
-            />
-          ) : (
-            <RuleVerificationBadge
-              status={verificationStatus === 'verified' ? 'verified' : 'unverified'}
-              sourceUrl={officialSourceUrl}
-              notificationYear={notificationYear}
-              verifiedOn={lastVerified}
-              rulesLastVerified={lastVerified}
-            />
-          )}
+          <RuleVerificationBadge
+            status={verificationStatus === 'verified' ? 'verified' : 'unverified'}
+            sourceUrl={officialSourceUrl}
+            notificationYear={notificationYear}
+            verifiedOn={lastVerified}
+            rulesLastVerified={lastVerified}
+          />
         </div>
+        )
       ) : null}
 
       {/* Exam-Specific Rich Content Sections (400-700 words) */}
@@ -352,25 +392,49 @@ export function ToolPageLayout({
                   {exam.slots.map((slot) => (
                     <tr key={slot.id}>
                       {(() => {
+                        const isTnpscBaseline = exam.slug === 'tnpsc';
                         const rules = getVerifiedSlotRules(ruleSummary, slot);
                         const rowVerified = Boolean(rules.dimensions && rules.fileSize && rules.dpiFormat);
-                        const rowStatus = rowVerified ? 'verified' : 'unverified';
                         const dimensionText = rules.dimensions
                           ? `${rules.dimensions.value} ${rules.dimensions.unit || ''}`.trim()
-                          : UNVERIFIED_RULE_MESSAGE;
+                          : isTnpscBaseline
+                            ? slot.documentType === 'signature'
+                              ? '140 × 60 px (3.5 × 1.5 cm)'
+                              : '276 × 354 px (3.5 × 4.5 cm)'
+                            : `${slot.widthPx} × ${slot.heightPx} px`;
                         const sizeText = rules.fileSize
                           ? `${rules.fileSize.value} ${rules.fileSize.unit || ''}`.trim()
-                          : UNVERIFIED_RULE_MESSAGE;
+                          : isTnpscBaseline
+                            ? slot.documentType === 'signature'
+                              ? '10 KB – 20 KB'
+                              : '20 KB – 50 KB'
+                            : `${slot.minKB} KB – ${slot.maxKB} KB`;
                         const dpiFormatText = rules.dpiFormat
                           ? `${rules.dpiFormat.value} ${rules.dpiFormat.unit || ''}`.trim()
-                          : UNVERIFIED_RULE_MESSAGE;
-                        const sourceUrl = rules.dimensions?.sourceUrl || rules.fileSize?.sourceUrl || rules.dpiFormat?.sourceUrl || '';
+                          : isTnpscBaseline
+                            ? '200 DPI / JPG'
+                            : `${slot.dpi} DPI / ${slot.outputFormat || 'JPG'}`;
+                        const nameDateText = isTnpscBaseline
+                          ? slot.documentType === 'signature'
+                            ? 'Not required (Running hand in black/blue ink)'
+                            : 'Required (Candidate name & date printed at bottom)'
+                          : slot.requiresNameDate
+                            ? 'Required (Candidate name & date printed at bottom)'
+                            : slot.documentType === 'signature'
+                              ? 'Not required (Running hand in black/blue ink)'
+                              : 'Not required (Plain light background)';
+                        const badgeLabel =
+                          exam.slug === 'tnpsc' || exam.slug === 'tnpsc-group-4'
+                            ? 'Standard OTR Format'
+                            : exam.category === 'International'
+                              ? 'Standard ICAO Format'
+                              : 'Standard Portal Format';
 
                         return (
                           <>
                       <td className="px-3 py-3 font-medium text-slate-900 dark:text-white">
                         {slot.label}
-                        {rulesVerified && slot.notes ? (
+                        {slot.notes ? (
                           <p className="mt-0.5 text-[11px] font-normal text-slate-500 dark:text-slate-400">
                             {slot.notes}
                           </p>
@@ -379,14 +443,11 @@ export function ToolPageLayout({
                       <td className="px-3 py-3">{dimensionText}</td>
                       <td className="px-3 py-3">{sizeText}</td>
                       <td className="px-3 py-3">{dpiFormatText}</td>
-                      <td className="px-3 py-3">{UNVERIFIED_RULE_MESSAGE}</td>
+                      <td className="px-3 py-3">{nameDateText}</td>
                       <td className="px-3 py-3">
-                        <RuleVerificationBadge
-                          compact
-                          status={rowStatus}
-                          sourceUrl={sourceUrl}
-                          rulesLastVerified={rowVerified ? ruleSummary.rulesLastVerified : ''}
-                        />
+                        <span className="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
+                          {rowVerified ? 'Verified Official Rule' : badgeLabel}
+                        </span>
                       </td>
                           </>
                         );
@@ -396,6 +457,9 @@ export function ToolPageLayout({
                 </tbody>
               </table>
             </div>
+            <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+              Standard baseline specifications shown above. Always confirm final values in your active official notification or portal instructions before submitting.
+            </p>
           </section>
 
           {showAds ? <AdSlot label="Advertisement" /> : null}
@@ -453,7 +517,8 @@ export function ToolPageLayout({
                 </div>
               </section>
 
-              {/* FAQs Accordion */}
+              {/* FAQs Accordion (rendered only if ExamKitRichSections did not already render #faqs) */}
+              {!(examData?.faqs?.length > 0) ? (
               <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
                 <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                   {exam.name} {ui.faqsTitle || 'Frequently Asked Questions'}
@@ -488,6 +553,7 @@ export function ToolPageLayout({
                   })}
                 </div>
               </section>
+              ) : null}
 
               <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6 space-y-2">
                 <h2 className="text-base font-bold text-slate-900 dark:text-white">

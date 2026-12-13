@@ -167,51 +167,93 @@ export const PHASE3_TOOL_CONTENT = {
 
   'tamil-ocr': buildEditorial({
     whatItDoes:
-      'Tamil Image & PDF to Unicode Text OCR converts scanned Tamil books, government gazettes, circulars, and study notes into editable Tamil Unicode (UTF-8) text locally in your browser. Pre-configured with the Tamil (`tam`) Tesseract language pack, it lets you inspect and fix recognized Tamil characters before exporting as `.txt` or `.docx`. You can also switch to English + Tamil mode for bilingual TNPSC or university circulars.',
+      'Tamil Image & PDF to Unicode Text OCR converts scanned Tamil textbooks, TNPSC gazettes, official Tamil Nadu government circulars, and printed study notes into clean, editable Tamil Unicode (UTF-8) text directly inside your browser. Powered by Tesseract.js with the Tamil (tam) language pack—and optional English + Tamil bilingual mode—it lets you extract, proofread, and copy standard Tamil Unicode compatible with Microsoft Word, Google Docs, and state portal forms without uploading sensitive documents. Once downloaded, the Tamil traineddata file is cached locally in IndexedDB for fast offline reuse.',
     steps: [
-      'Keep the OCR language set to Tamil (`tam`) or switch to English + Tamil for bilingual circulars.',
-      'Upload a clear Tamil image or scanned Tamil PDF.',
-      'Review the extracted Tamil Unicode text in the editor box.',
-      'Copy to clipboard or download as `.txt` or `.docx`.',
+      'Keep Tamil (tam) selected for pure Tamil pages, or choose English + Tamil for bilingual TNPSC notices and university circulars.',
+      'Upload a crisp 300 DPI image (JPG, PNG, WebP) or a scanned Tamil PDF (up to 10 pages per run).',
+      'Wait for browser-local recognition to finish, then review vowel-consonant ligatures (உயிர்மெய்) and pulli (புள்ளி) marks in the editor.',
+      'Copy the extracted Tamil Unicode text directly or download as an editable .txt or .docx Word file.',
     ],
     tips: [
-      'High-contrast printed Tamil text at 200+ DPI yields dramatically higher accuracy than dim mobile photos.',
-      'Use English + Tamil mode when extracting TNPSC circulars that mix English headings and Tamil paragraphs.',
+      'Capture printed Tamil pages at 300 DPI in bright, even daylight so curved vowel signs (கொம்பு, சுழி) and dots above consonants stay distinct from paper grain.',
+      'Avoid angled phone shots; crop out dark borders or neighboring columns before running OCR to keep Tamil sentence flow clean.',
+      'If you already have digital Tamil text typed in legacy Bamini or TAB/TAM encoding rather than an image, use Formzilo’s Bamini to Unicode Converter instead of OCR.',
     ],
     limitations: [
-      'Old distorted newsprint, ornate display fonts, and handwritten Tamil notes may contain misrecognized vowel signs (`கொம்பு`, `சுழி`). Always proofread.',
+      'Faint photocopies, decorative temple/poster display fonts, old newsprint bleed-through, and cursive handwritten Tamil notes can produce occasional character substitutions—always proofread the editable output box before exporting.',
     ],
     faqs: [
-      { question: 'Does Tamil OCR output standard Tamil Unicode?', answer: 'Yes, standard UTF-8 Tamil Unicode compatible with Word, WhatsApp, and Google Docs.' },
-      { question: 'Can I handle bilingual English and Tamil pages?', answer: 'Yes, pick English + Tamil in the language selector.' },
-      { question: 'Does it work offline after first load?', answer: 'Yes, the Tamil traineddata file is cached locally in IndexedDB.' },
-      { question: 'Can I convert legacy Bamini text instead?', answer: 'Yes, use our Bamini to Unicode Tamil Font Converter for digital text.' },
-      { question: 'Are my Tamil PDFs uploaded?', answer: 'Never.' },
+      {
+        question: 'Does Tamil OCR produce standard UTF-8 Tamil Unicode?',
+        answer:
+          'Yes. Every extracted character uses standard UTF-8 Tamil Unicode, which pastes cleanly into Microsoft Word, Google Docs, WhatsApp, and TNPSC/state government web forms.',
+      },
+      {
+        question: 'How can I improve accuracy on Tamil vowel signs (கொம்பு and சுழி)?',
+        answer:
+          'Scan or photograph the page straight-on at 300 DPI with high black-on-white contrast, and clean shadowy phone captures first using Document Scanner.',
+      },
+      {
+        question: 'Can it read bilingual English and Tamil circulars together?',
+        answer:
+          'Yes. Switch the language selector to English + Tamil when extracting TNPSC circulars, college notices, or bilingual forms.',
+      },
+      {
+        question: 'Does Tamil OCR work offline after the first run?',
+        answer:
+          'Yes. Your browser downloads the Tamil traineddata pack once and caches it locally in IndexedDB so subsequent runs work offline.',
+      },
+      {
+        question: 'Are my Tamil PDFs or scanned notes uploaded to any server?',
+        answer:
+          'Never. Tesseract.js runs 100% locally inside WebAssembly in your browser memory with zero network uploads.',
+      },
     ],
   }),
 
   'hindi-ocr': buildEditorial({
     whatItDoes:
-      'Hindi Image & PDF to Unicode Text OCR extracts editable Devanagari Hindi Unicode text from scanned PDFs, exam question papers, notices, and textbook photos directly in your browser. Pre-loaded with the Hindi (`hin`) Tesseract pack and bilingual English + Hindi support, it keeps all personal and study documents on your device. Edit any matra or punctuation directly in the output box and download as `.txt` or `.docx`.',
+      'Hindi Image & PDF to Unicode Text OCR extracts editable Devanagari Hindi Unicode (UTF-8) text from scanned PDFs, UPSC/SSC/CBSE question papers, government notices, and Hindi textbook pages locally inside your browser. Pre-configured with the Hindi (hin) Tesseract language model and bilingual English + Hindi support, it processes every page inside WebAssembly on your device without uploading files. You can inspect and fix matra or conjunct consonant errors directly in the live text box and export clean .txt or .docx files.',
     steps: [
-      'Keep Hindi (`hin`) selected or choose English + Hindi for mixed exam papers.',
-      'Upload your image or scanned PDF file.',
-      'Wait for browser-local recognition to finish and edit any minor matra errors.',
-      'Copy or download clean `.txt` or `.docx`.',
+      'Select Hindi (hin) for pure Devanagari pages, or pick English + Hindi for bilingual competitive exam question papers and circulars.',
+      'Upload a high-contrast image (JPG, PNG, WebP) or scanned PDF (up to 10 pages per batch).',
+      'Wait for local OCR progress to complete, then review matra placement and punctuation in the editable preview.',
+      'Copy the clean Hindi Unicode output or download as .txt or Microsoft Word (.docx).',
     ],
     tips: [
-      'Ensure the Shirorekha (top horizontal line) on Devanagari words is horizontal and not rotated at an angle.',
-      'Use Enhance Document in Document Scanner first if the original photo has dark paper shadows.',
+      'Keep the Devanagari Shirorekha (top horizontal headline) straight and level—tilted mobile photos cause OCR engines to split conjunct consonants (संयुक्ताक्षर) incorrectly.',
+      'Use 300 DPI scans or enhance dim paper photos in Document Scanner first so tiny vowel signs (इ, ई, उ, ऊ, अनुस्वार) remain sharp.',
+      'Crop out multi-column answer keys or margins when extracting long Hindi passages for cleaner paragraph order.',
     ],
     limitations: [
-      'Handwritten Hindi and faint photocopies may require manual proofreading in the editable output box.',
+      'Handwritten Hindi notebooks, skewed camera shots, and low-contrast photocopies may introduce minor matra or half-letter mistakes; always proofread before final submission.',
     ],
     faqs: [
-      { question: 'Does it support bilingual English and Hindi exam papers?', answer: 'Yes, select English + Hindi from the dropdown.' },
-      { question: 'What formats can I download?', answer: 'Editable plain text (.txt) and Microsoft Word (.docx).' },
-      { question: 'Is the Hindi language pack cached offline?', answer: 'Yes, after your first run it stays cached in browser storage.' },
-      { question: 'Are files sent to a server?', answer: 'No, recognition runs 100% locally in your browser.' },
-      { question: 'How many PDF pages can I OCR at once?', answer: 'Up to 10 pages per run to keep mobile browsers responsive.' },
+      {
+        question: 'Does Hindi OCR support bilingual English and Hindi exam papers?',
+        answer:
+          'Yes. Choose English + Hindi in the language dropdown to recognize mixed Hindi paragraphs, English headings, and numerical options together.',
+      },
+      {
+        question: 'Why does skew or rotation hurt Devanagari Hindi OCR more than English?',
+        answer:
+          'Devanagari characters are joined along the top Shirorekha bar; if a phone photo is rotated or curved, Tesseract struggles to segment words and matras cleanly.',
+      },
+      {
+        question: 'What file formats can I export after Hindi OCR?',
+        answer:
+          'You can copy UTF-8 Hindi Unicode text to your clipboard or download an editable .txt or .docx Word document.',
+      },
+      {
+        question: 'Is the Hindi OCR language pack cached for offline use?',
+        answer:
+          'Yes. After the first download, the Hindi traineddata model stays cached locally in your browser’s IndexedDB storage.',
+      },
+      {
+        question: 'Are my Hindi PDFs or documents sent to any external API?',
+        answer:
+          'No. All PDF page rendering and Devanagari OCR recognition execute 100% locally in your browser.',
+      },
     ],
   }),
 

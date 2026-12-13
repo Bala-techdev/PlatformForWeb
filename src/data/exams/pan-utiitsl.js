@@ -2,34 +2,39 @@ export default {
   "slug": "pan-utiitsl",
   "name": "PAN UTIITSL",
   "conductingBody": {
-    "value": null,
-    "source": "https://www.pan.utiitsl.com/",
+    "value": "UTIITSL (UTI Infrastructure Technology And Services Ltd.)",
+    "source": "https://www.pan.utiitsl.com/PAN/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "officialWebsite": {
-    "value": "https://www.pan.utiitsl.com/",
-    "source": "https://www.pan.utiitsl.com/",
+    "value": "https://www.pan.utiitsl.com/PAN/",
+    "source": "https://www.pan.utiitsl.com/PAN/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "mode": {
-    "value": null,
-    "source": "https://www.pan.utiitsl.com/",
+    "value": "Online Portal Upload / Authorized PAN Center",
+    "source": "https://www.pan.utiitsl.com/PAN/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "frequency": {
-    "value": null,
-    "source": "https://www.pan.utiitsl.com/",
+    "value": "Year-round continuous application service",
+    "source": "https://www.pan.utiitsl.com/PAN/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "examLevel": {
-    "value": null,
-    "source": "https://www.pan.utiitsl.com/",
+    "value": "National Permanent Account Number (Income Tax Dept.)",
+    "source": "https://www.pan.utiitsl.com/PAN/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "eligibility": {
     "age": {
@@ -58,5 +63,6 @@ export default {
   "preparationTips": [],
   "commonRejectionReasons": [],
   "faqs": [],
-  "resourceIds": []
+  "resourceIds": [],
+  "annualCycleSummary": "New PAN (Form 49A) and PAN correction portals on UTIITSL operate continuously throughout the year."
 };

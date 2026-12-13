@@ -2,34 +2,39 @@ export default {
   "slug": "tnea",
   "name": "TNEA",
   "conductingBody": {
-    "value": null,
+    "value": "Directorate of Technical Education (DoTE), Tamil Nadu",
     "source": "https://www.tneaonline.org/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "officialWebsite": {
     "value": "https://www.tneaonline.org/",
     "source": "https://www.tneaonline.org/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "mode": {
-    "value": null,
+    "value": "Online Counselling (Class 12 Merit Rank)",
     "source": "https://www.tneaonline.org/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "frequency": {
-    "value": null,
+    "value": "Annual state counselling cycle",
     "source": "https://www.tneaonline.org/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "examLevel": {
-    "value": null,
+    "value": "Tamil Nadu State B.E. / B.Tech Engineering Admissions",
     "source": "https://www.tneaonline.org/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "eligibility": {
     "age": {
@@ -58,5 +63,6 @@ export default {
   "preparationTips": [],
   "commonRejectionReasons": [],
   "faqs": [],
-  "resourceIds": []
+  "resourceIds": [],
+  "annualCycleSummary": "TNEA online registration typically opens shortly after Tamil Nadu Class 12 board results on tneaonline.org."
 };

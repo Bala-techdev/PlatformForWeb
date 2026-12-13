@@ -2,34 +2,39 @@ export default {
   "slug": "india-post-gds",
   "name": "India Post GDS",
   "conductingBody": {
-    "value": null,
+    "value": "Department of Posts, Ministry of Communications (India Post)",
     "source": "https://indiapostgdsonline.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "officialWebsite": {
     "value": "https://indiapostgdsonline.gov.in/",
     "source": "https://indiapostgdsonline.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "mode": {
-    "value": null,
+    "value": "Merit-based Online Selection (Class 10 Marks)",
     "source": "https://indiapostgdsonline.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "frequency": {
-    "value": null,
+    "value": "Annual / Circle-wise engagement cycles",
     "source": "https://indiapostgdsonline.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "examLevel": {
-    "value": null,
+    "value": "Central Postal Gramin Dak Sevak (BPM / ABPM / Dak Sevak)",
     "source": "https://indiapostgdsonline.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "eligibility": {
     "age": {
@@ -58,5 +63,6 @@ export default {
   "preparationTips": [],
   "commonRejectionReasons": [],
   "faqs": [],
-  "resourceIds": []
+  "resourceIds": [],
+  "annualCycleSummary": "India Post publishes GDS engagement schedules and circle-wise vacancies on indiapostgdsonline.gov.in."
 };

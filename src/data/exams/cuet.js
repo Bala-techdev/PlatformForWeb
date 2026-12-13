@@ -2,34 +2,39 @@ export default {
   "slug": "cuet",
   "name": "CUET UG / PG",
   "conductingBody": {
-    "value": null,
-    "source": "https://cuet.nta.nic.in/",
+    "value": "National Testing Agency (NTA)",
+    "source": "https://exams.nta.ac.in/CUET-UG/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "officialWebsite": {
-    "value": "https://cuet.nta.nic.in/",
-    "source": "https://cuet.nta.nic.in/",
+    "value": "https://exams.nta.ac.in/CUET-UG/",
+    "source": "https://exams.nta.ac.in/CUET-UG/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "mode": {
-    "value": null,
-    "source": "https://cuet.nta.nic.in/",
+    "value": "Computer-Based Test (CBT) / Hybrid",
+    "source": "https://exams.nta.ac.in/CUET-UG/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "frequency": {
-    "value": null,
-    "source": "https://cuet.nta.nic.in/",
+    "value": "Annual national entrance examination",
+    "source": "https://exams.nta.ac.in/CUET-UG/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "examLevel": {
-    "value": null,
-    "source": "https://cuet.nta.nic.in/",
+    "value": "Central & Participating University Admissions",
+    "source": "https://exams.nta.ac.in/CUET-UG/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "eligibility": {
     "age": {
@@ -58,5 +63,6 @@ export default {
   "preparationTips": [],
   "commonRejectionReasons": [],
   "faqs": [],
-  "resourceIds": []
+  "resourceIds": [],
+  "annualCycleSummary": "NTA announces CUET (UG) and CUET (PG) registration windows annually on exams.nta.ac.in."
 };

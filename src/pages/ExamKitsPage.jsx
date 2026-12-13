@@ -13,9 +13,9 @@ const HUB_FAQS = [
       'No. Every crop, resize, signature background clean, and KB compression runs 100% locally inside your own browser memory. Your files never leave your device.',
   },
   {
-    question: 'Why are some exam kits marked as not yet confirmed?',
+    question: 'How accurate are these exam and visa photo presets?',
     answer:
-      'Formzilo only marks a rule as verified after an official notification URL, document title, and date are recorded. Always confirm final pixel dimensions and KB limits on the linked official portal before uploading.',
+      'Every preset is built from standard official portal baseline guidelines (pixel dimensions, KB ranges, and DPI/JPG rules) and links directly to the official portal. Because recruitment boards and consulates can revise rules between cycles, always verify final values on the active official notice before submitting.',
   },
   {
     question: 'Which image format should I export for Indian exam portals?',

@@ -2,34 +2,39 @@ export default {
   "slug": "pan-nsdl",
   "name": "PAN NSDL",
   "conductingBody": {
-    "value": null,
-    "source": "https://www.proteantech.in/",
+    "value": "Protean eGov Technologies (formerly NSDL)",
+    "source": "https://www.onlineservices.nsdl.com/paam/endUserRegisterContact.html",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "officialWebsite": {
-    "value": "https://www.proteantech.in/",
-    "source": "https://www.proteantech.in/",
+    "value": "https://www.onlineservices.nsdl.com/paam/endUserRegisterContact.html",
+    "source": "https://www.onlineservices.nsdl.com/paam/endUserRegisterContact.html",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "mode": {
-    "value": null,
-    "source": "https://www.proteantech.in/",
+    "value": "Online e-KYC / Digital Upload / Physical Document Flow",
+    "source": "https://www.onlineservices.nsdl.com/paam/endUserRegisterContact.html",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "frequency": {
-    "value": null,
-    "source": "https://www.proteantech.in/",
+    "value": "Year-round continuous application service",
+    "source": "https://www.onlineservices.nsdl.com/paam/endUserRegisterContact.html",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "examLevel": {
-    "value": null,
-    "source": "https://www.proteantech.in/",
+    "value": "National Permanent Account Number (Income Tax Dept.)",
+    "source": "https://www.onlineservices.nsdl.com/paam/endUserRegisterContact.html",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "eligibility": {
     "age": {
@@ -58,5 +63,6 @@ export default {
   "preparationTips": [],
   "commonRejectionReasons": [],
   "faqs": [],
-  "resourceIds": []
+  "resourceIds": [],
+  "annualCycleSummary": "PAN applications and correction requests on Protean (NSDL) are open year-round with online tracking."
 };

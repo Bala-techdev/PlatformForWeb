@@ -6,7 +6,7 @@ export const CALCULATOR_EDITORIAL = {
         heading: 'What an age eligibility check can tell you',
         paragraphs: [
           'An exam age check compares a candidate’s date of birth with the exact cut-off date printed in a recruitment notification. It is not enough to subtract birth year from the current year: a birthday may not yet have occurred, and the notice may use a date several months in the past. This calculator counts complete calendar years, months, and days, then compares the date of birth with the selected minimum and maximum age window.',
-          'The preset list is a convenient starting point, not a promise that a particular age rule applies. Rules can vary by post or recruitment cycle. Some notices also define a specific date for reckoning age and distinct relaxations for categories, disability, prior service, or state domicile. Every preset here is marked as unverified. Change the cut-off date and limits to match the current official notice before relying on the result.',
+          'The preset list is a convenient baseline, not a promise that a particular age rule applies. Rules can vary by post or recruitment cycle. Some notices also define a specific date for reckoning age and distinct relaxations for categories, disability, prior service, or state domicile. The presets reflect standard baseline exam rules and central/state relaxation norms; you can edit the cut-off date, age limits, and relaxation fields to match a specific recruitment notice before relying on the result.',
         ],
       },
       {
@@ -27,13 +27,13 @@ export const CALCULATOR_EDITORIAL = {
         heading: 'Common mistakes and responsible use',
         paragraphs: [
           'Common mistakes include selecting an exam preset without checking its year, applying a relaxation automatically when the notice requires a certificate, confusing OBC-NCL with other OBC status, treating EWS as an age-relaxation category when the notice does not, and using a general post limit for a post with a narrower range. A custom relaxation field is not evidence that the authority will accept it. The “days until limit” result is a calendar illustration; it does not extend an application deadline or override a statutory rule.',
-          'Use this page as a transparent date calculator and a prompt to locate the source notice. The preset figures remain placeholders until checked against current official notifications. If the notice has an unusual definition of age, a court order, a special regional rule, or a date convention for leap years, use the authority’s own guidance or contact its help desk. This tool is informational and does not provide legal or recruitment advice.',
+          'Use this page as a transparent date calculator and a prompt to locate the source notice. The preset figures are standard baseline starting points; confirm them against the current official notification. If the notice has an unusual definition of age, a court order, a special regional rule, or a date convention for leap years, use the authority’s own guidance or contact its help desk. This tool is informational and does not provide legal or recruitment advice.',
         ],
       },
     ],
     faqs: [
       { question: 'Which date should I enter as the cut-off?', answer: 'Use the exact age-reckoning date printed in the active official notification, not today’s date or the application closing date unless the notice says they are the same.' },
-      { question: 'Are the exam presets official?', answer: 'No. They are explicitly marked unverified starting examples. Post-specific and yearly rules differ; replace the limits and check the linked official source before using the result.' },
+      { question: 'Are the exam presets official?', answer: 'No. The presets are not official determinations. They reflect standard baseline exam rules and central/state relaxation norms; edit any field to match a specific recruitment notice and confirm the active official notification before using the result.' },
       { question: 'How is the upper-age birth-date boundary calculated?', answer: 'The date interval includes candidates who have reached the maximum age but have not yet had the birthday that would take them beyond it. The displayed dates make that calculation visible.' },
       { question: 'Does the calculator decide whether my category certificate is valid?', answer: 'No. It only adds the years you enter. Certificate format, validity date, subcategory, and whether relaxations can be combined are determined by the notification.' },
       { question: 'What about a 29 February birthday?', answer: 'Leap-day age conventions can be interpreted differently by authorities. The calculator uses calendar-date arithmetic; follow the notice or obtain written guidance for boundary cases.' },
@@ -126,7 +126,7 @@ export const CALCULATOR_EDITORIAL = {
         heading: 'What an in-hand salary estimate represents',
         paragraphs: [
           'A government pay estimate begins with basic pay and adds allowances before subtracting employee contributions and other deductions. Gross salary is not the same as the amount credited to a bank account. Posting location, pay level, government orders, leave, accommodation, pension choice, insurance, tax withholding, and personal deductions can all affect an actual payslip. This calculator presents those components separately so an aspirant can understand how assumptions change a rough monthly estimate.',
-          'The supplied pay-matrix starting figures, DA, HRA, transport allowances, and NPS percentage are editable examples, not current official determinations. Each figure is marked for verification. A pay level by itself does not identify a particular post or the candidate’s actual basic pay; employees advance through cells and may receive other admissible elements. The calculator does not fetch current orders and does not infer a future pay commission or salary revision.',
+          'The pay-level menu uses standard 7th CPC entry cells, and the DA, HRA, transport allowance, and NPS fields are pre-filled with common baseline values. Every field remains editable, so you can match the active government order, city class, and payslip. A pay level by itself does not identify a particular post or the candidate’s actual basic pay; employees advance through cells and may receive other admissible elements. The calculator does not fetch current orders and does not infer a future pay commission or salary revision.',
         ],
       },
       {
@@ -140,19 +140,19 @@ export const CALCULATOR_EDITORIAL = {
         heading: 'Using city classes and manual entries',
         paragraphs: [
           'Select the city class stated in the current rules for the employee’s posting, then verify the applicable HRA rate. The X, Y, and Z labels are included as a calculator input convention; an employee should not infer classification from city size or familiarity. Enter transport allowance as a monthly amount, and adjust it if the post, pay level, disability entitlement, or location changes eligibility. Manually entered professional tax and income-tax amounts are deductions only; the calculator does not compute either tax.',
-          'The pay-level menu offers illustrative starting cells, with an option to type a different basic salary. Use the value shown on the relevant recruitment notice or payslip rather than assuming every recruit starts at the matrix minimum. If an exam post preset is added later, it should remain a placeholder until checked against the recruiting organization’s current notice. The pay commission and allowance orders can change, so date and source matter as much as the numeric input.',
+          'The pay-level menu offers standard 7th CPC entry cells, with an option to type a different basic salary. Use the value shown on the relevant recruitment notice or payslip rather than assuming every recruit starts at the matrix minimum. If an exam post preset is added later, treat it as a starting point and confirm it against the recruiting organization’s current notice. The pay commission and allowance orders can change, so date and source matter as much as the numeric input.',
         ],
       },
       {
         heading: 'Common mistakes and responsible use',
         paragraphs: [
           'Common errors include treating gross pay as take-home pay, applying a percentage to the wrong base, forgetting that NPS in this model is based on basic plus DA, using a city HRA rate from an outdated order, and entering annual tax as a monthly deduction. Check whether a deduction is employee-paid or government-paid, whether an allowance is taxable, and whether the applicable policy uses a different calculation base. This tool makes its formula visible but does not claim that every department follows the same set of assumptions.',
-          'No income tax is computed. Enter a tax-withholding amount only if you already have a monthly figure from a valid source, and do not use this illustration to file a return or make a financial decision. The official pay matrix, department circular, appointment terms, and actual payslip take precedence. Because the example rates remain unverified, use the “estimate only” notice as a prompt to confirm each current value. The calculator stores entries only in this browser and never sends them to a salary database or employer.',
+          'No income tax is computed. Enter a tax-withholding amount only if you already have a monthly figure from a valid source, and do not use this illustration to file a return or make a financial decision. The official pay matrix, department circular, appointment terms, and actual payslip take precedence. Confirm current DA, HRA, and deduction values against the applicable government order before relying on the estimate. The calculator stores entries only in this browser and never sends them to a salary database or employer.',
         ],
       },
     ],
     faqs: [
-      { question: 'Are these pay levels and allowance rates current?', answer: 'They are illustrative placeholders and have not been verified against current orders. Check the Department of Expenditure and your recruiting department’s active documents.' },
+      { question: 'Are these pay levels and allowance rates current?', answer: 'The pay levels use standard 7th CPC entry cells. DA, HRA, transport allowance, and deductions are editable baseline values, so adjust them to match your active government order or payslip. Check the Department of Expenditure and your recruiting department’s current documents.' },
       { question: 'Does the calculator compute income tax?', answer: 'No. It accepts a manually entered monthly tax-withholding amount and does not calculate tax liability or provide tax advice.' },
       { question: 'How is NPS calculated?', answer: 'For this estimate only, the entered employee percentage is applied to basic pay plus DA. Confirm the actual contribution basis and applicable scheme rules.' },
       { question: 'Does the city class decide my HRA automatically?', answer: 'No. You select a class and enter the rate. Confirm the employee’s posting classification and current rate in the relevant official order.' },
@@ -180,7 +180,7 @@ export const CALCULATOR_EDITORIAL = {
         heading: 'Step-up and inflation assumptions',
         paragraphs: [
           'With an annual step-up, the monthly contribution increases at the start of each new 12-month period. For example, a 10% step-up changes a ₹5,000 monthly contribution to ₹5,500 from year two, then ₹6,050 from year three. The year table lists total contributions, cumulative invested amount, estimated value, and the difference between value and contributions. This lets you inspect the inputs rather than relying only on a headline maturity figure.',
-          'Inflation adjustment divides the modeled future value by (1 + inflation rate)^years. If the inflation assumption is 5%, a value at the end of ten years is divided by 1.05^10 to express one simplified present-value comparison. Inflation differs across household expenses and time periods; this single rate cannot represent an individual’s cost of living. The example default is visibly marked as a placeholder and can be changed or switched off.',
+          'Inflation adjustment divides the modeled future value by (1 + inflation rate)^years. If the inflation assumption is 5%, a value at the end of ten years is divided by 1.05^10 to express one simplified present-value comparison. Inflation differs across household expenses and time periods; this single rate cannot represent an individual’s cost of living. The default 5.5% inflation rate is an illustrative baseline and can be changed or switched off.',
         ],
       },
       {

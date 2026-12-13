@@ -2,34 +2,39 @@ export default {
   "slug": "rrb-ntpc",
   "name": "RRB NTPC",
   "conductingBody": {
-    "value": null,
+    "value": "Railway Recruitment Boards (RRB — Ministry of Railways)",
     "source": "https://www.rrbapply.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "officialWebsite": {
     "value": "https://www.rrbapply.gov.in/",
     "source": "https://www.rrbapply.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "mode": {
-    "value": null,
+    "value": "Computer-Based Test (CBT 1, CBT 2 & Typing/CBAT)",
     "source": "https://www.rrbapply.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "frequency": {
-    "value": null,
+    "value": "Centralized Employment Notice (CEN) cycles",
     "source": "https://www.rrbapply.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "examLevel": {
-    "value": null,
+    "value": "Central Government Indian Railways Recruitment",
     "source": "https://www.rrbapply.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "eligibility": {
     "age": {
@@ -58,5 +63,6 @@ export default {
   "preparationTips": [],
   "commonRejectionReasons": [],
   "faqs": [],
-  "resourceIds": []
+  "resourceIds": [],
+  "annualCycleSummary": "RRB publishes Centralized Employment Notices (CEN) and application windows on regional RRB sites and rrbapply.gov.in."
 };

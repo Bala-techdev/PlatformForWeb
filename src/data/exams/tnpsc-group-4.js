@@ -2,34 +2,39 @@ export default {
   "slug": "tnpsc-group-4",
   "name": "TNPSC Group 4",
   "conductingBody": {
-    "value": null,
+    "value": "Tamil Nadu Public Service Commission (TNPSC)",
     "source": "https://www.tnpsc.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "officialWebsite": {
     "value": "https://www.tnpsc.gov.in/",
     "source": "https://www.tnpsc.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "mode": {
-    "value": null,
+    "value": "Offline (OMR-based Written Examination)",
     "source": "https://www.tnpsc.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "frequency": {
-    "value": null,
+    "value": "Annual / Notification-based cycle",
     "source": "https://www.tnpsc.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "examLevel": {
-    "value": null,
+    "value": "State Government Clerical & VAO Recruitment (Tamil Nadu)",
     "source": "https://www.tnpsc.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "eligibility": {
     "age": {
@@ -58,5 +63,6 @@ export default {
   "preparationTips": [],
   "commonRejectionReasons": [],
   "faqs": [],
-  "resourceIds": []
+  "resourceIds": [],
+  "annualCycleSummary": "TNPSC Group IV & VAO recruitment schedules are announced in the annual TNPSC planner on tnpsc.gov.in."
 };

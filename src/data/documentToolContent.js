@@ -35,6 +35,15 @@ export const DOCUMENT_TOOL_CONTENT = {
         tradeoff: 'Rasterizes pages into JPEG images, so text is no longer selectable or searchable.',
       },
     ],
+    comparisonTitle: 'Page Count vs. Expected Readability by Target KB',
+    inputLabel: 'Document Length',
+    outputLabel: 'Recommended Target & Expected Sharpness',
+    formatComparison: [
+      { aspect: '1 Page (Slip / Declaration)', inputValue: '1 A4 or cropped card scan', outputValue: '50 KB – 100 KB stays crisp and easily readable' },
+      { aspect: '2 – 4 Pages (Certificate / Marksheet)', inputValue: '2–4 scanned A4 sheets', outputValue: '200 KB keeps seals, marks, and QR codes legible' },
+      { aspect: '5 – 10 Pages (Multi-Page Dossier)', inputValue: '5–10 dense scanned pages', outputValue: '500 KB – 1 MB recommended to avoid soft small text' },
+      { aspect: '10+ Pages (Digital Text PDF)', inputValue: 'Word/Chrome exported PDF', outputValue: 'Use Light mode first to preserve selectable vector text' },
+    ],
     guidanceTitle: 'Practical Compression Tips',
     guidancePoints: [
       'Remove cover pages, blank backs, or unnecessary instruction sheets in the thumbnail strip before running Strong compression—every removed page leaves more kilobytes for important text.',
@@ -99,6 +108,15 @@ export const DOCUMENT_TOOL_CONTENT = {
         tradeoff: 'Cannot guarantee hitting 200 KB if large embedded scans are present.',
       },
     ],
+    comparisonTitle: 'Page Count vs. Readability Under 200 KB',
+    inputLabel: 'Page Count',
+    outputLabel: 'Clarity at 200 KB Ceiling',
+    formatComparison: [
+      { aspect: '1 Page (ID / Single Certificate)', inputValue: '1 page (~200 KB budget)', outputValue: 'Very sharp; QR codes and small seals stay crisp' },
+      { aspect: '2 – 3 Pages (Mark Sheet / Degree)', inputValue: '2–3 pages (~65–95 KB/page)', outputValue: 'Clear and readable for UPSC, TNPSC, and SSC uploads' },
+      { aspect: '4 – 5 Pages (Combined Annexures)', inputValue: '4–5 pages (~40–50 KB/page)', outputValue: 'Readable if margins are cropped; inspect small digits' },
+      { aspect: '6+ Pages (Long Booklet)', inputValue: '6+ dense pages', outputValue: 'Split or delete extra pages first for clean text' },
+    ],
     guidanceTitle: 'Tips for Crisp 200 KB Certificates',
     guidancePoints: [
       'Crop excess dark borders from phone camera photos before converting to PDF so all 200 KB preserve text and official seals.',
@@ -137,7 +155,15 @@ export const DOCUMENT_TOOL_CONTENT = {
 
   'compress-pdf-to-100kb': {
     whatItDoes:
-      'Designed specifically for strict 100 KB upload slots (such as income certificates, bonafide letters, admit card attachments, and KYC forms), this tool pre-selects a 100 KB ceiling and runs adaptive scale + JPEG binary search directly inside your browser. It lets you inspect pages, delete extra sheets, rotate scans, and verify the exact byte size before downloading.',
+      'Designed specifically for strict 100 KB upload slots—commonly enforced for single-page income certificates, community certificates, bonafide letters, admit card attachments, and bank KYC forms—this tool pre-selects a 100 KB ceiling and runs adaptive scale + JPEG binary search directly inside your browser. You can inspect page thumbnails, delete trailing blank sheets, rotate sideways scans, and verify the exact byte size before downloading.',
+    comparisonTitle: 'Page Count vs. Readability Under 100 KB',
+    inputLabel: 'Page Count',
+    outputLabel: 'Clarity at 100 KB Ceiling',
+    formatComparison: [
+      { aspect: '1 Page (Single Certificate / Slip)', inputValue: '1 page (~100 KB budget)', outputValue: 'Sharp text, stamps, and registration numbers' },
+      { aspect: '2 Pages (Front & Back ID)', inputValue: '2 pages (~48 KB/page)', outputValue: 'Good legibility when cropped close to card edges' },
+      { aspect: '3+ Pages (Multi-Page Scan)', inputValue: '3+ pages (<33 KB/page)', outputValue: 'Consider 200 KB or splitting pages if text is tiny' },
+    ],
     howToTitle: 'How to Shrink a PDF Under 100 KB',
     steps: [
       'Drop your PDF into the workspace or tap to pick it from phone storage.',
@@ -202,6 +228,14 @@ export const DOCUMENT_TOOL_CONTENT = {
   'compress-pdf-to-50kb': {
     whatItDoes:
       'Many portals enforce an ultra-tight 50 KB cap for single-page slips, declarations, receipts, or miniature ID PDFs. This page pre-configures the compressor to 50 KB and combines downscaling with JPEG quality binary search to squeeze single-page PDFs below 51,200 bytes while warning you honestly if a multi-page PDF cannot remain legible at 50 KB.',
+    comparisonTitle: 'Page Count vs. Readability Under 50 KB',
+    inputLabel: 'Page Count',
+    outputLabel: 'Clarity at 50 KB Ceiling',
+    formatComparison: [
+      { aspect: '1 Page (Slip / Declaration / Receipt)', inputValue: '1 clean page (~50 KB budget)', outputValue: 'Legible signatures, stamps, and short text' },
+      { aspect: '2 Pages (Dense Scan)', inputValue: '2 pages (~24 KB/page)', outputValue: 'Small print softens; crop white margins first' },
+      { aspect: '3+ Pages', inputValue: '3+ pages', outputValue: 'Typically unreachable cleanly; split or use 100–200 KB' },
+    ],
     howToTitle: 'How to Compress a PDF to 50 KB',
     steps: [
       'Upload a 1-page PDF (or use the thumbnail strip to delete extra pages down to 1 page).',

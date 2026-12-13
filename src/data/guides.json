@@ -1,5 +1,5 @@
 {
-  "editorialVerificationNote": "These guides provide general preparation information and do not replace current official notifications. Confirm portal-specific file sizes, dimensions, dates, and fees in the active official source. Author identity and review dates are shown only after they are confirmed.",
+  "editorialVerificationNote": "Guides are written and maintained by the Formzilo Editorial Team. Always verify final dimensions, dates, and fees against the active official notification.",
   "guides": [
     {
       "slug": "reduce-photo-to-50kb",
@@ -7,7 +7,7 @@
       "title": "How to Reduce a Passport Photo to 20–50 KB Without Losing Facial Clarity",
       "summary": "Step-by-step guide to hitting strict 20–50 KB Indian exam photo limits using pixel resizing and adaptive JPEG binary search without blurry faces.",
       "category": "Image Compression",
-      "author": "Formzilo Team",
+      "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -69,6 +69,13 @@
             "Always download a true re-encoded JPEG file, open the properties sheet or use Formzilo output verification panel to confirm three values match your official notification PDF: exact width and height in pixels, verified byte weight strictly inside minKB–maxKB, and 200 or 300 DPI metadata when specified. Everything runs cleanly inside your device browser without transmitting personal photos to third-party servers."
           ]
         }
+      ],
+      "checklist": [
+        "Crop to head-and-shoulders before changing quality.",
+        "Match the pixel box in the notification, not just the KB target.",
+        "Start from the original photo, never a re-shared screenshot.",
+        "Confirm both the minimum and maximum KB limits.",
+        "Reopen the exported JPG in your gallery before uploading."
       ]
     },
     {
@@ -77,7 +84,7 @@
       "title": "Signature Size Rules for SSC CGL, CHSL, MTS & GD Uploads (Complete Guide)",
       "summary": "Avoid blurred signature rejections on ssc.gov.in by getting aspect ratio, 10–20 KB file weight, black ink contrast, and clean paper right.",
       "category": "Exam Signatures",
-      "author": "Formzilo Team",
+      "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -143,6 +150,13 @@
             "Once uploaded on the portal preview step, inspect the signature box at 100% browser zoom. Can you read every letter loop clearly against white without grey blotches, notebook lines, or cropped tails? If the stroke looks washed out, return to Signature Cleaner, dial up Ink Preservation, export again locally, and replace the file cleanly before fee payment."
           ]
         }
+      ],
+      "checklist": [
+        "Use unruled white paper and dark blue or black ink.",
+        "Write in running hand, not block capitals.",
+        "Crop horizontally with a small white margin.",
+        "Land inside the 10–20 KB range with 200 DPI metadata.",
+        "Check the uploaded preview at 100% zoom."
       ]
     },
     {
@@ -151,7 +165,7 @@
       "title": "9 Reasons Indian Exam Forms Reject Photos (And How to Fix Each One)",
       "summary": "Checklist covering spectacles glare, background clutter, missing date strips, wrong dimensions, and masked face rejections across Indian portals.",
       "category": "Application Tips",
-      "author": "Formzilo Team",
+      "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
       "readingTime": "7 min read",
       "relatedTools": [
@@ -241,6 +255,13 @@
             "Check clothing and accessories too: collared shirts or plain tops look clear against white backdrops without blending your neckline into empty paper. Finally, always save your prepared portrait using a clear filename (such as ssc-photo-verified.jpg) inside a dedicated exam folder so you never accidentally pick a raw 4 MB camera duplicate."
           ]
         }
+      ],
+      "checklist": [
+        "Confirm the photo is JPG, not HEIC or PNG.",
+        "Check face size, centring, and both ears visible.",
+        "Use a plain, evenly lit background.",
+        "Match the exact pixel and KB limits.",
+        "Remove glasses glare and heavy filters."
       ]
     },
     {
@@ -249,7 +270,7 @@
       "title": "How to Photograph & Clean a Signature on Your Phone Without Gray Shadows",
       "summary": "Turn a dim mobile camera snapshot of pen ink on paper into a bright #FFFFFF white background exam signature scan completely in your browser.",
       "category": "Mobile Workflow",
-      "author": "Formzilo Team",
+      "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -323,6 +344,13 @@
             "Finally, check file dimensions and rotation before leaving the portal upload widget: vertical orientation or mirrored front-camera signatures (if you accidentally shot with selfie mode!) render text backwards. Always shoot signatures with the primary rear camera and confirm normal left-to-right readability inside Formzilo."
           ]
         }
+      ],
+      "checklist": [
+        "Sign on unruled white paper in dark ink.",
+        "Photograph straight-on in even daylight.",
+        "Crop close without cutting strokes.",
+        "Clean grey shadows before compressing.",
+        "Verify the final KB and pixel box."
       ]
     },
     {
@@ -333,7 +361,7 @@
       "title": "How to Compress Scanned Certificate PDFs Under 200 KB Without Unreadable Text",
       "summary": "Learn why phone-scanned certificate PDFs hit 5 MB+ and how controlled A4 downsampling + grayscale clarity hits 100 KB–200 KB portal rules cleanly.",
       "category": "PDF & Certificates",
-      "author": "Formzilo Team",
+      "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -401,6 +429,13 @@
             "If a portal allows splitting optional documents into separate slots instead of bundling ten pages together, keep each PDF slot strictly limited to the exact pages requested so printed seals, QR verification blocks, and handwritten registrar remarks stay crystal clear on every screen."
           ]
         }
+      ],
+      "checklist": [
+        "Remove blank and duplicate pages first.",
+        "Keep text and seals readable at 100% zoom.",
+        "Choose the lightest compression that fits.",
+        "Check the final KB in a PDF viewer.",
+        "Keep the original scan as a backup."
       ]
     },
     {
@@ -411,7 +446,7 @@
       "title": "Difference Between DPI and Pixels Explained (What Exam Portals Actually Check)",
       "summary": "Demystifying 200 DPI, 300 DPI, pixel dimensions, and JFIF APP0 headers so you never stretch or distort photos when notifications mention DPI.",
       "category": "Technical Fundamentals",
-      "author": "Formzilo Team",
+      "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -476,9 +511,16 @@
           "paragraphs": [
             "Use 200 DPI JFIF metadata whenever Indian exam forms like TNPSC OTR, IBPS PO/Clerk, SBI, LIC, or PAN Protean/NSDL quote centimeter dimensions alongside 200 DPI rules. Selecting 200 DPI inside Formzilo writes units = 1 and X/Y density = 200 cleanly without modifying visual compression.",
             "Choose 300 DPI when preparing UTIITSL PAN uploads, high-clarity passport studio prints, or Passport Photo Sheet Maker printouts where 3.5 x 4.5 cm prints cleanly at 413 x 531 pixels on photographic glossy paper without softness.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings."
+            "Record both the pixel dimensions and the DPI value in a small text note beside each exported photo, because a file that passes today’s portal may be rejected next cycle if either number drifts."
           ]
         }
+      ],
+      "checklist": [
+        "Confirm the pixel dimensions, not only DPI.",
+        "Set DPI metadata only if the portal asks.",
+        "Avoid upscaling a small image.",
+        "Check print size at 3.5 × 4.5 cm if relevant.",
+        "Re-save from the original source."
       ]
     },
     {
@@ -487,7 +529,7 @@
       "title": "Passport Photo Size in Pixels, cm & Inches at 200 and 300 DPI (Reference Guide)",
       "summary": "Exact conversion chart connecting Indian exam centimeters (3.5x4.5 cm, 4.5x3.5 cm, 2x2 inch) to pixels at 200 DPI and 300 DPI plus printable sheets.",
       "category": "Dimensions Reference",
-      "author": "Formzilo Team",
+      "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -550,9 +592,16 @@
             "When sending Formzilo Passport Photo Sheet PDFs to a local shop or home inkjet printer, instruct the print dialog to print at 100% Actual Size rather than Fit-to-Page Shrink, otherwise corner cut guides shrink physical dimensions down by 4%–6% around paper margins.",
             "Another frequent pitfall involves aspect-ratio rounding when cropping rectangular 3.5 x 4.5 cm files inside mobile photo galleries: most phones only offer preset 3:4 or 4:5 ratios rather than exact 7:9. Cropping with 4:5 shaves slightly too much width while 3:4 leaves extra empty margins.",
             "Using Formzilo interactive cropper automatically locks your selection frame cleanly to the target width-over-height ratio (such as 276:354, 413:531, or 600:600), and prints corner crop tick marks directly on downloadable 4x6 and A4 sheets so cutting with scissors or a trimmer yields exact studio dimensions.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings."
+            "Before printing, measure the actual head height on paper with a ruler; the centimetre guide above is a starting point, and a 2–3 mm drift is enough to fail a strict studio check."
           ]
         }
+      ],
+      "checklist": [
+        "Match the pixel box to the notification.",
+        "Keep the face at 70–80% of frame height.",
+        "Use 200 DPI for most Indian forms.",
+        "Verify print size with a ruler.",
+        "Check both ears and a plain background."
       ]
     },
     {
@@ -561,7 +610,7 @@
       "title": "How to Change a Passport Photo Background to Clean White Locally in Your Browser",
       "summary": "Practical guide to cleaning off-white, pale yellow, or shadowed bedroom walls into bright passport white or light blue without uploading your face.",
       "category": "Photo Editing",
-      "author": "Formzilo Team",
+      "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -621,9 +670,16 @@
             "After downloading your cleaned white-backdrop photo, check the top hairline corners and collar edges carefully against both dark mode and bright backgrounds in Chrome or your phone gallery viewer to catch any overlooked stray grey pixels.",
             "If you are applying to portals like Schengen Visa or UK Passport that explicitly warn against pure artificial bright-white cutbacks or halo rings, pick our Soft Off-White or Light Grey (Schengen) backdrop option and keep feathering moderate so natural shoulder edges remain authentic and compliant with ICAO facial inspection rules.",
             "Remember that pixel-based background cleanup works best on photos taken in soft frontal light without harsh overhead shadows behind the ears; shooting cleanly near an open window gives crisp edges without aggressive eraser touch-ups.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings."
+            "After replacing the background, zoom to 200% around the hairline and shoulders; a clean white wall should not leave a grey halo or erase stray hair strands."
           ]
         }
+      ],
+      "checklist": [
+        "Crop around head and shoulders first.",
+        "Keep the hairline free of grey halos.",
+        "Use pure white, not cream or grey.",
+        "Check the edges at 200% zoom.",
+        "Export as JPG inside the KB range."
       ]
     },
     {
@@ -632,7 +688,7 @@
       "title": "How to Order, Clean & Merge Multi-Page Certificates Into One Exam PDF",
       "summary": "Combine 10th/12th mark sheets, semester transcripts, category certificates, and self-attested scans into one ordered PDF locally.",
       "category": "PDF Workflows",
-      "author": "Formzilo Team",
+      "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -693,9 +749,16 @@
             "Because PDF-Lib executes strictly inside your device JavaScript runtime without server queues, merging even a 20-page mark-sheet bundle completes in under a second on modern laptops and mid-range Android devices without burning mobile cellular upload data.",
             "Once downloaded, keep an archival folder on local storage containing both original single-page scans and the verified final merged PDF so you never waste time re-scanning certificates for subsequent state PSC, banking, or university counselling rounds.",
             "Finally, verify each merged PDF opens cleanly without missing fonts or rotated portrait tables on both desktop and phone PDF viewers so official upload scripts validate your submission on the very first attempt.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings."
+            "Keep the merged PDF under the same file name as your application number, and reopen it from the Downloads folder to confirm every page and bookmark survived the merge."
           ]
         }
+      ],
+      "checklist": [
+        "Remove blank and duplicate pages.",
+        "Order pages as the portal expects.",
+        "Confirm every page opens after merging.",
+        "Name the file with your application number.",
+        "Check the final PDF size."
       ]
     },
     {
@@ -706,7 +769,7 @@
       "title": "Complete Pre-Upload Document Checklist Before Filling Indian Exam Forms",
       "summary": "Save hours and beat portal session timeouts by preparing verified JPGs, signatures, thumb impressions, declarations, and PDFs before opening registration.",
       "category": "Preparation Strategy",
-      "author": "Formzilo Team",
+      "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
       "readingTime": "7 min read",
       "relatedTools": [
@@ -769,6 +832,13 @@
             "Keeping one organized exam preparation folder paired with your saved Formzilo Custom Preset JSON lets you adjust files effortlessly during short portal correction windows without ever risking rushed mobile screenshots."
           ]
         }
+      ],
+      "checklist": [
+        "Read the active notification annexure.",
+        "Prepare photo, signature, and certificates.",
+        "Keep IDs and roll numbers beside you.",
+        "Verify each file at 100% zoom.",
+        "Save the submitted application PDF."
       ]
     },
     {
@@ -777,7 +847,7 @@
       "title": "How to Compress a PDF to a Specific Size (50 KB, 100 KB, or 200 KB)",
       "summary": "Learn how to shrink scanned mark sheets, certificates, and application PDFs to exact KB ceilings without blurry text or server uploads.",
       "category": "Document Tools",
-      "author": "Formzilo Team",
+      "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -829,9 +899,16 @@
           "heading": "Common Reasons Target-KB PDF Compression Fails (And Quick Fixes)",
           "paragraphs": [
             "First, check whether the PDF has an open password or owner restriction: bank statements and e-Aadhaar PDFs must be unlocked locally via Unlock PDF before compression. Second, if a 10-page document refuses to fit inside 100 KB, split out only the required semester mark sheets into a smaller PDF first. Third, on budget Android phones, avoid dropping giant 80 MB raw scanner PDFs in one tab—split large bundles into 10-page chunks so browser memory stays fast and responsive.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings."
+            "Write the target KB on a sticky note before you start, then compare the exported file size twice—once in the browser and once in your phone’s file manager—before uploading."
           ]
         }
+      ],
+      "checklist": [
+        "Know the exact target KB before starting.",
+        "Remove unneeded pages and rotate scans.",
+        "Check small text and QR codes after compression.",
+        "Confirm the byte size twice.",
+        "Keep the uncompressed master."
       ]
     },
     {
@@ -840,7 +917,7 @@
       "title": "Light vs Strong PDF Compression: Which Mode Should You Choose?",
       "summary": "Understand the technical difference between lossless structural PDF optimization (Light) and rasterized target-KB compression (Strong).",
       "category": "Document Tools",
-      "author": "Formzilo Team",
+      "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -888,9 +965,16 @@
             "If you ever need to convert a Strong-compressed scanned PDF back into editable Word text later, you will need Optical Character Recognition (OCR) because its text layer was flattened into pixels—another reason to always keep your original source file archived on your device.",
             "On mobile devices, also keep page count in mind: Light mode finishes in under a second even on 40-page digital reports because it never decodes bitmaps into Canvas memory. Strong mode renders each page sequentially, so deleting unwanted cover or instruction pages in the thumbnail preview before clicking Compress saves both battery and megabytes while keeping your important pages crystal clear.",
             "A common mistake applicants make is compressing an already-compressed PDF three or four times in a row hoping it will magically shrink further. Repeated JPEG re-encoding only introduces mosquito noise around letters and blurs official seals without saving meaningful bytes. Instead, always start from your cleanest original PDF once, pick the target KB preset you actually need (such as 200 KB or 100 KB), and let Formzilo's binary search find the single highest-clarity quality setting that fits inside your portal limit.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings."
+            "For documents you may need to print later, archive the lightly compressed version and upload only the stronger copy to the portal."
           ]
         }
+      ],
+      "checklist": [
+        "Use light compression for text-heavy pages.",
+        "Use stronger compression only for simple scans.",
+        "Compare readability at 100% zoom.",
+        "Check QR codes and seals.",
+        "Archive the light version for printing."
       ]
     },
     {
@@ -899,7 +983,7 @@
       "title": "How to Convert Word (DOCX) to PDF Without Losing Formatting",
       "summary": "Practical guide to preparing clean .docx files, understanding browser-local conversion limits, and getting selectable-text PDFs.",
       "category": "Document Tools",
-      "author": "Formzilo Team",
+      "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -950,6 +1034,13 @@
             "Finally, keep a clean workflow order when preparing job applications or college submissions: write and proofread your draft in Word or Google Docs, standardize typography and justified spacing in our Word Document Formatter if needed, convert to PDF locally in Word to PDF, and verify every page in a PDF viewer before uploading."
           ]
         }
+      ],
+      "checklist": [
+        "Embed fonts before converting.",
+        "Check page breaks and margins.",
+        "Confirm tables and images survive.",
+        "Reopen the PDF on another device.",
+        "Keep the DOCX for future edits."
       ]
     },
     {
@@ -958,7 +1049,7 @@
       "title": "How to Clean Messy Data Before Importing to Excel (Dates, Spaces & Indian Numbers)",
       "summary": "Fix broken delimiters, trailing spaces, duplicate rows, dd/mm/yyyy dates, and 1,00,000 Indian comma numbers locally before Excel import.",
       "category": "Document Tools",
-      "author": "Formzilo Team",
+      "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -1008,9 +1099,16 @@
             "When working with multi-column contact sheets or exam registration exports, you can also combine or split columns right inside Formzilo before downloading. For instance, if an export stores 'First Name' and 'Last Name' in two separate columns when your portal expects a single 'Full Name' column, use Merge Columns with a space separator in one click. Conversely, if a pasted list packs 'City - Pincode' into one cell, Split Column cleanly separates them into two distinct columns while keeping your header row labeled accurately.",
             "Finally, always verify leading zeros on PIN codes, phone numbers, and bank IFSC or account numbers in the preview grid: keep Fix Indian Numbers unchecked unless the column truly contains currency or quantity amounts you want converted into pure numbers.",
             "Once your cleaned sheet is exported as .xlsx or .csv, check the Clean Report totals one last time—knowing the exact count of removed blank lines, trimmed spaces, and deduplicated rows gives you complete confidence before importing into Tally, Google Sheets, or institutional databases.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings."
+            "After importing, spot-check ten rows against the original CSV—especially phone numbers, dates, and pincodes—because spreadsheet auto-formatting silently changes leading zeros."
           ]
         }
+      ],
+      "checklist": [
+        "Remove duplicate rows first.",
+        "Normalise dates and phone numbers.",
+        "Check leading zeros in pincodes.",
+        "Split merged columns cleanly.",
+        "Spot-check ten rows after import."
       ]
     },
     {
@@ -1019,7 +1117,7 @@
       "title": "How to Format an Assignment in Word (Times New Roman 12pt, 1.5 Spacing & Margins)",
       "summary": "Step-by-step guide to standard university assignment and thesis formatting, justifying paragraphs cleanly, and preserving embedded images.",
       "category": "Document Tools",
-      "author": "Formzilo Team",
+      "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -1064,9 +1162,16 @@
             "Similarly, if your department requires a 0.5-inch first-line indent on every body paragraph (common in humanities and literature essays), set First-Line Indent to 0.5 in directly in the formatter rather than pressing Tab or Spacebar manually on every paragraph. Bulleted and numbered lists automatically stay unindented so your formatting stays clean from page one to the bibliography.",
             "When you are ready to submit digitally, click Download as PDF right inside the formatter to generate a clean, selectable-text A4 PDF with your exact margins and line spacing—ensuring your professor or plagiarism checker sees the exact layout you intended without font substitution surprises.",
             "Finally, remember that Formzilo formats your document strictly inside your local browser tab without uploading your research paper, thesis draft, or personal cover page to any remote cloud server—making it safe even for confidential project work and unpublished academic manuscripts.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings."
+            "Save the final assignment as both .docx for your records and PDF for submission, then reopen the PDF to confirm page numbers, margins, and Tamil glyphs survived the export."
           ]
         }
+      ],
+      "checklist": [
+        "Set Times New Roman 12pt and 1.5 spacing.",
+        "Apply consistent headings and margins.",
+        "Justify body text without gaps.",
+        "Add page numbers and a title page.",
+        "Export PDF and reopen it to verify."
       ]
     },
     {
@@ -1075,7 +1180,7 @@
       "title": "Why a Scanned PDF Needs OCR (And How Browser-Local English, Tamil & Hindi OCR Works)",
       "summary": "Learn why scanned paper PDFs cannot be edited directly in Word, when OCR is required, and how offline-cached Tesseract OCR works privately.",
       "category": "Document Tools",
-      "author": "Formzilo Team",
+      "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -1120,9 +1225,16 @@
             "Finally, remember that OCR outputs plain structured paragraphs rather than complex graphic borders, letterheads, or multi-column newspaper layouts. Once you download the .docx file, you can immediately pass it into Formzilo's Word Document Formatter to apply Times New Roman or Nirmala UI typography, 1.5 line spacing, and clean margins in seconds—all without ever uploading a single page to a remote server.",
             "If you are extracting a financial statement, attendance sheet, or mark register rather than prose paragraphs, consider switching to our PDF Table to Excel tool whenever the PDF already has a digital text layer, or export OCR text and paste it into Messy Data to Spreadsheet to structure columns cleanly.",
             "Whether you are digitizing old printed lecture notes, Tamil or Hindi reference handouts, or scanned official circulars, running local OCR inside your browser gives you editable Word text quickly while keeping sensitive personal papers completely private on your own device.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings."
+            "If the OCR output contains more than a few garbled words, re-scan at a straighter angle rather than correcting every line by hand."
           ]
         }
+      ],
+      "checklist": [
+        "Check whether the PDF already has selectable text.",
+        "Scan at 300 DPI with even lighting.",
+        "Choose the correct language pack.",
+        "Proofread names and numbers.",
+        "Keep the original image beside the text."
       ]
     },
     {
@@ -1131,7 +1243,7 @@
       "title": "How to Write a Fresher Resume That Passes ATS Scanners (Complete 1-Page Guide)",
       "summary": "Step-by-step guide for college students and freshers to structure education, projects, skills, and internships on a clean single-column ATS resume.",
       "category": "Student Tools",
-      "author": "Formzilo Team",
+      "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -1183,9 +1295,16 @@
             "Third, check your file naming convention before uploading to a placement portal or attaching to an email: save your exported file as `FirstName_LastName_Resume.pdf` rather than `final_cv_new(2).pdf`. If you are applying to multiple tracks—such as Software Engineering, Data Analytics, and Government/PSU exams—maintain separate tailored profiles locally in Formzilo's Resume Maker and export a JSON backup so you never accidentally send the wrong version.",
             "Finally, test your finished PDF by opening it in Chrome or Adobe Reader and dragging your cursor across every heading and bullet point. Because Formzilo generates selectable vector text without layout tables, every word highlights cleanly from top to bottom—confirming that both human hiring managers and automated ATS scanners can read your resume accurately.",
             "If you also need a Word `.docx` copy to tweak margins or share with a placement cell mentor, click Download DOCX right beside the PDF button. Both exports share the exact same clean single-column structure, and your drafts remain saved locally on your device until you choose to clear them.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings."
+            "Before sending, open the PDF on a phone and a laptop; a resume that looks clean on one screen but breaks on the other usually has a margin or font-embedding problem."
           ]
         }
+      ],
+      "checklist": [
+        "Keep the resume to one page.",
+        "Lead with education and projects.",
+        "Quantify project impact.",
+        "Use standard section headings.",
+        "Test the PDF on phone and laptop."
       ]
     },
     {
@@ -1194,7 +1313,7 @@
       "title": "How to Convert iPhone HEIC Photos to JPG on Android, Windows, or Browser",
       "summary": "Why portals reject Apple .heic photos and how to batch-convert HEIC/HEIF images into clean JFIF .jpg files locally without uploading personal photos.",
       "category": "Student Tools",
-      "author": "Formzilo Team",
+      "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -1242,9 +1361,16 @@
             "Once your batch finishes, inspect the before-and-after byte sizes in the preview grid: if a converted JPG still weighs 1.8 MB and your exam form caps photos at 50 KB, open it directly in Formzilo's Resize Photo to 50 KB or Custom KB Resizer to crop and binary-search it to exact portal compliance.",
             "What if your original iPhone photo is a transparent graphic or screenshot you actually want as PNG or WebP instead of JPG? Switch the Target Format selector inside the same converter suite to PNG (keeping transparency intact) or WebP (for fast web publishing). Every conversion—HEIC to JPG, WebP to JPG, PNG to JPG, JPG to PNG, Image to WebP, and BMP to JPG—runs in the same private browser engine without uploading a single pixel to any external server.",
             "Before submitting any converted photograph to a recruitment portal, always open the downloaded JPG once on your phone or laptop and inspect it at full zoom to confirm facial features, signature strokes, and printed certificate numbers remain crisp and upright, and verify pixel and KB limits against the official notification.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings."
+            "Convert a single test photo first, check that the JPG opens in your gallery and a portal upload box, then batch-convert the rest."
           ]
         }
+      ],
+      "checklist": [
+        "Convert one test photo first.",
+        "Check the JPG opens in your gallery.",
+        "Match the portal’s pixel and KB limits.",
+        "Batch-convert only after the test passes.",
+        "Keep the original HEIC files."
       ]
     },
     {
@@ -1253,7 +1379,7 @@
       "title": "How to Make a UPI Payment QR Code Locally (With Contrast Check & Printable PDF)",
       "summary": "Create a standard upi://pay QR code for GPay, PhonePe, Paytm, and BHIM locally in your browser with VPA validation and scan-reliability tips.",
       "category": "Student Tools",
-      "author": "Formzilo Team",
+      "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -1301,9 +1427,16 @@
             "Finally, remember that Formzilo never tracks scans, never injects redirect links, and never stores your VPA or payee details—every QR code generated on this page continues working offline and indefinitely.",
             "You can also use the exact same local QR engine for everyday student and hostel needs: switch to WiFi QR Code to generate a scannable card for your study room router without sharing your password verbally, use vCard Contact QR to put a scannable phone/email badge on your portfolio or club poster, or use WhatsApp QR for study-group signups. Just like UPI QR codes, every payload is encoded inside your browser memory, checked for readable color contrast, and exported cleanly as PNG, SVG, or A4 PDF.",
             "Finally, double-check your UPI handle spelling one extra time before printing multiple copies: scanning your own QR with a second phone or UPI app and confirming the exact verified banking name on the payment confirmation screen (then cancelling before entering your PIN) is the simplest 5-second safeguard against typos. Store a clean copy of the exported SVG or PDF in your device folder so you can reprint fresh stickers anytime without recreating the QR from scratch, and keep a backup plain-text note of your UPI ID nearby in case a customer prefers manual entry.",
-            " Keeping a structured local folder on your phone or laptop alongside Formzilo offline tools saves valuable preparation time, prevents accidental portal rejections, and guarantees sensitive personal records stay strictly inside your own browser without external server uploads. Always double-check final dimensions, file sizes, and official rules in the latest notification before submitting.  Keeping a structured local folder on your phone or laptop alongside Formzilo offline tools saves valuable preparation time, prevents accidental portal rejections, and guarantees sensitive personal records stay strictly inside your own browser without external server uploads. Always double-check final dimensions, file sizes, and official rules in the latest notification before submitting."
+            "Store the editable source details—VPA, payee name, and amount—in a password-protected note so you can regenerate the code if a printed sticker fades or a bank handle changes. Keep the exported SVG as the master file; it stays crisp at any print size, while a small PNG may pixelate when enlarged for a shop counter."
           ]
         }
+      ],
+      "checklist": [
+        "Enter the full VPA with its @handle.",
+        "Verify the payee name during a test scan.",
+        "Choose open or fixed amount deliberately.",
+        "Print with a white quiet zone.",
+        "Remove old stickers after a bank change."
       ]
     },
     {
@@ -1312,7 +1445,7 @@
       "title": "How to Improve Typing Speed & Accuracy for Competitive Exams (WPM & KDPH Guide)",
       "summary": "Practical touch-typing drills, gross vs net WPM formulas, backspace discipline, and English/Tamil/Hindi exam skill-test preparation tips.",
       "category": "Student Tools",
-      "author": "Formzilo Team",
+      "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -1357,9 +1490,16 @@
             "Notice also how Formzilo handles composed characters in Tamil and Hindi Unicode typing tests: using `Intl.Segmenter` ensures that combined uyirmei letters and Devanagari matras are evaluated as whole visible characters rather than splitting base consonants from vowel signs. Whether you practice English, Tamil, or Hindi, checking your Net WPM alongside your Accuracy percentage gives an honest picture of exam readiness—and remember to always verify official mistake formulas and keyboard layouts in your exam's official notification.",
             "Pay attention to posture and keyboard ergonomics during daily drills as well: keep your elbows near ninety degrees, rest wrists lightly without bending upward sharply, and place your phone or laptop screen at eye level so you can focus comfortably for full 10-minute and 15-minute skill-test simulations. Consistent 15-minute daily practice beats cramming two hours once a week.",
             "Also practice on a physical external USB or laptop keyboard rather than solely on a phone touchscreen if your upcoming government exam skill test is conducted on desktop PCs at a test center. Familiarizing yourself with full-size Shift, Enter, Backspace, and punctuation key spacing weeks ahead of exam day prevents awkward slowdowns when sitting in front of unfamiliar test-center hardware. Keep saving your weekly PNG/PDF result cards locally so you can watch both Net WPM and Accuracy climb steadily. Finally, remember to check your posture, rest your eyes every twenty minutes during long study days, and combine timed typing drills with regular mock-test reading so speed and comprehension improve together. When you reach 98% accuracy consistently across three consecutive 10-minute sessions, you know your finger rhythm is genuinely ready for exam-day pressure.",
-            " Keeping a structured local folder on your phone or laptop alongside Formzilo offline tools saves valuable preparation time, prevents accidental portal rejections, and guarantees sensitive personal records stay strictly inside your own browser without external server uploads. Always double-check final dimensions, file sizes, and official rules in the latest notification before submitting.  Keeping a structured local folder on your phone or laptop alongside Formzilo offline tools saves valuable preparation time, prevents accidental portal rejections, and guarantees sensitive personal records stay strictly inside your own browser without external server uploads. Always double-check final dimensions, file sizes, and official rules in the latest notification before submitting."
+            "Keep a simple log of WPM, accuracy, and error count after each practice session; trends over two weeks are more useful than a single lucky score. Note which passage type caused the most errors, because correcting a repeated key or punctuation habit raises net speed faster than simply typing longer."
           ]
         }
+      ],
+      "checklist": [
+        "Practise on the exam’s passage style.",
+        "Track gross and net WPM separately.",
+        "Keep error rate below the cut-off.",
+        "Practise backspace discipline.",
+        "Review two-week trends, not one score."
       ]
     },
     {
@@ -1368,7 +1508,7 @@
       "title": "How to Convert Bamini, TAM & TAB Tamil Fonts to Unicode (Without Garbled Text)",
       "summary": "Understand why legacy Tamil fonts look like English symbols and how two-way Bamini/TAM-to-Unicode conversion handles prefix vowels and grantha letters.",
       "category": "Student Tools",
-      "author": "Formzilo Team",
+      "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -1397,7 +1537,8 @@
           "heading": "Handling Prefix Vowel Reordering (ெ, ே, ை) and Grantha Letters",
           "paragraphs": [
             "Legacy Tamil encodings store visual-left vowel signs (`ெ`, `ே`, `ை`) BEFORE the consonant (`bf` for `கெ`), whereas Tamil Unicode always stores them logically AFTER the consonant (`க` + `ெ`). Similarly, compound signs like `ொ` and `ோ` split visually across both sides of the consonant in Bamini and TAM.",
-            "Formzilo's local Tamil Font Converter handles prefix-vowel reordering, compound `ொ`/`ோ`/`ௌ` reconstruction, pulli (`்`) forms, and grantha characters (`ஜ`, `ஷ`, `ஸ`, `ஹ`, `க்ஷ`, `ஸ்ரீ`) inside your browser. Because legacy DTP font variants differ slightly across publishers, our mapping tables are marked 'needs verification'—always proofread critical official circulars using the built-in sample words."
+            "Formzilo's local Tamil Font Converter handles prefix-vowel reordering, compound `ொ`/`ோ`/`ௌ` reconstruction, pulli (`்`) forms, and grantha characters (`ஜ`, `ஷ`, `ஸ`, `ஹ`, `க்ஷ`, `ஸ்ரீ`) inside your browser. Because legacy DTP font variants differ slightly across publishers, our mapping tables are marked 'needs verification'—always proofread critical official circulars using the built-in sample words.",
+            "Grantha characters such as ஜ, ஷ, ஸ, and ஹ need special attention because legacy fonts often map them to punctuation or Latin letters. Scan the converted text for stray symbols around Sanskrit loanwords before you publish or print the document."
           ]
         },
         {
@@ -1408,9 +1549,16 @@
             "When converting old Bamini or TAM documents back to Unicode, keep a few practical checks in mind: first, run our built-in sample phrases (`வணக்கம்`, `தமிழ்`, `சென்னை கைபேசி தேநீர்`, `கொடைக்கானல் கோவில்`, `ஜெயலலிதா ஸ்ரீ`) to see how prefix vowels (`ெ`, `ே`, `ை`) and grantha characters map; second, if your original Word file mixed English headings inside Bamini paragraphs, separate English words after conversion so they are not altered; and third, always proofread critical legal or official circulars carefully against a trusted reference because legacy DTP font vendors occasionally used non-standard glyph slots.",
             "Finally, once your Tamil text is cleanly in Unicode, you can paste it into Formzilo's Word Document Formatter with the Tamil Document preset (`Nirmala UI` / `Latha` 12pt, 1.5 line spacing) to produce a clean, submission-ready `.docx` or `.pdf` assignment—all without installing legacy fonts or uploading regional documents to unknown websites.",
             "Similarly, if you are preparing for a Tamil typing skill test or drafting a Tamil petition, switch between Formzilo's Tamil Typing Online pad (supporting both Phonetic romanized input and Tamil99 layout) and our Tamil Unicode Typing Test. Keeping legacy font conversion, online Tamil typing, and Unicode formatting inside one privacy-first browser suite saves students, teachers, and office staff hours of manual retyping. Whether you need to rescue an old PageMaker brochure, clean a Tamil thesis draft, or verify prefix-vowel ordering on a circular, running conversion locally keeps every document private and ready for modern portals. Remember to also bookmark the Unicode-to-Bamini tab if your local print shop still requests Bamini `.docx` files for wedding invitations or DTP proofs.",
-            " Keeping a structured local folder on your phone or laptop alongside Formzilo offline tools saves valuable preparation time, prevents accidental portal rejections, and guarantees sensitive personal records stay strictly inside your own browser without external server uploads. Always double-check final dimensions, file sizes, and official rules in the latest notification before submitting.  Keeping a structured local folder on your phone or laptop alongside Formzilo offline tools saves valuable preparation time, prevents accidental portal rejections, and guarantees sensitive personal records stay strictly inside your own browser without external server uploads. Always double-check final dimensions, file sizes, and official rules in the latest notification before submitting."
+            "Archive the original legacy file alongside the Unicode export, and label both with the source font name so a future reprint does not repeat the conversion guesswork. Compare a short sample word-by-word before converting a full document, since one wrong font assumption can scramble every vowel sign on the page."
           ]
         }
+      ],
+      "checklist": [
+        "Test a short sample first.",
+        "Confirm the source is Bamini, not TAM.",
+        "Proofread vowel signs at word starts.",
+        "Check names and numerals.",
+        "Keep the original legacy file."
       ]
     },
     {
@@ -1419,7 +1567,7 @@
       "title": "How to Make a Realistic Exam Study Timetable (With Revision Cycles & .ICS Export)",
       "summary": "Build a balanced day-by-day study schedule weighted by subject difficulty, weekly rest days, and final revision cycles—exported to PDF and Google Calendar.",
       "category": "Student Tools",
-      "author": "Formzilo Team",
+      "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -1465,9 +1613,17 @@
             "Remember also to review your subject weights every Sunday evening: if a mock test reveals that General Studies is scoring strongly while Mathematics needs extra timed problem sets, bump Mathematics priority to High, regenerate your remaining weeks in one click, and export a fresh `.ics` calendar file so your daily routine stays aligned with real exam progress.",
             "Another helpful habit is pairing every 50-minute study block with a 10-minute short break and keeping your phone notifications muted during scheduled slots. Because Formzilo's Study Timetable Maker runs 100% locally in your browser without requiring login or cloud sync, you can print an A4 wall copy for your study desk and import the `.ics` schedule into your phone calendar for gentle daily reminders—giving you structure without distraction.",
             "Whether you have 14 days left for a semester exam or 90 days left for a competitive civil service prelims paper, consistent daily execution on a realistic, revision-first timetable always beats last-minute all-nighters. Keep your weekly study plan visible beside your desk, check off completed blocks each evening to stay motivated, and adjust subject priorities calmly whenever a practice test highlights a weaker chapter—knowing every schedule and checkbox remains safely inside your own browser. Pair your timetable with weekly mock tests and our Percentage & Average Marks Calculators to measure your score trend objectively as exam day approaches.",
-            " Keeping a structured local folder on your phone or laptop alongside Formzilo offline tools saves valuable preparation time, prevents accidental portal rejections, and guarantees sensitive personal records stay strictly inside your own browser without external server uploads. Always double-check final dimensions, file sizes, and official rules in the latest notification before submitting.  Keeping a structured local folder on your phone or laptop alongside Formzilo offline tools saves valuable preparation time, prevents accidental portal rejections, and guarantees sensitive personal records stay strictly inside your own browser without external server uploads. Always double-check final dimensions, file sizes, and official rules in the latest notification before submitting."
+            "Save the generated timetable as both a PDF and an .ics file, and keep a printed copy where you can tick off completed blocks without unlocking your phone. Review the plan at the end of each week and move unfinished blocks deliberately rather than letting them pile onto the final revision days.",
+            "Name each calendar block after the exact topic, not just the subject. “Polity — Fundamental Rights” is easier to act on at 7 a.m. than a generic “Study” block that you can talk yourself out of."
           ]
         }
+      ],
+      "checklist": [
+        "Set a realistic daily study load.",
+        "Add one weekly buffer day.",
+        "Weight weak subjects higher.",
+        "Reserve the final days for revision.",
+        "Export PDF and .ics backups."
       ]
     },
     {
@@ -1476,7 +1632,7 @@
       "title": "How to Calculate College Attendance Percentage & Check the 75% Rule",
       "summary": "Learn the exact formulas to find how many classes you must attend to reach 75% attendance—or how many classes you can safely miss.",
       "category": "Student Tools",
-      "author": "Formzilo Team",
+      "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -1517,9 +1673,17 @@
             "If your university calculates attendance per individual subject rather than overall semester aggregate, run each subject separately in the calculator so one low-attendance lab or theory paper does not hide behind a high overall average. Pairing regular attendance checks with Formzilo's Semester GPA Calculator and Average Marks Calculator keeps every academic metric transparent all semester long.",
             "Many colleges also publish updated attendance portals only once a month rather than daily. Keeping a simple weekly tally of classes attended versus classes conducted—and checking your 75% buffer in Formzilo every Friday—gives you weeks of advance warning if you need to attend extra makeup labs or submit valid On-Duty certificates before hall-ticket verification closes.",
             "Remember that every institutional rulebook has specific clauses for medical condonation or NSS/NCC duties; always confirm those official percentages with your department coordinator. Tracking your attendance percentage weekly alongside your semester GPA and internal assessment scores ensures you stay eligible for every hall ticket without last-minute panic or unexpected condonation fees. Bookmark Formzilo's Attendance Calculator on your phone home screen so you can verify your exact 75% buffer in five seconds whenever you consider taking a planned day off.",
-            " Keeping a structured local folder on your phone or laptop alongside Formzilo offline tools saves valuable preparation time, prevents accidental portal rejections, and guarantees sensitive personal records stay strictly inside your own browser without external server uploads. Always double-check final dimensions, file sizes, and official rules in the latest notification before submitting.  Keeping a structured local folder on your phone or laptop alongside Formzilo offline tools saves valuable preparation time, prevents accidental portal rejections, and guarantees sensitive personal records stay strictly inside your own browser without external server uploads. Always double-check final dimensions, file sizes, and official rules in the latest notification before submitting."
+            "Keep the official attendance statement or portal screenshot with your calculation so you can recheck the percentage if a teacher corrects a marked absence. Confirm whether practicals, tutorials, and optional papers count in the same denominator before comparing your figure with the college rule.",
+            "If your college counts a medical leave or an approved duty leave differently from an ordinary absence, calculate both scenarios and keep the supporting approval letters. The portal figure and the classroom register can differ for legitimate reasons."
           ]
         }
+      ],
+      "checklist": [
+        "Count attended and total classes.",
+        "Check whether labs count separately.",
+        "Use the official rounding rule.",
+        "Compare with the portal statement.",
+        "Save the calculation and screenshot."
       ]
     },
     {
@@ -1528,7 +1692,7 @@
       "title": "How to Compress an Aadhaar PDF Safely Under 200 KB Without Uploading It",
       "summary": "Why you should never upload e-Aadhaar PDFs or passwords to cloud compressors, and how to unlock and compress Aadhaar PDFs locally in your browser.",
       "category": "Student Tools",
-      "author": "Formzilo Team",
+      "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -1568,10 +1732,18 @@
             "If you are scanning a physical plastic PVC Aadhaar card or laminated printout with your smartphone camera instead of using an e-Aadhaar PDF, shoot both front and back in bright indirect daylight, crop away surrounding desk wood, and use Formzilo's Image to PDF Under 100 KB or Compress Aadhaar PDF tool. Doing every step—unlocking, watermarking, and compressing—inside your own browser guarantees that sensitive identity documents never pass through external servers.",
             "Always remember to verify the exact file size ceiling and format rule in your target portal's official notification—some portals ask for a 200 KB PDF while others request a 100 KB JPG or Masked Aadhaar. Keeping both your original unlocked e-Aadhaar and your watermarked, portal-sized copy in an encrypted local folder on your device keeps you prepared for KYC, exam verification, and bank onboarding safely.",
             "What if your portal asks for both front and back of Aadhaar as a single combined PDF under 200 KB? Capture both sides as clean JPGs, drop them into Formzilo's Image to PDF Under 100 KB (or Image to PDF with a 200 KB cap), arrange page 1 and page 2 in order, and generate a crisp two-page A4 PDF locally—zero third-party servers, zero watermarks added unless you choose to add a KYC purpose stamp, and immediate byte-size verification before upload. Taking thirty seconds to compress and watermark Aadhaar locally instead of uploading it to unknown websites is one of the smartest digital privacy habits any student or applicant can build. Pair this workflow with our PAN Card PDF Compressor and Marksheet PDF Compressor whenever multiple identity and academic documents need strict portal-ready sizing on your own device.",
-            " Keeping a structured local folder on your phone or laptop alongside Formzilo offline tools saves valuable preparation time, prevents accidental portal rejections, and guarantees sensitive personal records stay strictly inside your own browser without external server uploads. Always double-check final dimensions, file sizes, and official rules in the latest notification before submitting.  Keeping a structured local folder on your phone or laptop alongside Formzilo offline tools saves valuable preparation time, prevents accidental portal rejections, and guarantees sensitive personal records stay strictly inside your own browser without external server uploads. Always double-check final dimensions, file sizes, and official rules in the latest notification before submitting.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings."
+            "Store the compressed copy and the original e-Aadhaar PDF in separate folders, and never rename the original—some portals ask for the downloaded file name during verification. If the QR code loses contrast, compress a second time from the original with a lighter setting rather than re-compressing the already-shrunk file.",
+            "After compressing, zoom into the Aadhaar QR code and the 12-digit number; if either becomes fuzzy, use a lighter compression target or split the document.",
+            "If the portal accepts 200 KB but your first export lands at 190 KB, stop there rather than pushing closer to the limit. A little headroom protects the QR code and gives the portal room to process the file without recompressing it further."
           ]
         }
+      ],
+      "checklist": [
+        "Unlock the e-Aadhaar PDF first.",
+        "Compress locally, never on a random site.",
+        "Keep the QR code and 12-digit number readable.",
+        "Check the final KB ceiling.",
+        "Store the original separately."
       ]
     },
     {
@@ -1601,7 +1773,16 @@
           "heading": "Why Transparent Rule Verification Matters",
           "paragraphs": [
             "Indian competitive exam portals—including TNPSC, UPSC, SSC, IBPS, SBI, and NTA—frequently revise photograph dimensions, file-size tolerances, and signature specifications between recruitment cycles. Copying unverified numbers from random blogs leads to rejected applications.",
-            "To solve this, Formzilo separates automated source monitoring from human rule verification and displays three non-alarming status badges on every exam kit: Verified from official notice, Needs re-check, and Not yet confirmed."
+            "To solve this, Formzilo separates automated source monitoring from human rule verification and displays three non-alarming status badges on every exam kit: Verified from official notice, Needs re-check, and Not yet confirmed.",
+            "Each badge links to the evidence behind it—source domain, document section, and verification date—so you can judge how fresh a number is before you resize a photo or compress a PDF."
+          ]
+        },
+        {
+          "heading": "The Three Verification States Explained",
+          "paragraphs": [
+            "Verified from official notice is the strongest state. A human reviewer has opened the current notification PDF or official page, matched the exact photo, signature, or document rule, and recorded the section or page where it appears. The badge means someone checked the number; it is not a promise that the portal will never change it.",
+            "Needs re-check means the rule was verified earlier but the review window has expired, a new recruitment cycle has opened, or the source page changed. Treat the displayed dimensions as a strong starting point, open the linked official source, and confirm the number before a final upload.",
+            "Not yet confirmed is used when Formzilo cannot match a rule to a current official document. The preset may still help with practice or an older cycle, but it should never be treated as the final word. In that state, the official notification is the only authority."
           ]
         },
         {
@@ -1609,29 +1790,41 @@
           "paragraphs": [
             "A rule on Formzilo can only be marked Verified if its source URL belongs to our curated allowlist of government and exam-board domains (such as gov.in, nic.in, tnpsc.gov.in, upsc.gov.in, ssc.gov.in, ibps.in, nta.ac.in, and sbi.co.in).",
             "Every verified rule stores structured evidence: document type (official-page or official-pdf), section or page number, reviewer name, verification date, and a SHA-256 content hash. Our build pipeline runs npm run check:rules and automatically downgrades any verified rule older than 90 days to Needs re-check.",
-            "Our optional Cloudflare monitor Worker checks public announcement pages twice daily to detect updates, but it never auto-publishes rule edits. Only human verification against the official notification marks a rule verified.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings."
+            "Our optional Cloudflare monitor Worker checks public announcement pages twice daily to detect updates, but it never auto-publishes rule edits. Only human verification against the official notification marks a rule verified."
+          ]
+        },
+        {
+          "heading": "The 90-Day Review Cycle and Public Changelog",
+          "paragraphs": [
+            "Every verified rule carries a verification date. The build step compares that date with the current date and downgrades anything older than 90 days to Needs re-check. The window reflects how often Indian boards publish corrigenda, extend deadlines, or replace an annexure mid-cycle.",
+            "When a rule changes, the old value is not silently overwritten. The public Rule Changes page records what changed, which exam kit was affected, and the official source that triggered the update. You can scan it before an application window opens to see whether a familiar photo size or PDF cap has moved.",
+            "The changelog is deliberately plain: facts and links rather than commentary. If an entry looks wrong, the linked evidence record lets you compare the claimed value with the official PDF yourself."
+          ]
+        },
+        {
+          "heading": "What You Should Still Confirm Yourself",
+          "paragraphs": [
+            "Even a verified preset cannot cover every local condition. Some boards require a printed name-and-date strip, a live webcam capture, a thumb impression, or a specific ink colour mentioned only in a later corrigendum. Others change the fee or the correction window without changing the photo rule.",
+            "Before submitting, read the current notification’s upload annexure, then compare it with the badge and evidence link. If the two disagree, trust the notification and report the difference so the preset can be corrected for the next candidate."
+          ]
+        },
+        {
+          "heading": "Reporting an Outdated Rule",
+          "paragraphs": [
+            "Use the report button on the exam kit or the contact form and include three things: the exam name, the exact rule that looks outdated, and a link to the official page or PDF where the new value appears. A screenshot with the page number helps, but the official URL is essential.",
+            "A reviewer re-opens the source, updates the evidence record, and either re-verifies the rule or moves it to Needs re-check. Reports with official links are usually resolved faster than reports that only describe a rejection message, because the message rarely identifies which rule failed."
           ]
         }
       ],
-      "summary": "Understand Formzilo’s three verification states, official domain allowlist, 90-day review cycle, and public rule changelog."
+      "summary": "Understand Formzilo’s three verification states, official domain allowlist, 90-day review cycle, and public rule changelog.",
+      "author": "Formzilo Editorial Team",
+      "checklist": [
+        "Open the linked official notification.",
+        "Compare the rule with the evidence date.",
+        "Treat Not yet confirmed as unverified.",
+        "Re-check after any corrigendum.",
+        "Report outdated rules with the official URL."
+      ]
     },
     {
       "slug": "check-exam-photo-acceptance",
@@ -1660,7 +1853,8 @@
           "heading": "Why Phone-Gallery Photos Fail Exam Portals",
           "paragraphs": [
             "A photograph that looks sharp on a 6-inch phone screen can still fail an exam portal because of oversized megabytes, wrong aspect ratio, subtle motion blur, or uneven wall shadows.",
-            "Before uploading, run your image through Formzilo’s Smart Photo Checker to test seven technical signals locally in browser memory."
+            "Before uploading, run your image through Formzilo’s Smart Photo Checker to test seven technical signals locally in browser memory.",
+            "The most common failure is not an ugly photo—it is a technically valid photo saved in the wrong wrapper. A HEIC file, a PNG screenshot with a transparent corner, or a JPG re-shared through a chat app can fail before a reviewer ever looks at your face."
           ]
         },
         {
@@ -1668,30 +1862,55 @@
           "paragraphs": [
             "First, confirm JPG/JPEG format—many phone cameras save HEIC or PNG screenshots, which portals reject immediately. Second, verify exact pixel dimensions and KB range (for example, 20–50 KB for many exams).",
             "Third, check Laplacian edge sharpness to catch camera shake blur. Fourth, inspect brightness and contrast so your face is neither underexposed nor washed out by flash. Fifth, verify light background uniformity around the border pixels to avoid wall shadows.",
-            "Finally, confirm centered upright framing with both ears visible and no spectacles glare, then click Fix & Resize if any check needs adjustment.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules."
+            "Finally, confirm centred upright framing with both ears visible and no spectacles glare, then click Fix & Resize if any check needs adjustment.",
+            "Run the diagnostic on the exact file you plan to upload, not on the original camera image. Compressing, cropping, or renaming a file can change its format and byte size, so the checked copy and the submitted copy must be the same file."
+          ]
+        },
+        {
+          "heading": "Format, Pixel Box, and KB Limits: A Quick Reference",
+          "paragraphs": [
+            "Format: JPG or JPEG is accepted by almost every Indian recruitment portal; HEIC, PNG, WebP, and GIF are frequently blocked. Convert first, then check dimensions.",
+            "Pixel box: match the notification exactly. Common examples include 200 × 230 px for some banking annexures, 276 × 354 px for 3.5 × 4.5 cm at 200 DPI, and 350 × 450 px for several NTA forms.",
+            "KB range: respect both the floor and the ceiling. A file below the minimum can be rejected as unreadable, while a file above the maximum will not upload at all.",
+            "DPI metadata: set 200 or 300 DPI only when the notice asks for it; DPI changes the print interpretation, not the pixel dimensions.",
+            "When two documents disagree, treat the newer official annexure as the starting point and the portal’s live upload hint as a second check. If they still conflict, keep a screenshot of the upload error and ask the help desk before paying the fee."
+          ]
+        },
+        {
+          "heading": "Lighting, Background, and Sharpness Checks at Home",
+          "paragraphs": [
+            "Stand facing a window with the light on your face, not behind you. A bright wall behind the camera is better than a window that turns your face into a silhouette.",
+            "Ask someone to take the photo from chest height, holding the phone parallel to your face. A downward angle enlarges the forehead and shortens the chin, which can fail a strict portrait check.",
+            "Zoom into the eyes at 100%: if the iris edge is mushy, the photo is probably soft. Reshoot rather than sharpening, because aggressive sharpening adds halos around the hairline.",
+            "Check the background at the four corners. Patchy shadows, a door frame, or a patterned curtain are common reasons a photo is flagged even when the face is clear."
+          ]
+        },
+        {
+          "heading": "What to Fix First When More Than One Check Fails",
+          "paragraphs": [
+            "Fix format and dimensions before compression. There is no point tuning JPEG quality if the file is still 3000 px wide or saved as HEIC.",
+            "Fix the crop before the background. A tighter head-and-shoulders crop often removes distracting edges without any editing.",
+            "Fix lighting before sharpness. A slightly soft photo with even light usually reads better than a sharp photo with a hard shadow across one eye.",
+            "Re-run the full diagnostic after each change, because improving one signal can affect another."
+          ]
+        },
+        {
+          "heading": "Final Pre-Upload Checklist",
+          "paragraphs": [
+            "Confirm the file is JPG/JPEG, not HEIC or PNG. Confirm width × height matches the active notification. Confirm the file size sits comfortably inside the stated KB range.",
+            "Confirm the face is centred, upright, and evenly lit with both ears visible. Confirm the background is plain and free of shadows or objects. Confirm the file opens cleanly in your phone gallery and in the portal preview."
           ]
         }
       ],
-      "summary": "Check sharpness, lighting, background uniformity, pixel box, and KB size locally before uploading to TNPSC, UPSC, SSC, or IBPS."
+      "summary": "Check sharpness, lighting, background uniformity, pixel box, and KB size locally before uploading to TNPSC, UPSC, SSC, or IBPS.",
+      "author": "Formzilo Editorial Team",
+      "checklist": [
+        "Confirm JPG format and pixel box.",
+        "Check face centring and both ears.",
+        "Inspect lighting and background edges.",
+        "Verify the KB floor and ceiling.",
+        "Open the portal preview before submitting."
+      ]
     },
     {
       "slug": "scan-documents-on-phone-pdf",
@@ -1720,7 +1939,8 @@
           "heading": "Shooting Clean Paper Scans in Daylight",
           "paragraphs": [
             "Good document scanning starts with lighting: place your certificate flat near a window during daytime, turn off the camera flash to avoid shiny glare on laminated marksheets, and hold the phone parallel above the page.",
-            "Using Formzilo’s Browser Document Scanner avoids third-party mobile apps that stamp watermarks or upload private certificates to cloud servers."
+            "Using Formzilo’s Browser Document Scanner avoids third-party mobile apps that stamp watermarks or upload private certificates to cloud servers.",
+            "Avoid scanning on a bed or sofa. Soft surfaces let the paper curve, and even a slight bow creates a dark gradient that survives most filters and makes the final PDF look uneven."
           ]
         },
         {
@@ -1729,29 +1949,55 @@
             "After capturing or selecting your pages, apply the Shadow Removal or Enhance Document filter to whiten dull paper and sharpen printed text and official seals.",
             "Adjust the Edge Trim Margin slider to crop away desk borders, reorder pages using the Up and Down buttons, and choose an appropriate JPEG quality slider before clicking Export PDF.",
             "If your exam portal requires a strict 100 KB or 200 KB ceiling, pass the exported PDF through Formzilo’s PDF Compressor in Light or Strong mode locally.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules."
+            "Preview every page after filtering. A strong shadow-removal setting can erase faint pencil signatures or light-blue stamps, so compare the cleaned page with the original before exporting."
+          ]
+        },
+        {
+          "heading": "Choosing Export Settings for Marksheets and Certificates",
+          "paragraphs": [
+            "Marksheets with dense tables need more resolution than a single-page certificate. If the portal allows 200 KB per PDF, keep text pages at a higher quality and avoid adding unrelated pages.",
+            "Certificates with QR codes or holograms should be compressed lightly; heavy compression can make a verification square unscannable even when the text still looks readable.",
+            "For multi-page documents, export at a consistent quality so page five does not look dramatically worse than page one."
+          ]
+        },
+        {
+          "heading": "Multi-Page Ordering and File Naming",
+          "paragraphs": [
+            "Put pages in the order the portal expects—usually the main certificate first, followed by annexures or mark sheets. Use the up/down controls rather than renaming files on your phone.",
+            "Name the final PDF with your application number and document type, for example APP12345_marksheet.pdf. Clear names reduce the chance of uploading the wrong file during a timed session.",
+            "Keep a master copy of the untouched scan. If a portal later asks for a higher-resolution version, you can rebuild the PDF without rescanning the paper.",
+            "Before exporting, scroll through every page once at fit-to-screen size and check that no page is upside down or duplicated. It is far easier to fix the order in the scanner than to explain a misplaced annexure after submission."
+          ]
+        },
+        {
+          "heading": "Privacy and Quality Checks Before You Upload",
+          "paragraphs": [
+            "Scan and compress on your own device. Uploading a marksheet to a random online compressor exposes personal data and often adds a watermark.",
+            "Open the exported PDF in a fresh tab and zoom to 100%. Check the candidate name, roll number, seal, and any QR code.",
+            "Confirm the page count and file size in the PDF viewer, not only in the scanner preview.",
+            "Check the exported file size in the same viewer the portal will use. A browser preview may report a different value from your phone’s file manager, and the stricter number is the one that matters when the upload box enforces a hard cap."
+          ]
+        },
+        {
+          "heading": "Troubleshooting Dark Edges, Glare, and Skew",
+          "paragraphs": [
+            "Dark edges usually mean the page was not fully inside the crop. Trim a little more margin rather than applying a heavier filter.",
+            "Glare from a laminated certificate is best fixed by moving away from the light source or tilting the phone slightly; software cannot always recover blown-out highlights.",
+            "If text looks skewed, rotate the page in 90-degree steps first, then use a small fine-rotation adjustment before cropping.",
+            "If a page is readable but the exported file still looks grey, compare the PDF against the original photo at 100% zoom instead of trusting the small preview thumbnail. A thumbnail can hide faint text and make an over-filtered page look acceptable.",
+            "Keep one unfiltered copy of difficult documents such as old certificates with embossed seals. Heavy shadow removal can flatten the relief that a reviewer uses to confirm the paper is genuine."
           ]
         }
       ],
-      "summary": "Turn phone camera photos of certificates and marksheets into crisp, shadow-free, multi-page PDFs locally without watermarks."
+      "summary": "Turn phone camera photos of certificates and marksheets into crisp, shadow-free, multi-page PDFs locally without watermarks.",
+      "author": "Formzilo Editorial Team",
+      "checklist": [
+        "Shoot flat pages in even daylight.",
+        "Trim desk borders and shadows.",
+        "Check text and seals at 100% zoom.",
+        "Order pages before exporting.",
+        "Compress only if the portal requires it."
+      ]
     },
     {
       "slug": "add-signature-to-pdf-guide",
@@ -1780,7 +2026,8 @@
           "heading": "Self-Attestation Without a Printer",
           "paragraphs": [
             "Many scholarship portals, college admission forms, and employer onboarding packets ask for signed PDF declarations or self-attested copies.",
-            "With Formzilo Sign PDF, you can draw your signature directly with a finger or mouse, type it cleanly, or upload an already-cleaned signature image and embed it into your PDF locally."
+            "With Formzilo Sign PDF, you can draw your signature directly with a finger or mouse, type it cleanly, or upload an already-cleaned signature image and embed it into your PDF locally.",
+            "A visual signature is not a digital certificate. It confirms that you reviewed the document and signed it, but it does not prove your identity to a bank or government portal in the way an Aadhaar eSign or DSC token does."
           ]
         },
         {
@@ -1789,29 +2036,56 @@
             "Upload your PDF and use the page switcher to jump to the declaration page. Click anywhere on the page preview to position your signature box, then adjust the width slider and rotation angle so it sits naturally on the signature line.",
             "Enable Stamp Date Below Signature if the form asks for a dated signature, and choose Current Page or All Pages when self-attesting multi-page certificates.",
             "Remember that visual PDF signing is designed for handwritten declarations and self-attestation; if a portal explicitly requires an Aadhaar eSign or hardware USB DSC token, use the portal’s designated signing utility.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings."
+            "Keep the signature box proportionate to the printed line. A signature that spans half the page looks copied, while one that is too small may be unreadable after compression."
+          ]
+        },
+        {
+          "heading": "Choosing Between Drawn, Typed, and Uploaded Signatures",
+          "paragraphs": [
+            "Draw with a finger or stylus when the portal expects a natural running-hand signature. Smooth, slow strokes look more like ink than fast scribbles.",
+            "Use a typed signature only when the form says a digital or typed name is acceptable; many Indian declarations explicitly ask for a handwritten signature.",
+            "Upload a cleaned signature image when you already have a good scan. Remove the grey paper background first so the pasted signature does not carry a visible rectangle."
+          ]
+        },
+        {
+          "heading": "Multi-Page Self-Attestation and Initials",
+          "paragraphs": [
+            "Apply the signature to the specific pages the instructions mention, not blindly to every page. Over-signing a terms page can look careless.",
+            "Use initials on continuation pages and the full signature on the declaration page if the form distinguishes between the two.",
+            "Check the final page order after signing; inserting a page later can shift where your signature appears.",
+            "If a form has a separate declaration on the last page and an attestation on the first, sign each in the place the instructions name rather than applying one signature to every page. A misplaced signature can make a genuine document look altered."
+          ]
+        },
+        {
+          "heading": "When a Visual Signature Is Not Enough",
+          "paragraphs": [
+            "Some scholarship, banking, and government portals require an Aadhaar-based eSign, a USB DSC token, or a scanned physical signature attested by a gazetted officer.",
+            "If the instructions mention “digital signature certificate” or “eSign”, use the portal’s designated signing service rather than a visual overlay.",
+            "For documents that will be printed and filed, a visual signature is usually fine; for legally binding submissions, follow the portal’s specified method.",
+            "If the instructions use words such as “attested”, “notarised”, or “signed by a gazetted officer”, a visual overlay will not satisfy the requirement. Those forms expect a physical signature followed by a stamp or a designated electronic signature, so check the wording before you sign digitally."
+          ]
+        },
+        {
+          "heading": "Final Signature Checklist",
+          "paragraphs": [
+            "Confirm the signature sits on the correct line and page. Confirm the date is present if the form asks for a dated signature.",
+            "Confirm the ink is dark and the background is white or transparent. Confirm the signature is your normal running hand, not block capitals, unless the form says otherwise.",
+            "Open the exported PDF and confirm the signature is visible at 100% zoom on both phone and desktop.",
+            "If you sign the same PDF twice in one sitting, reload the file before the second attempt. Some browsers keep the previous overlay in memory, and stacking two signatures on the same line is hard to undo once the PDF is exported.",
+            "For forms that ask for a signature and a photograph on the same page, place the signature last so the photo placement does not shift the signature box when the page reflows.",
+            "After exporting, open the PDF in a different viewer from the one you used to sign it. A signature that renders correctly in the editor can still appear off-page in a strict portal preview."
           ]
         }
       ],
-      "summary": "Self-attest declarations, undertakings, and admission PDFs on mobile or desktop without printing and re-scanning."
+      "summary": "Self-attest declarations, undertakings, and admission PDFs on mobile or desktop without printing and re-scanning.",
+      "author": "Formzilo Editorial Team",
+      "checklist": [
+        "Place the signature on the correct line.",
+        "Add the date if the form asks.",
+        "Use a proportionate signature box.",
+        "Sign the pages the instructions mention.",
+        "Verify the exported PDF at 100% zoom."
+      ]
     },
     {
       "slug": "extract-tamil-hindi-text-ocr",
@@ -1840,7 +2114,9 @@
           "heading": "Local WebAssembly OCR With Offline Caching",
           "paragraphs": [
             "Scanned government circulars, study notes, and question papers often lock Tamil or Hindi text inside flat images where you cannot copy or search words.",
-            "Formzilo’s OCR tool runs Tesseract.js inside your browser. The first time you pick English, Tamil, or Hindi, the language pack downloads once and stays cached locally in IndexedDB for offline reuse."
+            "Formzilo’s OCR tool runs Tesseract.js inside your browser. The first time you pick English, Tamil, or Hindi, the language pack downloads once and stays cached locally in IndexedDB for offline reuse.",
+            "Because the language pack is cached, a second scan of the same language works without a network connection. That is useful in exam halls, hostels, or offices where connectivity is unreliable.",
+            "The first run is slower because the language model must download and initialise. If the progress indicator pauses, leave the tab open rather than reloading, which would discard the partial download and start again."
           ]
         },
         {
@@ -1849,29 +2125,56 @@
             "Use bright, flat, high-contrast scans and select the matching language pack—including bilingual English + Tamil or English + Hindi modes for mixed exam circulars.",
             "For scanned PDFs, Formzilo renders pages locally via pdf.js (up to 10 pages per run) and combines the recognized text into an editable textarea where you can fix any minor vowel-sign errors before downloading as .txt or .docx.",
             "If your source document already has selectable digital text in a legacy font like Bamini or TAM rather than an image scan, use Formzilo’s Tamil Font Converter for instant deterministic Unicode conversion.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules."
+            "Crop to the text column and remove dark borders before OCR. Tesseract reads a clean rectangular block of text far more accurately than a full page photographed on a wooden desk."
+          ]
+        },
+        {
+          "heading": "Preparing Scans for Better Tamil OCR",
+          "paragraphs": [
+            "Use 300 DPI or a phone camera held parallel to the page; low-resolution images merge Tamil vowel signs into the consonant.",
+            "Increase contrast so the ink is dark and the paper is white, but avoid clipping thin strokes.",
+            "Keep the page upright. A rotated scan produces line-order errors even when individual letters are recognised.",
+            "Scan one column at a time for newspaper-style layouts rather than expecting OCR to separate columns automatically."
+          ]
+        },
+        {
+          "heading": "Hindi and Bilingual Document Tips",
+          "paragraphs": [
+            "Choose the English + Hindi mode for bilingual circulars so the recogniser does not force Devanagari letters onto English headings.",
+            "Devanagari matras above and below the baseline need extra vertical resolution; a tightly cropped headline may OCR worse than the body text.",
+            "Check numerals separately. Hindi documents often mix Devanagari and Arabic digits, and OCR may normalise one set incorrectly.",
+            "For documents with footnotes or captions in a smaller font, OCR the body first and crop the notes separately. Mixing font sizes in one pass often causes the recogniser to favour the larger text and skip the fine print entirely."
+          ]
+        },
+        {
+          "heading": "Correcting OCR Output Before You Export",
+          "paragraphs": [
+            "Read the output against the image, not against what you expect the sentence to say. Common errors include similar-shaped consonants and missing vowel signs.",
+            "Fix names, roll numbers, dates, and amounts first; those are the fields that matter in an application.",
+            "Keep the original image open beside the text editor so you can compare doubtful words quickly.",
+            "Export a plain .txt copy even if you plan to use the .docx version. Plain text strips hidden formatting that can confuse a later copy-paste into a government web form, and it is easier to compare against a second OCR pass.",
+            "When a circular mixes Tamil and English in the same sentence, run the bilingual mode once, then re-run the English-only mode on any heading that came out garbled. Comparing the two outputs is faster than guessing at each word."
+          ]
+        },
+        {
+          "heading": "Privacy, Page Limits, and When to Use Font Conversion",
+          "paragraphs": [
+            "OCR runs locally, so scanned certificates and question papers do not leave your browser.",
+            "The PDF reader processes up to 10 pages per run; split longer documents into smaller batches.",
+            "If the PDF already contains selectable Tamil text in Bamini or TAM, use the font converter instead of OCR—it is faster and avoids recognition errors.",
+            "Keep the source page number beside every block of text. OCR does not preserve layout reliably, and a reviewer who asks where a rule appears will need the page reference, not just the paragraph."
           ]
         }
       ],
-      "summary": "Convert scanned Tamil circulars, Hindi notes, and bilingual PDFs into editable Unicode text and .docx files locally."
+      "summary": "Convert scanned Tamil circulars, Hindi notes, and bilingual PDFs into editable Unicode text and .docx files locally.",
+      "author": "Formzilo Editorial Team",
+      "checklist": [
+        "Use a straight, high-contrast scan.",
+        "Select the matching language pack.",
+        "Crop to the text column.",
+        "Proofread names and numbers.",
+        "Keep the original image for comparison."
+      ]
     },
     {
       "slug": "set-exam-deadline-reminders",
@@ -1900,7 +2203,8 @@
           "heading": "Why Relying on Memory Costs Applications",
           "paragraphs": [
             "Between One Time Registration (OTR), fee payment cut-offs, correction windows, and admit card releases, applicants juggling multiple state and central exams can easily lose track of dates.",
-            "Formzilo’s Exam Notifications and My Exams Tracker let you organize every application stage locally without creating accounts or sharing personal plans."
+            "Formzilo’s Exam Notifications and My Exams Tracker let you organize every application stage locally without creating accounts or sharing personal plans.",
+            "A missed deadline is rarely a single forgotten date. It is usually a chain of small assumptions—believing the fee window closes with the form, or assuming a correction window will open later."
           ]
         },
         {
@@ -1909,29 +2213,57 @@
             "Click Save Exam on any recruitment card in Exam Notifications, then open My Exams Tracker to record the official last date and exam date from the active notification PDF.",
             "Download the .ics calendar file to import automatic 3-day and 1-day reminders into Google Calendar, Apple Calendar, or Outlook—complete with the official portal URL inside the event notes.",
             "Whenever a saved exam closes within 3 days, Formzilo displays a gentle in-app reminder banner at the top of the page. Export a JSON backup anytime to keep your personal tracker safe across devices.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules."
+            "Set the reminder for the evening before, not only on the morning of the deadline, so you have time to fix a rejected upload or arrange a payment."
+          ]
+        },
+        {
+          "heading": "Building a Personal Application Timeline",
+          "paragraphs": [
+            "List every stage separately: registration opens, fee payment closes, form correction window, admit card release, and exam date.",
+            "Add a personal target date at least three days before each official deadline.",
+            "Mark documents you need to arrange, such as a caste certificate or income proof, and give them their own lead time.",
+            "Keep the timeline in one place; scattered notes on WhatsApp and paper are easy to miss.",
+            "Block time for document collection as well as for filling the form. A caste certificate, income proof, or fresh photograph can take several days to arrange, and those days disappear quickly when the notification window is only three weeks long. Add the collection tasks to the same calendar as the official dates so nothing depends on memory."
+          ]
+        },
+        {
+          "heading": "What to Record for Every Saved Exam",
+          "paragraphs": [
+            "Record the official exam name and recruiting body, a direct link to the current notification PDF, and your registration number once it is generated.",
+            "Also record the fee amount, payment reference, and payment date, plus the photo, signature, and PDF specifications used for that application.",
+            "Record the time zone and the exact closing time, not only the date. Several portals stop accepting submissions at a specific hour, and a calendar event that ends at midnight can mislead you into planning for the wrong deadline.",
+            "If you track exams for family members, label each entry with the candidate’s name and registration number so reminders do not merge two applications into one."
+          ]
+        },
+        {
+          "heading": "Avoiding Duplicate Payments and Missed Correction Windows",
+          "paragraphs": [
+            "Wait for the payment confirmation page and save the transaction reference before closing the tab.",
+            "Check the application status after 24–48 hours; a pending payment can sometimes be reconciled without paying twice.",
+            "Put the correction window in your calendar even if you do not expect to use it, because it is the only safe time to fix a wrong photo or signature.",
+            "Correction windows are often shorter than the main application window and may close without an extension. Note the exact opening and closing times, and prepare the corrected photo or certificate before the window opens so you are not resizing files while the clock runs down."
+          ]
+        },
+        {
+          "heading": "Backing Up and Sharing Your Tracker Safely",
+          "paragraphs": [
+            "Export a JSON backup before clearing browser data or switching phones.",
+            "Do not share your tracker publicly; it may contain application numbers and personal deadlines.",
+            "If you share a reminder with a study group, share only the exam date, not your registration details.",
+            "Review the tracker once a week and archive exams whose final results are declared. A long list of old entries makes the next real deadline harder to spot.",
+            "If you use a shared family computer, export your tracker before signing out. Browser storage is tied to the profile, and a different user account may not see the deadlines you saved. Keep the exported file in a personal folder rather than a public downloads directory, and delete old exports once a newer backup is confirmed."
           ]
         }
       ],
-      "summary": "Never miss a recruitment closing date or fee deadline with browser-local .ics calendar alerts and My Exams Tracker."
+      "summary": "Never miss a recruitment closing date or fee deadline with browser-local .ics calendar alerts and My Exams Tracker.",
+      "author": "Formzilo Editorial Team",
+      "checklist": [
+        "Record every stage, not only the exam date.",
+        "Add a personal target three days early.",
+        "Set an evening-before reminder.",
+        "Save the payment reference.",
+        "Export a JSON backup."
+      ]
     },
     {
       "slug": "avoid-common-application-rejections",
@@ -1960,7 +2292,8 @@
           "heading": "Why Technically Valid Candidates Still Get Rejected",
           "paragraphs": [
             "Every recruitment cycle, thousands of applications are rejected during automated or manual scrutiny—not for eligibility errors, but for technical upload mistakes such as inverted signatures, blurry photos, dark backgrounds, or wrong PDF file sizes.",
-            "Preparing your entire document kit in advance with Formzilo’s browser-local tools prevents rushed last-minute errors."
+            "Preparing your entire document kit in advance with Formzilo’s browser-local tools prevents rushed last-minute errors.",
+            "Most rejections happen at the upload and scrutiny stage, long before a human reads your qualifications. The form accepts the file, the payment succeeds, and the problem appears only in a later rejection list."
           ]
         },
         {
@@ -1969,29 +2302,54 @@
             "Step 1: Verify the active notification PDF on the official portal before resizing. Step 2: Check your passport photo with Smart Photo Checker and resize to exact pixel and KB limits with EXIF metadata stripped.",
             "Step 3: Sign in dark black or blue ink on unruled white paper, remove grey shadows with Signature Background Cleaner, and never upload an all-caps printed signature if running handwriting is required.",
             "Step 4: Scan and compress Aadhaar, community, or educational certificates cleanly under portal KB caps while keeping QR codes and serial numbers readable. Step 5: Package everything with Document Pack Maker and verify each file at 100% zoom before submitting.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings.",
-            "Because Formzilo executes all image resizing, PDF compression, scanning, and OCR directly inside your browser RAM without server uploads, sensitive identity records like Aadhaar, PAN, and certificates remain strictly under your control.",
-            "Always open the official recruitment notification PDF from an allowlisted government or exam-board domain to confirm any cycle-specific changes such as name-and-date strips, live webcam checks, or thumb impression rules.",
-            "Taking a few extra minutes to verify your file format, pixel dimensions, and byte size locally before portal submission prevents last-minute upload errors on busy deadline evenings."
+            "Do the checks in the same order every time. A fixed routine catches the same mistakes across different exams and reduces the chance of skipping a step under deadline pressure."
+          ]
+        },
+        {
+          "heading": "Photo and Signature Rejection Patterns",
+          "paragraphs": [
+            "Photo saved as HEIC or PNG instead of JPG. Face too small, off-centre, or tilted. Grey or patterned background instead of plain white.",
+            "Signature in block capitals where running hand is required. Signature scanned with notebook lines or a shadow across the ink. File below the minimum KB floor, not only above the maximum.",
+            "Another frequent pattern is a photo that was correct last year but no longer matches the current annexure. Dimensions and KB caps change between cycles, so re-read the specification for every new notification instead of reusing last season’s file."
+          ]
+        },
+        {
+          "heading": "PDF and Certificate Rejection Patterns",
+          "paragraphs": [
+            "Password-protected or restricted PDF that the portal cannot open. Scanned pages that are too dark, skewed, or missing a corner.",
+            "File size above the portal cap, often because the scan is full colour at 600 DPI. Wrong document attached, especially when file names are generic. Aadhaar or certificate copies where the QR code or serial number is unreadable.",
+            "A certificate can be rejected even when the PDF is small enough. Missing pages, a cut-off seal, a scanned back side, or a file that combines two documents into one upload are all common. Compare the page count and the document list in the notification before you attach anything."
+          ]
+        },
+        {
+          "heading": "Date, Fee, and Form-Filling Mistakes",
+          "paragraphs": [
+            "Name spelling that does not match the Class 10 certificate. Date of birth entered in the wrong format.",
+            "Fee paid but the form not submitted, or form submitted but payment pending. Correction window missed because the notification was not saved. Category or community code selected incorrectly.",
+            "Keep the payment gateway receipt and the portal’s application summary in the same folder. A receipt alone may not show which application it belongs to, and a summary alone may not prove payment.",
+            "If the portal times out mid-form, log back in and check whether a draft was saved before starting again. Submitting a second form can create duplicate applications that are harder to correct than a single rejected upload."
+          ]
+        },
+        {
+          "heading": "The Night-Before Submission Checklist",
+          "paragraphs": [
+            "Open the notification and check the upload annexure one last time. Confirm every file opens and matches the required format, dimensions, and KB range.",
+            "Keep the photo, signature, and PDFs in one folder named after the exam. Save the payment reference and take a screenshot of the confirmation page.",
+            "Download the submitted application PDF and inspect every thumbnail before closing the browser.",
+            "Take a screenshot of every error message. The exact wording often identifies whether the problem is file size, format, dimension, or session timeout, which saves time at the help desk.",
+            "Submit a day early whenever the portal allows it. The final hours attract the heaviest traffic, and a server timeout at 11 p.m. leaves no room to re-upload a corrected file. An early submission also exposes errors while the help desk is still open."
           ]
         }
       ],
-      "summary": "Eliminate the top technical mistakes that trigger Indian exam portal rejections before the final submit button."
+      "summary": "Eliminate the top technical mistakes that trigger Indian exam portal rejections before the final submit button.",
+      "author": "Formzilo Editorial Team",
+      "checklist": [
+        "Verify the active notification first.",
+        "Check photo and signature format.",
+        "Compress PDFs under the portal cap.",
+        "Match the name and date of birth exactly.",
+        "Download and inspect the submitted form."
+      ]
     },
     {
       "slug": "how-to-calculate-age-for-government-exams",
@@ -2078,6 +2436,13 @@
           "question": "Do category age relaxations apply automatically without a certificate?",
           "answer": "No. You must hold a valid, properly dated category or disability certificate meeting the format requirements of the recruiting authority at the time of document verification."
         }
+      ],
+      "checklist": [
+        "Find the exact cut-off date.",
+        "Use the accepted date-of-birth document.",
+        "Apply only documented relaxations.",
+        "Compare the boundary dates, not rounded age.",
+        "Save the notice and calculation."
       ]
     },
     {
@@ -2170,6 +2535,13 @@
           "question": "Should I put both CGPA and percentage on a fresher resume?",
           "answer": "Listing your official CGPA as printed on your transcript—and adding the converted percentage only if derived from your university’s verified formula—keeps your resume accurate and transparent."
         }
+      ],
+      "checklist": [
+        "Find your university’s official formula.",
+        "Use the correct grade scale.",
+        "Calculate credit-weighted CGPA.",
+        "Convert a sample percentage to check.",
+        "State the formula in your application."
       ]
     },
     {
@@ -2263,6 +2635,13 @@
           "question": "Are my home photos uploaded to Formzilo servers?",
           "answer": "No. Cropping, background adjustment, and KB resizing happen 100% inside your browser memory with zero server uploads."
         }
+      ],
+      "checklist": [
+        "Use a plain light background.",
+        "Face a window for even light.",
+        "Hold the camera at eye level.",
+        "Crop to head and shoulders.",
+        "Resize to the portal’s pixel and KB limits."
       ]
     },
     {
@@ -2355,6 +2734,13 @@
           "question": "Should I compress the already-compressed output a second time?",
           "answer": "No. Always go back to your clean original file when adjusting dimensions or KB targets so compression artifacts do not stack."
         }
+      ],
+      "checklist": [
+        "Read the exact rejection message.",
+        "Check format, dimensions, and KB first.",
+        "Clear the browser cache and retry.",
+        "Try a different browser or device.",
+        "Contact the help desk with a screenshot."
       ]
     },
     {
@@ -2448,6 +2834,13 @@
           "question": "What if an application asks for multiple semester mark sheets in one PDF?",
           "answer": "Use Formzilo’s PDF Merger locally to combine mark sheets in chronological order, then compress to fit the portal’s KB limit."
         }
+      ],
+      "checklist": [
+        "Read the notification annexure.",
+        "Match name and date of birth to Class 10.",
+        "Prepare photo, signature, and certificates.",
+        "Check category and fee details.",
+        "Save the submitted application PDF."
       ]
     }
   ]

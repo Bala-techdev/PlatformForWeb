@@ -2,34 +2,39 @@ export default {
   "slug": "sbi",
   "name": "SBI PO / Clerk",
   "conductingBody": {
-    "value": null,
+    "value": "State Bank of India (SBI Central Recruitment & Promotion Dept.)",
     "source": "https://sbi.co.in/web/careers",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "officialWebsite": {
     "value": "https://sbi.co.in/web/careers",
     "source": "https://sbi.co.in/web/careers",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "mode": {
-    "value": null,
+    "value": "Online Computer-Based Test (Prelims, Mains & Interview/LPT)",
     "source": "https://sbi.co.in/web/careers",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "frequency": {
-    "value": null,
+    "value": "Annual recruitment cycles (PO, Junior Associate, SO)",
     "source": "https://sbi.co.in/web/careers",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "examLevel": {
-    "value": null,
+    "value": "National Public-Sector Banking Recruitment",
     "source": "https://sbi.co.in/web/careers",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "eligibility": {
     "age": {
@@ -58,5 +63,6 @@ export default {
   "preparationTips": [],
   "commonRejectionReasons": [],
   "faqs": [],
-  "resourceIds": []
+  "resourceIds": [],
+  "annualCycleSummary": "SBI announces separate recruitment windows for Probationary Officers (PO) and Junior Associates (Clerk) on sbi.co.in/web/careers."
 };

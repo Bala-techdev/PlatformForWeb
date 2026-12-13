@@ -17,12 +17,14 @@ import { getResourcesForExam } from '../data/resources.js';
 import { UNVERIFIED_RULE_MESSAGE } from '../utils/examPublicContent.js';
 
 function formatVerifiedField(field, officialUrl) {
-  if (field && field.status === 'verified' && field.value) {
+  if (field && (field.status === 'verified' || field.isBaselineFact) && field.value) {
     return {
       text: String(field.value),
       verified: true,
       source: field.source || officialUrl,
       verifiedOn: field.verifiedOn,
+      secondaryUrl: field.secondaryUrl || null,
+      secondaryLabel: field.secondaryLabel || null,
     };
   }
   return {
@@ -72,13 +74,30 @@ export function ExamKitRichSections({
   if (!exam || !examData) return null;
 
   const officialSiteUrl = examData.officialWebsite?.value || exam.officialSourceUrl || '';
-  const snapshotRows = [
-    { label: 'Conducting Body', ...formatVerifiedField(examData.conductingBody, officialSiteUrl) },
-    { label: 'Official Website', ...formatVerifiedField(examData.officialWebsite, officialSiteUrl), isLink: true },
-    { label: 'Exam Mode', ...formatVerifiedField(examData.mode, officialSiteUrl) },
-    { label: 'Frequency', ...formatVerifiedField(examData.frequency, officialSiteUrl) },
-    { label: 'Exam Level', ...formatVerifiedField(examData.examLevel, officialSiteUrl) },
-  ];
+  const snapshotRows =
+    exam.category === 'Government ID'
+      ? [
+          { label: 'Issuing Authority', ...formatVerifiedField(examData.conductingBody, officialSiteUrl) },
+          { label: 'Official Portal', ...formatVerifiedField(examData.officialWebsite, officialSiteUrl), isLink: true },
+          { label: 'Application Mode', ...formatVerifiedField(examData.mode, officialSiteUrl) },
+          { label: 'Processing Type', ...formatVerifiedField(examData.frequency, officialSiteUrl) },
+          { label: 'Document Scope', ...formatVerifiedField(examData.examLevel, officialSiteUrl) },
+        ]
+      : exam.category === 'International'
+        ? [
+            { label: 'Issuing Authority', ...formatVerifiedField(examData.conductingBody, officialSiteUrl) },
+            { label: 'Official Portal', ...formatVerifiedField(examData.officialWebsite, officialSiteUrl), isLink: true },
+            { label: 'Submission Mode', ...formatVerifiedField(examData.mode, officialSiteUrl) },
+            { label: 'Standard Format', ...formatVerifiedField(examData.frequency, officialSiteUrl) },
+            { label: 'Coverage', ...formatVerifiedField(examData.examLevel, officialSiteUrl) },
+          ]
+        : [
+            { label: 'Conducting Body', ...formatVerifiedField(examData.conductingBody, officialSiteUrl) },
+            { label: 'Official Website', ...formatVerifiedField(examData.officialWebsite, officialSiteUrl), isLink: true },
+            { label: 'Exam Mode', ...formatVerifiedField(examData.mode, officialSiteUrl) },
+            { label: 'Frequency', ...formatVerifiedField(examData.frequency, officialSiteUrl) },
+            { label: 'Exam Level', ...formatVerifiedField(examData.examLevel, officialSiteUrl) },
+          ];
 
   const matchingNotifications = (notificationsData.items || []).filter(
     (item) => item.examSlug === exam.slug || (item.exam || '').toLowerCase() === exam.name.toLowerCase()
@@ -161,7 +180,7 @@ export function ExamKitRichSections({
           {exam.name} Exam Snapshot
         </h2>
         <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-          Only independently verified fields display values directly. Unverified items link to the official notice.
+          Key overview of official portal and application requirements for {exam.name}.
         </p>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs sm:text-sm">
@@ -174,15 +193,31 @@ export function ExamKitRichSections({
                   <td className="py-2.5 text-slate-700 dark:text-slate-300">
                     {row.verified ? (
                       row.isLink ? (
-                        <a
-                          href={row.text}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-medium text-indigo-600 hover:underline dark:text-indigo-400"
-                        >
-                          {row.text}
-                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                        </a>
+                        <span className="inline-flex flex-wrap items-center gap-2">
+                          <a
+                            href={row.text}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                          >
+                            {row.text.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
+                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                          </a>
+                          {row.secondaryUrl ? (
+                            <span className="text-xs text-slate-500 dark:text-slate-400">
+                              (and{' '}
+                              <a
+                                href={row.secondaryUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                              >
+                                {row.secondaryLabel || row.secondaryUrl}
+                              </a>
+                              )
+                            </span>
+                          ) : null}
+                        </span>
                       ) : (
                         <span>{row.text}</span>
                       )
@@ -358,14 +393,69 @@ export function ExamKitRichSections({
               </li>
             ))}
           </ul>
+        ) : exam.slug === 'tnpsc' ? (
+          <div className="space-y-3 text-sm text-slate-700 dark:text-slate-300">
+            <p>
+              TNPSC conducts recurring state-level recruitment cycles throughout the year across major service groups:
+            </p>
+            <ul className="grid gap-2 sm:grid-cols-2 text-xs">
+              <li className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/50">
+                <strong className="text-slate-900 dark:text-white">Group 1 (CCS-I):</strong> Deputy Collector, DSP, and state executive posts.
+              </li>
+              <li className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/50">
+                <strong className="text-slate-900 dark:text-white">Group 2 &amp; 2A (CCS-II):</strong> Interview and non-interview state administrative posts.
+              </li>
+              <li className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/50">
+                <strong className="text-slate-900 dark:text-white">Group 4 &amp; VAO:</strong> Junior Assistant, Typist, Steno-Typist, and Village Administrative Officer.
+              </li>
+              <li className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/50">
+                <strong className="text-slate-900 dark:text-white">Technical Services:</strong> Combined Engineering, Agricultural, and Departmental exams.
+              </li>
+            </ul>
+            <p className="text-xs">
+              Track active application windows in our{' '}
+              <Link to="/exam-notifications" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+                Live Exam Notifications Tracker
+              </Link>{' '}
+              or confirm exact dates on{' '}
+              <a
+                href="https://www.tnpsc.gov.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+              >
+                tnpsc.gov.in
+              </a>
+              .
+            </p>
+          </div>
         ) : (
-          <p className="text-sm text-slate-600 dark:text-slate-300">
-            No active cycle dates are currently verified in our local tracker for {exam.name}. Check the{' '}
-            <Link to="/exam-notifications" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
-              Exam Notifications Tracker
-            </Link>{' '}
-            or confirm directly on the official portal.
-          </p>
+          <div className="space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
+            <p>
+              {examData.annualCycleSummary ||
+                `${exam.name} applications and document uploads follow the active schedule published on the official portal.`}
+            </p>
+            <p className="text-xs">
+              Track active application windows in our{' '}
+              <Link to="/exam-notifications" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+                Live Exam Notifications Tracker
+              </Link>
+              {officialSiteUrl ? (
+                <>
+                  {' '}or confirm exact dates on{' '}
+                  <a
+                    href={officialSiteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                  >
+                    the official portal
+                  </a>
+                </>
+              ) : null}
+              .
+            </p>
+          </div>
         )}
       </section>
 

@@ -2,34 +2,39 @@ export default {
   "slug": "uk-passport",
   "name": "UK Passport",
   "conductingBody": {
-    "value": null,
+    "value": "HM Passport Office (GOV.UK)",
     "source": "https://www.gov.uk/photos-for-passports",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "officialWebsite": {
     "value": "https://www.gov.uk/photos-for-passports",
     "source": "https://www.gov.uk/photos-for-passports",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "mode": {
-    "value": null,
+    "value": "Online Digital Passport Application Upload",
     "source": "https://www.gov.uk/photos-for-passports",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "frequency": {
-    "value": null,
+    "value": "600 × 750 px minimum (4:5 ratio), JPG 50 KB – 10 MB",
     "source": "https://www.gov.uk/photos-for-passports",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "examLevel": {
-    "value": null,
+    "value": "United Kingdom Digital Passport Renewal & First-Time Applications",
     "source": "https://www.gov.uk/photos-for-passports",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "eligibility": {
     "age": {
@@ -58,5 +63,6 @@ export default {
   "preparationTips": [],
   "commonRejectionReasons": [],
   "faqs": [],
-  "resourceIds": []
+  "resourceIds": [],
+  "annualCycleSummary": "GOV.UK online passport photo uploads operate year-round with automated quality checks at submission."
 };

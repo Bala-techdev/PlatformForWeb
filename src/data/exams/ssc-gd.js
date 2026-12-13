@@ -2,34 +2,39 @@ export default {
   "slug": "ssc-gd",
   "name": "SSC GD",
   "conductingBody": {
-    "value": null,
+    "value": "Staff Selection Commission (SSC)",
     "source": "https://ssc.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "officialWebsite": {
     "value": "https://ssc.gov.in/",
     "source": "https://ssc.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "mode": {
-    "value": null,
+    "value": "Computer-Based Examination (CBE) + PET/PST",
     "source": "https://ssc.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "frequency": {
-    "value": null,
+    "value": "Annual / Cycle-based recruitment",
     "source": "https://ssc.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "examLevel": {
-    "value": null,
+    "value": "Central Armed Police Forces (CAPFs) & SSF Recruitment",
     "source": "https://ssc.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "eligibility": {
     "age": {
@@ -58,5 +63,6 @@ export default {
   "preparationTips": [],
   "commonRejectionReasons": [],
   "faqs": [],
-  "resourceIds": []
+  "resourceIds": [],
+  "annualCycleSummary": "SSC GD Constable recruitment windows are announced on the official SSC notice board at ssc.gov.in."
 };

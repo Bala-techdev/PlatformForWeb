@@ -4,10 +4,17 @@ export const CALCULATOR_GUIDES = [
     title: 'How Age Relaxation Works in Government Exams: A Candidate’s Checklist',
     summary: 'A practical method for reading age limits, cut-off dates, category relaxations, and birth-date windows in official recruitment notices.',
     category: 'Exam Eligibility',
-    author: 'Formzilo Team',
+    author: 'Formzilo Editorial Team',
     publishedAt: '2026-12-08',
     readingTime: '8 min read',
     relatedTools: [{ to: '/age-eligibility-calculator', label: 'Exam Age Eligibility Calculator' }],
+    checklist: [
+      'Find the exact cut-off date in the active notification.',
+      'Use the date of birth accepted by the recruiting authority.',
+      'Apply only relaxations that are documented for your category and post.',
+      'Compare the boundary birth dates, not a rounded age.',
+      'Save the notice, corrigenda, and your calculation together.',
+    ],
     sections: [
       {
         heading: 'Start with the exact recruitment notice',
@@ -65,10 +72,17 @@ export const CALCULATOR_GUIDES = [
     title: 'How to Convert CGPA to Percentage for Job Applications',
     summary: 'Choose the right grading scale and institutional formula, calculate credit-weighted CGPA, and prepare a clear conversion statement.',
     category: 'Grades & Applications',
-    author: 'Formzilo Team',
+    author: 'Formzilo Editorial Team',
     publishedAt: '2026-12-08',
     readingTime: '8 min read',
     relatedTools: [{ to: '/cgpa-to-percentage-calculator', label: 'CGPA to Percentage Converter' }],
+    checklist: [
+      'Confirm the grading scale printed on your transcript.',
+      'Find the institution’s official conversion formula or certificate.',
+      'Check whether credit-weighted CGPA is required.',
+      'Round only at the final step, using the stated rule.',
+      'Attach an official conversion certificate if the employer asks.',
+    ],
     sections: [
       {
         heading: 'Why the formula matters',
@@ -126,10 +140,17 @@ export const CALCULATOR_GUIDES = [
     title: 'How to Plan an Education Loan: EMI, Moratorium and Questions to Ask',
     summary: 'Understand repayment assumptions, compare loan schedules carefully, and prepare lender questions before accepting education financing.',
     category: 'Education Planning',
-    author: 'Formzilo Team',
+    author: 'Formzilo Editorial Team',
     publishedAt: '2026-12-08',
     readingTime: '8 min read',
     relatedTools: [{ to: '/education-loan-emi-calculator', label: 'Education Loan EMI Calculator' }],
+    checklist: [
+      'Read the written sanction terms, not the headline rate.',
+      'Confirm the moratorium length and whether interest accrues.',
+      'Compare total repayment, not only the monthly EMI.',
+      'Ask how prepayment and rate resets are handled.',
+      'Verify any subsidy or tax benefit on the official portal.',
+    ],
     sections: [
       {
         heading: 'Begin with the written offer, not a headline rate',

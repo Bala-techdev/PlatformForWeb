@@ -14,7 +14,7 @@ export const EDUCATION_LOAN_DATA = {
     processingFeePercent: 0,
     extraMonthlyPayment: 0,
   },
-  note: 'The starting 10% rate and other values are illustrative placeholders. Replace them with the sanction-letter terms.',
+  note: 'The starting 10% rate and default tenure are illustrative starting values — replace them with your bank\'s sanction-letter terms.',
 };
 
 export const EDUCATION_LOAN_LIMITS = {

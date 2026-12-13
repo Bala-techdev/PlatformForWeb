@@ -2,34 +2,39 @@ export default {
   "slug": "passport-seva",
   "name": "Passport Seva",
   "conductingBody": {
-    "value": null,
+    "value": "Ministry of External Affairs (Passport Seva / PSP)",
     "source": "https://www.passportindia.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "officialWebsite": {
     "value": "https://www.passportindia.gov.in/",
     "source": "https://www.passportindia.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "mode": {
-    "value": null,
+    "value": "Online Form + PSK / POPSK Biometric Appointment",
     "source": "https://www.passportindia.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "frequency": {
-    "value": null,
+    "value": "Year-round continuous passport service",
     "source": "https://www.passportindia.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "examLevel": {
-    "value": null,
+    "value": "National Travel & Identity Document (India)",
     "source": "https://www.passportindia.gov.in/",
     "verifiedOn": null,
-    "status": "unverified"
+    "status": "unverified",
+    "isBaselineFact": true
   },
   "eligibility": {
     "age": {
@@ -58,5 +63,6 @@ export default {
   "preparationTips": [],
   "commonRejectionReasons": [],
   "faqs": [],
-  "resourceIds": []
+  "resourceIds": [],
+  "annualCycleSummary": "Passport Seva accepts Fresh and Re-issue applications year-round with scheduled PSK/POPSK appointments."
 };

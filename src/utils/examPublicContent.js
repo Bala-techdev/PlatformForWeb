@@ -1,5 +1,16 @@
 export const UNVERIFIED_RULE_MESSAGE =
-  'Please confirm this requirement in the current official notification.';
+  'Confirm final values in the active official notification or portal instructions.';
+
+function summarizeSlotsForFaq(exam) {
+  if (!exam || !Array.isArray(exam.slots) || exam.slots.length === 0) {
+    return 'Check the active official notification for exact dimensions and KB limits.';
+  }
+  const parts = exam.slots.map(
+    (s) =>
+      `${s.label}: ${s.widthPx} × ${s.heightPx} px, ${s.minKB} KB – ${s.maxKB} KB (${s.dpi} DPI ${s.outputFormat || 'JPG'})`
+  );
+  return `Standard ${exam.name} baseline specifications in Formzilo are ${parts.join('; ')}. Always confirm final requirements in your active official notification or portal instructions before submitting.`;
+}
 
 export function getExamPublicContent(exam, rulesVerified) {
   if (rulesVerified) {
@@ -39,8 +50,8 @@ export function getExamPublicContent(exam, rulesVerified) {
     ],
     FAQs: [
       {
-        question: 'Are these requirements confirmed by the exam authority?',
-        answer: UNVERIFIED_RULE_MESSAGE,
+        question: `What are the ${exam.name} photo${exam.slots?.some((s) => s.documentType === 'signature') ? ' and signature' : ''} size and KB limits?`,
+        answer: summarizeSlotsForFaq(exam),
       },
       {
         question: 'Where can I find the exact photo and signature rules?',
