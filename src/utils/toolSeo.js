@@ -7,6 +7,7 @@ export function buildToolJsonLd({
   breadcrumbName,
   parentPath = null,
   parentName = null,
+  faqs = [],
 }) {
   const cleanPath = path.startsWith('/') ? path : `/${path}`;
   const url = `${SITE_ORIGIN}${cleanPath}`;
@@ -49,6 +50,28 @@ export function buildToolJsonLd({
       ],
     },
   ];
+
+  if (Array.isArray(faqs) && faqs.length > 0) {
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqs
+        .map((faq) => {
+          const question = faq?.question || faq?.q;
+          const answer = faq?.answer || faq?.a;
+          if (!question || !answer) return null;
+          return {
+            '@type': 'Question',
+            name: question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: answer,
+            },
+          };
+        })
+        .filter(Boolean),
+    });
+  }
 
   return schemas;
 }

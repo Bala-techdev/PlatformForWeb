@@ -23,7 +23,7 @@ export const SEO_PAGE_MAP = [
     ],
     title: 'Formzilo — Indian Exam Photo, Signature & PDF Tools',
     description:
-      'Process Indian exam photos, signatures, thumb impressions, and PDFs 100% locally in your browser. Zero server uploads, mobile-first design.',
+      'Process Indian exam photos, signatures, thumb impressions, and PDFs 100% locally in your browser with zero server uploads and mobile-first precision tools.',
     h1: 'Prepare Exam Photos, Signatures & PDFs — Privately in Your Browser',
     uniqueContentFields: ['tool directory', 'privacy explanation', 'popular tools', 'FAQ'],
   },
@@ -52,7 +52,7 @@ export const SEO_PAGE_MAP = [
     ],
     title: 'SSC CGL Photo & Signature Resizer | Formzilo',
     description:
-      'Prepare SSC CGL photos and signatures in your browser. Confirm exact requirements in the current official notification.',
+      'Prepare SSC CGL photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.',
     h1: 'SSC CGL Photo & Signature Resizer',
     uniqueContentFields: TOOL_CONTENT_FIELDS,
   },
@@ -67,7 +67,7 @@ export const SEO_PAGE_MAP = [
     ],
     title: 'IBPS PO Photo & Signature Resizer | Formzilo',
     description:
-      'Prepare IBPS PO photos and signatures in your browser. Confirm exact requirements in the current official notification.',
+      'Prepare IBPS PO photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.',
     h1: 'IBPS PO Photo & Signature Resizer',
     uniqueContentFields: TOOL_CONTENT_FIELDS,
   },
@@ -82,7 +82,7 @@ export const SEO_PAGE_MAP = [
     ],
     title: 'TNPSC Photo & Signature Resizer | Formzilo',
     description:
-      'Prepare TNPSC photos and signatures in your browser. Confirm exact requirements in the current official notification.',
+      'Prepare TNPSC photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.',
     h1: 'TNPSC Photo & Signature Resizer',
     uniqueContentFields: TOOL_CONTENT_FIELDS,
   },

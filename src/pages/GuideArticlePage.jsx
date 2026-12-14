@@ -11,6 +11,85 @@ import NotFoundPage from './NotFoundPage.jsx';
 
 const EDITORIAL_AUTHOR = 'Formzilo Editorial Team';
 
+const DANGLING_TITLE_WORDS = new Set([
+  'to',
+  'at',
+  'on',
+  'for',
+  'in',
+  'of',
+  'with',
+  'from',
+  'by',
+  'as',
+  'or',
+  'and',
+  '&',
+  'your',
+  'a',
+  'an',
+  'the',
+  'be',
+  'will',
+  'before',
+  'without',
+]);
+
+export function htmlEncodedLength(text) {
+  return String(text || '').replace(/&/g, '&amp;').replace(/'/g, '&#x27;').length;
+}
+
+export function buildGuideSeoTitle(title) {
+  const suffix = ' | Formzilo';
+  const raw = String(title || '').trim();
+  const full = raw.endsWith('| Formzilo') ? raw : `${raw}${suffix}`;
+  if (htmlEncodedLength(full) <= 60) return full;
+
+  const baseTitle = raw.endsWith('| Formzilo') ? raw.slice(0, -suffix.length).trim() : raw;
+  const maxHead = 60 - suffix.length;
+  const words = baseTitle.split(/\s+/);
+  const kept = [];
+  for (const word of words) {
+    const candidate = [...kept, word].join(' ');
+    if (htmlEncodedLength(candidate) <= maxHead) {
+      kept.push(word);
+    } else {
+      break;
+    }
+  }
+
+  let head = kept.join(' ');
+  const openParenIdx = head.lastIndexOf('(');
+  if (openParenIdx !== -1 && head.indexOf(')', openParenIdx) === -1) {
+    const beforeParen = head.slice(0, openParenIdx).trim();
+    if (beforeParen.split(/\s+/).length >= 3) {
+      head = beforeParen;
+    }
+  }
+
+  const tokens = head.trim().split(/\s+/).filter(Boolean);
+  while (tokens.length > 2) {
+    const last = tokens[tokens.length - 1];
+    const cleanLast = last.replace(/[&,\-:;]+$/g, '').toLowerCase();
+    const prevRaw = tokens[tokens.length - 2].trim().toLowerCase();
+    if (
+      DANGLING_TITLE_WORDS.has(cleanLast) ||
+      !cleanLast ||
+      (cleanLast === 'official' && (prevRaw === '&' || prevRaw === 'and'))
+    ) {
+      tokens.pop();
+    } else {
+      break;
+    }
+  }
+
+  const cleaned = tokens.join(' ').replace(/[&,\-:;(]+$/g, '').trim();
+  if (cleaned && htmlEncodedLength(cleaned) <= maxHead) {
+    return `${cleaned}${suffix}`;
+  }
+  return `${String(title || '').slice(0, maxHead).trim()}${suffix}`;
+}
+
 export default function GuideArticlePage() {
   const { slug } = useParams();
   const guide = [...guidesData.guides, ...CALCULATOR_GUIDES].find(
@@ -25,9 +104,9 @@ export default function GuideArticlePage() {
   }
 
   const canonicalPath = `/blog/${guide.slug}`;
-  const rawTitle = `${guide.title} | Formzilo`;
-  const seoTitle = rawTitle.length <= 60 ? rawTitle : `${guide.title.slice(0, 48).trim()} | Formzilo`;
-  const seoDescription = guide.summary.slice(0, 158);
+  const seoTitle = buildGuideSeoTitle(guide.seoTitle || guide.title);
+  const seoDescription =
+    guide.summary.length <= 160 ? guide.summary : `${guide.summary.slice(0, 157).trim()}...`;
 
   const structuredData = [
     {

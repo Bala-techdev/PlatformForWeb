@@ -27,27 +27,27 @@ import { triggerBlobDownload } from '../utils/download.js';
 const TYPE_CONFIG = {
   'age-eligibility': {
     title: 'Exam Age Eligibility Calculator',
-    description: 'Check exact age, category relaxation, and eligible birth-date ranges against an editable exam cut-off.',
+    description: 'Check exact exam age on your notification cut-off date, apply category relaxation rules, and calculate eligible birth-date ranges in your browser.',
     route: '/age-eligibility-calculator',
   },
   cgpa: {
     title: 'CGPA to Percentage Converter',
-    description: 'Convert CGPA and percentage with selectable grading scales, institution formulas, and credit weighting.',
+    description: 'Convert CGPA and percentage scores accurately with selectable 10-point or 4-point grading scales, university formulas, and credit weighting.',
     route: '/cgpa-to-percentage-calculator',
   },
   'education-loan': {
     title: 'Education Loan EMI Calculator',
-    description: 'Illustrate education-loan EMI, simple moratorium interest, repayment schedule, and optional prepayment.',
+    description: 'Calculate estimated monthly education loan EMI, simple moratorium interest, year-wise repayment schedules, and optional prepayment savings locally.',
     route: '/education-loan-emi-calculator',
   },
   'government-salary': {
     title: 'Government Job In-Hand Salary Calculator',
-    description: 'Estimate basic pay, allowances, employee contributions, deductions, and monthly take-home pay.',
+    description: 'Estimate 7th CPC government basic pay, DA and HRA city allowances, NPS employee contributions, deductions, and monthly net take-home pay locally.',
     route: '/government-salary-calculator',
   },
   sip: {
     title: 'Beginner SIP Calculator',
-    description: 'Illustrate monthly contributions, optional annual step-ups, estimated value, and inflation adjustment.',
+    description: 'Plan systematic monthly investments with annual step-up percentages, illustrative maturity totals, and optional inflation-adjusted estimates.',
     route: '/sip-calculator',
   },
 };

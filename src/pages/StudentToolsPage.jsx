@@ -41,9 +41,9 @@ export default function StudentToolsPage() {
 
   const popularTools = STUDENT_TOOLS.filter((t) => POPULAR_PATHS.includes(t.path));
 
-  const title = 'Student & Everyday Tools — Resume, QR & Study | Formzilo';
+  const title = 'Student Tools: Resume, QR, OCR & Study | Formzilo';
   const description =
-    'Free browser-local Student & Everyday Tools: ATS Resume Maker, HEIC to JPG, UPI & WiFi QR Generator, Typing Test, Tamil Font Converter, GPA & Attendance Calculators, Study Planner.';
+    'Free browser-local Student Tools: ATS Resume Maker, HEIC to JPG, UPI QR Generator, Typing Test, Tamil Font Converter, GPA Calculator, and Study Planner.';
 
   return (
     <>

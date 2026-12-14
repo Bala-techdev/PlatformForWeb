@@ -76,7 +76,7 @@ export const DOCUMENT_TOOLS = [
     h1: 'Compress PDF to 50 KB Without Upload',
     seoTitle: 'Compress PDF to 50 KB Free | Formzilo',
     seoDescription:
-      'Shrink 1-page ID proofs or slips under 50 KB in your browser. Adaptive scale and quality search with transparent readability warnings.',
+      'Shrink 1-page ID proofs, fee receipts, or application slips under 50 KB locally in your browser using adaptive scaling and readability warnings.',
     subtitle:
       'Pre-set for tight 50 KB single-page PDF caps. Includes scale + JPEG binary search and honest feedback if multi-page files cannot fit.',
     badge: 'Target 50 KB',

@@ -2,7 +2,7 @@ export const CALCULATOR_GUIDES = [
   {
     slug: 'how-age-relaxation-works-in-government-exams',
     title: 'How Age Relaxation Works in Government Exams: A Candidate’s Checklist',
-    summary: 'A practical method for reading age limits, cut-off dates, category relaxations, and birth-date windows in official recruitment notices.',
+    summary: 'Follow a practical method for reading exam age limits, notification cut-off dates, category relaxations, and birth-date eligibility windows.',
     category: 'Exam Eligibility',
     author: 'Formzilo Editorial Team',
     publishedAt: '2026-12-08',
@@ -70,7 +70,7 @@ export const CALCULATOR_GUIDES = [
   {
     slug: 'how-to-convert-cgpa-to-percentage-for-job-applications',
     title: 'How to Convert CGPA to Percentage for Job Applications',
-    summary: 'Choose the right grading scale and institutional formula, calculate credit-weighted CGPA, and prepare a clear conversion statement.',
+    summary: 'Choose the right 10-point or 4-point grading scale and university conversion formula, compute credit-weighted CGPA, and verify transcripts cleanly.',
     category: 'Grades & Applications',
     author: 'Formzilo Editorial Team',
     publishedAt: '2026-12-08',
@@ -138,7 +138,7 @@ export const CALCULATOR_GUIDES = [
   {
     slug: 'how-to-plan-an-education-loan',
     title: 'How to Plan an Education Loan: EMI, Moratorium and Questions to Ask',
-    summary: 'Understand repayment assumptions, compare loan schedules carefully, and prepare lender questions before accepting education financing.',
+    summary: 'Understand education loan moratorium interest rules, compare bank repayment schedules carefully, and prepare lender questions before applying today.',
     category: 'Education Planning',
     author: 'Formzilo Editorial Team',
     publishedAt: '2026-12-08',

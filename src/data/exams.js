@@ -1,28 +1,7 @@
 import presetsData from './presets.json';
+import { TOP_LEVEL_EXAM_ROUTES } from './examRouteSlugs.js';
 
-/**
- * Top-level SEO routes mapping directly to primary exam presets.
- * Keep /exam-kits/:slug functional as well for backward compatibility.
- */
-export const TOP_LEVEL_EXAM_ROUTES = {
-  '/tnpsc-photo-resizer': 'tnpsc',
-  '/tnpsc-group-4-photo': 'tnpsc-group-4',
-  '/upsc-photo-resizer': 'upsc',
-  '/ssc-photo-signature': 'ssc-cgl',
-  '/ibps-po-clerk-kit': 'ibps-po',
-  '/neet-jee-photo': 'neet-ug',
-  '/rrb-photo-resizer': 'rrb-ntpc',
-  '/sbi-po-clerk-kit': 'sbi',
-  '/lic-photo-resizer': 'lic',
-  '/gate-photo-resizer': 'gate',
-  '/cuet-photo-resizer': 'cuet',
-  '/tnusrb-photo-resizer': 'tnusrb',
-  '/trb-photo-resizer': 'trb',
-  '/passport-seva-photo': 'passport-seva',
-  '/visa-photo-resizer': 'us-ds-160',
-  '/australia-photo-resizer': 'australia',
-  '/uae-photo-resizer': 'uae',
-};
+export { TOP_LEVEL_EXAM_ROUTES };
 
 const EXTRA_EXAMS = [
   {
@@ -662,8 +641,8 @@ function buildSeoTitle(preset) {
 function buildSeoDescription(preset) {
   const hasSig = Array.isArray(preset.slots) && preset.slots.some((s) => s.documentType === 'signature');
   return hasSig
-    ? `Prepare ${preset.name} photos and signatures in your browser. Confirm exact requirements in the current official notification.`
-    : `Prepare ${preset.name} photos in your browser. Confirm exact requirements on the official source linked on this page.`;
+    ? `Prepare ${preset.name} photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.`
+    : `Prepare ${preset.name} photos and portal uploads 100% locally in your browser with zero server uploads. Confirm exact requirements on the official linked notice.`;
 }
 
 const DEFAULT_RELATED_EXAMS = {

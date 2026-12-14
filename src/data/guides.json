@@ -82,7 +82,7 @@
       "slug": "ssc-signature-size-rules",
       "aliases": [],
       "title": "Signature Size Rules for SSC CGL, CHSL, MTS & GD Uploads (Complete Guide)",
-      "summary": "Avoid blurred signature rejections on ssc.gov.in by getting aspect ratio, 10–20 KB file weight, black ink contrast, and clean paper right.",
+      "summary": "Avoid blurred signature rejections on ssc.gov.in by getting aspect ratio, 10–20 KB file weight, dark ink contrast, and clean paper right locally.",
       "category": "Exam Signatures",
       "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
@@ -686,7 +686,7 @@
       "slug": "merge-pdfs-for-exam-uploads",
       "aliases": [],
       "title": "How to Order, Clean & Merge Multi-Page Certificates Into One Exam PDF",
-      "summary": "Combine 10th/12th mark sheets, semester transcripts, category certificates, and self-attested scans into one ordered PDF locally.",
+      "summary": "Combine 10th and 12th mark sheets, semester transcripts, category certificates, and self-attested scans into one ordered PDF locally in-browser.",
       "category": "PDF Workflows",
       "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
@@ -845,7 +845,7 @@
       "slug": "how-to-compress-pdf-to-specific-size",
       "aliases": [],
       "title": "How to Compress a PDF to a Specific Size (50 KB, 100 KB, or 200 KB)",
-      "summary": "Learn how to shrink scanned mark sheets, certificates, and application PDFs to exact KB ceilings without blurry text or server uploads.",
+      "summary": "Learn how to shrink scanned mark sheets, certificates, and application PDFs to strict KB ceilings without blurry text or server uploads anywhere.",
       "category": "Document Tools",
       "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
@@ -915,7 +915,7 @@
       "slug": "light-vs-strong-pdf-compression",
       "aliases": [],
       "title": "Light vs Strong PDF Compression: Which Mode Should You Choose?",
-      "summary": "Understand the technical difference between lossless structural PDF optimization (Light) and rasterized target-KB compression (Strong).",
+      "summary": "Understand the practical difference between lossless structural PDF optimization (Light) and rasterized target-KB compression (Strong) in Formzilo.",
       "category": "Document Tools",
       "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
@@ -981,7 +981,7 @@
       "slug": "convert-word-to-pdf-without-losing-formatting",
       "aliases": [],
       "title": "How to Convert Word (DOCX) to PDF Without Losing Formatting",
-      "summary": "Practical guide to preparing clean .docx files, understanding browser-local conversion limits, and getting selectable-text PDFs.",
+      "summary": "Practical guide to preparing clean .docx files, understanding browser-local conversion limits, and exporting selectable-text PDFs without uploads.",
       "category": "Document Tools",
       "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
@@ -1047,7 +1047,7 @@
       "slug": "clean-messy-data-before-importing-to-excel",
       "aliases": [],
       "title": "How to Clean Messy Data Before Importing to Excel (Dates, Spaces & Indian Numbers)",
-      "summary": "Fix broken delimiters, trailing spaces, duplicate rows, dd/mm/yyyy dates, and 1,00,000 Indian comma numbers locally before Excel import.",
+      "summary": "Fix broken delimiters, trailing spaces, duplicate rows, dd/mm/yyyy dates, and 1,00,000 Indian comma numbers cleanly in your browser before Excel.",
       "category": "Document Tools",
       "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
@@ -1115,7 +1115,7 @@
       "slug": "how-to-format-an-assignment-in-word",
       "aliases": [],
       "title": "How to Format an Assignment in Word (Times New Roman 12pt, 1.5 Spacing & Margins)",
-      "summary": "Step-by-step guide to standard university assignment and thesis formatting, justifying paragraphs cleanly, and preserving embedded images.",
+      "summary": "Step-by-step guide to standard university assignment and thesis formatting, clean paragraph justification, and preserving embedded Word images.",
       "category": "Document Tools",
       "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
@@ -1178,7 +1178,7 @@
       "slug": "why-a-scanned-pdf-needs-ocr",
       "aliases": [],
       "title": "Why a Scanned PDF Needs OCR (And How Browser-Local English, Tamil & Hindi OCR Works)",
-      "summary": "Learn why scanned paper PDFs cannot be edited directly in Word, when OCR is required, and how offline-cached Tesseract OCR works privately.",
+      "summary": "Learn why scanned paper image PDFs cannot be edited directly in Word, when OCR is required, and how offline-cached Tesseract OCR works locally.",
       "category": "Document Tools",
       "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
@@ -1443,7 +1443,7 @@
       "slug": "how-to-improve-typing-speed-for-exams",
       "aliases": [],
       "title": "How to Improve Typing Speed & Accuracy for Competitive Exams (WPM & KDPH Guide)",
-      "summary": "Practical touch-typing drills, gross vs net WPM formulas, backspace discipline, and English/Tamil/Hindi exam skill-test preparation tips.",
+      "summary": "Practical touch-typing drills, gross vs net WPM formulas, backspace discipline, and English, Tamil, and Hindi exam skill-test preparation tips.",
       "category": "Student Tools",
       "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
@@ -1630,7 +1630,7 @@
       "slug": "how-to-calculate-attendance-percentage",
       "aliases": [],
       "title": "How to Calculate College Attendance Percentage & Check the 75% Rule",
-      "summary": "Learn the exact formulas to find how many classes you must attend to reach 75% attendance—or how many classes you can safely miss.",
+      "summary": "Learn exact college attendance formulas to calculate how many classes you must attend for 75% attendance or how many you can safely skip today.",
       "category": "Student Tools",
       "author": "Formzilo Editorial Team",
       "publishedAt": "2026-12-08",
@@ -1749,7 +1749,7 @@
     {
       "slug": "how-we-verify-exam-rules",
       "title": "How Formzilo Verifies Exam Rules & Official Notifications",
-      "seoTitle": "How Formzilo Verifies Exam Rules | Formzilo",
+      "seoTitle": "How Formzilo Verifies Official Exam Rules | Formzilo",
       "seoDescription": "Learn how Formzilo verifies Indian exam photo, signature, and document rules using official allowlisted domains, 90-day reviews, and changelogs.",
       "publishedAt": "2026-12-09",
       "readingTime": "5 min read",
@@ -1816,7 +1816,7 @@
           ]
         }
       ],
-      "summary": "Understand Formzilo’s three verification states, official domain allowlist, 90-day review cycle, and public rule changelog.",
+      "summary": "Understand Formzilo’s three rule verification states, official government domain allowlist, 90-day recheck cycle, and public changelog workflow.",
       "author": "Formzilo Editorial Team",
       "checklist": [
         "Open the linked official notification.",
@@ -1902,7 +1902,7 @@
           ]
         }
       ],
-      "summary": "Check sharpness, lighting, background uniformity, pixel box, and KB size locally before uploading to TNPSC, UPSC, SSC, or IBPS.",
+      "summary": "Check image sharpness, lighting, plain background uniformity, pixel box, and KB size locally before uploading to TNPSC, UPSC, SSC, or IBPS portals.",
       "author": "Formzilo Editorial Team",
       "checklist": [
         "Confirm JPG format and pixel box.",
@@ -1989,7 +1989,7 @@
           ]
         }
       ],
-      "summary": "Turn phone camera photos of certificates and marksheets into crisp, shadow-free, multi-page PDFs locally without watermarks.",
+      "summary": "Turn phone camera photos of paper certificates and marksheets into crisp, shadow-free, multi-page A4 PDFs locally without watermarks or uploads.",
       "author": "Formzilo Editorial Team",
       "checklist": [
         "Shoot flat pages in even daylight.",
@@ -2077,7 +2077,7 @@
           ]
         }
       ],
-      "summary": "Self-attest declarations, undertakings, and admission PDFs on mobile or desktop without printing and re-scanning.",
+      "summary": "Self-attest declarations, undertakings, and college admission PDFs on mobile or desktop locally without printing, signing, and re-scanning pages.",
       "author": "Formzilo Editorial Team",
       "checklist": [
         "Place the signature on the correct line.",
@@ -2166,7 +2166,7 @@
           ]
         }
       ],
-      "summary": "Convert scanned Tamil circulars, Hindi notes, and bilingual PDFs into editable Unicode text and .docx files locally.",
+      "summary": "Convert scanned Tamil circulars, Hindi study notes, and bilingual PDFs into editable Unicode text and .docx documents 100% locally in-browser.",
       "author": "Formzilo Editorial Team",
       "checklist": [
         "Use a straight, high-contrast scan.",
@@ -2255,7 +2255,7 @@
           ]
         }
       ],
-      "summary": "Never miss a recruitment closing date or fee deadline with browser-local .ics calendar alerts and My Exams Tracker.",
+      "summary": "Never miss a recruitment closing date or fee payment deadline with browser-local .ics calendar alerts and the offline My Exams Tracker tool.",
       "author": "Formzilo Editorial Team",
       "checklist": [
         "Record every stage, not only the exam date.",
@@ -2341,7 +2341,7 @@
           ]
         }
       ],
-      "summary": "Eliminate the top technical mistakes that trigger Indian exam portal rejections before the final submit button.",
+      "summary": "Eliminate the top photo, signature, filename, and PDF mistakes that trigger Indian government exam portal rejections before final submission.",
       "author": "Formzilo Editorial Team",
       "checklist": [
         "Verify the active notification first.",

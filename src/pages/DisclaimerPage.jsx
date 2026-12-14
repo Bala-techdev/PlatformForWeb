@@ -7,7 +7,7 @@ export default function DisclaimerPage() {
     <>
       <SeoHead
         title="Disclaimer & Notification Verification Notice | Formzilo"
-        description="Formzilo is an independent utility not affiliated with government authorities. Read our official notification verification disclaimer."
+        description="Formzilo is an independent browser-local utility not affiliated with government boards. Read our official exam notification verification disclaimer."
         path="/disclaimer"
       />
       <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8 space-y-6">

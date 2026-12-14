@@ -2,28 +2,26 @@ import { SeoHead } from '../components/SeoHead.jsx';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { ExamChecklistTool } from '../components/ExamChecklistTool.jsx';
 import toolContent from '../data/toolContent.json';
-import { SITE_ORIGIN } from '../config/siteConfig.js';
+import { buildToolJsonLd } from '../utils/toolSeo.js';
 
 export default function ExamChecklistPage({ canonicalPath = '/exam-checklist' }) {
+  const description =
+    'Track required Indian exam photos, signatures, formats, KB caps, official portal links, and download a printable A4 checklist PDF in your browser.';
+  const structuredData = buildToolJsonLd({
+    name: 'Exam Document Checklist Generator',
+    description,
+    path: canonicalPath,
+    faqs: toolContent.examChecklist?.faqs,
+    breadcrumbName: 'Exam Document Checklist',
+  });
+
   return (
     <>
       <SeoHead
         title="Exam Document Checklist & PDF | Formzilo"
-        description="Track required exam photos, signatures, formats, KB caps, official portal links, and download a printable A4 checklist PDF."
+        description={description}
         path={canonicalPath}
-        structuredData={{
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: 'Exam Document Checklist',
-              item: `${SITE_ORIGIN}${canonicalPath}`,
-            },
-          ],
-        }}
+        structuredData={structuredData}
       />
       <ToolPageLayout
         toolId="exam-checklist"

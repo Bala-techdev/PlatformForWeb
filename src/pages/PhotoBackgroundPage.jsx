@@ -2,28 +2,26 @@ import { SeoHead } from '../components/SeoHead.jsx';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { PhotoBackgroundTool } from '../components/PhotoBackgroundTool.jsx';
 import toolContent from '../data/toolContent.json';
-import { SITE_ORIGIN } from '../config/siteConfig.js';
+import { buildToolJsonLd } from '../utils/toolSeo.js';
 
 export default function PhotoBackgroundPage({ canonicalPath = '/photo-background' }) {
+  const description =
+    'Clean passport and exam photo backgrounds to pure white, light grey, studio blue, or transparent PNG locally in your browser without uploads.';
+  const structuredData = buildToolJsonLd({
+    name: 'Photo Background Tools',
+    description,
+    path: canonicalPath,
+    faqs: toolContent.photoBackground?.faqs,
+    breadcrumbName: 'Photo Background Tools',
+  });
+
   return (
     <>
       <SeoHead
         title="Photo Background White & Blue Tool | Formzilo"
-        description="Clean passport photo backgrounds to pure white, light grey, studio blue, or transparent PNG locally using Canvas ImageData."
+        description={description}
         path={canonicalPath}
-        structuredData={{
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: 'Photo Background Tools',
-              item: `${SITE_ORIGIN}${canonicalPath}`,
-            },
-          ],
-        }}
+        structuredData={structuredData}
       />
       <ToolPageLayout
         toolId="photo-background"

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CALCULATOR_TOOLS } from '../src/data/calculators/index.js';
 import { CALCULATOR_GUIDES } from '../src/data/calculatorGuides.js';
@@ -222,12 +223,87 @@ const indexableCanonicalSitemapPaths = canonicalSitemapPaths.filter((routePath) 
   }
 });
 
+const guidesJsonRaw = JSON.parse(fs.readFileSync(path.join(rootDir, 'src/data/guides.json'), 'utf8'));
+const guideDateByPath = new Map();
+for (const g of [...(guidesJsonRaw.guides || []), ...CALCULATOR_GUIDES]) {
+  if (g?.slug && g?.publishedAt) {
+    guideDateByPath.set(`/blog/${g.slug}`, g.publishedAt);
+  }
+}
+
+const STATIC_ROUTE_DATES = {
+  '/calculators': '2026-12-08',
+  '/age-eligibility-calculator': '2026-12-08',
+  '/cgpa-to-percentage-calculator': '2026-12-08',
+  '/education-loan-emi-calculator': '2026-12-08',
+  '/government-salary-calculator': '2026-12-08',
+  '/sip-calculator': '2026-12-08',
+  '/document-tools': '2026-12-08',
+  '/pdf-compressor': '2026-12-08',
+  '/compress-aadhaar-pdf': '2026-12-08',
+  '/exam-notifications': '2026-12-09',
+  '/privacy-policy': '2026-12-09',
+  '/terms': '2026-12-09',
+  '/disclaimer': '2026-12-09',
+  '/resources': '2026-12-12',
+  '/official-portals': '2026-12-12',
+};
+
+const ROUTE_SOURCE_FILES = {
+  '/': ['src/pages/HomePage.jsx', 'src/data/translations.json'],
+  '/all-tools': ['src/pages/AllToolsPage.jsx', 'src/data/featureRegistry.js'],
+  '/exam-kits': ['src/pages/ExamKitsPage.jsx', 'src/data/exams.js'],
+  '/tnpsc-photo-resizer': ['src/data/pageContent/tnpsc-photo-resizer.js', 'src/data/exams/tnpsc.js'],
+  '/ssc-photo-signature': ['src/data/pageContent/ssc-photo-signature.js', 'src/data/exams/ssc-cgl.js'],
+  '/ibps-po-clerk-kit': ['src/data/pageContent/ibps-po-clerk-kit.js', 'src/data/exams/ibps-po.js'],
+  '/student-tools': ['src/pages/StudentToolsPage.jsx', 'src/data/studentTools.js'],
+  '/photo-background': ['src/pages/PhotoBackgroundPage.jsx', 'src/data/toolContent.json'],
+  '/exam-checklist': ['src/pages/ExamChecklistPage.jsx', 'src/data/toolContent.json'],
+  '/blog': ['src/pages/GuidesPage.jsx', 'src/data/guides.json'],
+  '/about': ['src/pages/AboutPage.jsx', 'src/data/site.js'],
+  '/how-it-works-privacy': ['src/pages/HowItWorksPrivacyPage.jsx'],
+  '/how-we-verify': ['src/pages/HowWeVerifyPage.jsx'],
+  '/sitemap': ['src/pages/SitemapPage.jsx'],
+  '/contact': ['src/pages/ContactPage.jsx', 'src/data/site.js'],
+};
+
+const fileDateCache = new Map();
+function getSourceFileDate(relPath) {
+  if (fileDateCache.has(relPath)) return fileDateCache.get(relPath);
+  const abs = path.join(rootDir, relPath);
+  let resolved = '';
+  try {
+    resolved = execFileSync('git', ['log', '-1', '--format=%cs', '--', relPath], {
+      cwd: rootDir,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch {
+    resolved = '';
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(resolved) && fs.existsSync(abs)) {
+    resolved = fs.statSync(abs).mtime.toISOString().slice(0, 10);
+  }
+  fileDateCache.set(relPath, resolved);
+  return resolved;
+}
+
+function resolveRouteLastMod(routePath) {
+  if (guideDateByPath.has(routePath)) return guideDateByPath.get(routePath);
+  if (STATIC_ROUTE_DATES[routePath]) return STATIC_ROUTE_DATES[routePath];
+  const files = ROUTE_SOURCE_FILES[routePath] || [];
+  const dates = files.map(getSourceFileDate).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+  if (dates.length > 0) return dates[dates.length - 1];
+  return '2026-12-12';
+}
+
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${indexableCanonicalSitemapPaths
   .map(
     (p) => `  <url>
     <loc>${SITE_ORIGIN}${p === '/' ? '/' : p}</loc>
+    <lastmod>${resolveRouteLastMod(p)}</lastmod>
   </url>`
   )
   .join('\n')}

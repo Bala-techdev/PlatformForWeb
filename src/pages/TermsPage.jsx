@@ -7,7 +7,7 @@ export default function TermsPage() {
     <>
       <SeoHead
         title="Terms and Conditions | Formzilo"
-        description="Terms and Conditions governing the use of Formzilo's free browser-based exam photo, signature, and PDF tools."
+        description="Read the Terms and Conditions governing Formzilo free browser-local exam photo, signature, PDF, document cleanup, and student calculator tools."
         path="/terms"
       />
       <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8 space-y-6">

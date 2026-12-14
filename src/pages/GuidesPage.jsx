@@ -12,7 +12,7 @@ export default function GuidesPage() {
   const guides = [...CALCULATOR_GUIDES, ...guidesData.guides];
   const title = 'Exam Document Prep Blog & Guides | Formzilo';
   const description =
-    'Original practical guides on exam eligibility, CGPA conversion, education loan planning, photo preparation, signatures, and PDFs.';
+    'Original practical guides on Indian exam eligibility, CGPA conversion, education loan planning, passport photos, handwritten signatures, and PDF tools.';
 
   return (
     <>

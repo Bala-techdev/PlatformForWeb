@@ -138,6 +138,25 @@ export default function StudentToolRoutePage({ toolPath }) {
     parentPath: '/student-tools',
     parentName: 'Student Tools',
   });
+  const faqList = pageContent?.faqs?.length ? pageContent.faqs : editorial?.faqs || [];
+  if (faqList.length) {
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqList
+        .map((faq) => {
+          const question = faq?.question || faq?.q;
+          const answer = faq?.answer || faq?.a;
+          if (!question || !answer) return null;
+          return {
+            '@type': 'Question',
+            name: question,
+            acceptedAnswer: { '@type': 'Answer', text: answer },
+          };
+        })
+        .filter(Boolean),
+    });
+  }
 
   const relatedLinks = [...(tool.relatedPaths || []), ...(tool.relatedExamPaths || [])]
     .map((p) => {

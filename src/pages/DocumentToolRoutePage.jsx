@@ -96,14 +96,15 @@ export default function DocumentToolRoutePage({ toolPath }) {
     path: canonicalPath,
     breadcrumbName: tool.h1,
   });
-  if (pageContent?.faqs?.length) {
+  const faqList = pageContent?.faqs?.length ? pageContent.faqs : editorial?.faqs || [];
+  if (faqList.length) {
     schemas.push({
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
-      mainEntity: pageContent.faqs.map((faq) => ({
+      mainEntity: faqList.map((faq) => ({
         '@type': 'Question',
-        name: faq.question,
-        acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+        name: faq.question || faq.q,
+        acceptedAnswer: { '@type': 'Answer', text: faq.answer || faq.a },
       })),
     });
   }
