@@ -1,8 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { TOP_LEVEL_EXAM_ROUTES } from '../data/exams.js';
-import { DOCUMENT_TOOLS } from '../data/documentTools.js';
-import { STUDENT_TOOLS } from '../data/studentTools.js';
-import { PHASE3_TOOLS } from '../data/phase3Tools.js';
+import { TOP_LEVEL_EXAM_ROUTES } from '../data/examRouteSlugs.js';
+import { DOCUMENT_TOOL_PATHS } from '../data/documentToolRoutes.js';
+import { STUDENT_TOOL_PATHS } from '../data/studentToolRoutes.js';
+import { PHASE3_TOOL_PATHS } from '../data/phase3ToolRoutes.js';
 
 function RouteSet({ pages }) {
   const {
@@ -96,29 +96,29 @@ function RouteSet({ pages }) {
       <Route path="/image-to-pdf" element={<ImageToPdfPage />} />
       <Route path="/pdf-tools" element={<PdfToolsPage />} />
       <Route path="/document-tools" element={<DocumentToolsPage />} />
-      {DOCUMENT_TOOLS.map((tool) => (
+      {DOCUMENT_TOOL_PATHS.map((path) => (
         <Route
-          key={tool.path}
-          path={tool.path}
-          element={<DocumentToolRoutePage toolPath={tool.path} />}
+          key={path}
+          path={path}
+          element={<DocumentToolRoutePage toolPath={path} />}
         />
       ))}
       <Route path="/student-tools" element={<StudentToolsPage />} />
-      {STUDENT_TOOLS.map((tool) => (
+      {STUDENT_TOOL_PATHS.map((path) => (
         <Route
-          key={tool.path}
-          path={tool.path}
-          element={<StudentToolRoutePage toolPath={tool.path} />}
+          key={path}
+          path={path}
+          element={<StudentToolRoutePage toolPath={path} />}
         />
       ))}
       <Route path="/compress-pdf-under-200kb" element={<Navigate to="/pdf-compressor?target=200" replace />} />
       <Route path="/jpg-to-pdf-under-100kb" element={<Navigate to="/image-to-pdf" replace />} />
       <Route path="/signature-cleaner" element={<SignatureCleanerPage />} />
-      {PHASE3_TOOLS.map((tool) => (
+      {PHASE3_TOOL_PATHS.map((path) => (
         <Route
-          key={tool.path}
-          path={tool.path}
-          element={<Phase3ToolRoutePage toolPath={tool.path} />}
+          key={path}
+          path={path}
+          element={<Phase3ToolRoutePage toolPath={path} />}
         />
       ))}
       <Route

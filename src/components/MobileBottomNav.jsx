@@ -5,7 +5,7 @@ import { BottomSheet } from './ui/index.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
 import { useLanguage } from '../hooks/useLanguage.js';
 import { withLangPrefix } from '../context/LanguageContext.jsx';
-import { clearFeatureActivity } from '../data/featureRegistry.js';
+// clearFeatureActivity lazy-imported on demand to avoid pulling full feature registry into initial shell.
 
 export function MobileBottomNav() {
   const [moreOpen, setMoreOpen] = useState(false);
@@ -121,8 +121,13 @@ export function MobileBottomNav() {
 
           <button
             type="button"
-            onClick={() => {
-              clearFeatureActivity();
+            onClick={async () => {
+              try {
+                const mod = await import('../data/featureRegistry.js');
+                mod.clearFeatureActivity();
+              } catch {
+                // Non-blocking; UI state still closes.
+              }
               setMoreOpen(false);
             }}
             className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200"

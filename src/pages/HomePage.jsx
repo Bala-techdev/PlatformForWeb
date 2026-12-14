@@ -31,12 +31,8 @@ import { HeroIllustration } from '../components/ui/Illustrations.jsx';
 import { TopToolsGrid } from '../components/TopToolsGrid.jsx';
 import { HomeToolsDirectory } from '../components/HomeToolsDirectory.jsx';
 import { TOOL_COUNT } from '../data/featureRegistry.js';
-import { EXAMS, POPULAR_EXAM_SLUGS } from '../data/exams.js';
 import guidesData from '../data/guides.json';
 import { CALCULATOR_GUIDES } from '../data/calculatorGuides.js';
-import { CALCULATOR_TOOLS } from '../data/calculators/index.js';
-import { DOCUMENT_TOOLS } from '../data/documentTools.js';
-import { STUDENT_TOOLS } from '../data/studentTools.js';
 import { clearRecentHistory, loadRecentHistory } from '../utils/historyStore.js';
 import { useLanguage } from '../hooks/useLanguage.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
@@ -147,9 +143,6 @@ export default function HomePage() {
     setRecentItems(loadRecentHistory());
   }, []);
 
-  const popularExams = POPULAR_EXAM_SLUGS.map((slug) =>
-    EXAMS.find((item) => item.slug === slug)
-  ).filter(Boolean);
 
   const structuredData = [
     {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   ChevronDown,
@@ -13,9 +13,9 @@ import {
 import { useLanguage } from '../hooks/useLanguage.js';
 import { useTheme } from '../context/ThemeContext.jsx';
 import { extractLangFromPathname, withLangPrefix } from '../context/LanguageContext.jsx';
-import { GlobalSearchModal } from './GlobalSearchModal.jsx';
+const GlobalSearchModal = lazy(() => import('./GlobalSearchModal.jsx').then((m) => ({ default: m.GlobalSearchModal })));
 import { BrandLogo } from './ui/BrandLogo.jsx';
-import { FEATURE_REGISTRY, REGISTRY_CATEGORIES } from '../data/featureRegistry.js';
+import { NAV_TOOL_CATEGORIES } from '../data/navbarMenuData.js';
 
 const NAV_ITEMS = [
   { to: '/', key: 'home', end: true },
@@ -185,27 +185,24 @@ export function Navbar() {
                     </NavLink>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
-                    {REGISTRY_CATEGORIES.slice(0, 6).map((cat) => {
-                      const topItems = FEATURE_REGISTRY.filter((i) => i.category === cat.id).slice(0, 3);
-                      return (
-                        <div key={cat.id} className="rounded-xl bg-slate-50/70 p-2.5 dark:bg-slate-800/40 space-y-1.5">
-                          <p className="text-xs font-bold text-slate-900 dark:text-white">{cat.label}</p>
-                          <div className="space-y-1">
-                            {topItems.map((item) => (
-                              <NavLink
-                                key={item.route}
-                                to={item.href || item.route}
-                                role="menuitem"
-                                onClick={() => setToolsMenuOpen(false)}
-                                className="block truncate rounded-md px-1.5 py-0.5 text-xs text-slate-600 hover:bg-white hover:text-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-indigo-400"
-                              >
-                                {item.title}
-                              </NavLink>
-                            ))}
-                          </div>
+                    {NAV_TOOL_CATEGORIES.map((cat) => (
+                      <div key={cat.id} className="rounded-xl bg-slate-50/70 p-2.5 dark:bg-slate-800/40 space-y-1.5">
+                        <p className="text-xs font-bold text-slate-900 dark:text-white">{cat.label}</p>
+                        <div className="space-y-1">
+                          {cat.items.map((item) => (
+                            <NavLink
+                              key={item.route + item.title}
+                              to={item.route}
+                              role="menuitem"
+                              onClick={() => setToolsMenuOpen(false)}
+                              className="block truncate rounded-md px-1.5 py-0.5 text-xs text-slate-600 hover:bg-white hover:text-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-indigo-400"
+                            >
+                              {item.title}
+                            </NavLink>
+                          ))}
                         </div>
-                      );
-                    })}
+                      </div>
+                    ))}
                   </div>
                 </div>
               ) : null}
@@ -360,7 +357,11 @@ export function Navbar() {
         ) : null}
       </header>
 
-      <GlobalSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+      {searchOpen ? (
+        <Suspense fallback={null}>
+          <GlobalSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+        </Suspense>
+      ) : null}
     </>
   );
 }

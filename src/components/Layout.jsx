@@ -6,7 +6,7 @@ import { ConsentBanner } from './ConsentBanner.jsx';
 import { PwaStatusBar } from './PwaStatusBar.jsx';
 import { DeadlineBanner } from './DeadlineBanner.jsx';
 import { MobileBottomNav } from './MobileBottomNav.jsx';
-import { recordFeatureUsage } from '../data/featureRegistry.js';
+// feature usage tracking is lazy-loaded to keep the initial bundle small.
 
 const FormziloAssistant = lazy(() =>
   import('./FormziloAssistant.jsx').then((m) => ({ default: m.FormziloAssistant }))
@@ -16,7 +16,17 @@ export function Layout({ children }) {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    recordFeatureUsage(pathname);
+    let cancelled = false;
+    import('../data/featureRegistry.js')
+      .then((m) => {
+        if (!cancelled) m.recordFeatureUsage(pathname);
+      })
+      .catch(() => {
+        // Non-blocking: usage tracking must never break navigation/rendering.
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [pathname]);
 
   return (
