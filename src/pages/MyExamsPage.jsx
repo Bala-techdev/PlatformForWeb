@@ -437,7 +437,7 @@ export default function MyExamsPage() {
           </h2>
           <p>
             Missing a fee payment cut-off or uploading an old photograph is one of the most common causes of application rejection. Using My Exams Tracker alongside Formzilo&apos;s{' '}
-            <Link to="/document-checklist" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+            <Link to="/exam-checklist" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
               Document Checklist
             </Link>{' '}
             and{' '}

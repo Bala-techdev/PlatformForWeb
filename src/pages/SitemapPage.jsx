@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Map } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
 import { EXAMS } from '../data/exams.js';
-import { DOCUMENT_TOOLS } from '../data/documentTools.js';
+import { DOCUMENT_TOOLS, getDocumentToolHref } from '../data/documentTools.js';
 import { STUDENT_TOOLS } from '../data/studentTools.js';
 import { CALCULATOR_TOOLS } from '../data/calculators/index.js';
 import guidesData from '../data/guides.json';
@@ -70,7 +70,7 @@ export default function SitemapPage() {
               </li>
               {DOCUMENT_TOOLS.map((tool) => (
                 <li key={tool.path}>
-                  <Link to={tool.path} className="text-indigo-600 hover:underline dark:text-indigo-400">
+                  <Link to={getDocumentToolHref(tool)} className="text-indigo-600 hover:underline dark:text-indigo-400">
                     {tool.name}
                   </Link>
                 </li>

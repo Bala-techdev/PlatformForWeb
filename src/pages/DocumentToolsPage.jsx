@@ -7,6 +7,7 @@ import {
   DOCUMENT_TOOLS,
   DOCUMENT_TOOLS_LAST_VERIFIED,
   DOCUMENT_TOOL_CATEGORIES,
+  getDocumentToolHref,
 } from '../data/documentTools.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
 
@@ -145,7 +146,7 @@ export default function DocumentToolsPage() {
           {filtered.map((tool) => (
             <Link
               key={tool.path}
-              to={tool.path}
+              to={getDocumentToolHref(tool)}
               className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-700"
             >
               <div>

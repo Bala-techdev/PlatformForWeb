@@ -11,7 +11,7 @@ export const PHASE3_TOOLS = [
     subtitle:
       'Analyze blur, brightness, background uniformity, pixel dimensions, and KB size against Indian exam presets with zero server uploads.',
     badge: 'Photo Quality Check',
-    relatedPaths: ['/exam-photo-checker', '/tnpsc-photo-resizer', '/upsc-photo-resizer', '/background-tools'],
+    relatedPaths: ['/exam-photo-checker', '/tnpsc-photo-resizer', '/upsc-photo-resizer', '/photo-background'],
     keywords: ['photo checker', 'exam photo validator', 'blur check'],
   },
   {
@@ -56,7 +56,7 @@ export const PHASE3_TOOLS = [
     subtitle:
       'Turn phone photos of marksheets and certificates into clean, enhanced multi-page PDFs without watermarks or cloud uploads.',
     badge: 'Scanner to PDF',
-    relatedPaths: ['/image-to-pdf', '/pdf-tools', '/compress-pdf-to-200kb', '/image-to-text'],
+    relatedPaths: ['/image-to-pdf', '/pdf-tools', '/pdf-compressor?target=200', '/image-to-text'],
     keywords: ['document scanner', 'mobile pdf scanner no watermark'],
   },
   {
@@ -119,7 +119,7 @@ export const PHASE3_TOOLS = [
     subtitle:
       'Step-by-step guided workflow per Indian exam: resize photo & signature, attach ID & certificates, verify checklist, and export one ZIP.',
     badge: 'Guided ZIP Pack',
-    relatedPaths: ['/exam-kits', '/document-checklist', '/photo-checker', '/my-exams'],
+    relatedPaths: ['/exam-kits', '/exam-checklist', '/photo-checker', '/my-exams'],
     keywords: ['exam document pack maker', 'combined exam zip'],
   },
 ];

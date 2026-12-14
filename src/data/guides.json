@@ -774,7 +774,7 @@
       "readingTime": "7 min read",
       "relatedTools": [
         {
-          "to": "/document-checklist",
+          "to": "/exam-checklist",
           "label": "Exam Document Checklist Generator"
         },
         {
@@ -852,15 +852,15 @@
       "readingTime": "6 min read",
       "relatedTools": [
         {
-          "to": "/compress-pdf-to-200kb",
+          "to": "/pdf-compressor?target=200",
           "label": "Compress PDF to 200 KB"
         },
         {
-          "to": "/compress-pdf-to-100kb",
+          "to": "/pdf-compressor?target=100",
           "label": "Compress PDF to 100 KB"
         },
         {
-          "to": "/compress-pdf-to-50kb",
+          "to": "/pdf-compressor?target=50",
           "label": "Compress PDF to 50 KB"
         }
       ],
@@ -926,7 +926,7 @@
           "label": "PDF Compressor"
         },
         {
-          "to": "/compress-pdf-to-200kb",
+          "to": "/pdf-compressor?target=200",
           "label": "Compress PDF to 200 KB"
         },
         {
@@ -1844,7 +1844,7 @@
           "label": "TNPSC Photo Resizer"
         },
         {
-          "to": "/background-tools",
+          "to": "/photo-background",
           "label": "Photo Background Tools"
         }
       ],
@@ -1926,7 +1926,7 @@
           "label": "Browser Document Scanner"
         },
         {
-          "to": "/compress-pdf-to-200kb",
+          "to": "/pdf-compressor?target=200",
           "label": "Compress PDF to 200 KB"
         },
         {
@@ -2283,7 +2283,7 @@
           "label": "Smart Photo Checker"
         },
         {
-          "to": "/document-checklist",
+          "to": "/exam-checklist",
           "label": "Document Checklist"
         }
       ],
@@ -2464,7 +2464,7 @@
           "label": "ATS Resume Builder"
         },
         {
-          "to": "/document-checklist",
+          "to": "/exam-checklist",
           "label": "Document Checklist"
         }
       ],
@@ -2754,7 +2754,7 @@
       "readingTime": "6 min read",
       "relatedTools": [
         {
-          "to": "/document-checklist",
+          "to": "/exam-checklist",
           "label": "Interactive Document Checklist"
         },
         {

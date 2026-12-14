@@ -28,7 +28,7 @@ export const DOCUMENT_TOOLS = [
       'Reduce PDF file size locally with Light (selectable text) or Strong (target-KB binary search) compression, per-page rotate/delete, and batch ZIP export.',
     badge: 'PDF Compression',
     lastVerified: DOCUMENT_TOOLS_LAST_VERIFIED,
-    relatedPaths: ['/compress-pdf-to-200kb', '/compress-pdf-to-100kb', '/pdf-to-jpg', '/pdf-merger'],
+    relatedPaths: ['/pdf-compressor?target=200', '/pdf-compressor?target=100', '/pdf-to-jpg', '/pdf-merger'],
     keywords: ['compress pdf', 'pdf compressor', 'reduce pdf size', 'pdf kb reducer'],
   },
   {
@@ -46,7 +46,7 @@ export const DOCUMENT_TOOLS = [
     badge: 'Target 200 KB',
     defaultTargetKb: 200,
     lastVerified: DOCUMENT_TOOLS_LAST_VERIFIED,
-    relatedPaths: ['/compress-pdf-to-100kb', '/compress-pdf-to-50kb', '/pdf-compressor', '/image-to-pdf'],
+    relatedPaths: ['/pdf-compressor?target=100', '/pdf-compressor?target=50', '/pdf-compressor', '/image-to-pdf'],
     keywords: ['compress pdf to 200kb', 'pdf 200kb', 'reduce pdf under 200kb'],
   },
   {
@@ -64,7 +64,7 @@ export const DOCUMENT_TOOLS = [
     badge: 'Target 100 KB',
     defaultTargetKb: 100,
     lastVerified: DOCUMENT_TOOLS_LAST_VERIFIED,
-    relatedPaths: ['/compress-pdf-to-200kb', '/compress-pdf-to-50kb', '/pdf-compressor', '/pdf-to-jpg'],
+    relatedPaths: ['/pdf-compressor?target=200', '/pdf-compressor?target=50', '/pdf-compressor', '/pdf-to-jpg'],
     keywords: ['compress pdf to 100kb', 'pdf 100kb', 'reduce pdf under 100kb'],
   },
   {
@@ -82,7 +82,7 @@ export const DOCUMENT_TOOLS = [
     badge: 'Target 50 KB',
     defaultTargetKb: 50,
     lastVerified: DOCUMENT_TOOLS_LAST_VERIFIED,
-    relatedPaths: ['/compress-pdf-to-100kb', '/compress-pdf-to-200kb', '/pdf-compressor', '/custom-kb-resizer'],
+    relatedPaths: ['/pdf-compressor?target=100', '/pdf-compressor?target=200', '/pdf-compressor', '/custom-kb-resizer'],
     keywords: ['compress pdf to 50kb', 'pdf 50kb', 'reduce pdf under 50kb'],
   },
 
@@ -399,3 +399,27 @@ export const DOCUMENT_TOOLS = [
 export const DOCUMENT_TOOLS_BY_PATH = Object.fromEntries(
   DOCUMENT_TOOLS.map((tool) => [tool.path, tool])
 );
+
+export function getDocumentToolHref(tool) {
+  if (tool?.canonicalPath && tool.defaultTargetKb) {
+    return `${tool.canonicalPath}?target=${tool.defaultTargetKb}`;
+  }
+  return tool?.path || '/document-tools';
+}
+
+export function getDocumentToolLink(href) {
+  const [toolPath, query = ''] = href.split('?');
+  const tool = DOCUMENT_TOOLS_BY_PATH[toolPath];
+  if (!tool) return null;
+
+  const targetKb = Number(new URLSearchParams(query).get('target'));
+  const targetTool = targetKb
+    ? DOCUMENT_TOOLS.find(
+        (candidate) =>
+          candidate.canonicalPath === toolPath && candidate.defaultTargetKb === targetKb
+      )
+    : null;
+  const linkTool = targetTool || tool;
+
+  return { to: href, label: linkTool.name, description: linkTool.subtitle };
+}

@@ -33,14 +33,14 @@ VITE_SITE_URL="https://your-purchased-domain.com" VITE_CONTACT_EMAIL="your-email
 npx wrangler pages deploy dist --project-name=formzilo
 ```
 
-For Workers Static Assets deployments with `npx wrangler deploy`, the SPA fallback is configured by `not_found_handling` in `wrangler.jsonc`. The build omits the Pages-only `_redirects` file for Workers so Cloudflare does not reject its catch-all rule as an infinite redirect.
+For Workers Static Assets deployments with `npx wrangler deploy`, `public/_redirects` is copied into `dist` and processed by Workers Static Assets. `wrangler.jsonc` uses `not_found_handling: "404-page"` so unknown paths return the checked-in noindex `404.html`, and `html_handling: "drop-trailing-slash"` so route URLs match the site's no-trailing-slash canonical URLs.
 
 ---
 
 ## 3. Post-Deployment Verification Checklist
 - [ ] `https://<domain>/` loads with HTTP `200` and zero console errors.
 - [ ] Direct loads of `/exam-kits/ibps-po`, `/batch-resizer`, `/privacy-policy`, `/disclaimer` return HTTP `200` with unique `<title>`, `<meta name="description">`, and `<link rel="canonical">` matching your domain.
-- [ ] On Pages, an unknown route (e.g. `/nonexistent-page`) falls back via `_redirects` (`/* /index.html 200`); on Workers, it uses the SPA fallback in `wrangler.jsonc`. Both should render `NotFoundPage` with `<meta name="robots" content="noindex, nofollow">`.
+- [ ] An unknown route (e.g. `/nonexistent-page`) returns HTTP `404` and the checked-in `404.html` with a `noindex, follow` directive. Client-side React Router navigation to an unknown path should continue to render `NotFoundPage`.
 - [ ] `/robots.txt`, `/sitemap.xml`, and `/favicon.svg` load cleanly and reference your custom domain.
 - [ ] Upload a photo on `/exam-kits/ibps-po`, inspect DevTools Network tab, and confirm zero outbound upload requests.
 

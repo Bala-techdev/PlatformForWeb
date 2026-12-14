@@ -39,6 +39,6 @@ export const EXAM_NOTIFICATIONS = notificationsLegacy.notifications.map((item) =
   verifiedOn: '',
   lastChecked: notificationsLegacy.lastUpdated || '2026-12-09',
   kitPath: item.kitPath,
-  checklistPath: item.checklistPath || '/document-checklist',
+  checklistPath: item.checklistPath || '/exam-checklist',
   notes: item.notes,
 }));

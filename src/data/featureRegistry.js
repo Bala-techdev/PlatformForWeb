@@ -1,5 +1,5 @@
 import { EXAMS } from './exams.js';
-import { DOCUMENT_TOOLS } from './documentTools.js';
+import { DOCUMENT_TOOLS, getDocumentToolHref } from './documentTools.js';
 import { STUDENT_TOOLS } from './studentTools.js';
 import { PHASE3_TOOLS } from './phase3Tools.js';
 import { CALCULATOR_TOOLS } from './calculators/index.js';
@@ -181,7 +181,7 @@ const STANDALONE_TOOLS = [
   {
     id: 'background-tools',
     title: 'Photo Background Tools',
-    route: '/background-tools',
+    route: '/photo-background',
     category: 'Image Tools',
     tags: ['free', 'offline'],
     searchKeywords: ['background remover', 'white background', 'blue background'],
@@ -265,7 +265,7 @@ const STANDALONE_TOOLS = [
   {
     id: 'document-checklist',
     title: 'Exam Document Checklist',
-    route: '/document-checklist',
+    route: '/exam-checklist',
     category: 'Exam Kits & Notifications',
     tags: ['free', 'offline'],
     searchKeywords: ['checklist', 'exam day documents', 'admit card'],
@@ -496,6 +496,7 @@ export const FEATURE_REGISTRY = [
     id: `doc-${tool.id}`,
     title: tool.name,
     route: tool.path,
+    href: getDocumentToolHref(tool),
     category: mapDocCategory(tool),
     tags: ['free', 'offline', tool.path === '/pdf-compressor' ? 'popular' : 'document'],
     searchKeywords: [tool.name, ...(tool.keywords || [])],

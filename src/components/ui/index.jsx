@@ -111,7 +111,7 @@ export function ToolCard({ item, isFavourite = false, onToggleFavourite = null }
             </button>
           ) : null}
         </div>
-        <Link to={item.route} className="block space-y-1">
+        <Link to={item.href || item.route} className="block space-y-1">
           <h3 className="text-sm font-bold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
             {item.title}
           </h3>
@@ -121,7 +121,7 @@ export function ToolCard({ item, isFavourite = false, onToggleFavourite = null }
         </Link>
       </div>
       <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-semibold text-indigo-600 dark:border-slate-800 dark:text-indigo-400">
-        <Link to={item.route} className="inline-flex items-center gap-1 hover:underline">
+        <Link to={item.href || item.route} className="inline-flex items-center gap-1 hover:underline">
           <span>Open Tool</span>
           <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>

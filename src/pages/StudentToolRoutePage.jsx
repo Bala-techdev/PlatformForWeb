@@ -5,7 +5,7 @@ import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { STUDENT_TOOLS_BY_PATH } from '../data/studentTools.js';
 import { PAGE_CONTENT_BY_PATH } from '../data/pageContent/index.js';
 import { STUDENT_TOOL_CONTENT } from '../data/studentToolContent.js';
-import { DOCUMENT_TOOLS_BY_PATH } from '../data/documentTools.js';
+import { getDocumentToolLink } from '../data/documentTools.js';
 import { buildDocumentToolJsonLd } from '../utils/documentSeo.js';
 import { ResumeMakerTool } from '../components/ResumeMakerTool.jsx';
 import { ImageConverterTool } from '../components/ImageConverterTool.jsx';
@@ -143,8 +143,8 @@ export default function StudentToolRoutePage({ toolPath }) {
     .map((p) => {
       const st = STUDENT_TOOLS_BY_PATH[p];
       if (st) return { to: st.path, label: st.name, description: st.subtitle };
-      const dt = DOCUMENT_TOOLS_BY_PATH[p];
-      if (dt) return { to: dt.path, label: dt.name, description: dt.subtitle };
+      const dtLink = getDocumentToolLink(p);
+      if (dtLink) return dtLink;
       return EXAM_LINKS_LOOKUP[p] || EXTRA_TOOL_LOOKUP[p] || null;
     })
     .filter(Boolean);

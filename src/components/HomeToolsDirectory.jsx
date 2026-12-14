@@ -198,7 +198,7 @@ export function HomeToolsDirectory() {
                       {visibleItems.map((item) => (
                         <Link
                           key={item.id}
-                          to={item.route}
+                          to={item.href || item.route}
                           className="group flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5 transition-all hover:border-indigo-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900/60 dark:hover:border-indigo-700 dark:hover:bg-slate-800/80"
                         >
                           <div className="min-w-0 space-y-1">

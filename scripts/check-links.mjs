@@ -2,7 +2,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   DIST_DIR,
-  ROOT_DIR,
   loadPrerenderedPages,
   resolveInternalHref,
   SITE_URL,
@@ -14,8 +13,9 @@ const pages = loadPrerenderedPages({
   includeEditorialText: false,
 });
 const routeSet = new Set(pages.map((page) => page.route));
-const redirectsPath = path.join(ROOT_DIR, 'public', '_redirects');
+const redirectsPath = path.join(DIST_DIR, '_redirects');
 const redirects = new Map();
+const missingRedirectAsset = !fs.existsSync(redirectsPath);
 if (fs.existsSync(redirectsPath)) {
   for (const line of fs.readFileSync(redirectsPath, 'utf8').split(/\r?\n/)) {
     const [source, target] = line.trim().split(/\s+/);
@@ -24,11 +24,16 @@ if (fs.existsSync(redirectsPath)) {
 }
 
 const brokenLinks = [];
+const redirectingLinks = [];
 const inbound = new Map(pages.map((page) => [page.route, 0]));
 for (const page of pages) {
   for (const href of page.internalHrefs) {
     const target = resolveInternalHref(href, page.route);
     if (!target) continue;
+    if (redirects.has(target)) {
+      redirectingLinks.push(`${page.route} -> ${target} (${href})`);
+      continue;
+    }
     if (routeSet.has(target)) {
       inbound.set(target, (inbound.get(target) || 0) + 1);
       continue;
@@ -39,10 +44,6 @@ for (const page of pages) {
       fs.existsSync(assetPath) &&
       fs.statSync(assetPath).isFile()
     ) {
-      continue;
-    }
-    if (redirects.has(target)) {
-      inbound.set(target, (inbound.get(target) || 0) + 1);
       continue;
     }
     brokenLinks.push(`${page.route} -> ${target} (${href})`);
@@ -83,6 +84,9 @@ const deepPages = indexable
 
 const sitemapPath = path.join(DIST_DIR, 'sitemap.xml');
 const sitemapFailures = [];
+if (missingRedirectAsset) {
+  sitemapFailures.push('dist/_redirects is missing; Cloudflare redirect rules will not be deployed');
+}
 if (!fs.existsSync(sitemapPath)) {
   sitemapFailures.push('dist/sitemap.xml is missing');
 } else {
@@ -113,6 +117,8 @@ if (!fs.existsSync(sitemapPath)) {
 console.log(`Checked ${pages.length} prerendered routes in ${DIST_DIR}.`);
 console.log(`Broken internal links: ${brokenLinks.length}`);
 brokenLinks.forEach((issue) => console.error(`  - ${issue}`));
+console.log(`Internal links to redirect sources: ${redirectingLinks.length}`);
+redirectingLinks.forEach((issue) => console.error(`  - ${issue}`));
 console.log(`Redirect chains: ${redirectChains.length}`);
 redirectChains.forEach((issue) => console.error(`  - ${issue}`));
 console.log(`Indexable self-canonical orphans: ${orphans.length}`);
@@ -122,7 +128,14 @@ deepPages.forEach((route) => console.error(`  - ${route}`));
 console.log(`Sitemap validation issues: ${sitemapFailures.length}`);
 sitemapFailures.forEach((issue) => console.error(`  - ${issue}`));
 
-if (brokenLinks.length || redirectChains.length || orphans.length || deepPages.length || sitemapFailures.length) {
+if (
+  brokenLinks.length ||
+  redirectingLinks.length ||
+  redirectChains.length ||
+  orphans.length ||
+  deepPages.length ||
+  sitemapFailures.length
+) {
   console.error('Internal link check FAILED.');
   process.exitCode = 1;
 } else {

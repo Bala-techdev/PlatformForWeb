@@ -11,7 +11,7 @@
       "lastDateNote": "Refer to TNPSC Annual Planner & active notification PDF",
       "officialPortalUrl": "https://www.tnpsc.gov.in/",
       "kitPath": "/tnpsc-photo-resizer",
-      "checklistPath": "/document-checklist",
+      "checklistPath": "/exam-checklist",
       "notes": "OTR registration remains mandatory before applying. Ensure photo includes Name & Date strip if specified in the cycle PDF."
     },
     {
@@ -23,7 +23,7 @@
       "lastDateNote": "See tnpsc.gov.in notifications bulletin",
       "officialPortalUrl": "https://www.tnpsc.gov.in/",
       "kitPath": "/tnpsc-group-4-photo",
-      "checklistPath": "/document-checklist",
+      "checklistPath": "/exam-checklist",
       "notes": "Prepare PSTM, Community, and SSLC PDFs cleanly alongside your OTR photo and running-hand signature."
     },
     {
@@ -35,7 +35,7 @@
       "lastDateNote": "Check upsconline.nic.in exam calendar",
       "officialPortalUrl": "https://upsconline.nic.in/",
       "kitPath": "/upsc-photo-resizer",
-      "checklistPath": "/document-checklist",
+      "checklistPath": "/exam-checklist",
       "notes": "Requires 350–1000 px JPG photo (20–200 KB), live camera capture on portal, and triple vertical signature scan."
     },
     {
@@ -47,7 +47,7 @@
       "lastDateNote": "Check ssc.gov.in Tentative Calendar",
       "officialPortalUrl": "https://ssc.gov.in/",
       "kitPath": "/ssc-photo-signature",
-      "checklistPath": "/document-checklist",
+      "checklistPath": "/exam-checklist",
       "notes": "New ssc.gov.in OTR portal uses live photograph capture paired with clean 10–20 KB JPG signature uploads."
     },
     {
@@ -59,7 +59,7 @@
       "lastDateNote": "Check ibps.in CRP Recruitment Announcements",
       "officialPortalUrl": "https://www.ibps.in/",
       "kitPath": "/ibps-po-clerk-kit",
-      "checklistPath": "/document-checklist",
+      "checklistPath": "/exam-checklist",
       "notes": "Prepare Photo (200x230 px), black-ink Signature (140x60 px), Left Thumb Impression (240x240 px), and Handwritten Declaration."
     },
     {
@@ -71,7 +71,7 @@
       "lastDateNote": "Check sbi.co.in/web/careers Current Openings",
       "officialPortalUrl": "https://sbi.co.in/web/careers",
       "kitPath": "/sbi-po-clerk-kit",
-      "checklistPath": "/document-checklist",
+      "checklistPath": "/exam-checklist",
       "notes": "Verify specific photo/signature/thumb/declaration dimensions in each SBI advertisement PDF before uploading."
     },
     {
@@ -83,7 +83,7 @@
       "lastDateNote": "Check rrbapply.gov.in active CEN notices",
       "officialPortalUrl": "https://www.rrbapply.gov.in/",
       "kitPath": "/rrb-photo-resizer",
-      "checklistPath": "/document-checklist",
+      "checklistPath": "/exam-checklist",
       "notes": "CEN notifications require clean plain-white background JPG photos plus black-ink signature without block letters."
     },
     {
@@ -95,7 +95,7 @@
       "lastDateNote": "Check nta.ac.in / neet / jeemain / cuet portals",
       "officialPortalUrl": "https://www.nta.ac.in/",
       "kitPath": "/neet-jee-photo",
-      "checklistPath": "/document-checklist",
+      "checklistPath": "/exam-checklist",
       "notes": "Keep 80% face visibility against a white background, and prepare postcard 4x6 photo + finger impressions if applying for NEET UG."
     },
     {
@@ -107,7 +107,7 @@
       "lastDateNote": "Check official GATE brochure schedule",
       "officialPortalUrl": "https://gate2026.iitg.ac.in/",
       "kitPath": "/gate-photo-resizer",
-      "checklistPath": "/document-checklist",
+      "checklistPath": "/exam-checklist",
       "notes": "GOAPS defects frequently flag dark backdrops and cropped signature boxes; clean signatures to #FFFFFF white before resizing."
     },
     {
@@ -119,7 +119,7 @@
       "lastDateNote": "Check tnusrb.tn.gov.in & trb.tn.gov.in",
       "officialPortalUrl": "https://www.tnusrb.tn.gov.in/",
       "kitPath": "/tnusrb-photo-resizer",
-      "checklistPath": "/document-checklist",
+      "checklistPath": "/exam-checklist",
       "notes": "Keep all semester mark sheets, community, and PSTM certificates merged as compact PDFs alongside your JPG photo and signature."
     }
   ]

@@ -335,7 +335,7 @@ export function ExamKitRichSections({
               </div>
             </div>
             <Link
-              to="/document-checklist"
+              to="/exam-checklist"
               className="inline-flex min-h-[40px] items-center rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
             >
               Open Document Checklist

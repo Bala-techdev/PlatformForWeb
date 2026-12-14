@@ -1,7 +1,7 @@
 import { SeoHead } from '../components/SeoHead.jsx';
 import { useSearchParams } from 'react-router-dom';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
-import { DOCUMENT_TOOLS_BY_PATH } from '../data/documentTools.js';
+import { getDocumentToolLink, DOCUMENT_TOOLS_BY_PATH } from '../data/documentTools.js';
 import { DOCUMENT_TOOL_CONTENT } from '../data/documentToolContent.js';
 import { buildDocumentToolJsonLd } from '../utils/documentSeo.js';
 import { PAGE_CONTENT_BY_PATH } from '../data/pageContent/index.js';
@@ -110,11 +110,10 @@ export default function DocumentToolRoutePage({ toolPath }) {
 
   const relatedLinks = (tool.relatedPaths || [])
     .map((p) => {
-      const docTool = DOCUMENT_TOOLS_BY_PATH[p];
-      if (docTool) {
-        return { to: docTool.path, label: docTool.name, description: docTool.subtitle };
-      }
-      return RELATED_LOOKUP[p] || null;
+      const docToolLink = getDocumentToolLink(p);
+      if (docToolLink) return docToolLink;
+      const toolPath = p.split('?')[0];
+      return RELATED_LOOKUP[toolPath] || null;
     })
     .filter(Boolean);
 

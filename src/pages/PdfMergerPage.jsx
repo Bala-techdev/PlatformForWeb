@@ -45,7 +45,7 @@ export default function PdfMergerPage() {
             description: 'Extract ranges, rotate sideways PDFs, or delete blank pages',
           },
           {
-            to: '/document-checklist',
+            to: '/exam-checklist',
             label: 'Exam Document Checklist',
             description: 'Check required files & download an A4 checklist PDF',
           },

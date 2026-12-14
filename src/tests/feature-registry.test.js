@@ -57,4 +57,18 @@ describe('Phase 0: Feature Registry & Route Parity Safety Net', () => {
     expect(redirects).toContain('/ta/scan-to-pdf /ta/document-scanner 301');
     expect(redirects).toContain('/hi/scan-to-pdf /hi/document-scanner 301');
   });
+
+  it('does not redirect indexable checklist and background pages to noindex aliases', () => {
+    const redirects = readFileSync(resolve(process.cwd(), 'public/_redirects'), 'utf8');
+    expect(redirects).not.toContain('/exam-checklist /document-checklist 301');
+    expect(redirects).not.toContain('/photo-background /background-tools 301');
+    expect(redirects).not.toContain('/document-checklist /exam-checklist 301');
+    expect(redirects).not.toContain('/background-tools /photo-background 301');
+
+    const cloudflare = JSON.parse(readFileSync(resolve(process.cwd(), 'wrangler.jsonc'), 'utf8'));
+    expect(cloudflare.assets).toMatchObject({
+      not_found_handling: '404-page',
+      html_handling: 'drop-trailing-slash',
+    });
+  });
 });

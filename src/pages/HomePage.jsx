@@ -122,7 +122,7 @@ const STUDIO_TOOLS = [
     icon: Eraser,
   },
   {
-    to: '/document-checklist',
+    to: '/exam-checklist',
     title: 'Exam Document Checklist',
     description: 'Track required files & download a verified checklist PDF.',
     icon: ClipboardCheck,

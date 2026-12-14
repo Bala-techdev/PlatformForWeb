@@ -46,7 +46,7 @@ export default function PresetBuilderPage() {
             description: 'Process folders of photos with saved common dimensions',
           },
           {
-            to: '/document-checklist',
+            to: '/exam-checklist',
             label: 'Exam Document Checklist',
             description: 'Generate printable preparation checklists for official portals',
           },

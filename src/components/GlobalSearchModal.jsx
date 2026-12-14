@@ -29,7 +29,7 @@ export function GlobalSearchModal({ isOpen, onClose }) {
     return searchRegistry(query, { sort: 'popular' })
       .slice(0, 14)
       .map((item) => ({
-        to: item.route,
+        to: item.href || item.route,
         title: item.title,
         subtitle: item.shortDescription,
         kind: item.category,

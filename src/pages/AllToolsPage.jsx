@@ -200,7 +200,7 @@ export default function AllToolsPage() {
                   {favItems.map((item) => (
                     <Link
                       key={item.route}
-                      to={item.route}
+                      to={item.href || item.route}
                       className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                     >
                       {item.title}
@@ -217,7 +217,7 @@ export default function AllToolsPage() {
                   {recentItems.slice(0, 6).map((item) => (
                     <Link
                       key={item.route}
-                      to={item.route}
+                      to={item.href || item.route}
                       className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                     >
                       {item.title}
@@ -288,7 +288,7 @@ export default function AllToolsPage() {
                 <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                   <div className="space-y-0.5">
                     <Link
-                      to={item.route}
+                      to={item.href || item.route}
                       className="text-sm font-bold text-slate-900 hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400"
                     >
                       {item.title}
@@ -300,7 +300,7 @@ export default function AllToolsPage() {
                       {item.category}
                     </span>
                     <Link
-                      to={item.route}
+                      to={item.href || item.route}
                       className="rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300"
                     >
                       Open

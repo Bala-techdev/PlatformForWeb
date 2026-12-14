@@ -76,7 +76,7 @@ const TROUBLESHOOTING_FLOWS = [
       'Run your photo through Smart Exam Photo Checker first to inspect blur, brightness, background uniformity, pixels, and KB size. If the background is dark or uneven, clean it with Photo Background Tools.',
     actions: [
       { to: '/photo-checker', label: 'Check Photo Quality' },
-      { to: '/background-tools', label: 'Fix Photo Background' },
+      { to: '/photo-background', label: 'Fix Photo Background' },
     ],
   },
   {
@@ -229,7 +229,7 @@ export function runGuidedAssistant(query) {
     const topTools = scored
       .filter((s) => s.item.category !== 'Learn')
       .slice(0, 3)
-      .map((s) => ({ to: s.item.route, label: s.item.title }));
+      .map((s) => ({ to: s.item.href || s.item.route, label: s.item.title }));
     const topGuides = guidesData.guides
       .filter((g) => tokens.some((t) => t.length >= 3 && g.title.toLowerCase().includes(t)))
       .slice(0, 2)

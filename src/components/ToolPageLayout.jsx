@@ -199,7 +199,7 @@ export function ToolPageLayout({
                 {siblingTools.map((sib) => (
                   <li key={sib.route}>
                     <Link
-                      to={sib.route}
+                      to={sib.href || sib.route}
                       className="block rounded-lg px-2 py-1.5 text-slate-700 hover:bg-slate-50 hover:text-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-indigo-400"
                     >
                       {sib.title}

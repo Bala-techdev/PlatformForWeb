@@ -110,6 +110,7 @@ describe('Document Tools Suite: SEO, Core Engines & Route Rendering', () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const sampleRoutes = [
       '/document-tools',
+      '/pdf-compressor',
       '/compress-pdf-to-200kb',
       '/word-to-pdf',
       '/pdf-to-word',
@@ -151,6 +152,12 @@ describe('Document Tools Suite: SEO, Core Engines & Route Rendering', () => {
       const h1 = rootContainer.querySelector('h1');
       expect(h1?.textContent?.trim().length).toBeGreaterThan(5);
       expect(rootContainer.querySelector('main')).not.toBeNull();
+      if (route === '/pdf-compressor') {
+        const targetLink = [...rootContainer.querySelectorAll('a')].find((link) =>
+          link.textContent.includes('Compress PDF to 200 KB')
+        );
+        expect(targetLink?.getAttribute('href')).toBe('/pdf-compressor?target=200');
+      }
 
       await act(async () => {
         root.unmount();

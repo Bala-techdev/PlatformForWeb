@@ -55,8 +55,8 @@ const MORE_TOOLS = [
   { to: '/photo-signature-joiner', label: 'Photo + Signature Joiner' },
   { to: '/passport-photo-sheet', label: 'Passport Photo Sheet Maker' },
   { to: '/batch-resizer', label: 'Batch Image Resizer (ZIP)' },
-  { to: '/background-tools', label: 'Photo Background Tools' },
-  { to: '/document-checklist', label: 'Exam Document Checklist' },
+  { to: '/photo-background', label: 'Photo Background Tools' },
+  { to: '/exam-checklist', label: 'Exam Document Checklist' },
   { to: '/preset-builder', label: 'Custom Preset Builder' },
 ];
 
@@ -194,7 +194,7 @@ export function Navbar() {
                             {topItems.map((item) => (
                               <NavLink
                                 key={item.route}
-                                to={item.route}
+                                to={item.href || item.route}
                                 role="menuitem"
                                 onClick={() => setToolsMenuOpen(false)}
                                 className="block truncate rounded-md px-1.5 py-0.5 text-xs text-slate-600 hover:bg-white hover:text-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-indigo-400"

@@ -12,7 +12,7 @@ const APPLICANT_TOOLS = [
   { to: '/pdf-compressor', title: 'PDF Compressor', desc: 'Shrink certificate and ID PDFs to 50 KB, 100 KB, or 200 KB without server uploads.' },
   { to: '/age-eligibility-calculator', title: 'Age Eligibility Calculator', desc: 'Check exact age on a notification cut-off date before applying.' },
   { to: '/cgpa-to-percentage-calculator', title: 'CGPA to Percentage Calculator', desc: 'Convert grade points using your university’s official conversion formula.' },
-  { to: '/document-checklist', title: 'Exam Document Checklist', desc: 'Track photo, signature, ID, and certificate readiness in your browser.' },
+  { to: '/exam-checklist', title: 'Exam Document Checklist', desc: 'Track photo, signature, ID, and certificate readiness in your browser.' },
 ];
 
 export default function ResourcesPage() {

@@ -48,7 +48,7 @@ export default function ImageToPdfPage() {
             description: 'Extract ranges, rotate sideways PDFs, or strip locks',
           },
           {
-            to: '/document-checklist',
+            to: '/exam-checklist',
             label: 'Exam Document Checklist',
             description: 'Check required files and export an A4 checklist PDF',
           },
