@@ -20,7 +20,7 @@ export default function PdfMergerPage() {
     <>
       <SeoHead
         title="PDF Merger — Combine PDFs Locally | Formzilo"
-        description="Merge multiple exam certificate PDFs into one verified document cleanly ordered in your browser using PDF-Lib."
+        description="Merge multiple exam certificate PDFs into one verified document cleanly ordered locally in your browser using PDF-Lib with zero server uploads."
         path="/pdf-merger"
         structuredData={structuredData}
       />

@@ -52,7 +52,7 @@ export const PHASE3_TOOLS = [
     h1: 'Free Mobile Document Scanner to PDF',
     seoTitle: 'Document Scanner to PDF Free | Formzilo',
     seoDescription:
-      'Scan certificates and notes using your phone camera or gallery, apply shadow removal & B/W filters, and export multi-page PDFs locally.',
+      'Scan paper certificates and notes with your phone camera or gallery, apply shadow removal and clean filters, and export multi-page PDFs locally.',
     subtitle:
       'Turn phone photos of marksheets and certificates into clean, enhanced multi-page PDFs without watermarks or cloud uploads.',
     badge: 'Scanner to PDF',

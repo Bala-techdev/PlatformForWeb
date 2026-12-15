@@ -35,7 +35,21 @@ function findSsrEntryFile() {
 const entryServerUrl = pathToFileURL(findSsrEntryFile()).href;
 const { renderRouteHtml, EXAMS, TOP_LEVEL_EXAM_ROUTES } = await import(entryServerUrl);
 
-const baseHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
+const rawBaseHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
+// Inline the small compiled Tailwind stylesheet to eliminate render-blocking CSS round-trips on FCP/LCP.
+const baseHtml = rawBaseHtml.replace(
+  /<link\b[^>]*rel=["']stylesheet["'][^>]*href=["'](\/assets\/[^"']+\.css)["'][^>]*>/gi,
+  (tag, href) => {
+    const cssPath = path.join(distDir, href.replace(/^\/+/, ''));
+    if (fs.existsSync(cssPath)) {
+      const cssText = fs.readFileSync(cssPath, 'utf8');
+      if (cssText.length <= 80000) {
+        return `<style>${cssText}</style>`;
+      }
+    }
+    return tag;
+  }
+);
 
 function injectPreRenderedPage(routePath) {
   const { appHtml, helmet } = renderRouteHtml(routePath);
@@ -160,6 +174,7 @@ const canonicalSitemapPaths = Array.from(
     '/exam-kits',
     ...topLevelExamPaths,
     ...EXAMS.filter((e) => !topLevelExamPaths.includes(e.canonicalPath)).map((e) => e.canonicalPath),
+    '/flow',
     '/custom-kb-resizer',
     '/photo-name-date-strip',
     '/thumb-impression-cleaner',
@@ -241,6 +256,15 @@ const STATIC_ROUTE_DATES = {
   '/document-tools': '2026-12-08',
   '/pdf-compressor': '2026-12-08',
   '/compress-aadhaar-pdf': '2026-12-08',
+  '/compress-pan-card-pdf': '2026-12-08',
+  '/pdf-to-word': '2026-12-08',
+  '/watermark-pdf': '2026-12-08',
+  '/unlock-pdf': '2026-12-08',
+  '/word-to-pdf': '2026-12-08',
+  '/upi-qr-code-generator': '2026-12-08',
+  '/heic-to-jpg': '2026-12-08',
+  '/resume-maker': '2026-12-08',
+  '/document-scanner': '2026-12-09',
   '/exam-notifications': '2026-12-09',
   '/privacy-policy': '2026-12-09',
   '/terms': '2026-12-09',
@@ -259,6 +283,15 @@ const ROUTE_SOURCE_FILES = {
   '/student-tools': ['src/pages/StudentToolsPage.jsx', 'src/data/studentTools.js'],
   '/photo-background': ['src/pages/PhotoBackgroundPage.jsx', 'src/data/toolContent.json'],
   '/exam-checklist': ['src/pages/ExamChecklistPage.jsx', 'src/data/toolContent.json'],
+  '/flow': ['src/pages/FlowPage.jsx'],
+  '/custom-kb-resizer': ['src/pages/CustomKbResizerPage.jsx', 'src/data/toolContent.json'],
+  '/image-to-pdf': ['src/pages/ImageToPdfPage.jsx', 'src/data/toolContent.json'],
+  '/pdf-merger': ['src/pages/PdfMergerPage.jsx', 'src/data/toolContent.json'],
+  '/signature-cleaner': ['src/pages/SignatureCleanerPage.jsx', 'src/data/toolContent.json'],
+  '/dpi-changer': ['src/pages/DpiChangerPage.jsx', 'src/data/toolContent.json'],
+  '/passport-photo-sheet': ['src/pages/PhotoSheetMakerPage.jsx', 'src/data/toolContent.json'],
+  '/batch-resizer': ['src/pages/BatchResizerPage.jsx', 'src/data/toolContent.json'],
+  '/photo-signature-joiner': ['src/pages/PhotoSignatureJoinerPage.jsx', 'src/data/toolContent.json'],
   '/blog': ['src/pages/GuidesPage.jsx', 'src/data/guides.json'],
   '/about': ['src/pages/AboutPage.jsx', 'src/data/site.js'],
   '/how-it-works-privacy': ['src/pages/HowItWorksPrivacyPage.jsx'],

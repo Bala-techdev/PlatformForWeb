@@ -6,7 +6,7 @@ import { buildToolJsonLd } from '../utils/toolSeo.js';
 
 export default function PhotoSignatureJoinerPage() {
   const structuredData = buildToolJsonLd({
-    name: 'Photo and Signature Joiner',
+    name: 'Photo + Signature Joiner',
     description: 'Merge a passport photo and handwritten signature into a single JPG locally.',
     path: '/photo-signature-joiner',
     steps: toolContent.photoSignatureJoiner?.steps,
@@ -18,7 +18,7 @@ export default function PhotoSignatureJoinerPage() {
     <>
       <SeoHead
         title="Photo + Signature Joiner | Formzilo"
-        description="Merge a passport photo and handwritten signature vertically or horizontally into a single JPG locally in your browser."
+        description="Merge a passport photo and handwritten signature vertically or horizontally into a single JPG locally in your browser with zero file uploads."
         path="/photo-signature-joiner"
         structuredData={structuredData}
       />

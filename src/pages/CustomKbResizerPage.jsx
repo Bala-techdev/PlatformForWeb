@@ -9,7 +9,7 @@ export default function CustomKbResizerPage() {
   const { t } = useLanguage();
   const page = t.pages.customKbResizer;
   const structuredData = buildToolJsonLd({
-    name: 'Custom KB Image Resizer',
+    name: 'Custom KB Resizer',
     description: page.seoDescription,
     path: '/custom-kb-resizer',
     steps: toolContent.customKbResizer?.steps,

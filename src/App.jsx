@@ -7,9 +7,10 @@ import { ConsentProvider } from './context/ConsentContext.jsx';
 import { ErrorBoundary } from './components/ErrorBoundary.jsx';
 import { Layout } from './components/Layout.jsx';
 import { AppRoutes } from './routes/AppRoutes.jsx';
+import HomePage from './pages/HomePage.jsx';
 
 const LAZY_PAGES = {
-  HomePage: lazy(() => import('./pages/HomePage.jsx')),
+  HomePage,
   FlowPage: lazy(() => import('./pages/FlowPage.jsx')),
   DataLabPage: lazy(() => import('./pages/DataLabPage.jsx')),
   AllToolsPage: lazy(() => import('./pages/AllToolsPage.jsx')),
@@ -62,7 +63,7 @@ const LAZY_PAGES = {
 function PageFallback() {
   return (
     <div
-      className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+      className="min-h-[70vh] space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
       role="status"
       aria-live="polite"
     >

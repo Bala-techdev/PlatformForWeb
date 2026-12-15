@@ -4,6 +4,12 @@
   "version": "0.1.0",
   "description": "100% client-side Indian examination photo, signature, thumb impression and PDF processing platform",
   "type": "module",
+  "browserslist": [
+    "Chrome >= 90",
+    "Firefox >= 90",
+    "Safari >= 14",
+    "Edge >= 90"
+  ],
   "scripts": {
     "dev": "vite",
     "lint": "npm run check:rules && npm run check:content",

@@ -31,8 +31,7 @@ import { HeroIllustration } from '../components/ui/Illustrations.jsx';
 import { TopToolsGrid } from '../components/TopToolsGrid.jsx';
 import { HomeToolsDirectory } from '../components/HomeToolsDirectory.jsx';
 import { TOOL_COUNT } from '../data/featureRegistry.js';
-import guidesData from '../data/guides.json';
-import { CALCULATOR_GUIDES } from '../data/calculatorGuides.js';
+import { FEATURED_HOME_GUIDES, TOTAL_GUIDES_COUNT } from '../data/featuredGuidesMeta.js';
 import { clearRecentHistory, loadRecentHistory } from '../utils/historyStore.js';
 import { useLanguage } from '../hooks/useLanguage.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
@@ -131,7 +130,7 @@ const STUDIO_TOOLS = [
   },
 ];
 
-const FEATURED_GUIDES = [...CALCULATOR_GUIDES, ...guidesData.guides];
+const FEATURED_GUIDES = FEATURED_HOME_GUIDES;
 
 export default function HomePage() {
   const { t } = useLanguage();
@@ -325,14 +324,14 @@ export default function HomePage() {
                 <span>Exam Document Preparation Guides</span>
               </h2>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                {FEATURED_GUIDES.length} practical articles written by the Formzilo Team.
+                {TOTAL_GUIDES_COUNT} practical articles written by the Formzilo Team.
               </p>
             </div>
             <Link
               to="/blog"
               className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
             >
-              Read all {FEATURED_GUIDES.length} guides &rarr;
+              Read all {TOTAL_GUIDES_COUNT} guides &rarr;
             </Link>
           </div>
 

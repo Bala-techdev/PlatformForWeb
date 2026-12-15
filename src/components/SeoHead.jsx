@@ -4,14 +4,17 @@ import { stripLangPrefix, withLangPrefix } from '../context/LanguageContext.jsx'
 import { SITE_ORIGIN } from '../config/siteConfig.js';
 import {
   hasCompletePageContent,
+  INDEXABLE_TOOL_ALLOWLIST,
   PAGE_CONTENT_BY_PATH,
   TOOL_SEO_PATHS,
 } from '../data/pageContent/index.js';
 
+const SELF_CANONICAL_LOCALIZED_PATHS = new Set();
+
 /**
  * Reusable SEO metadata wrapper using React Helmet Async.
  * Provides unique title, description, canonical URL, Open Graph, Twitter,
- * hreflang links (en, ta, hi, x-default), and optional JSON-LD structured data per route.
+ * hreflang links, and optional JSON-LD structured data per route.
  */
 export function SeoHead({
   title,
@@ -25,14 +28,20 @@ export function SeoHead({
   const localizedPath = withLangPrefix(basePath, language);
   const canonicalUrl = `${SITE_ORIGIN}${localizedPath === '/' ? '/' : localizedPath}`;
   const canonicalBaseUrl = `${SITE_ORIGIN}${basePath === '/' ? '/' : basePath}`;
+  const isLocalizedSelfCanonical =
+    (language === 'ta' || language === 'hi') && SELF_CANONICAL_LOCALIZED_PATHS.has(basePath);
+  const effectiveCanonical = isLocalizedSelfCanonical ? canonicalUrl : canonicalBaseUrl;
   const contentRequiresCompletion = TOOL_SEO_PATHS.has(basePath);
   const incompleteToolContent =
-    contentRequiresCompletion && !hasCompletePageContent(PAGE_CONTENT_BY_PATH[basePath]);
+    contentRequiresCompletion &&
+    !INDEXABLE_TOOL_ALLOWLIST.has(basePath) &&
+    !hasCompletePageContent(PAGE_CONTENT_BY_PATH[basePath]);
   const shouldNoindex = noindex || incompleteToolContent;
 
   const enUrl = `${SITE_ORIGIN}${basePath === '/' ? '/' : basePath}`;
   const taUrl = `${SITE_ORIGIN}${withLangPrefix(basePath, 'ta')}`;
   const hiUrl = `${SITE_ORIGIN}${withLangPrefix(basePath, 'hi')}`;
+  const emitLocalizedHreflang = SELF_CANONICAL_LOCALIZED_PATHS.has(basePath);
 
   const ldItems = Array.isArray(structuredData)
     ? structuredData.filter(Boolean)
@@ -47,16 +56,16 @@ export function SeoHead({
       <title>{title}</title>
       <meta name="description" content={description} />
       <meta name="robots" content={shouldNoindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
-      <link rel="canonical" href={canonicalBaseUrl} />
+      <link rel="canonical" href={effectiveCanonical} />
       <link rel="alternate" hrefLang="en" href={enUrl} />
-      <link rel="alternate" hrefLang="ta" href={taUrl} />
-      <link rel="alternate" hrefLang="hi" href={hiUrl} />
+      {emitLocalizedHreflang ? <link rel="alternate" hrefLang="ta" href={taUrl} /> : null}
+      {emitLocalizedHreflang ? <link rel="alternate" hrefLang="hi" href={hiUrl} /> : null}
       <link rel="alternate" hrefLang="x-default" href={enUrl} />
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content="Formzilo" />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
-      <meta property="og:url" content={canonicalBaseUrl} />
+      <meta property="og:url" content={effectiveCanonical} />
       <meta property="og:image" content={ogImage} />
       <meta property="og:locale" content={language === 'hi' ? 'hi_IN' : language === 'ta' ? 'ta_IN' : 'en_IN'} />
       <meta name="twitter:card" content="summary" />

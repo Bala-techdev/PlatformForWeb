@@ -38,6 +38,27 @@ const CUSTOM_TOOL_PATHS = [
   '/my-exams',
 ];
 
+export const INDEXABLE_TOOL_ALLOWLIST = new Set([
+  '/flow',
+  '/pdf-to-word',
+  '/compress-pan-card-pdf',
+  '/watermark-pdf',
+  '/upi-qr-code-generator',
+  '/custom-kb-resizer',
+  '/image-to-pdf',
+  '/pdf-merger',
+  '/signature-cleaner',
+  '/dpi-changer',
+  '/passport-photo-sheet',
+  '/batch-resizer',
+  '/photo-signature-joiner',
+  '/heic-to-jpg',
+  '/unlock-pdf',
+  '/word-to-pdf',
+  '/document-scanner',
+  '/resume-maker',
+]);
+
 export const TOOL_SEO_PATHS = new Set([
   ...DOCUMENT_TOOLS.map((tool) => tool.path),
   ...STUDENT_TOOLS.map((tool) => tool.path),

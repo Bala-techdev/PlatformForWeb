@@ -2,28 +2,26 @@ import { SeoHead } from '../components/SeoHead.jsx';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { BatchResizerTool } from '../components/BatchResizerTool.jsx';
 import toolContent from '../data/toolContent.json';
-import { SITE_ORIGIN } from '../config/siteConfig.js';
+import { buildToolJsonLd } from '../utils/toolSeo.js';
 
 export default function BatchResizerPage() {
+  const description =
+    'Resize multiple exam photos or scanned images to uniform pixel dimensions and KB limits locally in your browser, then download all as a ZIP.';
+  const structuredData = buildToolJsonLd({
+    name: 'Batch Image Resizer',
+    description,
+    path: '/batch-resizer',
+    faqs: toolContent.batchResizer?.faqs,
+    breadcrumbName: 'Batch Image Resizer',
+  });
+
   return (
     <>
       <SeoHead
         title="Batch Image Resizer & ZIP Export | Formzilo"
-        description="Resize multiple exam photos or scans to uniform pixel dimensions and KB limits locally, then download all as ZIP."
+        description={description}
         path="/batch-resizer"
-        structuredData={{
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: 'Batch Image Resizer',
-              item: `${SITE_ORIGIN}/batch-resizer`,
-            },
-          ],
-        }}
+        structuredData={structuredData}
       />
       <ToolPageLayout
         toolId="batch-resizer"

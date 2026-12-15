@@ -35,6 +35,39 @@ const DANGLING_TITLE_WORDS = new Set([
   'without',
 ]);
 
+export function renderParagraphWithLinks(text) {
+  const source = String(text || '');
+  const tokenRe = /\[([^\]]+)\]\((\/[a-zA-Z0-9\-_/?=&]+)\)/g;
+  const parts = [];
+  let lastIndex = 0;
+  let match;
+  let keyIdx = 0;
+
+  while ((match = tokenRe.exec(source)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(source.slice(lastIndex, match.index));
+    }
+    const label = match[1];
+    const to = match[2];
+    parts.push(
+      <Link
+        key={`inl-${keyIdx++}`}
+        to={to}
+        className="font-semibold text-indigo-600 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-700 hover:decoration-indigo-600 dark:text-indigo-400 dark:decoration-indigo-700 dark:hover:text-indigo-300"
+      >
+        {label}
+      </Link>
+    );
+    lastIndex = match.index + match[0].length;
+  }
+
+  if (lastIndex === 0) return source;
+  if (lastIndex < source.length) {
+    parts.push(source.slice(lastIndex));
+  }
+  return parts;
+}
+
 export function htmlEncodedLength(text) {
   return String(text || '').replace(/&/g, '&amp;').replace(/'/g, '&#x27;').length;
 }
@@ -104,6 +137,14 @@ export default function GuideArticlePage() {
   }
 
   const canonicalPath = `/blog/${guide.slug}`;
+  const allGuides = [...guidesData.guides, ...CALCULATOR_GUIDES];
+  const relatedGuideObjects = Array.isArray(guide.relatedGuides)
+    ? guide.relatedGuides
+        .map((slugItem) => allGuides.find((g) => g.slug === slugItem))
+        .filter(Boolean)
+    : [];
+  const calloutTool = guide.calloutTool || guide.relatedTools?.[0] || null;
+  const calloutAfterIdx = guide.sections.length >= 3 ? 1 : 0;
   const seoTitle = buildGuideSeoTitle(guide.seoTitle || guide.title);
   const seoDescription =
     guide.summary.length <= 160 ? guide.summary : `${guide.summary.slice(0, 157).trim()}...`;
@@ -200,21 +241,47 @@ export default function GuideArticlePage() {
         <AdSlot label="Advertisement" />
 
         <div className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
-          {guide.sections.map((section) => (
-            <section key={section.heading} className="space-y-3">
-              <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white">
-                <BookOpen className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0" aria-hidden="true" />
-                <span>{section.heading}</span>
-              </h2>
-              {section.paragraphs.map((para, idx) => (
-                <p
-                  key={idx}
-                  className="whitespace-pre-line text-sm leading-relaxed text-slate-700 dark:text-slate-300"
-                >
-                  {para}
-                </p>
-              ))}
-            </section>
+          {guide.sections.map((section, sectionIdx) => (
+            <div key={section.heading} className="space-y-6">
+              <section className="space-y-3">
+                <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white">
+                  <BookOpen className="h-4 w-4 text-indigo-600 dark:text-indigo-400 shrink-0" aria-hidden="true" />
+                  <span>{section.heading}</span>
+                </h2>
+                {section.paragraphs.map((para, idx) => (
+                  <p
+                    key={idx}
+                    className="whitespace-pre-line text-sm leading-relaxed text-slate-700 dark:text-slate-300"
+                  >
+                    {renderParagraphWithLinks(para)}
+                  </p>
+                ))}
+              </section>
+
+              {calloutTool && sectionIdx === calloutAfterIdx ? (
+                <aside className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 dark:border-indigo-900 dark:bg-indigo-950/40">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                        Recommended Browser Tool
+                      </p>
+                      <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">
+                        {calloutTool.label}
+                      </p>
+                      <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
+                        {calloutTool.description || 'Runs 100% locally in your browser with zero server uploads.'}
+                      </p>
+                    </div>
+                    <Link
+                      to={calloutTool.to}
+                      className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+                    >
+                      Open Tool
+                    </Link>
+                  </div>
+                </aside>
+              ) : null}
+            </div>
           ))}
 
           {Array.isArray(guide.checklist) && guide.checklist.length > 0 ? (
@@ -260,6 +327,25 @@ export default function GuideArticlePage() {
             description: 'Runs 100% locally in your browser',
           }))}
         />
+
+        {relatedGuideObjects.length > 0 ? (
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Related Step-by-Step Guides
+            </h2>
+            <div className="mt-3 grid gap-3 sm:grid-cols-3">
+              {relatedGuideObjects.map((rel) => (
+                <Link
+                  key={rel.slug}
+                  to={`/blog/${rel.slug}`}
+                  className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm font-semibold text-slate-800 hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:text-indigo-300"
+                >
+                  {rel.title}
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
       </article>
     </>
   );

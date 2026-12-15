@@ -25,7 +25,7 @@ export const STUDENT_TOOLS = [
     h1: 'Free ATS Resume Maker & CV Builder',
     seoTitle: 'Free ATS Resume Maker Online | Formzilo',
     seoDescription:
-      'Build clean, single-column ATS-friendly resumes and cover letters in your browser. 5 templates, PDF & DOCX export, auto-saved locally.',
+      'Build clean, single-column ATS-friendly resumes and cover letters locally in your browser with 5 templates, PDF and DOCX export, and auto-save.',
     subtitle:
       'Create single-column ATS-friendly resumes with live preview, 5 templates, optional photo toggle, cover letter templates, and PDF/DOCX export.',
     badge: 'Resume Builder',
@@ -83,7 +83,7 @@ export const STUDENT_TOOLS = [
     h1: 'Convert iPhone HEIC to JPG Online',
     seoTitle: 'HEIC to JPG Converter (Offline) | Formzilo',
     seoDescription:
-      'Convert Apple iPhone HEIC/HEIF photos to standard JPG locally in your browser. Batch ZIP download, quality slider, and zero uploads.',
+      'Convert Apple iPhone HEIC and HEIF photos to standard JPG locally in your browser with batch ZIP downloads, quality control, and zero uploads.',
     subtitle:
       'Decode iPhone HEIC/HEIF photos directly in your browser using lazy-loaded heic2any and export standard JPGs or a batch ZIP.',
     badge: 'HEIC to JPG',

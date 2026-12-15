@@ -18,7 +18,7 @@ export default function DpiChangerPage() {
     <>
       <SeoHead
         title="JPEG DPI Changer (200 / 300 DPI) | Formzilo"
-        description="Update JPEG JFIF APP0 density headers to 200 or 300 DPI locally in your browser while preserving pixel dimensions."
+        description="Update JPEG JFIF APP0 density headers to 200 or 300 DPI locally in your browser while preserving original pixel dimensions and image quality."
         path="/dpi-changer"
         structuredData={structuredData}
       />

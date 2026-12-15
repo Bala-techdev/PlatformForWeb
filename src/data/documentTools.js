@@ -95,7 +95,7 @@ export const DOCUMENT_TOOLS = [
     h1: 'Convert Word (DOCX) to PDF in Browser',
     seoTitle: 'Word to PDF Converter (No Upload) | Formzilo',
     seoDescription:
-      'Convert .docx Word files to selectable-text PDF locally in your browser. Choose A4/Letter, margins, orientation, and font fallback.',
+      'Convert .docx Word files to selectable-text PDF locally in your browser. Choose A4 or Letter size, margins, orientation, and safe font fallback.',
     subtitle:
       'Best for text documents, resumes, and formal letters. Produces selectable vector text PDFs locally using Mammoth + jsPDF.',
     badge: 'DOCX to PDF',
@@ -370,7 +370,7 @@ export const DOCUMENT_TOOLS = [
     h1: 'Unlock Your Own Password PDF Locally',
     seoTitle: 'Unlock PDF Password Locally | Formzilo',
     seoDescription:
-      'Unlock a PDF you own by entering its password locally in your browser to save an unrestricted copy. Zero server upload.',
+      'Unlock a password-protected PDF you own locally in your browser using its known password to save an unrestricted copy with zero server uploads.',
     subtitle:
       'Enter the password of a PDF you legally own (such as bank statements or e-Aadhaar) to create an unlocked copy locally.',
     badge: 'PDF Unlock',

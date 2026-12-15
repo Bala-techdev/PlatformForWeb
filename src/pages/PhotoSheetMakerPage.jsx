@@ -2,28 +2,26 @@ import { SeoHead } from '../components/SeoHead.jsx';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { PhotoSheetMakerTool } from '../components/PhotoSheetMakerTool.jsx';
 import toolContent from '../data/toolContent.json';
-import { SITE_ORIGIN } from '../config/siteConfig.js';
+import { buildToolJsonLd } from '../utils/toolSeo.js';
 
 export default function PhotoSheetMakerPage() {
+  const description =
+    'Create printable A4 or 4x6 inch passport photo sheets with cut guides, custom copies, margins, and 200 to 600 DPI resolution locally in-browser.';
+  const structuredData = buildToolJsonLd({
+    name: 'Passport Photo Sheet Maker',
+    description,
+    path: '/passport-photo-sheet',
+    faqs: toolContent.photoSheetMaker?.faqs,
+    breadcrumbName: 'Passport Photo Sheet Maker',
+  });
+
   return (
     <>
       <SeoHead
         title="Passport Photo Sheet Maker (A4 & 4x6) | Formzilo"
-        description="Create printable A4 or 4x6 inch passport photo sheets with cut guides, custom copies, margins, and 200-600 DPI locally."
+        description={description}
         path="/passport-photo-sheet"
-        structuredData={{
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: 'Passport Photo Sheet Maker',
-              item: `${SITE_ORIGIN}/passport-photo-sheet`,
-            },
-          ],
-        }}
+        structuredData={structuredData}
       />
       <ToolPageLayout
         toolId="passport-photo-sheet"

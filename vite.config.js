@@ -7,6 +7,8 @@ export default defineConfig(({ isSsrBuild }) => ({
     noExternal: ['react-helmet-async', 'react-easy-crop', 'lucide-react'],
   },
   build: {
+    target: 'es2020',
+    cssTarget: 'chrome90',
     outDir: 'dist',
     sourcemap: false,
     rollupOptions: isSsrBuild

@@ -8,6 +8,11 @@ export const CALCULATOR_GUIDES = [
     publishedAt: '2026-12-08',
     readingTime: '8 min read',
     relatedTools: [{ to: '/age-eligibility-calculator', label: 'Exam Age Eligibility Calculator' }],
+    relatedGuides: [
+      'how-to-calculate-age-for-government-exams',
+      'government-job-application-document-checklist',
+      'avoid-common-application-rejections',
+    ],
     checklist: [
       'Find the exact cut-off date in the active notification.',
       'Use the date of birth accepted by the recruiting authority.',
@@ -27,7 +32,7 @@ export const CALCULATOR_GUIDES = [
         heading: 'Understand the cut-off date before calculating',
         paragraphs: [
           'The cut-off date is the date against which age is measured. It is not automatically the date you submit an application, the last date for applications, the examination date, or today. Some notices use a fixed date; others specify a date relative to the application period. Enter the exact date in a calculator and keep the original format. A difference of one day can matter for a candidate whose birthday lies on an age boundary, so avoid rounding an age to the nearest year.',
-          'A useful check is to calculate the complete age in years, months, and days. For a lower limit of 18, a candidate usually must have completed 18 years by the stated date. For an upper limit, check whether the wording includes the birthday on which the maximum age is completed. The notification’s born-on-or-after and born-on-or-before clauses, when provided, are especially useful because they spell out the accepted date window directly. Compare those dates with the calculator’s output rather than treating a rounded age as conclusive.',
+          'A useful check is to calculate the complete age in years, months, and days. For a lower limit of 18, a candidate usually must have completed 18 years by the stated date. For an upper limit, check whether the wording includes the birthday on which the maximum age is completed. The notification’s born-on-or-after and born-on-or-before clauses, when provided, are especially useful because they spell out the accepted date window directly. Compare those dates using the [Exam Age Eligibility Calculator](/age-eligibility-calculator) rather than treating a rounded age as conclusive, and review our [guide on calculating age for government exams](/blog/how-to-calculate-age-for-government-exams).',
         ],
       },
       {
@@ -76,6 +81,11 @@ export const CALCULATOR_GUIDES = [
     publishedAt: '2026-12-08',
     readingTime: '8 min read',
     relatedTools: [{ to: '/cgpa-to-percentage-calculator', label: 'CGPA to Percentage Converter' }],
+    relatedGuides: [
+      'how-cgpa-conversion-works',
+      'how-to-write-a-fresher-resume',
+      'how-to-calculate-attendance-percentage',
+    ],
     checklist: [
       'Confirm the grading scale printed on your transcript.',
       'Find the institution’s official conversion formula or certificate.',
@@ -101,7 +111,7 @@ export const CALCULATOR_GUIDES = [
       {
         heading: 'Apply the stated equation step by step',
         paragraphs: [
-          'The Formzilo converter includes several named rules and a custom multiplier. In the CBSE mode, the displayed equation is percentage = CGPA × 9.5. In simple-multiplier mode, it is percentage = CGPA × 10. The VTU-style option shown is percentage = (CGPA − 0.75) × 10. For a custom multiplier, enter the factor explicitly stated by the authority. The tool reverses these equations algebraically for a percentage-to-CGPA calculation and shows the selected rule so you can audit the arithmetic.',
+          'The [CGPA to Percentage Converter](/cgpa-to-percentage-calculator) includes several named rules and a custom multiplier. In the CBSE mode, the displayed equation is percentage = CGPA × 9.5. In simple-multiplier mode, it is percentage = CGPA × 10. The VTU-style option shown is percentage = (CGPA − 0.75) × 10. For a custom multiplier, enter the factor explicitly stated by the authority. The tool reverses these equations algebraically for a percentage-to-CGPA calculation and shows the selected rule so you can audit the arithmetic alongside [why university CGPA formulas differ](/blog/how-cgpa-conversion-works).',
           'A hypothetical example makes the distinction clear: with CGPA 7.8, the three equations produce 74.10%, 78.00%, and 70.50%, respectively. None should be selected just because it produces the highest result. First find the policy that applies to your institution and cohort. Confirm the scale, the equation, and any rounding instruction. If the recipient gives a conversion table instead of a formula, use that table exactly rather than substituting a similar-looking multiplier.',
         ],
       },
@@ -144,6 +154,11 @@ export const CALCULATOR_GUIDES = [
     publishedAt: '2026-12-08',
     readingTime: '8 min read',
     relatedTools: [{ to: '/education-loan-emi-calculator', label: 'Education Loan EMI Calculator' }],
+    relatedGuides: [
+      'how-to-compress-aadhaar-pdf-safely',
+      'government-job-application-document-checklist',
+      'how-to-calculate-age-for-government-exams',
+    ],
     checklist: [
       'Read the written sanction terms, not the headline rate.',
       'Confirm the moratorium length and whether interest accrues.',
@@ -163,7 +178,7 @@ export const CALCULATOR_GUIDES = [
         heading: 'Understand the course period and moratorium',
         paragraphs: [
           'Many education loan products have a period during study and after the course when regular principal repayment is deferred. The exact length and start date depend on the lender and loan terms. “Moratorium” does not always mean “no interest”; interest may accrue while repayment is postponed. Ask whether it is simple or compound, when it is calculated, whether it must be paid during study, and what happens if a course is extended or employment is delayed. Request a written answer, because a verbal summary can be incomplete.',
-          'The Formzilo illustration models simple interest on the original principal over the selected study and post-course months. If the interest is paid during that period, it appears as a separate cash outflow and the principal remains unchanged in this model. If the simple interest is capitalized, it is added to the balance once at repayment start. A lender may use a different day count, accrual frequency, or capitalization schedule. Match the calculator’s assumption to the lender’s written offer before comparing its results.',
+          'The [Education Loan EMI Calculator](/education-loan-emi-calculator) models simple interest on the original principal over the selected study and post-course months. If the interest is paid during that period, it appears as a separate cash outflow and the principal remains unchanged in this model. If the simple interest is capitalized, it is added to the balance once at repayment start. A lender may use a different day count, accrual frequency, or capitalization schedule. Match the calculator’s assumption to the lender’s written offer before comparing its results, and keep your verification files ready with our [Aadhaar PDF compression guide](/blog/how-to-compress-aadhaar-pdf-safely).',
         ],
       },
       {

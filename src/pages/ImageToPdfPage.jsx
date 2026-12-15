@@ -9,7 +9,7 @@ export default function ImageToPdfPage() {
   const { t } = useLanguage();
   const page = t.pages.imageToPdf;
   const structuredData = buildToolJsonLd({
-    name: 'Image to PDF Converter',
+    name: 'Image to PDF',
     description: page.seoDescription,
     path: '/image-to-pdf',
     steps: toolContent.imageToPdf?.steps,
