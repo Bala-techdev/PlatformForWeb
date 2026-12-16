@@ -3,17 +3,19 @@ import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { CustomCompressor } from '../components/CustomCompressor.jsx';
 import { useLanguage } from '../hooks/useLanguage.js';
 import toolContent from '../data/toolContent.json';
+import { PAGE_CONTENT_BY_PATH } from '../data/pageContent/index.js';
 import { buildToolJsonLd } from '../utils/toolSeo.js';
 
 export default function CustomKbResizerPage() {
   const { t } = useLanguage();
   const page = t.pages.customKbResizer;
+  const pageContent = PAGE_CONTENT_BY_PATH['/custom-kb-resizer'] || null;
   const structuredData = buildToolJsonLd({
     name: 'Custom KB Resizer',
     description: page.seoDescription,
     path: '/custom-kb-resizer',
-    steps: toolContent.customKbResizer?.steps,
-    faqs: toolContent.customKbResizer?.faqs,
+    steps: pageContent?.steps || toolContent.customKbResizer?.steps,
+    faqs: pageContent?.faqs || toolContent.customKbResizer?.faqs,
     breadcrumbName: 'Custom KB Resizer',
   });
 
@@ -34,6 +36,7 @@ export default function CustomKbResizerPage() {
         title={page.heading}
         subtitle="Convert JPG, PNG, WebP, or HEIC/HEIF photos locally into standard .jpg files with custom pixel dimensions, Name & Date stamping, and exact min/max KB verification."
         toolEditorial={toolContent.customKbResizer}
+        pageContent={pageContent}
         relatedToolLinks={[
           {
             to: '/batch-resizer',

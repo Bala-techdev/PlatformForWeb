@@ -49,7 +49,10 @@ export default function PrivacyPolicyPage() {
             1. 100% Client-Side File Processing
           </h2>
           <p>
-            Formzilo&apos;s browser-local tools process supported files directly on your device. File contents are not uploaded to Formzilo servers by these tools. All uploaded photographs, signatures, thumb impressions, Word documents (`.docx`), spreadsheets (`.xlsx`, `.csv`), and PDF files are processed exclusively inside your web browser using local APIs (HTML5 Canvas 2D, ImageData, Web Workers, PDF-Lib, pdf.js, Mammoth, jsPDF, SheetJS, docx, Tesseract.js, and JSZip). Resume drafts, typing history, exam countdowns, and study timetables stay strictly in your browser&apos;s `localStorage` on your device. QR codes (including UPI, WiFi, and vCard QR payloads) are generated 100% locally in your browser without server transmission. When you choose to run OCR on a scanned PDF, the selected language pack (English, Tamil, or Hindi) is downloaded once and cached on your device for offline use—your PDF document itself never leaves your browser.
+            Formzilo&apos;s browser-local tools process supported files directly on your device. File contents are not uploaded to Formzilo servers by these tools. All uploaded photographs, signatures, thumb impressions, Word documents (`.docx`), spreadsheets (`.xlsx`, `.csv`), and PDF files are processed exclusively inside your web browser using local APIs (HTML5 Canvas 2D, ImageData, Web Workers, PDF-Lib, pdf.js, Mammoth, jsPDF, SheetJS, docx, Tesseract.js, and JSZip). Resume drafts, typing history, exam countdowns, and study timetables stay strictly in your browser&apos;s `localStorage` on your device. QR codes (including UPI, WiFi, and vCard QR payloads) are generated 100% locally in your browser without server transmission. When you choose to run OCR on an image or scanned PDF, Tesseract.js downloads public WebAssembly and language-pack files (`eng`, `tam`, `hin`) from the jsDelivr CDN (`cdn.jsdelivr.net`) on first use and caches them locally; your PDF or image itself never leaves your device.
+          </p>
+          <p>
+            The built-in Formzilo Assistant operates locally in guided mode by default. Optional server-side AI chat (`/api/assistant`) is disabled by default in the current configuration and is never sent uploaded images, PDFs, or document files.
           </p>
         </section>
 
@@ -77,7 +80,7 @@ export default function PrivacyPolicyPage() {
             3. Google AdSense, DoubleClick &amp; Third-Party Cookies
           </h2>
           <p>
-            Formzilo is a free utility supported by consent-gated advertisement placements. When Google AdSense is enabled on this domain and you provide consent:
+            Formzilo plans to remain free through consent-gated advertisement placements. In the current production configuration (`VITE_ADSENSE_CLIENT` unset), live Google AdSense advertisements are inactive. When Google AdSense is enabled on this domain and you provide advertising consent:
           </p>
           <ul className="list-disc space-y-1.5 pl-5">
             <li>
@@ -132,10 +135,22 @@ export default function PrivacyPolicyPage() {
             <strong>Data Retention:</strong> Because Formzilo does not upload or store your photographs, signatures, PDFs, resumes, or calculator inputs on any server, our server retention period for user documents is zero. Browser `localStorage` preferences, saved drafts, and checklists remain strictly on your device until you clear them.
           </p>
           <p>
-            When configured and only after you grant analytics consent, Formzilo may load lightweight aggregated analytics (such as Cloudflare Web Analytics or Plausible) to count aggregate page visits without cookies, cross-site profiling, or filenames. Standard HTTPS infrastructure logs are handled by the static host solely for reliability and security.
+            <strong>Analytics &amp; Hosting Logs:</strong> Formzilo does not use Google Analytics. Optional privacy-oriented analytics (Cloudflare Web Analytics or Plausible) are currently inactive unless explicitly configured and consented to by the user. Standard static hosting and CDN security infrastructure (Cloudflare Pages/Workers) may temporarily process routine HTTP request metadata (such as IP address, user-agent, and timestamp) strictly to deliver assets, enforce HTTPS, and protect against automated abuse.
           </p>
           <p>
-            <strong>EEA, UK &amp; Switzerland Visitors:</strong> Ad and analytics scripts are gated by our consent banner before loading. Before personalized advertising is enabled for users in these regions, the advertising configuration must also use a Google-certified Consent Management Platform (CMP) and its required TCF v2.2 signals. Formzilo&apos;s current consent controls disable ads and analytics until the user chooses advertising or analytics consent.
+            <strong>Your Choices &amp; Controls:</strong> You may stop using the tools at any time, clear all Formzilo `localStorage` data on this device using the button below, update or withdraw advertising/analytics consent anytime via Cookie Preferences, opt out of personalized Google ads via{' '}
+            <a
+              href="https://adssettings.google.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+            >
+              Google Ads Settings
+            </a>
+            , or contact us with privacy questions.
+          </p>
+          <p>
+            <strong>EEA, UK &amp; Switzerland Visitors:</strong> Ad and analytics scripts are gated by our consent banner before loading, and Google Consent Mode defaults are set to denied (`ad_storage`, `ad_user_data`, `ad_personalization`, `analytics_storage`) prior to consent updates. Because our current local consent banner is not a Google-certified TCF v2.2 Consent Management Platform (CMP), `ad_personalization` stays denied and personalized advertising is not enabled in regions requiring a certified CMP until compliant CMP integration is added.
           </p>
           <div className="pt-1">
             <button

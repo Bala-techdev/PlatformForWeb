@@ -2,12 +2,14 @@ import { SeoHead } from '../components/SeoHead.jsx';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { PhotoNameDateTool } from '../components/PhotoNameDateTool.jsx';
 import toolContent from '../data/toolContent.json';
+import { PAGE_CONTENT_BY_PATH } from '../data/pageContent/index.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
 
 export default function PhotoNameDatePage() {
+  const pageContent = PAGE_CONTENT_BY_PATH['/photo-name-date-strip'] || null;
   const title = 'Photo with Name & Date Strip | Formzilo';
   const description =
-    'Add uppercase candidate name and DD-MM-YYYY date on a white strip below passport photos locally in your browser.';
+    'Add uppercase candidate name and DD-MM-YYYY date on a white strip below passport photos locally in your browser with exact KB verification.';
 
   return (
     <>
@@ -38,6 +40,7 @@ export default function PhotoNameDatePage() {
         title="Photo with Name & Date Strip Stamper"
         subtitle="Add a clean white bottom band showing your uppercase name and photo date (DD-MM-YYYY) with exact pixel and KB verification."
         toolEditorial={toolContent.photoNameDateStrip}
+        pageContent={pageContent}
         relatedToolLinks={[
           {
             to: '/tnpsc-photo-resizer',

@@ -7,9 +7,25 @@ import aadhaarPdfContent from './compress-aadhaar-pdf.js';
 import pdfCompressorContent from './pdf-compressor.js';
 import sscContent from './ssc-photo-signature.js';
 import tnpscContent from './tnpsc-photo-resizer.js';
+import upscContent from './upsc-photo-resizer.js';
+import neetJeeContent from './neet-jee-photo.js';
+import photoNameDateContent from './photo-name-date-strip.js';
+import customKbResizerContent from './custom-kb-resizer.js';
+import imageToPdfContent from './image-to-pdf.js';
 
 export const PAGE_CONTENT_BY_PATH = Object.fromEntries(
-  [ibpsContent, aadhaarPdfContent, pdfCompressorContent, sscContent, tnpscContent].map((content) => [
+  [
+    ibpsContent,
+    aadhaarPdfContent,
+    pdfCompressorContent,
+    sscContent,
+    tnpscContent,
+    upscContent,
+    neetJeeContent,
+    photoNameDateContent,
+    customKbResizerContent,
+    imageToPdfContent,
+  ].map((content) => [
     content.path,
     content,
   ])

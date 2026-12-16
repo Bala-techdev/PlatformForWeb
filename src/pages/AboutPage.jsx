@@ -99,7 +99,7 @@ export default function AboutPage() {
               {page.architectureHeading}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              {page.architectureBody} This also powers our Document Tools, Student &amp; Everyday Tools, Smart Photo Checker, Sign PDF, Document Scanner, and Offline OCR suites (OCR language packs and photo checks run and cache strictly on your device)—your files, resumes, typing logs, and schedules never leave your device.
+              {page.architectureBody} This also powers our Document Tools, Student &amp; Everyday Tools, Smart Photo Checker, Sign PDF, Document Scanner, and Browser OCR suites (for OCR, public Tesseract.js language/WASM files are fetched from jsDelivr on first run and cached on-device)—your uploaded files, resumes, typing logs, and schedules never leave your device.
             </p>
             <Link
               to="/how-it-works-privacy"
@@ -141,9 +141,9 @@ export default function AboutPage() {
               </p>
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <h3 className="font-semibold text-slate-800 dark:text-slate-100">Independent &amp; Non-Affiliated Service</h3>
+              <h3 className="font-semibold text-slate-800 dark:text-slate-100">Independent, Free &amp; Sustainability Model</h3>
               <p>
-                Formzilo is independently operated and has no affiliation with TNPSC, UPSC, SSC, IBPS, SBI, NTA, RRB, GATE, UIDAI, or any government body. We never collect user files, never require account registration, and welcome community corrections via our Contact page whenever an official notification updates its upload rules.
+                Formzilo is independently operated and has no affiliation with TNPSC, UPSC, SSC, IBPS, SBI, NTA, RRB, GATE, UIDAI, or any government body. We never collect user files, never require account registration, and welcome community corrections via our Contact page. Formzilo is completely free to use; live advertising is currently disabled, and once approved, consent-gated non-intrusive ads (such as Google AdSense) are intended solely to help cover hosting and maintenance costs without interfering with tool controls.
               </p>
             </div>
           </div>

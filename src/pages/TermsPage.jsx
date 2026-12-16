@@ -58,7 +58,7 @@ export default function TermsPage() {
         <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
           <h2 className="text-base font-semibold text-slate-900 dark:text-white">4. Lawful Use &amp; Intellectual Property</h2>
           <p>
-            You agree to process only images and documents that you own or have permission to format, and not to use this tool for deceptive, fraudulent, or unlawful alteration of identity documents. All original guides, interface code, and tool explanations on Formzilo remain the intellectual property of Formzilo, while all files you create belong solely to you.
+            You agree to process only images and documents that you own or have permission to format, and not to misuse Formzilo through automated scraping, service disruption, bypassing security controls, or deceptive, fraudulent, or unlawful alteration of identity or official documents. All original guides, interface design, and tool explanations on Formzilo remain the intellectual property of Formzilo, while all files you create belong solely to you.
           </p>
         </section>
 
@@ -74,16 +74,23 @@ export default function TermsPage() {
         </section>
 
         <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">6. Limitation of Liability &amp; Contact</h2>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">6. Governing Law, Liability &amp; Contact</h2>
           <p>
-            To the maximum extent permitted by applicable law, Formzilo and its maintainers shall not be liable for any indirect, incidental, or consequential damages arising from the use or inability to use these browser utilities, including rejected application uploads, browser memory limits on mobile devices, or reliance on unconfirmed preset values.
+            These Terms are governed by the laws of India. Specific court jurisdiction is not designated here and remains subject to applicable law unless confirmed by the publisher. To the maximum extent permitted by applicable law, Formzilo and its maintainers shall not be liable for any indirect, incidental, or consequential damages arising from the use or inability to use these browser utilities, including rejected application uploads, browser memory limits on mobile devices, or reliance on unconfirmed preset values.
           </p>
           <p>
             Formzilo reserves the right to modify, suspend, or update any tool, preset, guide, or provision of these Terms and Conditions at any time without prior notice. Continued access to or use of the website after updates are posted constitutes acceptance of the revised Terms. Questions, correction requests, or legal inquiries regarding these Terms can be submitted through our{' '}
             <Link to="/contact" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
               Contact Us
             </Link>{' '}
-            page.
+            page or by emailing{' '}
+            <a
+              href="mailto:contactformzilo@gmail.com"
+              className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+            >
+              contactformzilo@gmail.com
+            </a>
+            .
           </p>
         </section>
       </article>

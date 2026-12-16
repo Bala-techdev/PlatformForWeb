@@ -201,7 +201,7 @@ export default function ContactPage() {
                 </p>
               )}
               <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                Expected response time: typically <strong>2–4 business days</strong> for preset correction reports, calculation checks, privacy questions, and advertising inquiries.
+                Reports are reviewed on a best-effort basis (typically within a few business days, though exact response times are not guaranteed) for preset correction reports, calculation checks, privacy questions, and advertising inquiries.
               </p>
             </article>
 
@@ -243,6 +243,9 @@ export default function ContactPage() {
               </p>
               <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                 Whether you are using Formzilo&apos;s Indian exam photo resizers, student calculators, Formzilo Flow batch workspace, or Formzilo DataLab developer utilities, clear technical feedback helps us keep every client-side tool accurate, accessible, and fast across desktop and mobile browsers.
+              </p>
+              <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                For exam specification corrections, please paste the exact official PDF URL from the recruitment board website (for example `.gov.in`, `.nic.in`, or `.ac.in`) along with the notification year and page number so we can review and verify the rule accurately. Because Formzilo does not host user accounts or store uploaded documents, we cannot retrieve previously cropped images, resumes, or PDFs.
               </p>
             </article>
           </div>

@@ -138,7 +138,7 @@ export default function OfficialPortalsPage() {
             Fake lookalike recruitment websites often imitate commission logos or use similar-sounding `.com` and `.org` addresses. Before entering your One-Time Registration (OTR) password, Aadhaar details, or application fee, check the browser address bar for the authentic government or testing-agency domain such as `.gov.in`, `.nic.in`, `.ac.in`, or an explicitly announced official recruitment portal listed in the printed press notice.
           </p>
           <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-            Always download the active notification PDF directly from the official site’s Notice Board or Recruitment page, confirm the closing date and upload specifications there, and prepare your photographs, signatures, and certificate PDFs locally inside your browser with Formzilo before uploading to the official portal.
+            Always download the active notification PDF directly from the official site’s Notice Board or Recruitment page, confirm the closing date and upload specifications there, and prepare your photographs, signatures, and certificate PDFs locally inside your browser with Formzilo before uploading to the official portal. Never share your OTR password or Aadhaar OTP on third-party websites, and bookmark the exact verified authority homepage from the table above so you return directly to the authentic government portal on admit-card and result days.
           </p>
         </section>
       </div>

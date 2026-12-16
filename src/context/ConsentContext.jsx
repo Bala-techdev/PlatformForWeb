@@ -1,5 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { loadAdSenseScriptIfConsented } from '../utils/adScriptLoader.js';
+import {
+  ensureGoogleConsentDefaults,
+  loadAdSenseScriptIfConsented,
+  updateGoogleConsentMode,
+} from '../utils/adScriptLoader.js';
 import { initPrivacyAnalyticsIfConsented } from '../utils/analytics.js';
 
 const CONSENT_STORAGE_KEY = 'examsnap.consent.v1';
@@ -77,9 +81,14 @@ export function ConsentProvider({ children }) {
     [persistConsent]
   );
 
+  useEffect(() => {
+    ensureGoogleConsentDefaults();
+  }, []);
+
   // Strictly gate third-party ad scripts & analytics scripts behind explicit user consent
   useEffect(() => {
     if (!consent.decided) return;
+    updateGoogleConsentMode({ ads: consent.ads, analytics: consent.analytics });
     if (consent.ads) {
       loadAdSenseScriptIfConsented(true);
     }

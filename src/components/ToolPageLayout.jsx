@@ -235,6 +235,12 @@ export function ToolPageLayout({
           </p>
         ) : null}
 
+        {exam ? (
+          <p className="mt-2.5 rounded-lg border border-amber-200/80 bg-amber-50/70 px-3 py-1.5 text-xs font-medium text-amber-900 dark:border-amber-900/70 dark:bg-amber-950/30 dark:text-amber-200">
+            Not affiliated with any government body or exam authority. Verify final specifications in the active official notification before uploading.
+          </p>
+        ) : null}
+
         {officialSourceUrl ? (
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">

@@ -8,6 +8,11 @@ import { LanguageProvider } from '../context/LanguageContext.jsx';
 import { SeoHead } from '../components/SeoHead.jsx';
 import { renderParagraphWithLinks } from '../pages/GuideArticlePage.jsx';
 import { INDEXABLE_TOOL_ALLOWLIST, TOOL_SEO_PATHS } from '../data/pageContent/index.js';
+import {
+  ensureGoogleConsentDefaults,
+  loadAdSenseScriptIfConsented,
+  updateGoogleConsentMode,
+} from '../utils/adScriptLoader.js';
 import guidesData from '../data/guides.json';
 import { CALCULATOR_GUIDES } from '../data/calculatorGuides.js';
 
@@ -106,5 +111,32 @@ describe('SEO Completion: Tool Indexability, P2 Linking & Multilingual Canonical
     } finally {
       HelmetProvider.canUseDOM = prevCanUseDOM;
     }
+  });
+
+  it('sets denied Consent Mode v2 defaults and keeps ad_personalization denied on update', () => {
+    window.dataLayer = [];
+    delete window.gtag;
+    ensureGoogleConsentDefaults();
+    expect(typeof window.gtag).toBe('function');
+    expect(window.dataLayer.length).toBeGreaterThanOrEqual(1);
+
+    const defaultArgs = Array.from(window.dataLayer[0]);
+    expect(defaultArgs[0]).toBe('consent');
+    expect(defaultArgs[1]).toBe('default');
+    expect(defaultArgs[2].ad_storage).toBe('denied');
+    expect(defaultArgs[2].ad_personalization).toBe('denied');
+    expect(defaultArgs[2].analytics_storage).toBe('denied');
+
+    updateGoogleConsentMode({ ads: true, analytics: true });
+    const updateArgs = Array.from(window.dataLayer[window.dataLayer.length - 1]);
+    expect(updateArgs[0]).toBe('consent');
+    expect(updateArgs[1]).toBe('update');
+    expect(updateArgs[2].ad_storage).toBe('granted');
+    expect(updateArgs[2].ad_personalization).toBe('denied');
+    expect(updateArgs[2].analytics_storage).toBe('granted');
+
+    // Never loads AdSense without both consent and a configured client ID
+    expect(loadAdSenseScriptIfConsented(false, 'ca-pub-1234567890123456')).toBe(false);
+    expect(loadAdSenseScriptIfConsented(true, '')).toBe(false);
   });
 });

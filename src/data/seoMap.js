@@ -116,6 +116,76 @@ export const SEO_PAGE_MAP = [
     h1: 'Compress Aadhaar PDF Under 200 KB Safely',
     uniqueContentFields: TOOL_CONTENT_FIELDS,
   },
+  {
+    path: '/upsc-photo-resizer',
+    primaryKeyword: 'UPSC OTR photo and signature resizer',
+    secondaryKeywords: [
+      'UPSC CSE photo resizer',
+      'UPSC signature preparation',
+      'UPSC OTR photo name and date',
+    ],
+    title: 'UPSC Photo & Signature Resizer | Formzilo',
+    description:
+      'Prepare UPSC photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.',
+    h1: 'UPSC Photo & Signature Resizer',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/neet-jee-photo',
+    primaryKeyword: 'NEET UG and JEE Main photo resizer',
+    secondaryKeywords: [
+      'NTA NEET passport and postcard photo',
+      'JEE Main signature resizer',
+      'NTA white background photo preparation',
+    ],
+    title: 'NEET UG Photo & Signature Resizer | Formzilo',
+    description:
+      'Prepare NEET UG photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.',
+    h1: 'NEET UG Photo & Signature Resizer',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/photo-name-date-strip',
+    primaryKeyword: 'passport photo with name and date',
+    secondaryKeywords: [
+      'add name and date to passport photo',
+      'exam photo name date stamper',
+      'DD-MM-YYYY photo strip online',
+    ],
+    title: 'Photo with Name & Date Strip | Formzilo',
+    description:
+      'Add uppercase candidate name and DD-MM-YYYY date on a white strip below passport photos locally in your browser with exact KB verification.',
+    h1: 'Photo with Name & Date Strip Stamper',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/custom-kb-resizer',
+    primaryKeyword: 'resize photo to exact KB and pixels',
+    secondaryKeywords: [
+      'resize photo to 20 KB 50 KB 100 KB 200 KB',
+      'resize photo in cm and pixels',
+      'check image size in KB',
+    ],
+    title: 'Custom KB Resizer & JPG Converter | Formzilo',
+    description:
+      'Resize and compress Indian exam photos, signatures, and thumb impressions to exact KB limits locally in your browser with zero server uploads.',
+    h1: 'Custom KB Resizer',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/image-to-pdf',
+    primaryKeyword: 'convert JPG to PDF under target KB',
+    secondaryKeywords: [
+      'image to PDF under 100 KB 200 KB',
+      'combine JPG scans to PDF locally',
+      'exam certificate image to PDF',
+    ],
+    title: 'Image to PDF & Compressor | Formzilo',
+    description:
+      'Convert Indian exam certificate images into clean A4 PDF documents and compress PDF file sizes locally in your browser with zero server uploads.',
+    h1: 'Image to PDF',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
 ];
 
 export const SEO_PAGE_MAP_BY_PATH = Object.fromEntries(

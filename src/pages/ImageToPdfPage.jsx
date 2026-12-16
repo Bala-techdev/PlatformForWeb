@@ -3,17 +3,19 @@ import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { PdfTool } from '../components/PdfTool.jsx';
 import { useLanguage } from '../hooks/useLanguage.js';
 import toolContent from '../data/toolContent.json';
+import { PAGE_CONTENT_BY_PATH } from '../data/pageContent/index.js';
 import { buildToolJsonLd } from '../utils/toolSeo.js';
 
 export default function ImageToPdfPage() {
   const { t } = useLanguage();
   const page = t.pages.imageToPdf;
+  const pageContent = PAGE_CONTENT_BY_PATH['/image-to-pdf'] || null;
   const structuredData = buildToolJsonLd({
     name: 'Image to PDF',
     description: page.seoDescription,
     path: '/image-to-pdf',
-    steps: toolContent.imageToPdf?.steps,
-    faqs: toolContent.imageToPdf?.faqs,
+    steps: pageContent?.steps || toolContent.imageToPdf?.steps,
+    faqs: pageContent?.faqs || toolContent.imageToPdf?.faqs,
     breadcrumbName: 'Image to PDF',
     parentPath: '/pdf-tools',
     parentName: 'PDF Tools',
@@ -36,6 +38,7 @@ export default function ImageToPdfPage() {
         title={page.heading}
         subtitle={page.description}
         toolEditorial={toolContent.imageToPdf}
+        pageContent={pageContent}
         relatedToolLinks={[
           {
             to: '/pdf-merger',

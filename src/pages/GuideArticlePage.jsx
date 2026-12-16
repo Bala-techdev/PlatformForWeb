@@ -4,6 +4,7 @@ import { SeoHead } from '../components/SeoHead.jsx';
 import { AdSlot } from '../components/AdSlot.jsx';
 import { RelatedToolsBar } from '../components/RelatedToolsBar.jsx';
 import { ToolFeedbackAndShare } from '../components/ToolFeedbackAndShare.jsx';
+import { useLanguage } from '../hooks/useLanguage.js';
 import guidesData from '../data/guides.json';
 import { CALCULATOR_GUIDES } from '../data/calculatorGuides.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
@@ -125,6 +126,7 @@ export function buildGuideSeoTitle(title) {
 
 export default function GuideArticlePage() {
   const { slug } = useParams();
+  const { lang } = useLanguage();
   const guide = [...guidesData.guides, ...CALCULATOR_GUIDES].find(
     (item) => item.slug === slug || (Array.isArray(item.aliases) && item.aliases.includes(slug))
   );
@@ -138,6 +140,7 @@ export default function GuideArticlePage() {
 
   const canonicalPath = `/blog/${guide.slug}`;
   const allGuides = [...guidesData.guides, ...CALCULATOR_GUIDES];
+  const regionalSummary = (lang === 'ta' || lang === 'hi') ? guide.regionalSummaries?.[lang] : null;
   const relatedGuideObjects = Array.isArray(guide.relatedGuides)
     ? guide.relatedGuides
         .map((slugItem) => allGuides.find((g) => g.slug === slugItem))
@@ -237,6 +240,30 @@ export default function GuideArticlePage() {
             </span>
           </div>
         </header>
+
+        {regionalSummary ? (
+          <section
+            aria-label={regionalSummary.title}
+            className="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-5 dark:border-indigo-900/60 dark:bg-indigo-950/30 sm:p-6"
+          >
+            <h2 className="text-base font-bold text-indigo-950 dark:text-indigo-200 sm:text-lg">
+              {regionalSummary.title}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+              {regionalSummary.summary}
+            </p>
+            {Array.isArray(regionalSummary.tips) && regionalSummary.tips.length > 0 ? (
+              <ul className="mt-3 space-y-1.5 text-sm text-slate-700 dark:text-slate-300">
+                {regionalSummary.tips.map((tip, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                    <span>{tip}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
+        ) : null}
 
         <AdSlot label="Advertisement" />
 
