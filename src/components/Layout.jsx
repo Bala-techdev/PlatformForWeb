@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { flushSync } from 'react-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Navbar } from './Navbar.jsx';
 import { Footer } from './Footer.jsx';
 import { ConsentBanner } from './ConsentBanner.jsx';
@@ -13,7 +14,65 @@ const FormziloAssistant = lazy(() =>
 );
 
 export function Layout({ children }) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (typeof document === 'undefined' || typeof document.startViewTransition !== 'function') {
+      return undefined;
+    }
+
+    const handleClick = (event) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+
+      if (
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      ) {
+        return;
+      }
+
+      const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      if (!anchor) return;
+      if (anchor.hasAttribute('download')) return;
+      const targetAttr = anchor.getAttribute('target');
+      if (targetAttr && targetAttr !== '_self') return;
+
+      const rawHref = anchor.getAttribute('href');
+      if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) {
+        return;
+      }
+
+      let url;
+      try {
+        url = new URL(anchor.href, window.location.href);
+      } catch {
+        return;
+      }
+
+      if (url.origin !== window.location.origin) return;
+      if (url.pathname === pathname && url.search === search) return;
+
+      event.preventDefault();
+      document.startViewTransition(() => {
+        flushSync(() => {
+          navigate(`${url.pathname}${url.search}${url.hash}`);
+        });
+      });
+    };
+
+    document.addEventListener('click', handleClick, true);
+    return () => document.removeEventListener('click', handleClick, true);
+  }, [navigate, pathname, search]);
 
   useEffect(() => {
     let cancelled = false;

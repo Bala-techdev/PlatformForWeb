@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ClipboardPaste, Upload } from 'lucide-react';
+import { triggerHaptic } from '../utils/haptics.js';
 
 /**
  * Reusable accessible Drag-and-Drop + Click + Clipboard Paste file uploader.
@@ -23,10 +24,20 @@ export function FileDropZone({
     if (!enablePaste || typeof window === 'undefined') return undefined;
 
     const handlePaste = (event) => {
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        ((target.tagName === 'INPUT' && target.getAttribute('type') !== 'file') ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
       const items = event.clipboardData?.items;
       if (!items || items.length === 0) return;
 
-      // Ignore paste if focus is inside text input unless clipboard carries an image file
       const files = [];
       for (let i = 0; i < items.length; i += 1) {
         const item = items[i];
@@ -37,6 +48,7 @@ export function FileDropZone({
       }
       if (files.length > 0) {
         event.preventDefault();
+        triggerHaptic(12);
         onFiles?.(multiple ? files : [files[0]]);
       }
     };
@@ -51,6 +63,7 @@ export function FileDropZone({
     setDragging(false);
     const dropped = Array.from(event.dataTransfer?.files || []);
     if (dropped.length > 0) {
+      triggerHaptic(12);
       onFiles?.(multiple ? dropped : [dropped[0]]);
     }
   };
@@ -68,9 +81,9 @@ export function FileDropZone({
         setDragging(false);
       }}
       onDrop={handleDrop}
-      className={`rounded-2xl border-2 border-dashed transition-colors ${
+      className={`rounded-2xl border-2 border-dashed transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         dragging
-          ? 'border-indigo-500 bg-indigo-50/70 dark:border-indigo-400 dark:bg-indigo-950/40'
+          ? 'scale-[1.01] border-indigo-500 bg-indigo-50/80 dark:border-indigo-400 dark:bg-indigo-950/40'
           : 'border-slate-300 bg-slate-50/60 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/40 dark:hover:border-indigo-600'
       } ${compact ? 'p-4' : 'p-6 sm:p-8'} text-center ${className}`}
     >
@@ -84,6 +97,7 @@ export function FileDropZone({
           const list = Array.from(e.target.files || []);
           e.target.value = '';
           if (list.length > 0) {
+            triggerHaptic(12);
             onFiles?.(list);
           }
         }}

@@ -41,6 +41,7 @@
 
   /* Motion */
   --es-duration-fast: 140ms;
+  --es-duration-tactile: 180ms;
   --es-duration-normal: 220ms;
   --es-ease: cubic-bezier(0.22, 1, 0.36, 1);
 

@@ -10,6 +10,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { FileDropZone } from './FileDropZone.jsx';
+import { triggerHaptic } from '../utils/haptics.js';
 import {
   BeforeAfterSizeBar,
   DocumentPrivacyBanner,
@@ -342,7 +343,10 @@ export function PdfCompressorTool({ defaultTargetKb = 200 }) {
                     <button
                       key={p.kb}
                       type="button"
-                      onClick={() => setTargetKb(p.kb)}
+                      onClick={() => {
+                        triggerHaptic(12);
+                        setTargetKb(p.kb);
+                      }}
                       className={`min-h-[44px] rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
                         targetKb === p.kb
                           ? 'border-indigo-600 bg-indigo-600 text-white'

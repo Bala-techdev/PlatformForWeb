@@ -1,3 +1,5 @@
+import { triggerHaptic } from './haptics.js';
+
 /**
  * Client-side file download utilities.
  * Keeps blob URL lifecycle safe without artificial delays.
@@ -45,6 +47,7 @@ export function triggerBlobDownload(blob, filename) {
   document.body.appendChild(anchor);
   anchor.click();
   document.body.removeChild(anchor);
+  triggerHaptic(12);
 
   if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
     window.requestAnimationFrame(() => URL.revokeObjectURL(objectUrl));

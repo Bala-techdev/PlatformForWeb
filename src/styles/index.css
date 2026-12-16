@@ -12,12 +12,21 @@
   }
 
   html {
-    scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  /* Prevent layout jitter on live KB/MB readouts, pixel inputs, and progress percentages */
+  input[type='number'],
+  progress,
+  output,
+  meter,
+  [data-tabular='true'],
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 
   :focus-visible {
@@ -27,6 +36,63 @@
 
   .dark :focus-visible {
     outline-color: #818cf8;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  button,
+  [role='button'],
+  a[class*='rounded-xl'],
+  a[class*='rounded-2xl'],
+  .tactile-card {
+    transition-property: transform, opacity, background-color, border-color, box-shadow;
+    transition-duration: var(--es-duration-tactile, 180ms);
+    transition-timing-function: var(--es-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  button:not(:disabled):active,
+  [role='button']:not([aria-disabled='true']):active,
+  a[class*='rounded-xl']:active,
+  a[class*='rounded-2xl']:active,
+  .tactile-card:active {
+    transform: scale(0.975);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    a[class*='rounded-2xl']:hover,
+    .tactile-card:hover {
+      transform: translateY(-1px);
+    }
+  }
+
+  @keyframes formzilo-vt-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes formzilo-vt-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  ::view-transition-old(root) {
+    animation: 160ms cubic-bezier(0.22, 1, 0.36, 1) both formzilo-vt-out;
+  }
+
+  ::view-transition-new(root) {
+    animation: 200ms cubic-bezier(0.22, 1, 0.36, 1) both formzilo-vt-in;
   }
 }
 
