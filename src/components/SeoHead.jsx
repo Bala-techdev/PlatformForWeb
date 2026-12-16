@@ -11,6 +11,17 @@ import {
 
 const SELF_CANONICAL_LOCALIZED_PATHS = new Set();
 
+export function normalizeSeoPath(rawPath = '/') {
+  const withoutHash = String(rawPath || '/').split('#')[0];
+  const withoutQuery = withoutHash.split('?')[0];
+  const prefixed = withoutQuery.startsWith('/') ? withoutQuery : `/${withoutQuery}`;
+  const collapsed = prefixed.replace(/\/{2,}/g, '/');
+  if (collapsed.length > 1 && collapsed.endsWith('/')) {
+    return collapsed.slice(0, -1);
+  }
+  return collapsed || '/';
+}
+
 /**
  * Reusable SEO metadata wrapper using React Helmet Async.
  * Provides unique title, description, canonical URL, Open Graph, Twitter,
@@ -24,7 +35,7 @@ export function SeoHead({
   structuredData = null,
 }) {
   const { language } = useLanguage();
-  const basePath = stripLangPrefix(path.startsWith('/') ? path : `/${path}`);
+  const basePath = stripLangPrefix(normalizeSeoPath(path));
   const localizedPath = withLangPrefix(basePath, language);
   const canonicalUrl = `${SITE_ORIGIN}${localizedPath === '/' ? '/' : localizedPath}`;
   const canonicalBaseUrl = `${SITE_ORIGIN}${basePath === '/' ? '/' : basePath}`;

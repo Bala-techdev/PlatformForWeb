@@ -47,8 +47,15 @@ function readStoredConsent() {
 }
 
 export function ConsentProvider({ children }) {
-  const [consent, setConsent] = useState(readStoredConsent);
+  const [consent, setConsent] = useState(DEFAULT_PREFS);
   const [isManageOpen, setIsManageOpen] = useState(false);
+
+  useEffect(() => {
+    const stored = readStoredConsent();
+    if (stored.decided) {
+      setConsent(stored);
+    }
+  }, []);
 
   const persistConsent = useCallback((nextPrefs) => {
     const record = {

@@ -579,9 +579,9 @@ export const STUDENT_TOOLS = [
     category: 'typing',
     name: 'Unicode to Bamini Converter',
     h1: 'Convert Tamil Unicode to Bamini Font',
-    seoTitle: 'Unicode to Bamini Converter | Formzilo',
+    seoTitle: 'Unicode to Bamini Font Converter Online | Formzilo',
     seoDescription:
-      'Convert Tamil Unicode text into Bamini font encoding locally for DTP, PageMaker, or CorelDraw workflows.',
+      'Convert Tamil Unicode text into Bamini font encoding online for free. Instant browser-local conversion for DTP, PageMaker, and CorelDraw workflows.',
     subtitle:
       'Convert Tamil Unicode to Bamini encoding locally. Note: Bamini font must be installed on your computer to display glyphs in Word/DTP.',
     badge: 'Unicode -> Bamini',

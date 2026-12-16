@@ -4,13 +4,12 @@ import { useLanguage } from '../hooks/useLanguage.js';
 
 export function PwaStatusBar() {
   const { t } = useLanguage();
-  const [isOnline, setIsOnline] = useState(() =>
-    typeof navigator !== 'undefined' ? navigator.onLine !== false : true
-  );
+  const [isOnline, setIsOnline] = useState(true);
   const [installPrompt, setInstallPrompt] = useState(null);
   const [dismissedInstall, setDismissedInstall] = useState(false);
 
   useEffect(() => {
+    setIsOnline(navigator.onLine !== false);
     const onOnline = () => setIsOnline(true);
     const onOffline = () => setIsOnline(false);
     const onBeforeInstall = (e) => {

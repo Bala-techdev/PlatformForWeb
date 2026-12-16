@@ -56,9 +56,9 @@ export const DOCUMENT_TOOLS = [
     category: 'pdf',
     name: 'Compress PDF to 100 KB',
     h1: 'Compress PDF to 100 KB for Portals',
-    seoTitle: 'Compress PDF to 100 KB Free | Formzilo',
+    seoTitle: 'Compress PDF to 100 KB Free – No Upload | Formzilo',
     seoDescription:
-      'Reduce scanned PDFs under 100 KB locally without server uploads. Smart JPEG binary search with page rotate/remove and honest quality feedback.',
+      'Compress PDF files under 100 KB online for free. Shrink PDFs for SSC, UPSC, PAN KYC, and scholarship forms with private browser-local processing.',
     subtitle:
       'Pre-set for strict 100 KB document upload ceilings. Trim unwanted pages first, then binary-search optimal clarity.',
     badge: 'Target 100 KB',
@@ -74,9 +74,9 @@ export const DOCUMENT_TOOLS = [
     category: 'pdf',
     name: 'Compress PDF to 50 KB',
     h1: 'Compress PDF to 50 KB Without Upload',
-    seoTitle: 'Compress PDF to 50 KB Free | Formzilo',
+    seoTitle: 'Compress PDF to 50 KB Free – Instant | Formzilo',
     seoDescription:
-      'Shrink 1-page ID proofs, fee receipts, or application slips under 50 KB locally in your browser using adaptive scaling and readability warnings.',
+      'Reduce 1-page PDFs under 50 KB online for free using adaptive scaling, page removal, and readability warnings. 100% browser-local with zero uploads.',
     subtitle:
       'Pre-set for tight 50 KB single-page PDF caps. Includes scale + JPEG binary search and honest feedback if multi-page files cannot fit.',
     badge: 'Target 50 KB',

@@ -24,7 +24,11 @@ function getInitialTheme() {
 }
 
 export function ThemeProvider({ children }) {
-  const [theme, setThemeState] = useState(getInitialTheme);
+  const [theme, setThemeState] = useState('light');
+
+  useEffect(() => {
+    setThemeState(getInitialTheme());
+  }, []);
 
   const setTheme = useCallback((nextTheme) => {
     const clean = nextTheme === 'dark' ? 'dark' : 'light';

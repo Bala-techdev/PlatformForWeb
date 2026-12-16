@@ -628,7 +628,23 @@ function padFaqs(preset) {
   return base;
 }
 
+const PRIORITY_EXAM_SEO_OVERRIDES = {
+  tnpsc: {
+    seoTitle: 'TNPSC Photo & Signature Resizer – Exact KB | Formzilo',
+    seoDescription:
+      'Resize TNPSC OTR photos and signatures to exact KB, pixels, and optional name-date strip locally in your browser. Verify specs in the active notice.',
+  },
+  'ibps-po': {
+    seoTitle: 'SBI & IBPS Photo Signature Resizer Online | Formzilo',
+    seoDescription:
+      'Prepare IBPS PO, Clerk, and SBI exam photos, signatures, and thumb impressions locally in your browser with zero uploads. Confirm specs in official notice.',
+  },
+};
+
 function buildSeoTitle(preset) {
+  if (PRIORITY_EXAM_SEO_OVERRIDES[preset.slug]?.seoTitle) {
+    return PRIORITY_EXAM_SEO_OVERRIDES[preset.slug].seoTitle;
+  }
   const hasSig = Array.isArray(preset.slots) && preset.slots.some((s) => s.documentType === 'signature');
   const noun = hasSig ? 'Photo & Signature' : 'Photo';
   const full = `${preset.name} ${noun} Resizer | Formzilo`;
@@ -639,6 +655,9 @@ function buildSeoTitle(preset) {
 }
 
 function buildSeoDescription(preset) {
+  if (PRIORITY_EXAM_SEO_OVERRIDES[preset.slug]?.seoDescription) {
+    return PRIORITY_EXAM_SEO_OVERRIDES[preset.slug].seoDescription;
+  }
   const hasSig = Array.isArray(preset.slots) && preset.slots.some((s) => s.documentType === 'signature');
   return hasSig
     ? `Prepare ${preset.name} photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.`

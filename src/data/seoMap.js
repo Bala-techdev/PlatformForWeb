@@ -65,9 +65,9 @@ export const SEO_PAGE_MAP = [
       'IBPS application photo upload help',
       'IBPS document preparation',
     ],
-    title: 'IBPS PO Photo & Signature Resizer | Formzilo',
+    title: 'SBI & IBPS Photo Signature Resizer Online | Formzilo',
     description:
-      'Prepare IBPS PO photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.',
+      'Prepare IBPS PO, Clerk, and SBI exam photos, signatures, and thumb impressions locally in your browser with zero uploads. Confirm specs in official notice.',
     h1: 'IBPS PO Photo & Signature Resizer',
     uniqueContentFields: TOOL_CONTENT_FIELDS,
   },
@@ -80,9 +80,9 @@ export const SEO_PAGE_MAP = [
       'TNPSC OTR photo upload help',
       'TNPSC document preparation',
     ],
-    title: 'TNPSC Photo & Signature Resizer | Formzilo',
+    title: 'TNPSC Photo & Signature Resizer – Exact KB | Formzilo',
     description:
-      'Prepare TNPSC photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.',
+      'Resize TNPSC OTR photos and signatures to exact KB, pixels, and optional name-date strip locally in your browser. Verify specs in the active notice.',
     h1: 'TNPSC Photo & Signature Resizer',
     uniqueContentFields: TOOL_CONTENT_FIELDS,
   },

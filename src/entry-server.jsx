@@ -1,9 +1,11 @@
+import { Suspense } from 'react';
 import { renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom/server';
 import { HelmetProvider } from 'react-helmet-async';
 import { LanguageProvider, extractLangFromPathname } from './context/LanguageContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { ConsentProvider } from './context/ConsentContext.jsx';
+import { ErrorBoundary } from './components/ErrorBoundary.jsx';
 import { Layout } from './components/Layout.jsx';
 import { AppRoutes } from './routes/AppRoutes.jsx';
 import { EXAMS, TOP_LEVEL_EXAM_ROUTES } from './data/exams.js';
@@ -119,19 +121,23 @@ export function renderRouteHtml(urlPath) {
   const initialLang = extractLangFromPathname(urlPath) || 'en';
 
   const appHtml = renderToString(
-    <HelmetProvider context={helmetContext}>
-      <ThemeProvider>
-        <ConsentProvider>
-          <LanguageProvider initialLanguage={initialLang}>
-            <StaticRouter location={urlPath}>
-              <Layout>
-                <AppRoutes pages={SYNC_PAGES} />
-              </Layout>
-            </StaticRouter>
-          </LanguageProvider>
-        </ConsentProvider>
-      </ThemeProvider>
-    </HelmetProvider>
+    <ErrorBoundary>
+      <HelmetProvider context={helmetContext}>
+        <ThemeProvider>
+          <ConsentProvider>
+            <LanguageProvider initialLanguage={initialLang}>
+              <StaticRouter location={urlPath} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                <Layout>
+                  <Suspense fallback={null}>
+                    <AppRoutes pages={SYNC_PAGES} />
+                  </Suspense>
+                </Layout>
+              </StaticRouter>
+            </LanguageProvider>
+          </ConsentProvider>
+        </ThemeProvider>
+      </HelmetProvider>
+    </ErrorBoundary>
   );
 
   return { appHtml, helmet: helmetContext.helmet };

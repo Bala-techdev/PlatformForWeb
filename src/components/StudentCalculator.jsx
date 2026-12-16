@@ -27,7 +27,9 @@ import { triggerBlobDownload } from '../utils/download.js';
 const TYPE_CONFIG = {
   'age-eligibility': {
     title: 'Exam Age Eligibility Calculator',
-    description: 'Check exact exam age on your notification cut-off date, apply category relaxation rules, and calculate eligible birth-date ranges in your browser.',
+    seoTitle: 'Exam Age & Relaxation Calculator (SSC, UPSC) | Formzilo',
+    description:
+      'Check age eligibility and category relaxation for SSC, UPSC, and TNPSC cut-off dates locally. Illustrative tool—confirm final rules in the official notice.',
     route: '/age-eligibility-calculator',
   },
   cgpa: {
@@ -1262,7 +1264,7 @@ export function StudentCalculator({ type }) {
 
   return (
     <>
-      <SeoHead title={`${config.title} | Formzilo`} description={config.description} path={config.route} structuredData={structuredData} />
+      <SeoHead title={config.seoTitle || `${config.title} | Formzilo`} description={config.description} path={config.route} structuredData={structuredData} />
       <ToolPageLayout
         toolId={`calculator-${type}`}
         canonicalPath={config.route}

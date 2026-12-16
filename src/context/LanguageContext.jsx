@@ -29,20 +29,25 @@ function getInitialLanguage(initialLanguage) {
   if (typeof window !== 'undefined') {
     const pathLang = extractLangFromPathname(window.location.pathname);
     if (pathLang) return pathLang;
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved && SUPPORTED_LANGUAGES.includes(saved)) {
-        return saved;
-      }
-    } catch {
-      // Ignore storage errors in restricted browser contexts.
-    }
   }
   return 'en';
 }
 
 export function LanguageProvider({ children, initialLanguage }) {
   const [language, setLanguageState] = useState(() => getInitialLanguage(initialLanguage));
+
+  useEffect(() => {
+    if (initialLanguage || typeof window === 'undefined') return;
+    if (extractLangFromPathname(window.location.pathname)) return;
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved && SUPPORTED_LANGUAGES.includes(saved) && saved !== language) {
+        setLanguageState(saved);
+      }
+    } catch {
+      // Ignore storage errors in restricted browser contexts.
+    }
+  }, [initialLanguage]);
 
   const setLanguage = useCallback((nextLang) => {
     if (!SUPPORTED_LANGUAGES.includes(nextLang)) {
