@@ -28,6 +28,16 @@ import photoSignatureJoinerContent from './photo-signature-joiner.js';
 import pdfMergerContent from './pdf-merger.js';
 import documentScannerContent from './document-scanner.js';
 import examChecklistContent from './exam-checklist.js';
+import removeLineBreaksContent from './remove-line-breaks.js';
+import unicodeToBaminiContent from './unicode-to-bamini.js';
+import textCleanerContent from './text-cleaner.js';
+import attendanceCalculatorContent from './attendance-calculator.js';
+import hindiTypingTestContent from './hindi-typing-test.js';
+import studyTimetableMakerContent from './study-timetable-maker.js';
+import dateDifferenceCalculatorContent from './date-difference-calculator.js';
+import typingTestContent from './typing-test.js';
+import tamilFontConverterContent from './tamil-font-converter.js';
+import averageMarksCalculatorContent from './average-marks-calculator.js';
 
 export const PAGE_CONTENT_BY_PATH = Object.fromEntries(
   [
@@ -57,6 +67,16 @@ export const PAGE_CONTENT_BY_PATH = Object.fromEntries(
     pdfMergerContent,
     documentScannerContent,
     examChecklistContent,
+    removeLineBreaksContent,
+    unicodeToBaminiContent,
+    textCleanerContent,
+    attendanceCalculatorContent,
+    hindiTypingTestContent,
+    studyTimetableMakerContent,
+    dateDifferenceCalculatorContent,
+    typingTestContent,
+    tamilFontConverterContent,
+    averageMarksCalculatorContent,
   ].map((content) => [
     content.path,
     content,

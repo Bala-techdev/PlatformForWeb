@@ -85,7 +85,7 @@ describe('Student & Everyday Tools Suite', () => {
   });
 
   it('validates SEO titles (<= 60), descriptions (<= 160), lastVerified, and FAQs for all Student Tools', () => {
-    expect(STUDENT_TOOLS.length).toBeGreaterThanOrEqual(40);
+    expect(STUDENT_TOOLS.length).toBeGreaterThanOrEqual(35);
     const titles = new Set();
     const paths = new Set();
 

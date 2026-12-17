@@ -1,5 +1,5 @@
 import { SeoHead } from '../components/SeoHead.jsx';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { getDocumentToolLink, DOCUMENT_TOOLS_BY_PATH } from '../data/documentTools.js';
 import { DOCUMENT_TOOL_CONTENT } from '../data/documentToolContent.js';
@@ -80,9 +80,13 @@ function renderWorkspace(tool, defaultTargetKb) {
 
 export default function DocumentToolRoutePage({ toolPath }) {
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const tool = DOCUMENT_TOOLS_BY_PATH[toolPath];
   if (!tool) return null;
-  const queryTargetKb = Number(searchParams.get('target'));
+  const hashParams = new URLSearchParams(String(location?.hash || '').replace(/^#/, ''));
+  const rawSize = searchParams.get('size') || searchParams.get('target') || hashParams.get('size') || hashParams.get('target') || '';
+  const sizeMatch = String(rawSize).trim().match(/^(\d+)\s*(kb)?$/i);
+  const queryTargetKb = sizeMatch ? Number(sizeMatch[1]) : NaN;
   const defaultTargetKb = [50, 100, 200, 500, 1024, 2048].includes(queryTargetKb)
     ? queryTargetKb
     : tool.defaultTargetKb || 200;

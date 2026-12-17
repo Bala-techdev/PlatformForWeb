@@ -158,7 +158,7 @@ export default function AboutPage() {
             Formzilo is an independent browser-based document preparation utility. It is not affiliated with, endorsed by, or connected to TNPSC, UPSC, SSC, IBPS, RRB, NTA, India Post, Protean (NSDL), UTIITSL, Passport Seva, TNEA, or any Indian or foreign government authority. If you spot an outdated exam rule or bug, please use our Contact page with the official notification URL so we can review it promptly.
           </p>
           <div className="flex flex-wrap gap-4 pt-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-            <Link to="/guides" className="inline-flex items-center gap-1 hover:underline">
+            <Link to="/blog" className="inline-flex items-center gap-1 hover:underline">
               <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
               Read Technical Guides
             </Link>

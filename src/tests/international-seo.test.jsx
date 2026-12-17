@@ -39,14 +39,14 @@ function renderSeoHead(routePath, initialLang = extractLangFromPathname(routePat
 describe('International SEO: Language, Canonicals, hreflang & Sitemap', () => {
   it('detects English, Tamil, and Hindi routes accurately without misclassifying similar prefixes', () => {
     expect(extractLangFromPathname('/')).toBeNull();
-    expect(extractLangFromPathname('/compress-pdf-to-100kb')).toBeNull();
+    expect(extractLangFromPathname('/pdf-compressor')).toBeNull();
     expect(extractLangFromPathname('/tamil-guide')).toBeNull();
     expect(extractLangFromPathname('/tamil-font-converter')).toBeNull();
     expect(extractLangFromPathname('/hindi-ocr')).toBeNull();
 
     expect(extractLangFromPathname('/ta')).toBe('ta');
     expect(extractLangFromPathname('/ta/')).toBe('ta');
-    expect(extractLangFromPathname('/ta/compress-pdf-to-100kb')).toBe('ta');
+    expect(extractLangFromPathname('/ta/pdf-compressor')).toBe('ta');
 
     expect(extractLangFromPathname('/hi')).toBe('hi');
     expect(extractLangFromPathname('/hi/')).toBe('hi');
@@ -120,7 +120,7 @@ describe('International SEO: Language, Canonicals, hreflang & Sitemap', () => {
       { file: 'dist/index.html', lang: 'en', canonical: 'https://formzilo.in/' },
       { file: 'dist/ta/index.html', lang: 'ta', canonical: 'https://formzilo.in/' },
       { file: 'dist/hi/index.html', lang: 'hi', canonical: 'https://formzilo.in/' },
-      { file: 'dist/compress-pdf-to-100kb/index.html', lang: 'en', canonical: 'https://formzilo.in/pdf-compressor' },
+      { file: 'dist/pdf-compressor/index.html', lang: 'en', canonical: 'https://formzilo.in/pdf-compressor' },
       { file: 'dist/tamil-font-converter/index.html', lang: 'en', canonical: 'https://formzilo.in/tamil-font-converter' },
     ];
 

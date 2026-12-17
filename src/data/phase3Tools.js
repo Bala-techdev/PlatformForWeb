@@ -88,7 +88,7 @@ export const PHASE3_TOOLS = [
     subtitle:
       'Pre-loaded with Tamil (tam) OCR language pack cached locally on your device for private Tamil text extraction.',
     badge: 'Tamil OCR',
-    relatedPaths: ['/image-to-text', '/hindi-ocr', '/tamil-font-converter', '/tamil-typing-online'],
+    relatedPaths: ['/image-to-text', '/hindi-ocr', '/tamil-font-converter', '/tamil-typing-test'],
     keywords: ['tamil ocr', 'tamil image to text', 'tamil pdf to word'],
   },
   {
@@ -107,29 +107,9 @@ export const PHASE3_TOOLS = [
     relatedPaths: ['/image-to-text', '/tamil-ocr', '/hindi-typing-test', '/word-counter'],
     keywords: ['hindi ocr', 'hindi image to text', 'devanagari ocr'],
   },
-  {
-    id: 'document-pack',
-    path: '/document-pack',
-    kind: 'document-pack',
-    name: 'Exam Application Document Pack Maker',
-    h1: 'Guided Exam Application Document Pack Maker',
-    seoTitle: 'Exam Document Pack ZIP Maker | Formzilo',
-    seoDescription:
-      'Prepare photo, signature, thumb impression, ID proof, and certificates step by step per exam rules and download one combined ZIP.',
-    subtitle:
-      'Step-by-step guided workflow per Indian exam: resize photo & signature, attach ID & certificates, verify checklist, and export one ZIP.',
-    badge: 'Guided ZIP Pack',
-    relatedPaths: ['/exam-kits', '/exam-checklist', '/photo-checker', '/my-exams'],
-    keywords: ['exam document pack maker', 'combined exam zip'],
-  },
 ];
 
 export function findPhase3ToolByPath(pathname) {
   const clean = (pathname || '/').replace(/^\/(ta|hi)(?=\/|$)/, '') || '/';
-  if (clean.startsWith('/document-pack/')) {
-    const examSlug = clean.slice('/document-pack/'.length);
-    const base = PHASE3_TOOLS.find((t) => t.id === 'document-pack');
-    return base ? { ...base, examSlug } : null;
-  }
   return PHASE3_TOOLS.find((t) => t.path === clean) || null;
 }

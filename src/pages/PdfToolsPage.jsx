@@ -3,6 +3,7 @@ import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { PdfTool } from '../components/PdfTool.jsx';
 import { useLanguage } from '../hooks/useLanguage.js';
 import toolContent from '../data/toolContent.json';
+import pdfToolsContent from '../data/pageContent/pdf-tools.js';
 import { buildToolJsonLd } from '../utils/toolSeo.js';
 
 export default function PdfToolsPage({ canonicalPath = '/pdf-tools' }) {
@@ -16,8 +17,8 @@ export default function PdfToolsPage({ canonicalPath = '/pdf-tools' }) {
     name: canonicalPath === '/pdf-compressor' ? 'PDF Compressor' : 'PDF Tools',
     description: page.seoDescription,
     path: canonicalPath,
-    steps: toolContent.pdfTools?.steps,
-    faqs: toolContent.pdfTools?.faqs,
+    steps: pdfToolsContent.steps || toolContent.pdfTools?.steps,
+    faqs: pdfToolsContent.faqs || toolContent.pdfTools?.faqs,
     breadcrumbName: canonicalPath === '/pdf-compressor' ? 'PDF Compressor' : 'PDF Tools',
   });
 
@@ -37,6 +38,7 @@ export default function PdfToolsPage({ canonicalPath = '/pdf-tools' }) {
         badgeCategory="PDF Utilities"
         title={canonicalPath === '/pdf-compressor' ? 'PDF Compressor & Image to PDF' : page.heading}
         subtitle="Compress certificate scans to exact KB caps, split page ranges, rotate sideways scans, remove blank pages, or merge multiple PDFs completely offline."
+        pageContent={pdfToolsContent}
         toolEditorial={toolContent.pdfTools}
         relatedToolLinks={[
           {

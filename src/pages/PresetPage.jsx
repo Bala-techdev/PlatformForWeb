@@ -119,13 +119,15 @@ export default function PresetPage({ forcedSlug = null }) {
       : []),
   ];
 
+  const isNonCanonicalKitAlias = !forcedSlug && exam.canonicalPath !== `/exam-kits/${exam.slug}`;
+
   return (
     <>
       <SeoHead
         title={exam.seoTitle}
         description={exam.seoDescription}
         path={exam.canonicalPath}
-        noindex={!examContentComplete}
+        noindex={!examContentComplete || isNonCanonicalKitAlias}
         structuredData={structuredData}
       />
 
@@ -150,7 +152,7 @@ export default function PresetPage({ forcedSlug = null }) {
           ...exam.relatedTools,
           ...calculatorLinks,
           {
-            to: '/typing-test-for-exams',
+            to: '/typing-test',
             label: 'Exam Typing Speed Practice',
             description: 'Practice timed English, Tamil & Hindi typing drills offline.',
           },
@@ -167,6 +169,38 @@ export default function PresetPage({ forcedSlug = null }) {
         ]}
       >
         <ExamKitWorkspace preset={exam} />
+        <section
+          aria-labelledby="documents-required-heading"
+          className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6 space-y-3"
+        >
+          <h2 id="documents-required-heading" className="text-lg font-bold text-slate-900 dark:text-white">
+            Documents Required for {exam.name}
+          </h2>
+          <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+            Keep these core upload slots and supporting PDFs ready locally before starting your {exam.name} portal submission. Confirm exact category certificates in the active official notification.
+          </p>
+          <ul className="grid gap-2.5 sm:grid-cols-2">
+            {(exam.slots || []).map((slot) => (
+              <li
+                key={slot.id}
+                className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs dark:border-slate-800 dark:bg-slate-800/40"
+              >
+                <p className="font-semibold text-slate-900 dark:text-white">{slot.label}</p>
+                <p className="mt-0.5 text-slate-600 dark:text-slate-300">
+                  {slot.widthPx}×{slot.heightPx} px • {slot.minKB}–{slot.maxKB} KB • {slot.dpi} DPI JPG
+                </p>
+              </li>
+            ))}
+            <li className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs dark:border-slate-800 dark:bg-slate-800/40">
+              <p className="font-semibold text-slate-900 dark:text-white">Government ID Proof (Aadhaar / PAN / Voter ID)</p>
+              <p className="mt-0.5 text-slate-600 dark:text-slate-300">Recommended PDF or JPG for portal verification</p>
+            </li>
+            <li className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs dark:border-slate-800 dark:bg-slate-800/40">
+              <p className="font-semibold text-slate-900 dark:text-white">Educational / Category Certificate PDF</p>
+              <p className="mt-0.5 text-slate-600 dark:text-slate-300">Consolidated PDF within portal size cap</p>
+            </li>
+          </ul>
+        </section>
       </ToolPageLayout>
     </>
   );

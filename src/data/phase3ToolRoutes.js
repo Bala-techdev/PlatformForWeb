@@ -7,5 +7,4 @@ export const PHASE3_TOOL_PATHS = [
   '/image-to-text',
   '/tamil-ocr',
   '/hindi-ocr',
-  '/document-pack',
 ];

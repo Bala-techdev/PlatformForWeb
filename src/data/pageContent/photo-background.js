@@ -1,7 +1,7 @@
 export default {
   path: '/photo-background',
   intro:
-    'Clean uneven cream walls, bedroom shadows, or off-white backdrops into Pure White (#FFFFFF), Light Grey, Studio Sky Blue, or Transparent PNG locally in your browser with adjustable tolerance and a manual touch-up brush for hair and collar edges.',
+    'Exam portals, passport offices, and visa systems routinely reject home-taken portraits because of cream wall tints, bedroom shadows, or busy room backdrops. Photo Background Tools cleans plain or lightly shaded backgrounds into Pure White (#FFFFFF), Light Grey, Studio Sky Blue, or Transparent PNG locally in your browser using colour-tolerance segmentation and a manual hair/collar touch-up brush. Choose Pure White JPG for UPSC, NEET, JEE, and passport portals; choose Studio Blue only when an older state or ID notice permits blue; and pair with Custom KB Resizer or Photo + Name & Date Strip afterward to match final pixel and KB rules.',
   steps: [
     'Upload a front-facing portrait taken against a plain or lightly shaded wall from your device.',
     'Choose your target backdrop (Pure White #FFFFFF for NEET/UPSC/Passport/Visa, Light Grey, Studio Blue, or Transparent PNG).',

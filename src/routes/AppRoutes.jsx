@@ -1,8 +1,43 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { TOP_LEVEL_EXAM_ROUTES } from '../data/examRouteSlugs.js';
 import { DOCUMENT_TOOL_PATHS } from '../data/documentToolRoutes.js';
 import { STUDENT_TOOL_PATHS } from '../data/studentToolRoutes.js';
 import { PHASE3_TOOL_PATHS } from '../data/phase3ToolRoutes.js';
+import { findExamBySlug } from '../data/exams.js';
+import guidesData from '../data/guides.json';
+import { CALCULATOR_GUIDES } from '../data/calculatorGuides.js';
+
+function getLangPrefix(pathname) {
+  const m = String(pathname || '/').match(/^\/(ta|hi)(?=\/|$)/);
+  return m ? `/${m[1]}` : '';
+}
+
+function LangAwareRedirect({ to }) {
+  const { pathname } = useLocation();
+  const prefix = getLangPrefix(pathname);
+  return <Navigate to={`${prefix}${to}`} replace />;
+}
+
+function DocumentPackRedirect({ NotFoundComp }) {
+  const { exam } = useParams();
+  const { pathname } = useLocation();
+  const matched = findExamBySlug(exam);
+  if (!matched) return <NotFoundComp />;
+  const prefix = getLangPrefix(pathname);
+  return <Navigate to={`${prefix}/exam-kits/${matched.slug}`} replace />;
+}
+
+function GuidesSlugRedirect({ NotFoundComp }) {
+  const { slug } = useParams();
+  const { pathname } = useLocation();
+  const allGuides = [...(guidesData.guides || []), ...CALCULATOR_GUIDES];
+  const matched = allGuides.find(
+    (item) => item.slug === slug || (Array.isArray(item.aliases) && item.aliases.includes(slug))
+  );
+  if (!matched) return <NotFoundComp />;
+  const prefix = getLangPrefix(pathname);
+  return <Navigate to={`${prefix}/blog/${matched.slug}`} replace />;
+}
 
 function RouteSet({ pages }) {
   const {
@@ -111,8 +146,18 @@ function RouteSet({ pages }) {
           element={<StudentToolRoutePage toolPath={path} />}
         />
       ))}
-      <Route path="/compress-pdf-under-200kb" element={<Navigate to="/pdf-compressor?target=200" replace />} />
-      <Route path="/jpg-to-pdf-under-100kb" element={<Navigate to="/image-to-pdf" replace />} />
+      <Route path="/compress-pdf-under-200kb" element={<LangAwareRedirect to="/pdf-compressor?size=200kb" />} />
+      <Route path="/compress-pdf-to-50kb" element={<LangAwareRedirect to="/pdf-compressor?size=50kb" />} />
+      <Route path="/compress-pdf-to-100kb" element={<LangAwareRedirect to="/pdf-compressor?size=100kb" />} />
+      <Route path="/compress-pdf-to-200kb" element={<LangAwareRedirect to="/pdf-compressor?size=200kb" />} />
+      <Route path="/resize-photo-20kb" element={<LangAwareRedirect to="/custom-kb-resizer?size=20kb" />} />
+      <Route path="/resize-photo-50kb" element={<LangAwareRedirect to="/custom-kb-resizer?size=50kb" />} />
+      <Route path="/resize-signature-10kb" element={<LangAwareRedirect to="/signature-cleaner?size=10kb" />} />
+      <Route path="/resize-signature-20kb" element={<LangAwareRedirect to="/signature-cleaner?size=20kb" />} />
+      <Route path="/tnpsc-photo-resizer-20kb" element={<LangAwareRedirect to="/tnpsc-photo-resizer" />} />
+      <Route path="/typing-test-for-exams" element={<LangAwareRedirect to="/typing-test" />} />
+      <Route path="/tamil-typing-online" element={<LangAwareRedirect to="/tamil-typing-test" />} />
+      <Route path="/jpg-to-pdf-under-100kb" element={<LangAwareRedirect to="/image-to-pdf" />} />
       <Route path="/signature-cleaner" element={<SignatureCleanerPage />} />
       {PHASE3_TOOL_PATHS.map((path) => (
         <Route
@@ -121,9 +166,10 @@ function RouteSet({ pages }) {
           element={<Phase3ToolRoutePage toolPath={path} />}
         />
       ))}
+      <Route path="/document-pack" element={<LangAwareRedirect to="/exam-kits" />} />
       <Route
         path="/document-pack/:exam"
-        element={<Phase3ToolRoutePage toolPath="/document-pack" />}
+        element={<DocumentPackRedirect NotFoundComp={NotFoundPage} />}
       />
       <Route path="/dpi-changer" element={<DpiChangerPage />} />
       <Route path="/pdf-merger" element={<PdfMergerPage />} />
@@ -141,8 +187,8 @@ function RouteSet({ pages }) {
       <Route path="/my-exams" element={<MyExamsPage />} />
       <Route path="/blog" element={<GuidesPage />} />
       <Route path="/blog/:slug" element={<GuideArticlePage />} />
-      <Route path="/guides" element={<GuidesPage />} />
-      <Route path="/guides/:slug" element={<GuideArticlePage />} />
+      <Route path="/guides" element={<LangAwareRedirect to="/blog" />} />
+      <Route path="/guides/:slug" element={<GuidesSlugRedirect NotFoundComp={NotFoundPage} />} />
       <Route path="/resources" element={<ResourcesComp />} />
       <Route path="/official-portals" element={<OfficialPortalsComp />} />
       <Route path="/about" element={<AboutPage />} />
@@ -153,7 +199,7 @@ function RouteSet({ pages }) {
       <Route path="/sitemap" element={<SitemapPage />} />
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
-      <Route path="/privacy" element={<PrivacyPolicyPage />} />
+      <Route path="/privacy" element={<LangAwareRedirect to="/privacy-policy" />} />
       <Route path="/disclaimer" element={<DisclaimerPage />} />
       <Route path="/terms" element={<TermsPage />} />
       <Route path="*" element={<NotFoundPage />} />

@@ -77,6 +77,7 @@ export default {
       ['TNPSC, SSC, UPSC, IBPS, NTA Exam Portals', 'Pure White (#FFFFFF) JPG', 'Portals expect opaque JPGs; transparent PNGs often render with a black box.'],
       ['Signing PDFs / Contracts (Sign PDF Tool)', 'Transparent PNG', 'Lets your handwritten signature sit cleanly over PDF lines and stamps.'],
       ['Joining Photo + Signature in One Image', 'Pure White (#FFFFFF) JPG', 'Blends seamlessly into a clean white canvas strip below your photo.'],
+      ['Strict 10 KB vs. 20 KB Exam Limits', '10 KB or 20 KB JPG Preset', 'Use 10 KB for tight single-slot caps (e.g., 140×60 px) and 20 KB when more cursive detail is needed.'],
     ],
   },
   deepDiveSections: [

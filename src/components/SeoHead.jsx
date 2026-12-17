@@ -1,15 +1,13 @@
 import { Helmet } from 'react-helmet-async';
 import { useLanguage } from '../hooks/useLanguage.js';
 import { stripLangPrefix, withLangPrefix } from '../context/LanguageContext.jsx';
-import { SITE_ORIGIN } from '../config/siteConfig.js';
+import { LOCALE_INDEXING, SITE_ORIGIN } from '../config/siteConfig.js';
 import {
   hasCompletePageContent,
   INDEXABLE_TOOL_ALLOWLIST,
   PAGE_CONTENT_BY_PATH,
   TOOL_SEO_PATHS,
 } from '../data/pageContent/index.js';
-
-const SELF_CANONICAL_LOCALIZED_PATHS = new Set();
 
 export function normalizeSeoPath(rawPath = '/') {
   const withoutHash = String(rawPath || '/').split('#')[0];
@@ -39,20 +37,21 @@ export function SeoHead({
   const localizedPath = withLangPrefix(basePath, language);
   const canonicalUrl = `${SITE_ORIGIN}${localizedPath === '/' ? '/' : localizedPath}`;
   const canonicalBaseUrl = `${SITE_ORIGIN}${basePath === '/' ? '/' : basePath}`;
-  const isLocalizedSelfCanonical =
-    (language === 'ta' || language === 'hi') && SELF_CANONICAL_LOCALIZED_PATHS.has(basePath);
-  const effectiveCanonical = isLocalizedSelfCanonical ? canonicalUrl : canonicalBaseUrl;
+  const isLocalizedRoute = language === 'ta' || language === 'hi';
+  const localeIndexable = isLocalizedRoute ? Boolean(LOCALE_INDEXING[language]) : true;
+  const effectiveCanonical = isLocalizedRoute && localeIndexable ? canonicalUrl : canonicalBaseUrl;
   const contentRequiresCompletion = TOOL_SEO_PATHS.has(basePath);
   const incompleteToolContent =
     contentRequiresCompletion &&
     !INDEXABLE_TOOL_ALLOWLIST.has(basePath) &&
     !hasCompletePageContent(PAGE_CONTENT_BY_PATH[basePath]);
-  const shouldNoindex = noindex || incompleteToolContent;
+  const shouldNoindex = noindex || incompleteToolContent || !localeIndexable;
 
   const enUrl = `${SITE_ORIGIN}${basePath === '/' ? '/' : basePath}`;
   const taUrl = `${SITE_ORIGIN}${withLangPrefix(basePath, 'ta')}`;
   const hiUrl = `${SITE_ORIGIN}${withLangPrefix(basePath, 'hi')}`;
-  const emitLocalizedHreflang = SELF_CANONICAL_LOCALIZED_PATHS.has(basePath);
+  const emitTaHreflang = Boolean(LOCALE_INDEXING.ta);
+  const emitHiHreflang = Boolean(LOCALE_INDEXING.hi);
 
   const ldItems = Array.isArray(structuredData)
     ? structuredData.filter(Boolean)
@@ -69,8 +68,8 @@ export function SeoHead({
       <meta name="robots" content={shouldNoindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
       <link rel="canonical" href={effectiveCanonical} />
       <link rel="alternate" hrefLang="en" href={enUrl} />
-      {emitLocalizedHreflang ? <link rel="alternate" hrefLang="ta" href={taUrl} /> : null}
-      {emitLocalizedHreflang ? <link rel="alternate" hrefLang="hi" href={hiUrl} /> : null}
+      {emitTaHreflang ? <link rel="alternate" hrefLang="ta" href={taUrl} /> : null}
+      {emitHiHreflang ? <link rel="alternate" hrefLang="hi" href={hiUrl} /> : null}
       <link rel="alternate" hrefLang="x-default" href={enUrl} />
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content="Formzilo" />

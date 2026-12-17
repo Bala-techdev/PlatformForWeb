@@ -103,7 +103,6 @@ const staticToolAndLegalRoutes = [
   '/student-tools',
   ...STUDENT_TOOLS.map((tool) => tool.path),
   ...PHASE3_TOOLS.map((tool) => tool.path),
-  ...EXAMS.map((exam) => `/document-pack/${exam.slug}`),
   '/signature-cleaner',
   '/dpi-changer',
   '/pdf-merger',
@@ -120,7 +119,6 @@ const staticToolAndLegalRoutes = [
   '/calculators',
   ...CALCULATOR_TOOLS.map((tool) => tool.path),
   '/blog',
-  '/guides',
   '/resources',
   '/official-portals',
   '/about',
@@ -131,28 +129,20 @@ const staticToolAndLegalRoutes = [
   '/sitemap',
   '/contact',
   '/privacy-policy',
-  '/privacy',
   '/disclaimer',
   '/terms',
 ];
 
 const topLevelExamPaths = Object.keys(TOP_LEVEL_EXAM_ROUTES);
 const examKitSlugPaths = EXAMS.map((e) => `/exam-kits/${e.slug}`);
-const documentPackSlugPaths = EXAMS.map((e) => `/document-pack/${e.slug}`);
 const blogPaths = [...guidesData.guides, ...CALCULATOR_GUIDES].map((g) => `/blog/${g.slug}`);
-const guideAliasPaths = guidesData.guides.flatMap((g) => [
-  `/guides/${g.slug}`,
-  ...(Array.isArray(g.aliases) ? g.aliases.map((a) => `/guides/${a}`) : []),
-]);
 
 const basePrerenderRoutes = Array.from(
   new Set([
     ...staticToolAndLegalRoutes,
     ...topLevelExamPaths,
     ...examKitSlugPaths,
-    ...documentPackSlugPaths,
     ...blogPaths,
-    ...guideAliasPaths,
   ])
 );
 
@@ -216,7 +206,19 @@ const canonicalSitemapPaths = Array.from(
   ])
 );
 
+const redirectsFile = path.join(rootDir, 'public', '_redirects');
+const redirectedSources = new Set();
+if (fs.existsSync(redirectsFile)) {
+  for (const line of fs.readFileSync(redirectsFile, 'utf8').split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const [src] = trimmed.split(/\s+/);
+    if (src && !src.includes('*')) redirectedSources.add(src.replace(/\/+$/, '') || '/');
+  }
+}
+
 const indexableCanonicalSitemapPaths = canonicalSitemapPaths.filter((routePath) => {
+  if (redirectedSources.has(routePath)) return false;
   const htmlPath =
     routePath === '/'
       ? path.join(distDir, 'index.html')
@@ -303,7 +305,6 @@ const ROUTE_SOURCE_FILES = {
 const fileDateCache = new Map();
 function getSourceFileDate(relPath) {
   if (fileDateCache.has(relPath)) return fileDateCache.get(relPath);
-  const abs = path.join(rootDir, relPath);
   let resolved = '';
   try {
     resolved = execFileSync('git', ['log', '-1', '--format=%cs', '--', relPath], {
@@ -314,11 +315,8 @@ function getSourceFileDate(relPath) {
   } catch {
     resolved = '';
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(resolved) && fs.existsSync(abs)) {
-    resolved = fs.statSync(abs).mtime.toISOString().slice(0, 10);
-  }
-  fileDateCache.set(relPath, resolved);
-  return resolved;
+  fileDateCache.set(relPath, /^\d{4}-\d{2}-\d{2}$/.test(resolved) ? resolved : '');
+  return fileDateCache.get(relPath);
 }
 
 function resolveRouteLastMod(routePath) {
@@ -327,18 +325,16 @@ function resolveRouteLastMod(routePath) {
   const files = ROUTE_SOURCE_FILES[routePath] || [];
   const dates = files.map(getSourceFileDate).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
   if (dates.length > 0) return dates[dates.length - 1];
-  return '2026-12-12';
+  return null;
 }
 
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${indexableCanonicalSitemapPaths
-  .map(
-    (p) => `  <url>
-    <loc>${SITE_ORIGIN}${p === '/' ? '/' : p}</loc>
-    <lastmod>${resolveRouteLastMod(p)}</lastmod>
-  </url>`
-  )
+  .map((p) => {
+    const lastmod = resolveRouteLastMod(p);
+    return `  <url>\n    <loc>${SITE_ORIGIN}${p === '/' ? '/' : p}</loc>${lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ''}\n  </url>`;
+  })
   .join('\n')}
 </urlset>
 `;

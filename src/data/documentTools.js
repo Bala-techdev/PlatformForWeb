@@ -31,60 +31,6 @@ export const DOCUMENT_TOOLS = [
     relatedPaths: ['/pdf-compressor?target=200', '/pdf-compressor?target=100', '/pdf-to-jpg', '/pdf-merger'],
     keywords: ['compress pdf', 'pdf compressor', 'reduce pdf size', 'pdf kb reducer'],
   },
-  {
-    id: 'compress-pdf-to-200kb',
-    path: '/compress-pdf-to-200kb',
-    canonicalPath: '/pdf-compressor',
-    category: 'pdf',
-    name: 'Compress PDF to 200 KB',
-    h1: 'Compress PDF to 200 KB Online Free',
-    seoTitle: 'Compress PDF to 200 KB Free | Formzilo',
-    seoDescription:
-      'Shrink certificates and application PDFs to 200 KB or less directly in your browser. Adaptive quality search, page thumbnails, and zero uploads.',
-    subtitle:
-      'Pre-configured for 200 KB portal limits (UPSC, TNPSC, SSC, Scholarship & University forms). Runs 100% locally in your browser.',
-    badge: 'Target 200 KB',
-    defaultTargetKb: 200,
-    lastVerified: DOCUMENT_TOOLS_LAST_VERIFIED,
-    relatedPaths: ['/pdf-compressor?target=100', '/pdf-compressor?target=50', '/pdf-compressor', '/image-to-pdf'],
-    keywords: ['compress pdf to 200kb', 'pdf 200kb', 'reduce pdf under 200kb'],
-  },
-  {
-    id: 'compress-pdf-to-100kb',
-    path: '/compress-pdf-to-100kb',
-    canonicalPath: '/pdf-compressor',
-    category: 'pdf',
-    name: 'Compress PDF to 100 KB',
-    h1: 'Compress PDF to 100 KB for Portals',
-    seoTitle: 'Compress PDF to 100 KB Free – No Upload | Formzilo',
-    seoDescription:
-      'Compress PDF files under 100 KB online for free. Shrink PDFs for SSC, UPSC, PAN KYC, and scholarship forms with private browser-local processing.',
-    subtitle:
-      'Pre-set for strict 100 KB document upload ceilings. Trim unwanted pages first, then binary-search optimal clarity.',
-    badge: 'Target 100 KB',
-    defaultTargetKb: 100,
-    lastVerified: DOCUMENT_TOOLS_LAST_VERIFIED,
-    relatedPaths: ['/pdf-compressor?target=200', '/pdf-compressor?target=50', '/pdf-compressor', '/pdf-to-jpg'],
-    keywords: ['compress pdf to 100kb', 'pdf 100kb', 'reduce pdf under 100kb'],
-  },
-  {
-    id: 'compress-pdf-to-50kb',
-    path: '/compress-pdf-to-50kb',
-    canonicalPath: '/pdf-compressor',
-    category: 'pdf',
-    name: 'Compress PDF to 50 KB',
-    h1: 'Compress PDF to 50 KB Without Upload',
-    seoTitle: 'Compress PDF to 50 KB Free – Instant | Formzilo',
-    seoDescription:
-      'Reduce 1-page PDFs under 50 KB online for free using adaptive scaling, page removal, and readability warnings. 100% browser-local with zero uploads.',
-    subtitle:
-      'Pre-set for tight 50 KB single-page PDF caps. Includes scale + JPEG binary search and honest feedback if multi-page files cannot fit.',
-    badge: 'Target 50 KB',
-    defaultTargetKb: 50,
-    lastVerified: DOCUMENT_TOOLS_LAST_VERIFIED,
-    relatedPaths: ['/pdf-compressor?target=100', '/pdf-compressor?target=200', '/pdf-compressor', '/custom-kb-resizer'],
-    keywords: ['compress pdf to 50kb', 'pdf 50kb', 'reduce pdf under 50kb'],
-  },
 
   // Tool 2: Word to PDF
   {

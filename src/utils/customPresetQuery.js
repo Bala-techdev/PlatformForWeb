@@ -14,7 +14,20 @@ export function parseCustomPresetQuery(searchString, defaults = {}) {
   };
 
   if (!searchString) return base;
-  const params = new URLSearchParams(searchString.startsWith('?') ? searchString : `?${searchString}`);
+  const clean = String(searchString).replace(/^[?#]+/, '');
+  const params = new URLSearchParams(clean);
+
+  const sizeRaw = params.get('size');
+  if (sizeRaw) {
+    const m = String(sizeRaw).trim().match(/^(\d+)\s*(kb)?$/i);
+    if (m) {
+      const kb = Number(m[1]);
+      if (Number.isFinite(kb) && kb >= 1 && kb <= 10000) {
+        base.maxKB = Math.round(kb);
+        base.minKB = kb <= 20 ? 10 : kb <= 50 ? 20 : Math.min(base.minKB, Math.round(kb));
+      }
+    }
+  }
 
   const wRaw = params.get('width');
   const w = wRaw !== null && wRaw.trim() !== '' ? Number(wRaw) : NaN;

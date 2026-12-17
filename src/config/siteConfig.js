@@ -30,3 +30,12 @@ export const CF_ANALYTICS_TOKEN =
 
 export const PLAUSIBLE_DOMAIN =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_PLAUSIBLE_DOMAIN) || '';
+
+/**
+ * Controls search-engine indexability of localized /hi/* and /ta/* routes.
+ * Keep false until body content is fully human-reviewed in that language.
+ */
+export const LOCALE_INDEXING = {
+  hi: false,
+  ta: false,
+};

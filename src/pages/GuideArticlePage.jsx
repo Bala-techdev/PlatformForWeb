@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, BookOpen, Calendar, CheckCircle2, Clock, ShieldCheck, UserCheck } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
 import { AdSlot } from '../components/AdSlot.jsx';
@@ -126,6 +126,7 @@ export function buildGuideSeoTitle(title) {
 
 export default function GuideArticlePage() {
   const { slug } = useParams();
+  const { pathname } = useLocation();
   const { lang } = useLanguage();
   const guide = [...guidesData.guides, ...CALCULATOR_GUIDES].find(
     (item) => item.slug === slug || (Array.isArray(item.aliases) && item.aliases.includes(slug))
@@ -136,6 +137,12 @@ export default function GuideArticlePage() {
 
   if (!guide) {
     return <NotFoundPage />;
+  }
+
+  if (guide.slug !== slug) {
+    const langMatch = String(pathname || '/').match(/^\/(ta|hi)(?=\/|$)/);
+    const prefix = langMatch ? `/${langMatch[1]}` : '';
+    return <Navigate to={`${prefix}/blog/${guide.slug}`} replace />;
   }
 
   const canonicalPath = `/blog/${guide.slug}`;

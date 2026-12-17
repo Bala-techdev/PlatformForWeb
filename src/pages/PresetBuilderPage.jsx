@@ -11,6 +11,7 @@ export default function PresetBuilderPage() {
         title="Custom Preset Builder & Share | Formzilo"
         description="Create, save locally, import/export JSON, and share URL rules for custom exam photo and signature pixels, KB, DPI & strips."
         path="/preset-builder"
+        noindex
         structuredData={{
           '@context': 'https://schema.org',
           '@type': 'BreadcrumbList',

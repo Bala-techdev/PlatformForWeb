@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   AlertTriangle,
   Download,
@@ -35,11 +36,22 @@ const DEFAULT_SETTINGS = {
  * stroke preservation, undo history, and reset controls.
  */
 export function SignatureCleanerTool() {
+  const location = useLocation();
   const inputId = useId();
   const fileInputRef = useRef(null);
   const afterCanvasRef = useRef(null);
   const sourceRef = useRef(null);
 
+  const initialTargetKb = (() => {
+    const raw = String(location?.search || location?.hash || '').replace(/^[?#]+/, '');
+    const params = new URLSearchParams(raw);
+    const val = params.get('size') || params.get('maxKB') || '';
+    const m = String(val).trim().match(/^(\d+)\s*(kb)?$/i);
+    const kb = m ? Number(m[1]) : 0;
+    return [10, 20, 50].includes(kb) ? kb : 0;
+  })();
+
+  const [targetKb, setTargetKb] = useState(initialTargetKb);
   const [source, setSource] = useState(null); // { previewUrl, fileName, fileSize, width, height, sourceImageData, revoke }
 
   useEffect(() => {
@@ -182,9 +194,25 @@ export function SignatureCleanerTool() {
       const exportCfg = format === 'jpeg' ? { ...settings, transparent: false } : settings;
       const finalData = buildProcessedImageData(source.sourceImageData, exportCfg);
       const mime = format === 'png' ? 'image/png' : 'image/jpeg';
-      const blob = await imageDataToBlob(finalData, mime, 0.94);
+      let blob = await imageDataToBlob(finalData, mime, 0.94);
+      if (format === 'jpeg' && targetKb > 0 && blob.size > targetKb * 1024) {
+        let low = 0.25;
+        let high = 0.94;
+        let best = blob;
+        for (let i = 0; i < 6; i += 1) {
+          const mid = (low + high) / 2;
+          const candidate = await imageDataToBlob(finalData, 'image/jpeg', mid);
+          if (candidate.size <= targetKb * 1024) {
+            best = candidate;
+            low = mid;
+          } else {
+            high = mid;
+          }
+        }
+        blob = best;
+      }
       const ext = format === 'png' ? 'png' : 'jpg';
-      triggerBlobDownload(blob, `cleaned-signature.${ext}`);
+      triggerBlobDownload(blob, `cleaned-signature${targetKb > 0 && format === 'jpeg' ? `-${targetKb}kb` : ''}.${ext}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to export cleaned signature.');
     } finally {
@@ -516,6 +544,32 @@ export function SignatureCleanerTool() {
             </div>
 
             <div className="space-y-2.5 border-t border-slate-200 pt-4">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-600">
+                  Target JPG Size Preset
+                </p>
+                <div className="mt-1.5 grid grid-cols-4 gap-1.5">
+                  {[
+                    { kb: 0, label: 'Auto' },
+                    { kb: 10, label: '10 KB' },
+                    { kb: 20, label: '20 KB' },
+                    { kb: 50, label: '50 KB' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.kb}
+                      type="button"
+                      onClick={() => setTargetKb(opt.kb)}
+                      className={`min-h-[34px] rounded-lg border px-2 text-xs font-semibold ${
+                        targetKb === opt.kb
+                          ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <button
                 type="button"
                 disabled={busy}
@@ -523,7 +577,7 @@ export function SignatureCleanerTool() {
                 className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
-                Download Cleaned JPG
+                {targetKb > 0 ? `Download Cleaned JPG (≤ ${targetKb} KB)` : 'Download Cleaned JPG'}
               </button>
               <button
                 type="button"

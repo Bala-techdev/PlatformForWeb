@@ -112,8 +112,37 @@ export default function ExamKitsPage() {
               Each Formzilo Exam Kit pre-loads the standard baseline pixel dimensions, JPEG format rules, and minimum–maximum KB range for a specific Indian recruitment portal, government ID service, or international visa system. Instead of manually calculating centimetre-to-pixel ratios or guessing JPEG compression quality, you crop, clean, and export compliant files in one browser-local workspace.
             </p>
             <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Because commissions and embassies occasionally revise upload specifications in a new cycle notification, every kit displays its source status clearly alongside a direct link to the official portal. Before uploading, open the active notification PDF, compare the photo and signature pixel/KB lines against the kit table, and adjust any custom field using the <Link to="/custom-kb-resizer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Custom KB Resizer</Link> or <Link to="/exam-checklist" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Exam Document Checklist</Link>.
+              Because commissions and embassies occasionally revise upload specifications in a new cycle notification, every kit displays its source status clearly alongside a direct link to the official portal. How to choose between tools: pick a dedicated Exam Kit above when your exam is listed (such as TNPSC, UPSC, SSC, IBPS, or NEET); use <Link to="/custom-kb-resizer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Custom KB Resizer</Link> when your state board or university specifies custom pixel dimensions; use <Link to="/photo-background" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Photo Background Tools</Link> if a home wall looks grey or shadowed; and use <Link to="/photo-signature-joiner" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Photo + Signature Joiner</Link> when a portal asks for both merged into one image.
             </p>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              {
+                to: '/blog/why-exam-photos-get-rejected',
+                title: 'Why Exam Photos Get Rejected',
+                desc: 'Fix aspect distortion, dark wall shadows, and PNG black-box conversion errors.',
+              },
+              {
+                to: '/blog/scan-signature-on-phone',
+                title: 'Scan a Clean Signature on Your Phone',
+                desc: 'Capture sharp ink strokes in daylight without flash glare or notebook lines.',
+              },
+              {
+                to: '/blog/difference-between-dpi-and-pixels',
+                title: 'Pixels vs. DPI Explained for Exam Forms',
+                desc: 'Understand when 200/300 DPI metadata matters alongside pixel width and height.',
+              },
+            ].map((g) => (
+              <Link
+                key={g.to}
+                to={g.to}
+                className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-800/40"
+              >
+                <p className="text-xs font-bold text-indigo-700 dark:text-indigo-300">{g.title}</p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{g.desc}</p>
+              </Link>
+            ))}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">

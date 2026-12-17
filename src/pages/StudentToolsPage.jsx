@@ -215,6 +215,43 @@ export default function StudentToolsPage() {
             <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
               Formzilo’s Student Tools solve these everyday problems privately in your browser—combining exam-ready image converters, KYC PDF compressors, Tamil/Hindi typing and font tools, ATS resume building, and academic calculators in one zero-upload workspace.
             </p>
+            <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+              How to choose the right tool: start with format conversion if your source file is incompatible—for example, <Link to="/heic-to-jpg" className="font-semibold text-indigo-600 underline dark:text-indigo-400">HEIC to JPG</Link> for iPhone portraits or <Link to="/tamil-font-converter" className="font-semibold text-indigo-600 underline dark:text-indigo-400">Tamil Font Converter</Link> for legacy Bamini/TAM circulars. Next, use <Link to="/custom-kb-resizer" className="font-semibold text-indigo-600 underline dark:text-indigo-400">Custom KB Resizer</Link> for exact pixel and KB limits, or <Link to="/compress-aadhaar-pdf" className="font-semibold text-indigo-600 underline dark:text-indigo-400">Compress Aadhaar PDF</Link> for KYC documents. For placements and semester planning, build clean single-column CVs in <Link to="/resume-maker" className="font-semibold text-indigo-600 underline dark:text-indigo-400">ATS Resume Maker</Link>, track your 75% threshold in <Link to="/attendance-calculator" className="font-semibold text-indigo-600 underline dark:text-indigo-400">Attendance Calculator</Link>, and schedule revision blocks in <Link to="/study-timetable-maker" className="font-semibold text-indigo-600 underline dark:text-indigo-400">Study Timetable Maker</Link>.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              Best Student &amp; Career Guides
+            </h3>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {[
+                {
+                  to: '/blog/how-to-write-a-fresher-resume',
+                  title: 'How to Write an ATS-Friendly Fresher Resume',
+                  desc: 'Structure projects, internships, and skills so campus ATS parsers read them cleanly.',
+                },
+                {
+                  to: '/blog/how-to-convert-heic-to-jpg-on-android',
+                  title: 'Convert iPhone HEIC Photos to JPG Locally',
+                  desc: 'Avoid portal upload rejections when sharing Apple photos across devices.',
+                },
+                {
+                  to: '/blog/how-to-calculate-attendance-percentage',
+                  title: 'How to Calculate Attendance Percentage (75% Rule)',
+                  desc: 'Work out exact consecutive classes needed to reach or stay above 75%.',
+                },
+              ].map((g) => (
+                <Link
+                  key={g.to}
+                  to={g.to}
+                  className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-800/40"
+                >
+                  <p className="text-xs font-bold text-indigo-700 dark:text-indigo-300">{g.title}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{g.desc}</p>
+                </Link>
+              ))}
+            </div>
           </div>
 
           <div>

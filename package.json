@@ -19,6 +19,8 @@
     "check:duplicates": "node --expose-gc scripts/check-duplicates.mjs",
     "check:schema": "node --expose-gc scripts/check-schema.mjs",
     "check:links": "node --expose-gc scripts/check-links.mjs",
+    "check:sitemap": "node scripts/check-sitemap.mjs",
+    "qa": "node scripts/qa.mjs",
     "check:rules": "node scripts/check-rules.mjs",
     "verify:rule": "node scripts/verify-rule.mjs",
     "fill:exam": "node scripts/fill-exam.mjs",

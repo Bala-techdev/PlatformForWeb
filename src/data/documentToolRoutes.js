@@ -1,9 +1,6 @@
 /** Route paths only (keeps AppRoutes/client entry free of full document tool catalog). */
 export const DOCUMENT_TOOL_PATHS = [
   '/pdf-compressor',
-  '/compress-pdf-to-200kb',
-  '/compress-pdf-to-100kb',
-  '/compress-pdf-to-50kb',
   '/word-to-pdf',
   '/pdf-to-word',
   '/pdf-to-jpg',

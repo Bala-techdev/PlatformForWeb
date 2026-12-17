@@ -202,7 +202,7 @@ export function runGuidedAssistant(query) {
       actions: [
         { to: matchedExam.canonicalPath, label: `Open ${matchedExam.name} Kit` },
         { to: '/photo-checker', label: 'Check My Photo' },
-        { to: `/document-pack/${matchedExam.slug}`, label: 'Document Pack Maker' },
+        { to: '/exam-checklist', label: 'Exam Document Checklist' },
       ],
       guides: [
         { to: '/how-we-verify', label: 'How Formzilo Verifies Rules' },

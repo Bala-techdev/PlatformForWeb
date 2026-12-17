@@ -22,7 +22,7 @@ function extractRootInnerHtml(filePath) {
 describe('Production SSR -> CSR Hydration Parity', () => {
   it.each([
     ['/', 'dist/index.html'],
-    ['/compress-pdf-to-100kb', 'dist/compress-pdf-to-100kb/index.html'],
+    ['/pdf-compressor', 'dist/pdf-compressor/index.html'],
     ['/tnpsc-photo-resizer', 'dist/tnpsc-photo-resizer/index.html'],
   ])('hydrates %s without React hydration mismatch errors', async (routePath, distRelPath) => {
     const distFile = path.resolve(process.cwd(), distRelPath);

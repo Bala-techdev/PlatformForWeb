@@ -24,7 +24,9 @@ export function CustomCompressor({
   defaultFormat = 'JPG',
 } = {}) {
   const location = useLocation();
-  const initialFromUrl = parseCustomPresetQuery(location?.search || '', {
+  const initialFromUrl = parseCustomPresetQuery(
+    location?.search || location?.hash || '',
+    {
     widthPx: defaultWidthPx,
     heightPx: defaultHeightPx,
     minKB: defaultMinKB,

@@ -322,8 +322,40 @@ export default function AllToolsPage() {
               Formzilo brings together Indian competitive exam photo and signature resizers, PDF compressors, Word/Excel document converters, offline English/Tamil/Hindi OCR, ATS resume builders, Tamil font converters, and student calculators inside one unified browser-local workspace. Use the search bar above to type what you need—such as &quot;TNPSC&quot;, &quot;200 KB&quot;, &quot;HEIC&quot;, or &quot;CGPA&quot;—or filter by category chips to narrow down the list.
             </p>
             <p>
+              How to choose the right workspace: if you are applying for a specific Indian exam or visa (such as TNPSC, UPSC, SSC, IBPS, or US DS-160), start in <Link to="/exam-kits" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Exam &amp; Visa Kits</Link> so pixel dimensions and KB ranges are pre-configured. If you have a mixed batch of 10–30 images and PDFs to convert at once, use <Link to="/flow" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Formzilo Flow</Link>. For PDFs, Word assignments, and spreadsheets, browse <Link to="/document-tools" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Document Tools</Link>; for resumes, typing drills, and everyday utilities, open <Link to="/student-tools" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Student Tools</Link>.
+            </p>
+            <p>
               Every tool listed in this directory executes strictly inside your device&apos;s browser memory—meaning photographs, Aadhaar scans, marksheets, and signatures are never uploaded to remote servers. Your starred favourites and recently opened tools are stored only in your browser&apos;s <code>localStorage</code> and can be cleared anytime with one click above.
             </p>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            {[
+              {
+                to: '/blog/avoid-common-application-rejections',
+                title: 'Avoid Common Application Rejections',
+                desc: 'Prevent blurry photos, black-box PNG signatures, and oversized PDFs before submitting.',
+              },
+              {
+                to: '/blog/how-to-compress-pdf-to-specific-size',
+                title: 'Compress PDFs to Exact KB Caps',
+                desc: 'Compare Light lossless cleanup vs. Strong target-KB compression on marksheets.',
+              },
+              {
+                to: '/blog/how-we-verify-exam-rules',
+                title: 'How Formzilo Tracks Official Exam Rules',
+                desc: 'See how official .gov.in notifications are checked and why notices always decide.',
+              },
+            ].map((g) => (
+              <Link
+                key={g.to}
+                to={g.to}
+                className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-800/40"
+              >
+                <p className="text-xs font-bold text-indigo-700 dark:text-indigo-300">{g.title}</p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{g.desc}</p>
+              </Link>
+            ))}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">

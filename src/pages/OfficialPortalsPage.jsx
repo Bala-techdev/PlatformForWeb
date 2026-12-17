@@ -140,6 +140,29 @@ export default function OfficialPortalsPage() {
           <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
             Always download the active notification PDF directly from the official site’s Notice Board or Recruitment page, confirm the closing date and upload specifications there, and prepare your photographs, signatures, and certificate PDFs locally inside your browser with Formzilo before uploading to the official portal. Never share your OTR password or Aadhaar OTP on third-party websites, and bookmark the exact verified authority homepage from the table above so you return directly to the authentic government portal on admit-card and result days.
           </p>
+          <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+            Understanding OTR vs. Exam-Cycle Portals: commissions such as TNPSC, UPSC, and SSC separate One-Time Registration (OTR) profiles from individual examination forms, meaning your photo and signature uploaded during OTR may carry forward across cycles unless you update them. Before starting an application, check whether your target body expects you to log into an OTR dashboard or a dedicated exam-cycle portal (such as NTA NEET/JEE or IBPS CRPs), then open the matching <Link to="/exam-kits" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Exam Kit</Link> or <Link to="/exam-checklist" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Document Checklist</Link> to prepare your files offline.
+          </p>
+          <div className="grid gap-3 pt-2 sm:grid-cols-2">
+            <Link
+              to="/blog/how-we-verify-exam-rules"
+              className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-800/40"
+            >
+              <p className="text-xs font-bold text-indigo-700 dark:text-indigo-300">How Formzilo Verifies Official Exam Rules</p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                Learn our domain allowlist and notice cross-checking standards.
+              </p>
+            </Link>
+            <Link
+              to="/blog/set-exam-deadline-reminders"
+              className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-800/40"
+            >
+              <p className="text-xs font-bold text-indigo-700 dark:text-indigo-300">Set Offline Exam Deadline Reminders</p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                Export .ics calendar alerts directly from official notification schedules.
+              </p>
+            </Link>
+          </div>
           <div className="space-y-2 pt-2">
             <h3 className="text-base font-bold text-slate-900 dark:text-white">Frequently Asked Questions</h3>
             <details className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">

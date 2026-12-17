@@ -18,6 +18,7 @@ export default function SitemapPage() {
         title="HTML Sitemap — All Tools, Exams & Guides | Formzilo"
         description="Browse every Formzilo exam kit, photo resizer, Document Tool, Student Tool, calculator, guide, and legal page in one structured HTML sitemap."
         path="/sitemap"
+        noindex
         structuredData={{
           '@context': 'https://schema.org',
           '@type': 'BreadcrumbList',

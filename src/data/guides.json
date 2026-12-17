@@ -1495,7 +1495,7 @@
           "label": "HEIC to JPG Converter"
         },
         {
-          "to": "/resize-photo-50kb",
+          "to": "/custom-kb-resizer",
           "label": "Resize Photo to 50 KB"
         },
         {
@@ -1633,7 +1633,7 @@
       "readingTime": "6 min read",
       "relatedTools": [
         {
-          "to": "/typing-test-for-exams",
+          "to": "/typing-test",
           "label": "Exam Typing Practice"
         },
         {
@@ -1650,7 +1650,7 @@
           "heading": "Why Accuracy Matters More Than Raw Burst Speed in Exam Skill Tests",
           "paragraphs": [
             "Many candidates preparing for SSC CGL/CHSL, Railway (RRB), or State PSC clerical typing tests focus exclusively on pushing raw words per minute (WPM) as high as possible during 1-minute sprints. In real examination halls, however, boards evaluate Net WPM or Key Depressions Per Hour (KDPH) over 10 to 15 minutes after deducting error penalties—and some tests restrict or monitor backspace usage.",
-            "Always verify your specific exam's exact speed requirement, test duration, and mistake calculation formula in the official recruitment notification. In practice, reaching 98% accuracy at 32–35 WPM consistently puts you in a far stronger position than typing 45 WPM with frequent finger slips and panic corrections. Practice timed drills and net WPM tracking locally in [Typing Speed Test](/typing-test) or [Tamil Typing Online](/tamil-typing-online)."
+            "Always verify your specific exam's exact speed requirement, test duration, and mistake calculation formula in the official recruitment notification. In practice, reaching 98% accuracy at 32–35 WPM consistently puts you in a far stronger position than typing 45 WPM with frequent finger slips and panic corrections. Practice timed drills and net WPM tracking locally in [Typing Speed Test](/typing-test) or [Tamil Typing Test](/tamil-typing-test)."
           ]
         },
         {
@@ -1709,7 +1709,7 @@
           "label": "Tamil Font Converter"
         },
         {
-          "to": "/tamil-typing-online",
+          "to": "/tamil-typing-test",
           "label": "Tamil Typing Online"
         }
       ],
@@ -2517,8 +2517,8 @@
       "category": "Application Tips",
       "relatedTools": [
         {
-          "to": "/document-pack",
-          "label": "Document Pack Maker"
+          "to": "/exam-kits",
+          "label": "Exam & Visa Kits"
         },
         {
           "to": "/photo-checker",

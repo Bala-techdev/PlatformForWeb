@@ -41,6 +41,38 @@ export default function CalculatorsPage() {
           <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
             Whether you are checking if your date of birth qualifies on a TNPSC or UPSC crucial date, converting semester SGPA/CGPA to percentage for a job application, estimating monthly education loan EMIs after a study moratorium, or understanding how 7th CPC allowances and NPS deductions affect government in-hand pay, Formzilo keeps every equation visible and verifiable.
           </p>
+          <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            How to choose the right calculator: use <Link to="/age-eligibility-calculator" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Age Eligibility Calculator</Link> when you need category relaxations against a notification cut-off date, and <Link to="/date-difference-calculator" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Date Difference Calculator</Link> for general experience or notice-period day counts. Pick <Link to="/cgpa-to-percentage-calculator" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">CGPA to Percentage</Link> when your transcript lists credit-weighted grade points, or <Link to="/average-marks-calculator" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Average Marks Calculator</Link> when entering raw paper marks out of 50 or 100. For financial planning, compare <Link to="/education-loan-emi-calculator" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Education Loan EMI</Link>, <Link to="/government-salary-calculator" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Government Salary</Link>, and <Link to="/sip-calculator" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Beginner SIP</Link> illustrations—all computed locally with zero server storage.
+          </p>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[
+            {
+              to: '/blog/how-to-calculate-age-for-government-exams',
+              title: 'How to Calculate Age for Govt Exams',
+              desc: 'Understand crucial dates, inclusive birth-date windows, and relaxation rules.',
+            },
+            {
+              to: '/blog/how-to-convert-cgpa-to-percentage-for-job-applications',
+              title: 'Convert CGPA to Percentage Accurately',
+              desc: 'Compare CBSE ×9.5, VTU, Anna University, and custom transcript rules.',
+            },
+            {
+              to: '/blog/how-to-plan-an-education-loan',
+              title: 'How to Plan an Education Loan',
+              desc: 'See how moratorium simple interest and tenure affect total repayment.',
+            },
+          ].map((g) => (
+            <Link
+              key={g.to}
+              to={g.to}
+              className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-800/40"
+            >
+              <p className="text-xs font-bold text-indigo-700 dark:text-indigo-300">{g.title}</p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{g.desc}</p>
+            </Link>
+          ))}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">

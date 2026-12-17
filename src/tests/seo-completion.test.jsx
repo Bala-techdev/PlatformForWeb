@@ -27,8 +27,7 @@ describe('SEO Completion: Tool Indexability, P2 Linking & Multilingual Canonical
       '/background-tools',
       '/document-checklist',
       '/flow/batch-processing',
-      '/resize-photo-20kb',
-      '/tnpsc-photo-resizer-20kb',
+      '/tnpsc-signature-resizer',
       '/resume-maker-for-freshers',
       '/exam-photo-checker',
     ];
@@ -91,7 +90,7 @@ describe('SEO Completion: Tool Indexability, P2 Linking & Multilingual Canonical
       renderToStaticMarkup(
         <HelmetProvider context={helmetContext}>
           <MemoryRouter initialEntries={['/ta/tnpsc-photo-resizer']}>
-            <LanguageProvider>
+            <LanguageProvider initialLanguage="ta">
               <SeoHead
                 title="TNPSC Photo & Signature Resizer | Formzilo"
                 description="Prepare TNPSC photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice."
@@ -103,6 +102,8 @@ describe('SEO Completion: Tool Indexability, P2 Linking & Multilingual Canonical
       );
 
       const linkTags = helmetContext.helmet?.link?.toString() || '';
+      const metaTags = helmetContext.helmet?.meta?.toString() || '';
+      expect(metaTags).toContain('noindex, follow');
       expect(linkTags).toContain('rel="canonical" href="https://formzilo.in/tnpsc-photo-resizer"');
       expect(linkTags).toContain('hrefLang="en"');
       expect(linkTags).toContain('hrefLang="x-default"');

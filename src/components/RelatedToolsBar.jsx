@@ -8,6 +8,13 @@ export function RelatedToolsBar({ title = 'Related Utilities', links }) {
   if (!Array.isArray(links) || links.length === 0) {
     return null;
   }
+  const uniqueLinks = [];
+  const seen = new Set();
+  for (const item of links) {
+    if (!item?.to || seen.has(item.to)) continue;
+    seen.add(item.to);
+    uniqueLinks.push(item);
+  }
 
   return (
     <nav
@@ -16,7 +23,7 @@ export function RelatedToolsBar({ title = 'Related Utilities', links }) {
     >
       <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{title}</h2>
       <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {links.map((item) => (
+        {uniqueLinks.map((item) => (
           <Link
             key={item.to}
             to={item.to}

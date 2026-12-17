@@ -214,6 +214,43 @@ export default function DocumentToolsPage() {
             <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
               Each utility focuses on a distinct step in the document lifecycle: converting phone images into ordered A4 PDFs, shrinking oversized scans without blurring roll numbers or QR codes, unlocking password-protected e-Aadhaar or bank statements you own, stamping purpose-limited watermarks, and cleaning messy CSV/Excel sheets or formatting college assignments in DOCX.
             </p>
+            <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+              To pick the right tool quickly, start from your current file format. If you are holding camera photos or screenshots of certificates, begin with <Link to="/image-to-pdf" className="font-semibold text-indigo-600 underline dark:text-indigo-400">Image to PDF</Link> or <Link to="/document-scanner" className="font-semibold text-indigo-600 underline dark:text-indigo-400">Document Scanner</Link>. If you already have an oversized PDF, open <Link to="/pdf-compressor" className="font-semibold text-indigo-600 underline dark:text-indigo-400">PDF Compressor</Link> and choose a 50 KB, 100 KB, or 200 KB preset (using Light mode for digital Word/DigiLocker PDFs and Strong mode for scanned images). When multiple marksheets need to be combined in order, use <Link to="/pdf-merger" className="font-semibold text-indigo-600 underline dark:text-indigo-400">PDF Merger</Link> before compressing. For spreadsheets and reports, use <Link to="/csv-cleaner" className="font-semibold text-indigo-600 underline dark:text-indigo-400">CSV Cleaner</Link> or <Link to="/remove-duplicates-excel" className="font-semibold text-indigo-600 underline dark:text-indigo-400">Excel Duplicate Remover</Link> to sanitize rows, or <Link to="/word-document-formatter" className="font-semibold text-indigo-600 underline dark:text-indigo-400">Word Document Formatter</Link> to generate clean A4 DOCX assignments locally.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              Best Document Preparation Guides
+            </h3>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {[
+                {
+                  to: '/blog/how-to-compress-pdf-to-specific-size',
+                  title: 'Compress PDF to 50 KB, 100 KB, or 200 KB',
+                  desc: 'Learn when to use Light vs. Strong compression without blurring roll numbers or QR codes.',
+                },
+                {
+                  to: '/blog/convert-word-to-pdf-without-losing-formatting',
+                  title: 'Convert Word to PDF Without Formatting Shifts',
+                  desc: 'Lock margins, headings, and tables cleanly before submitting resumes or assignments.',
+                },
+                {
+                  to: '/blog/clean-messy-data-before-importing-to-excel',
+                  title: 'Clean Messy Data Before Importing to Excel',
+                  desc: 'Split pasted text, trim whitespace, and remove duplicate rows before exporting XLSX.',
+                },
+              ].map((g) => (
+                <Link
+                  key={g.to}
+                  to={g.to}
+                  className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-800/40"
+                >
+                  <p className="text-xs font-bold text-indigo-700 dark:text-indigo-300">{g.title}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{g.desc}</p>
+                </Link>
+              ))}
+            </div>
           </div>
 
           <div>

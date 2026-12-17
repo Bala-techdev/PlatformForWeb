@@ -85,8 +85,8 @@ describe('Document Tools Suite: SEO, Core Engines & Route Rendering', () => {
     vi.restoreAllMocks();
   });
 
-  it('validates SEO metadata (title <= 60, description <= 160), lastVerified, and editorial depth for all 22 Document Tools', () => {
-    expect(DOCUMENT_TOOLS.length).toBe(22);
+  it('validates SEO metadata (title <= 60, description <= 160), lastVerified, and editorial depth for all 19 Document Tools', () => {
+    expect(DOCUMENT_TOOLS.length).toBe(19);
     const titles = new Set();
     const paths = new Set();
 
@@ -111,7 +111,6 @@ describe('Document Tools Suite: SEO, Core Engines & Route Rendering', () => {
     const sampleRoutes = [
       '/document-tools',
       '/pdf-compressor',
-      '/compress-pdf-to-200kb',
       '/word-to-pdf',
       '/pdf-to-word',
       '/text-to-excel',
@@ -154,9 +153,9 @@ describe('Document Tools Suite: SEO, Core Engines & Route Rendering', () => {
       expect(rootContainer.querySelector('main')).not.toBeNull();
       if (route === '/pdf-compressor') {
         const targetLink = [...rootContainer.querySelectorAll('a')].find((link) =>
-          link.textContent.includes('Compress PDF to 200 KB')
+          link.textContent.includes('PDF Merger')
         );
-        expect(targetLink?.getAttribute('href')).toBe('/pdf-compressor?target=200');
+        expect(targetLink?.getAttribute('href')).toBe('/pdf-merger');
       }
 
       await act(async () => {
