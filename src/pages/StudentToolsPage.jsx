@@ -21,6 +21,29 @@ const POPULAR_PATHS = [
   '/compress-aadhaar-pdf',
 ];
 
+const STUDENT_HUB_FAQS = [
+  {
+    question: 'Are these student tools free without limits?',
+    answer:
+      'Yes. All student utilities—including Resume Maker, HEIC to JPG, Aadhaar/PAN compression, UPI QR Generator, Tamil Font Converter, and Study Planners—are 100% free with no account required.',
+  },
+  {
+    question: 'Does Formzilo store my resume, Aadhaar, or PAN documents?',
+    answer:
+      'No. All files and resume inputs stay in your own browser memory and optional localStorage on your device. Nothing is uploaded to any Formzilo server.',
+  },
+  {
+    question: 'Which student tools work offline?',
+    answer:
+      'Once the site is cached by Formzilo’s PWA service worker, image resizers, HEIC conversion, PDF compression, resume exports, and calculators continue working locally without network uploads.',
+  },
+  {
+    question: 'Which tool should I open first for an Indian exam photo?',
+    answer:
+      'If your photo came from an iPhone, convert it with HEIC to JPG first, then resize to exact pixels and KB in Custom KB Resizer, and add a Name & Date strip if required by the notice.',
+  },
+];
+
 export default function StudentToolsPage() {
   const [category, setCategory] = useState('all');
   const [query, setQuery] = useState('');
@@ -66,6 +89,15 @@ export default function StudentToolsPage() {
               { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
               { '@type': 'ListItem', position: 2, name: 'Student Tools', item: `${SITE_ORIGIN}/student-tools` },
             ],
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: STUDENT_HUB_FAQS.map((faq) => ({
+              '@type': 'Question',
+              name: faq.question,
+              acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+            })),
           },
         ]}
       />
@@ -171,6 +203,87 @@ export default function StudentToolsPage() {
             </Link>
           ))}
         </div>
+
+        <section className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+          <div className="space-y-3">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+              Built for Indian Students Preparing for TNPSC, UPSC, SSC, NEET, JEE &amp; Campus Placements
+            </h2>
+            <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+              Whether you are filling out a TNPSC OTR profile, uploading an NTA NEET UG postcard photo, submitting a college scholarship Aadhaar PDF, or applying for your first campus placement, small formatting mismatches cause avoidable rejections. iPhone `.heic` photos fail extension checks, e-PAN PDFs exceed 200 KB caps, and multi-column resumes get garbled by ATS parsers.
+            </p>
+            <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+              Formzilo’s Student Tools solve these everyday problems privately in your browser—combining exam-ready image converters, KYC PDF compressors, Tamil/Hindi typing and font tools, ATS resume building, and academic calculators in one zero-upload workspace.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              Student &amp; Applicant Workflows
+            </h3>
+            <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                {
+                  title: 'Exam Photo Workflow',
+                  links: [
+                    { to: '/heic-to-jpg', label: '1. HEIC to JPG' },
+                    { to: '/custom-kb-resizer', label: '2. Custom KB Resizer' },
+                    { to: '/photo-name-date-strip', label: '3. Name & Date Strip' },
+                  ],
+                },
+                {
+                  title: 'Aadhaar / PAN KYC Workflow',
+                  links: [
+                    { to: '/unlock-pdf', label: '1. Unlock e-Aadhaar/e-PAN' },
+                    { to: '/compress-aadhaar-pdf', label: '2. Compress Aadhaar PDF' },
+                    { to: '/compress-pan-card-pdf', label: '3. Compress PAN PDF' },
+                  ],
+                },
+                {
+                  title: 'Resume & Placement Workflow',
+                  links: [
+                    { to: '/resume-maker', label: '1. ATS Resume Maker' },
+                    { to: '/cgpa-to-percentage-calculator', label: '2. CGPA to Percentage' },
+                    { to: '/word-to-pdf', label: '3. Convert Cover Letter' },
+                  ],
+                },
+                {
+                  title: 'Study Planning Workflow',
+                  links: [
+                    { to: '/study-timetable-maker', label: '1. Study Timetable Maker' },
+                    { to: '/attendance-calculator', label: '2. 75% Attendance Tracker' },
+                    { to: '/typing-test', label: '3. Exam Typing Practice' },
+                  ],
+                },
+              ].map((wf) => (
+                <div key={wf.title} className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/60">
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-white">{wf.title}</h4>
+                  <div className="mt-2.5 flex flex-col gap-1.5">
+                    {wf.links.map((l) => (
+                      <Link key={l.to} to={l.to} className="text-xs font-semibold text-indigo-700 hover:underline dark:text-indigo-300">
+                        {l.label} &rarr;
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">Student Tools FAQ</h3>
+            <div className="mt-3 divide-y divide-slate-200 dark:divide-slate-800">
+              {STUDENT_HUB_FAQS.map((faq) => (
+                <details key={faq.question} className="py-3">
+                  <summary className="cursor-pointer text-sm font-semibold text-slate-900 dark:text-white">
+                    {faq.question}
+                  </summary>
+                  <p className="pt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
       </div>
     </>
   );

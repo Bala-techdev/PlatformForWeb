@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, Copy, Download, RotateCcw, Share2, Trash2 } from 
 import { AdSlot } from './AdSlot.jsx';
 import { SeoHead } from './SeoHead.jsx';
 import { ToolPageLayout } from './ToolPageLayout.jsx';
+import { PageVisualGuide } from './PageVisualDiagrams.jsx';
 import { useLanguage } from '../hooks/useLanguage.js';
 import { AGE_CATEGORIES, AGE_DEFAULTS, AGE_LIMITS, AGE_PRESETS } from '../data/calculators/age.js';
 import { CGPA_DEFAULTS, CGPA_FORMULAS, CGPA_LIMITS, CGPA_SCALES } from '../data/calculators/cgpa.js';
@@ -1321,7 +1322,7 @@ export function StudentCalculator({ type }) {
                 <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">{notes}</p>
                 {selectedPreset && !selectedPreset.verified ? <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">{AGE_BASELINE_NOTE}</p> : null}
               </section>
-              {type === 'age-eligibility' ? (
+            {type === 'age-eligibility' ? (
                 <ChartCard title={m.chart} description={`${m.exactAge}: ${chartAge.toFixed(2)} years`}>
                   <AgeTimeline age={chartAge} lower={Number(state.lowerAge)} upper={Number(state.upperAge) + result.relaxationYears} label={`Age timeline from ${state.lowerAge} to ${Number(state.upperAge) + result.relaxationYears} years, user age ${chartAge.toFixed(2)} years`} />
                   <p className="sr-only">{m.ageVerdict}: {result.isEligible ? m.eligible : m.notEligible}. {m.exactAge}: {result.age.years} years, {result.age.months} months, {result.age.days} days.</p>
@@ -1347,6 +1348,24 @@ export function StudentCalculator({ type }) {
                 {section.paragraphs.map((paragraph, index) => <p key={index} className="text-sm leading-7 text-slate-700 dark:text-slate-300">{paragraph}</p>)}
               </article>
             ))}
+            {type === 'cgpa' ? (
+              <PageVisualGuide
+                visualGuide={{
+                  type: 'cgpa-formula-comparison',
+                  title: 'Visual Comparison: CGPA × 9.5 vs (CGPA − 0.75) × 10 vs Direct × 10',
+                  subtitle: 'Different Indian boards and universities subtract an offset or use a 9.5/10 multiplier. Always match the formula on your transcript or application notice.',
+                }}
+              />
+            ) : null}
+            {type === 'age-eligibility' ? (
+              <PageVisualGuide
+                visualGuide={{
+                  type: 'age-cutoff-timeline',
+                  title: 'Visual Timeline: How Age Is Reckoned on a Notification Cut-Off Date',
+                  subtitle: 'Your exact years, months, and days are measured from your Matriculation Date of Birth up to the notice’s crucial date (for example, 1 August).',
+                }}
+              />
+            ) : null}
             {type === 'age-eligibility' ? (
               <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-800/40">
                 <div>
@@ -1470,6 +1489,58 @@ export function StudentCalculator({ type }) {
             ) : null}
             <p className="text-xs text-slate-500 dark:text-slate-400">Last verified on {editorial.lastVerified}. Formula and educational copy reviewed; third-party exam, pay, rate, and tax rules remain subject to the source authorities.</p>
             <p className="rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-600 dark:bg-slate-800 dark:text-slate-300">{notes}</p>
+            {type === 'cgpa' ? (
+              <>
+                <PageVisualGuide
+                  visualGuide={{
+                    type: 'cgpa-formula-comparison',
+                    title: 'Visual Comparison: CGPA × 9.5 vs (CGPA − 0.75) × 10 vs Direct × 10',
+                    subtitle: 'Different Indian boards and universities subtract an offset or use a 9.5/10 multiplier. Always match the formula on your transcript or application notice.',
+                  }}
+                />
+                <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+                  <div>
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white">Common University &amp; Board Conversion Formulas</h3>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                      Reference overview of widely used Indian conversion rules. Always verify the active circular or back-of-marksheet instruction issued by your university or board.
+                    </p>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full border-collapse text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                          <th className="py-2 pr-3 font-semibold">Board / University</th>
+                          <th className="py-2 pr-3 font-semibold">Formula</th>
+                          <th className="py-2 font-semibold">8.0 CGPA Example</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200/80 text-slate-700 dark:divide-slate-700/70 dark:text-slate-300">
+                        <tr>
+                          <td className="py-2 pr-3 font-medium">CBSE Class 10 / 12</td>
+                          <td className="py-2 pr-3 font-mono">CGPA × 9.5</td>
+                          <td className="py-2">76.00%</td>
+                        </tr>
+                        <tr>
+                          <td className="py-2 pr-3 font-medium">VTU (2015 / 2018 Scheme)</td>
+                          <td className="py-2 pr-3 font-mono">(CGPA − 0.75) × 10</td>
+                          <td className="py-2">72.50%</td>
+                        </tr>
+                        <tr>
+                          <td className="py-2 pr-3 font-medium">Anna University / Direct 10-Point</td>
+                          <td className="py-2 pr-3 font-mono">CGPA × 10</td>
+                          <td className="py-2">80.00%</td>
+                        </tr>
+                        <tr>
+                          <td className="py-2 pr-3 font-medium">UGC / AICTE / Custom Scale</td>
+                          <td className="py-2 pr-3 font-mono">As stated on transcript</td>
+                          <td className="py-2">Use Custom Formula mode above</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </>
+            ) : null}
             {type === 'age-eligibility' ? (
               <p className="text-xs">
                 Check the current official source list before relying on age limits:{' '}
@@ -1481,6 +1552,110 @@ export function StudentCalculator({ type }) {
               </p>
             ) : null}
             {type === 'cgpa' ? <p className="text-xs">Formula sources are available from <a className="font-semibold text-indigo-700 underline dark:text-indigo-300" href={CGPA_FORMULAS.cbse.source} target="_blank" rel="noreferrer">CBSE</a> and <a className="font-semibold text-indigo-700 underline dark:text-indigo-300" href={CGPA_FORMULAS.vtu.source} target="_blank" rel="noreferrer">VTU</a>. Verify the applicable rule with the institution.</p> : null}
+            {type === 'education-loan' ? (
+              <>
+                <PageVisualGuide
+                  visualGuide={{
+                    type: 'education-loan-breakdown',
+                    title: 'Visual Breakdown: Moratorium Simple Interest vs. Repayment EMI',
+                    subtitle: 'See how paying simple interest during the study and moratorium window keeps your opening repayment balance lower than capitalizing it.',
+                  }}
+                />
+                <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">Illustrative Loan Scenario Comparison</h3>
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[460px] border-collapse text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                          <th className="py-2 pr-3 font-semibold">Scenario</th>
+                          <th className="py-2 pr-3 font-semibold">Principal / Tenure / Rate</th>
+                          <th className="py-2 pr-3 font-semibold">Approx. Repayment EMI (No Cap.)</th>
+                          <th className="py-2 font-semibold">Key Takeaway</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200/80 text-slate-700 dark:divide-slate-700/70 dark:text-slate-300">
+                        <tr>
+                          <td className="py-2 pr-3 font-medium">Loan A</td>
+                          <td className="py-2 pr-3">₹10,00,000 • 10 yr • 10% p.a.</td>
+                          <td className="py-2 pr-3">₹13,215 / mo</td>
+                          <td className="py-2">Shorter tenure keeps total interest lower</td>
+                        </tr>
+                        <tr>
+                          <td className="py-2 pr-3 font-medium">Loan B</td>
+                          <td className="py-2 pr-3">₹15,00,000 • 12 yr • 9.5% p.a.</td>
+                          <td className="py-2 pr-3">₹17,570 / mo</td>
+                          <td className="py-2">Lower rate helps, but longer tenure adds interest</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </>
+            ) : null}
+            {type === 'government-salary' ? (
+              <>
+                <PageVisualGuide
+                  visualGuide={{
+                    type: 'salary-waterfall',
+                    title: 'Visual Breakdown: Gross Pay to Net In-Hand Waterfall',
+                    subtitle: 'Basic Pay plus DA, HRA, and Transport Allowance equals Gross Salary; subtracting NPS and deductions gives your estimated monthly in-hand credit.',
+                  }}
+                />
+                <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">How to Read Your Payslip &amp; Central vs. State Pay Matrix</h3>
+                  <div className="grid gap-3 text-xs leading-relaxed text-slate-700 dark:text-slate-300 sm:grid-cols-2">
+                    <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
+                      <p className="font-semibold text-slate-900 dark:text-white">Payslip Earnings Side</p>
+                      <p className="mt-1">Maps to Basic Pay (Pay Matrix Cell), Dearness Allowance (DA % of Basic), House Rent Allowance (HRA % by X/Y/Z city class), and Transport Allowance (TA).</p>
+                    </div>
+                    <div className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
+                      <p className="font-semibold text-slate-900 dark:text-white">Central (7th CPC) vs. State Scales</p>
+                      <p className="mt-1">Central ministries follow 7th CPC Pay Levels 1–18, whereas State PSC posts may use state-specific pay bands and DA circulars. Enter your custom Basic Pay and DA% above to model either.</p>
+                    </div>
+                  </div>
+                </div>
+              </>
+            ) : null}
+            {type === 'sip' ? (
+              <>
+                <PageVisualGuide
+                  visualGuide={{
+                    type: 'sip-growth-curve',
+                    title: 'Visual Comparison: Flat SIP vs. 10% Annual Step-Up (15 Years)',
+                    subtitle: 'Increasing your monthly contribution by 10% each year can noticeably raise total invested capital and potential compounding over long horizons.',
+                  }}
+                />
+                <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">Worked Step-Up &amp; Inflation Comparison (15 Years, 12% Assumed p.a.)</h3>
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[460px] border-collapse text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-slate-200 text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                          <th className="py-2 pr-3 font-semibold">Plan Type</th>
+                          <th className="py-2 pr-3 font-semibold">Total Invested</th>
+                          <th className="py-2 pr-3 font-semibold">Illustrative Future Value</th>
+                          <th className="py-2 font-semibold">At 5.5% Inflation (Today&apos;s Value)</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200/80 text-slate-700 dark:divide-slate-700/70 dark:text-slate-300">
+                        <tr>
+                          <td className="py-2 pr-3 font-medium">Flat ₹5,000 / mo</td>
+                          <td className="py-2 pr-3">₹9,00,000</td>
+                          <td className="py-2 pr-3">~₹25,22,880</td>
+                          <td className="py-2">~₹11,30,100</td>
+                        </tr>
+                        <tr>
+                          <td className="py-2 pr-3 font-medium">₹5,000 / mo + 10% Annual Step-Up</td>
+                          <td className="py-2 pr-3">₹19,06,349</td>
+                          <td className="py-2 pr-3">~₹40,79,800</td>
+                          <td className="py-2">~₹18,27,500</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </>
+            ) : null}
             <div className="space-y-2">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">{m.faq}</h3>
               {editorial.faqs.map((faq) => (

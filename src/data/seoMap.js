@@ -186,6 +186,174 @@ export const SEO_PAGE_MAP = [
     h1: 'Image to PDF',
     uniqueContentFields: TOOL_CONTENT_FIELDS,
   },
+  {
+    path: '/signature-cleaner',
+    primaryKeyword: 'signature background cleaner online',
+    secondaryKeywords: [
+      'make signature background white',
+      'transparent signature png maker',
+      'remove shadow from signature photo',
+    ],
+    title: 'Signature Background Cleaner | Formzilo',
+    description:
+      'Clean scanned handwritten signature backgrounds to pure white or transparent PNG while keeping thin dark ink strokes crisp locally in-browser.',
+    h1: 'Signature Background Cleaner',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/resume-maker',
+    primaryKeyword: 'free ATS resume maker online',
+    secondaryKeywords: [
+      'fresher resume builder PDF DOCX',
+      'Indian government bio-data resume',
+      'ATS keyword analyzer resume',
+    ],
+    title: 'Free ATS Resume Maker Online | Formzilo',
+    description:
+      'Build clean, single-column ATS-friendly resumes and cover letters locally in your browser with 5 templates, PDF and DOCX export, and auto-save.',
+    h1: 'Free ATS Resume Maker & CV Builder',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/word-to-pdf',
+    primaryKeyword: 'convert Word DOCX to PDF offline',
+    secondaryKeywords: ['word to pdf no upload', 'docx to selectable pdf', 'assignment docx to pdf'],
+    title: 'Word to PDF Converter (No Upload) | Formzilo',
+    description:
+      'Convert .docx Word files to selectable-text PDF locally in your browser. Choose A4 or Letter size, margins, orientation, and safe font fallback.',
+    h1: 'Convert Word (DOCX) to PDF in Browser',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/pdf-to-word',
+    primaryKeyword: 'PDF to Word converter with OCR',
+    secondaryKeywords: ['pdf to docx offline', 'tamil hindi pdf ocr to word', 'scanned pdf to editable word'],
+    title: 'PDF to Word Converter with OCR | Formzilo',
+    description:
+      'Extract text, headings, lists, and simple tables from PDF into .docx locally. Includes offline-cached Tesseract OCR for English, Tamil & Hindi.',
+    h1: 'Convert PDF to Editable Word (DOCX)',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/watermark-pdf',
+    primaryKeyword: 'add watermark to PDF offline',
+    secondaryKeywords: ['self attested pdf watermark', 'for kyc only aadhaar watermark', 'stamp text on pdf locally'],
+    title: 'Add Watermark to PDF (Offline) | Formzilo',
+    description:
+      'Stamp diagonal or footer text watermarks ("CONFIDENTIAL", "SELF ATTESTED", etc.) onto PDFs in your browser without uploading.',
+    h1: 'Add Text Watermark to PDF Locally',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/unlock-pdf',
+    primaryKeyword: 'unlock password PDF locally',
+    secondaryKeywords: ['unlock e-aadhaar pdf', 'remove known pdf password offline', 'unlock e-pan pdf'],
+    title: 'Unlock PDF Password Locally | Formzilo',
+    description:
+      'Unlock a password-protected PDF you own locally in your browser using its known password to save an unrestricted copy with zero server uploads.',
+    h1: 'Unlock Your Own Password PDF Locally',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/heic-to-jpg',
+    primaryKeyword: 'HEIC to JPG converter offline',
+    secondaryKeywords: ['iphone heic to jpg for exam form', 'convert heif to jpg locally', 'heic to jpg batch zip'],
+    title: 'HEIC to JPG Converter (Offline) | Formzilo',
+    description:
+      'Convert Apple iPhone HEIC and HEIF photos to standard JPG locally in your browser with batch ZIP downloads, quality control, and zero uploads.',
+    h1: 'Convert iPhone HEIC to JPG Online',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/compress-pan-card-pdf',
+    primaryKeyword: 'compress PAN card PDF under 200 KB',
+    secondaryKeywords: ['reduce e-pan pdf size', 'pan card pdf 100 kb', 'compress pan pdf for kyc'],
+    title: 'Compress PAN Card PDF Free | Formzilo',
+    description:
+      'Compress e-PAN or scanned PAN card PDFs locally in your browser to 200 KB or 100 KB with zero uploads. Verify exact size in official portal.',
+    h1: 'Compress PAN Card PDF Under 200 KB',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/batch-resizer',
+    primaryKeyword: 'batch image resizer ZIP export',
+    secondaryKeywords: ['resize multiple exam photos', 'bulk photo resizer KB offline', 'coaching batch image converter'],
+    title: 'Batch Image Resizer & ZIP Export | Formzilo',
+    description:
+      'Resize multiple exam photos or scanned images to uniform pixel dimensions and KB limits locally in your browser, then download all as a ZIP.',
+    h1: 'Batch Image Resizer & ZIP Export',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/dpi-changer',
+    primaryKeyword: 'JPEG DPI changer 200 300 DPI',
+    secondaryKeywords: ['change photo dpi online offline', 'jfif dpi changer exam photo', 'set jpeg resolution metadata'],
+    title: 'JPEG DPI Changer (200 / 300 DPI) | Formzilo',
+    description:
+      'Update JPEG JFIF APP0 density headers to 200 or 300 DPI locally in your browser while preserving original pixel dimensions and image quality.',
+    h1: 'JPEG DPI Changer (200 / 300 DPI)',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/photo-background',
+    primaryKeyword: 'make photo background white offline',
+    secondaryKeywords: ['passport photo background changer', 'white blue grey photo backdrop', 'remove exam photo background'],
+    title: 'Photo Background White & Blue Tool | Formzilo',
+    description:
+      'Clean passport and exam photo backgrounds to pure white, light grey, studio blue, or transparent PNG locally in your browser without uploads.',
+    h1: 'Photo Background Tools',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/passport-photo-sheet',
+    primaryKeyword: 'passport photo sheet maker A4 4x6',
+    secondaryKeywords: ['printable passport photo sheet', '35x45 mm photo sheet pdf', 'multiple passport photos on a4'],
+    title: 'Passport Photo Sheet Maker (A4 & 4x6) | Formzilo',
+    description:
+      'Create printable A4 or 4x6 inch passport photo sheets with cut guides, custom copies, margins, and 200 to 600 DPI resolution locally in-browser.',
+    h1: 'Passport Photo Sheet Maker (A4 & 4x6)',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/photo-signature-joiner',
+    primaryKeyword: 'photo and signature joiner online',
+    secondaryKeywords: ['combine photo and signature vertically', 'merge photo signature jpg', 'exam combined photo signature'],
+    title: 'Photo + Signature Joiner | Formzilo',
+    description:
+      'Merge a passport photo and handwritten signature vertically or horizontally into a single JPG locally in your browser with zero file uploads.',
+    h1: 'Photo + Signature Joiner',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/pdf-merger',
+    primaryKeyword: 'merge PDF files locally',
+    secondaryKeywords: ['combine exam certificates pdf', 'offline pdf merger page ranges', 'join pdf documents in browser'],
+    title: 'PDF Merger — Combine PDFs Locally | Formzilo',
+    description:
+      'Merge multiple exam certificate PDFs into one verified document cleanly ordered locally in your browser using PDF-Lib with zero server uploads.',
+    h1: 'PDF Merger',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/document-scanner',
+    primaryKeyword: 'document scanner to PDF offline',
+    secondaryKeywords: ['mobile certificate scanner pdf', 'shadow removal pdf scanner', 'scan notes to multi-page pdf'],
+    title: 'Document Scanner to PDF Free | Formzilo',
+    description:
+      'Scan paper certificates and notes with your phone camera or gallery, apply shadow removal and clean filters, and export multi-page PDFs locally.',
+    h1: 'Free Mobile Document Scanner to PDF',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/exam-checklist',
+    primaryKeyword: 'exam document checklist PDF',
+    secondaryKeywords: ['tnpsc upsc ssc document checklist', 'exam upload preparation checklist', 'application document tracker'],
+    title: 'Exam Document Checklist & PDF | Formzilo',
+    description:
+      'Track required Indian exam photos, signatures, formats, KB caps, official portal links, and download a printable A4 checklist PDF in your browser.',
+    h1: 'Exam Document Checklist Generator',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
 ];
 
 export const SEO_PAGE_MAP_BY_PATH = Object.fromEntries(

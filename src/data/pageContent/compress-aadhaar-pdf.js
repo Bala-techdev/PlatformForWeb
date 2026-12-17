@@ -106,9 +106,62 @@ export default {
         'The tool supports page removal, but remove a page only when the receiving service does not require it. Keep the original unchanged.',
     },
     {
-      question: 'Does the sample document contain real identity data?',
+      question: 'Can I compress an e-Aadhaar PDF that is password-protected?',
       answer:
-        'No. The stored sample is a synthetic Formzilo document created for testing and contains no personal information.',
+        'Yes—if you know your own e-Aadhaar password (typically the first 4 letters of your name in CAPITALS + birth year YYYY), unlock it locally first using Formzilo’s Unlock PDF tool, then compress the unlocked file here.',
+    },
+    {
+      question: 'Will compression remove or break the Aadhaar QR code?',
+      answer:
+        'Compression never intentionally removes the QR code, but setting an extreme target like 30–40 KB on a full-page scan can blur the QR squares. Always zoom to 200% on the preview before uploading.',
+    },
+    {
+      question: 'Is 200 KB always safe for Aadhaar PDF uploads?',
+      answer:
+        '200 KB is widely accepted across bank KYC, college, and exam portals while keeping the QR code and 12-digit number sharp, though some strict portals enforce 100 KB. Confirm the exact cap on your target form.',
+    },
+  ],
+  visualGuide: {
+    type: 'aadhaar-qr-clarity',
+    title: 'Compressed Aadhaar PDF: Sharp QR vs. Unreadable QR',
+    subtitle: 'Zoom into the 12-digit Aadhaar number and QR finder squares before submitting.',
+    notes: [
+      'Accepted (120–180 KB): QR finder squares and all 12 digits stay crisp and scannable.',
+      'Rejected (<50 KB): Over-compression smears digits (0/O, 8/B) and breaks QR verification.',
+    ],
+  },
+  decisionTable: {
+    title: 'Common Indian Portal Aadhaar PDF Size Limits (Verify in Active Notice)',
+    subtitle: 'Illustrative portal ceilings—always confirm your specific form’s upload label.',
+    columns: ['Portal / Use Case', 'Typical PDF Limit', 'Recommended Workflow'],
+    rows: [
+      ['Bank / NBFC e-KYC & Demat Forms', '100 KB – 200 KB', 'Unlock e-Aadhaar → Compress to 150 KB → Stamp “FOR KYC ONLY”'],
+      ['Scholarship & University Portals', '100 KB – 200 KB', 'Crop excess white margin → Compress to 100–180 KB'],
+      ['Government Exam ID Proof Upload', '50 KB – 300 KB', 'Check notice cap → Light mode first, Strong mode if needed'],
+    ],
+  },
+  deepDiveSections: [
+    {
+      title: 'Safe Aadhaar KYC Upload Workflow (3 Local Steps)',
+      intro:
+        'Protect your Aadhaar copy while meeting strict portal limits without uploading it to third-party websites:',
+      bullets: [
+        'Step 1 — Unlock Your e-Aadhaar (/unlock-pdf): If downloaded from UIDAI with a password, remove the password locally using your own 8-character code.',
+        'Step 2 — Compress Under Limit (/compress-aadhaar-pdf): Shrink to 100–200 KB and verify QR + 12-digit legibility at 200% zoom.',
+        'Step 3 — Stamp Purpose Watermark (/watermark-pdf): Add a light 25% opacity “FOR KYC ONLY” watermark in the margin without covering the QR code.',
+      ],
+    },
+  ],
+  featuredGuides: [
+    {
+      to: '/blog/how-to-compress-aadhaar-pdf-safely',
+      label: 'How to Compress Aadhaar PDF Safely Without Uploading',
+      description: 'Unlocking e-Aadhaar, protecting QR legibility, and masked Aadhaar tips.',
+    },
+    {
+      to: '/watermark-pdf',
+      label: 'Stamp “FOR KYC ONLY” on Your Aadhaar PDF',
+      description: 'Add a light purpose-limited watermark locally before sharing.',
     },
   ],
 };

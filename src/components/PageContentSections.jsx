@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { SampleImageExample } from './SampleImageExample.jsx';
 import { SamplePdfExample } from './SamplePdfExample.jsx';
+import { PageVisualGuide } from './PageVisualDiagrams.jsx';
 import { AUTHOR_BIO, AUTHOR_CONFIGURED, AUTHOR_NAME } from '../data/site.js';
 
 function ListSection({ title, items, renderItem }) {
@@ -75,6 +76,92 @@ export function PageContentSections({
               </ul>
             </div>
           ))}
+        </section>
+      ) : null}
+
+      {content.visualGuide ? <PageVisualGuide visualGuide={content.visualGuide} /> : null}
+
+      {content.decisionTable ? (
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">{content.decisionTable.title}</h2>
+          {content.decisionTable.subtitle ? (
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{content.decisionTable.subtitle}</p>
+          ) : null}
+          <div className="mt-4 overflow-x-auto">
+            <table className="min-w-full border-collapse text-left text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                  {content.decisionTable.columns.map((col) => (
+                    <th key={col} className="px-3 py-2.5 font-semibold">
+                      {col}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                {content.decisionTable.rows.map((row, rIdx) => (
+                  <tr key={rIdx} className="text-slate-700 dark:text-slate-300">
+                    {row.map((cell, cIdx) => (
+                      <td key={cIdx} className={`px-3 py-2.5 ${cIdx === 0 ? 'font-semibold text-slate-900 dark:text-white' : ''}`}>
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
+
+      {Array.isArray(content.deepDiveSections) && content.deepDiveSections.length > 0
+        ? content.deepDiveSections.map((sec, idx) => (
+            <section
+              key={`${sec.title}-${idx}`}
+              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6"
+            >
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">{sec.title}</h2>
+              {sec.intro ? (
+                <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">{sec.intro}</p>
+              ) : null}
+              {Array.isArray(sec.bullets) && sec.bullets.length > 0 ? (
+                <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                  {sec.bullets.map((b, bIdx) => (
+                    <li key={bIdx} className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+                      {b}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {sec.templateBox ? (
+                <div className="mt-4 rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 text-sm text-slate-800 dark:border-indigo-900/60 dark:bg-indigo-950/30 dark:text-slate-200">
+                  <p className="text-xs font-bold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">
+                    {sec.templateBox.label}
+                  </p>
+                  <p className="mt-1.5 font-mono text-xs leading-relaxed sm:text-sm">{sec.templateBox.text}</p>
+                </div>
+              ) : null}
+            </section>
+          ))
+        : null}
+
+      {Array.isArray(content.featuredGuides) && content.featuredGuides.length > 0 ? (
+        <section className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-5 shadow-sm dark:border-indigo-900/50 dark:bg-indigo-950/20 sm:p-6">
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">Dedicated Step-by-Step Guides</h2>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {content.featuredGuides.map((g) => (
+              <Link
+                key={g.to}
+                to={g.to}
+                className="rounded-xl border border-indigo-200 bg-white p-3.5 text-sm transition-colors hover:border-indigo-400 dark:border-indigo-800 dark:bg-slate-900 dark:hover:border-indigo-600"
+              >
+                <span className="font-semibold text-indigo-700 dark:text-indigo-300">{g.label}</span>
+                {g.description ? (
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{g.description}</p>
+                ) : null}
+              </Link>
+            ))}
+          </div>
         </section>
       ) : null}
 

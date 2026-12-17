@@ -2,16 +2,19 @@ import { SeoHead } from '../components/SeoHead.jsx';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { ExamChecklistTool } from '../components/ExamChecklistTool.jsx';
 import toolContent from '../data/toolContent.json';
+import { PAGE_CONTENT_BY_PATH } from '../data/pageContent/index.js';
 import { buildToolJsonLd } from '../utils/toolSeo.js';
 
 export default function ExamChecklistPage({ canonicalPath = '/exam-checklist' }) {
+  const pageContent = PAGE_CONTENT_BY_PATH['/exam-checklist'] || null;
   const description =
     'Track required Indian exam photos, signatures, formats, KB caps, official portal links, and download a printable A4 checklist PDF in your browser.';
   const structuredData = buildToolJsonLd({
     name: 'Exam Document Checklist Generator',
     description,
     path: canonicalPath,
-    faqs: toolContent.examChecklist?.faqs,
+    steps: pageContent?.steps,
+    faqs: pageContent?.faqs || toolContent.examChecklist?.faqs,
     breadcrumbName: 'Exam Document Checklist',
   });
 
@@ -31,6 +34,7 @@ export default function ExamChecklistPage({ canonicalPath = '/exam-checklist' })
         badgeCategory="Application Prep"
         title="Exam Document Checklist Generator"
         subtitle="Review exact portal specs, track document completion offline in your browser, open a clean printable view, or download an A4 checklist PDF."
+        pageContent={pageContent}
         toolEditorial={toolContent.examChecklist}
         relatedToolLinks={[
           {

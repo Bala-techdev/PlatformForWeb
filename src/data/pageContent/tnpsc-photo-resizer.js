@@ -85,29 +85,62 @@ export default {
         'Under standard TNPSC One-Time Registration (OTR) guidelines, the passport photograph is typically 276 × 354 px (3.5 × 4.5 cm) in 200 DPI JPG format between 20 KB and 50 KB with the candidate’s name and photo date printed at the bottom, and the signature is 140 × 60 px (3.5 × 1.5 cm) in 200 DPI JPG format between 10 KB and 20 KB in black or blue ink on white paper. Always confirm with your active recruitment notification.',
     },
     {
+      question: 'What if my TNPSC photo is 51 KB instead of 50 KB?',
+      answer:
+        'Even 1 KB above the 50 KB ceiling triggers an immediate upload error on the TNPSC OTR portal. Set the maximum KB to 48 KB in Formzilo so the exported JPG lands safely inside 20–50 KB without losing facial sharpness.',
+    },
+    {
+      question: 'Can I use a phone selfie for my TNPSC OTR application?',
+      answer:
+        'Selfies often fail because front cameras distort facial proportions, mirror text, or introduce indoor shadows. Ask someone to take a rear-camera photo in daylight against a plain white or light wall from ~1.5 metres away.',
+    },
+    {
+      question: 'Does TNPSC accept iPhone HEIC photos?',
+      answer:
+        'No. TNPSC portals expect standard .jpg/.jpeg images. Formzilo automatically decodes iPhone HEIC/HEIF photos locally in your browser and exports a verified JFIF .jpg file.',
+    },
+    {
       question: 'Are my selected files uploaded to Formzilo?',
       answer:
         'The supported image preparation is browser-local. To verify for yourself, open developer tools, watch the Network panel, and confirm that the selected file is not part of a request.',
-    },
-    {
-      question: 'What if my file is still too large?',
-      answer:
-        'Check the maximum listed by the active notice. Then reduce dimensions or quality gradually, checking the result for clear facial detail or signature strokes.',
     },
     {
       question: 'Can this tool check whether a TNPSC application will be accepted?',
       answer:
         'No. It helps prepare an image but does not connect to or validate against the TNPSC application portal.',
     },
+  ],
+  visualGuide: {
+    type: 'tnpsc-photo-examples',
+    title: 'TNPSC Accepted vs. Rejected Photo Examples',
+    subtitle: 'Compare proper OTR framing and bottom name/date strip placement against common rejection triggers.',
+    notes: [
+      'Accepted: Plain light background, centred face, and crisp uppercase name + DD-MM-YYYY date below the collar.',
+      'Rejected: Side shadows, missing name/date strip, or text overlapping the chin.',
+    ],
+  },
+  deepDiveSections: [
     {
-      question: 'Why is keeping the original important?',
-      answer:
-        'A fresh export from the original preserves more detail than repeatedly editing an already compressed file.',
+      title: 'TNPSC OTR-Specific Photo & Strip Pitfalls',
+      intro:
+        'TNPSC One-Time Registration (OTR) rejections usually happen not because of the camera quality, but because of strip placement, lighting, or file-size edge cases.',
+      bullets: [
+        'Name & Date Strip Placement: Place the white band cleanly at the bottom edge below your shoulders—never float text across your shirt or chin.',
+        'Light Background Rules: Avoid patterned curtains, tiles, or warm yellow tube-light casts; stand facing a bright window against a plain white wall.',
+        '10–20 KB Signature Trap: Signing with a dry ballpoint pen on ruled paper leaves broken strokes at 140 × 60 px. Use dark black or blue gel ink on plain white paper.',
+      ],
+    },
+  ],
+  featuredGuides: [
+    {
+      to: '/blog/why-exam-photos-get-rejected',
+      label: 'Why Exam Photos Get Rejected (Visual Checklist)',
+      description: 'Fix background shadows, cropped ears, and strip errors before uploading.',
     },
     {
-      question: 'Does the synthetic example use a real candidate photo?',
-      answer:
-        'No. It is an original geometric illustration created for demonstration and contains no applicant image or personal data.',
+      to: '/blog/how-to-take-passport-photo-at-home',
+      label: 'How to Take a Passport Photo at Home on Your Phone',
+      description: 'Step-by-step daylight framing without visiting a studio.',
     },
   ],
 };

@@ -105,9 +105,50 @@ export default {
         'No. Formzilo checks and prepares the local file; the active portal performs its own validation and determines acceptance.',
     },
     {
-      question: 'Should I keep the source photograph?',
+      question: 'Can I use the same thumb impression for IBPS PO and IBPS Clerk?',
       answer:
-        'Yes. Retaining the original lets you recrop or export again without repeatedly compressing an already processed image.',
+        'Yes, provided the left thumb impression JPG is clear, unsmudged, and matches the exact dimensions and KB range listed in each active IBPS notification.',
+    },
+    {
+      question: 'What if my IBPS handwritten declaration JPG is too large?',
+      answer:
+        'Crop excess blank paper around your four-line paragraph first, then export at 50–100 KB (or the active notice limit) while zooming in to confirm every word stays sharp.',
+    },
+  ],
+  visualGuide: {
+    type: 'ibps-thumb-declaration',
+    title: 'IBPS Left Thumb Impression & Handwritten Declaration Guide',
+    subtitle: 'Visual reference for clean ridge clarity and well-margined black-ink declaration formatting.',
+    notes: [
+      'Thumb Impression: Press lightly once on white paper using blue/black ink pad—avoid over-inking.',
+      'Handwritten Declaration: Write in running hand (not all capitals) in black ink on unruled white paper.',
+    ],
+  },
+  deepDiveSections: [
+    {
+      title: 'IBPS Thumb Impression Rejection Reasons & Handwritten Declaration Template',
+      intro:
+        'IBPS PO, Clerk, and RRB forms validate four separate uploads: photograph, signature, left thumb impression, and a handwritten declaration.',
+      bullets: [
+        'Thumb Impression Rejections: Smudged ink blobs with zero ridge lines, faint dry pad prints, wrong hand (right thumb instead of left), or heavy phone shadow.',
+        'Handwritten Declaration Formatting: Write neatly on unruled white A4 paper with 1-inch margins, black ink, and normal sentence-case handwriting (never ALL CAPS).',
+      ],
+      templateBox: {
+        label: 'Standard IBPS Declaration Text (Verify exact wording in active IBPS notice)',
+        text: '“I, _______ (Name of the candidate), hereby declare that all the information submitted by me in the application form is correct, true and valid. I will present the supporting documents as and when required.”',
+      },
+    },
+  ],
+  featuredGuides: [
+    {
+      to: '/blog/exam-application-document-checklist',
+      label: 'Banking & Government Exam Document Checklist',
+      description: 'Prepare all 4 IBPS upload slots before the portal timer expires.',
+    },
+    {
+      to: '/blog/scan-signature-on-phone',
+      label: 'How to Scan Signatures & Handwritten Declarations on Phone',
+      description: 'Shadow-free framing and background whitening tips.',
     },
   ],
 };

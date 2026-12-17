@@ -53,6 +53,21 @@ export default function CustomKbResizerPage() {
             label: 'Photo Background Tools',
             description: 'Whiten or clean plain photo backgrounds before resizing',
           },
+          {
+            to: '/tnpsc-photo-resizer',
+            label: 'TNPSC Photo & Signature Kit',
+            description: 'Pre-configured TNPSC OTR photo & signature preset',
+          },
+          {
+            to: '/upsc-photo-resizer',
+            label: 'UPSC Photo & Signature Kit',
+            description: 'UPSC OTR photo & triple-signature preset',
+          },
+          {
+            to: '/ssc-photo-signature',
+            label: 'SSC Photo & Signature Kit',
+            description: 'SSC CGL, CHSL & MTS upload presets',
+          },
         ]}
       >
         <CustomCompressor />

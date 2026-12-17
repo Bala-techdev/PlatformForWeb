@@ -88,9 +88,46 @@ export default {
         'Yes. You can set exact pixel width, height, and min/max KB bounds so the final stamped JPG fits your portal’s limits.',
     },
     {
-      question: 'Will adding the strip cover my face or shoulders?',
+      question: 'Does TNPSC require a name and date strip in 2026?',
       answer:
-        'No. The tool places the clean white band cleanly at the bottom edge while keeping your face properly framed.',
+        'Standard TNPSC One-Time Registration (OTR) instructions commonly require the candidate’s name and photo date printed at the bottom of the photograph. Always confirm the exact wording in your active tnpsc.gov.in notification.',
+    },
+    {
+      question: 'Can I add a name and date strip to an SSC photo?',
+      answer:
+        'Many recent SSC notifications (CGL, CHSL, GD) use live webcam/app photo capture or prohibit extra text on uploaded photos unless explicitly requested. Check the active ssc.gov.in notice before adding a strip.',
+    },
+  ],
+  visualGuide: {
+    type: 'name-date-strip-examples',
+    title: 'Visual Examples: Accepted vs. Rejected Name & Date Strips',
+    subtitle: 'Ensure your bottom white strip stays crisp, uppercase, and cleanly below your chin and collar.',
+    notes: [
+      'Accepted: Solid white band at bottom edge with bold black uppercase name and DD-MM-YYYY date.',
+      'Rejected: Floating text over chin/shirt, or over-compressed blurry digits.',
+    ],
+  },
+  decisionTable: {
+    title: 'Which Indian Exams Require vs. Prohibit a Name & Date Strip?',
+    subtitle: 'Always confirm final rules in the active official notification before exporting.',
+    columns: ['Exam / Portal', 'Typical Strip Rule', 'Official Portal to Confirm'],
+    rows: [
+      ['TNPSC OTR / Group 1–4', 'Commonly required at bottom of passport photo', 'tnpsc.gov.in'],
+      ['UPSC CSE / CDS / NDA', 'Check active cycle notice (recent cycles specify name/date)', 'upsconline.nic.in'],
+      ['SSC CGL / CHSL / GD', 'Usually live capture or plain photo (avoid unrequested text)', 'ssc.gov.in'],
+      ['IBPS PO / Clerk & SBI', 'Usually plain passport photo without text strip', 'ibps.in / sbi.co.in'],
+    ],
+  },
+  featuredGuides: [
+    {
+      to: '/tnpsc-photo-resizer',
+      label: 'TNPSC Photo & Signature Resizer',
+      description: 'Dedicated TNPSC OTR preset with 276×354 px and 20–50 KB bounds.',
+    },
+    {
+      to: '/ssc-photo-signature',
+      label: 'SSC Photo & Signature Resizer',
+      description: 'Live photo vs. upload slot guide and 10–20 KB signature prep.',
     },
   ],
 };

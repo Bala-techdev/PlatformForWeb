@@ -2,16 +2,19 @@ import { SeoHead } from '../components/SeoHead.jsx';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { BatchResizerTool } from '../components/BatchResizerTool.jsx';
 import toolContent from '../data/toolContent.json';
+import { PAGE_CONTENT_BY_PATH } from '../data/pageContent/index.js';
 import { buildToolJsonLd } from '../utils/toolSeo.js';
 
 export default function BatchResizerPage() {
+  const pageContent = PAGE_CONTENT_BY_PATH['/batch-resizer'] || null;
   const description =
     'Resize multiple exam photos or scanned images to uniform pixel dimensions and KB limits locally in your browser, then download all as a ZIP.';
   const structuredData = buildToolJsonLd({
     name: 'Batch Image Resizer',
     description,
     path: '/batch-resizer',
-    faqs: toolContent.batchResizer?.faqs,
+    steps: pageContent?.steps,
+    faqs: pageContent?.faqs || toolContent.batchResizer?.faqs,
     breadcrumbName: 'Batch Image Resizer',
   });
 
@@ -32,6 +35,7 @@ export default function BatchResizerPage() {
         title="Batch Image Resizer & ZIP Export"
         subtitle="Apply uniform pixel sizes and KB bounds sequentially across multiple files locally with individual error isolation and single ZIP download."
         toolEditorial={toolContent.batchResizer}
+        pageContent={pageContent}
         relatedToolLinks={[
           {
             to: '/custom-kb-resizer',

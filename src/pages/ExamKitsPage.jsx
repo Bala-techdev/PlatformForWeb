@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ChevronDown, ShieldCheck } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { SeoHead } from '../components/SeoHead.jsx';
 import { PortalDirectory } from '../components/PortalDirectory.jsx';
 import { useLanguage } from '../hooks/useLanguage.js';
@@ -101,6 +102,41 @@ export default function ExamKitsPage() {
         </header>
 
         <PortalDirectory />
+
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="space-y-2">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              How Exam &amp; Visa Kits Work — And How to Verify Presets
+            </h2>
+            <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              Each Formzilo Exam Kit pre-loads the standard baseline pixel dimensions, JPEG format rules, and minimum–maximum KB range for a specific Indian recruitment portal, government ID service, or international visa system. Instead of manually calculating centimetre-to-pixel ratios or guessing JPEG compression quality, you crop, clean, and export compliant files in one browser-local workspace.
+            </p>
+            <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              Because commissions and embassies occasionally revise upload specifications in a new cycle notification, every kit displays its source status clearly alongside a direct link to the official portal. Before uploading, open the active notification PDF, compare the photo and signature pixel/KB lines against the kit table, and adjust any custom field using the <Link to="/custom-kb-resizer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Custom KB Resizer</Link> or <Link to="/exam-checklist" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Exam Document Checklist</Link>.
+            </p>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">TNPSC Candidate Workflow</h3>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                Open the <Link to="/tnpsc-photo-resizer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">TNPSC Kit</Link>, enable the Name &amp; Date strip if required by the notice, export a 200 DPI JPG within 20–50 KB, and clean your signature on white paper.
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">UPSC Candidate Workflow</h3>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                Open the <Link to="/upsc-photo-resizer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">UPSC Kit</Link>, frame your portrait inside the 350–1000 px square guide, and verify your triple-signature scan stays sharp under the portal KB limit.
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Passport &amp; Visa Workflow</h3>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                Switch to the International tab above for <Link to="/exam-kits/us-ds-160" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">US DS-160</Link>, UK Passport, Schengen, or Canada IRCC presets, then flatten studio lighting onto pure white if needed.
+              </p>
+            </div>
+          </div>
+        </section>
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">

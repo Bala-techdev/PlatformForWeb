@@ -4,6 +4,7 @@ import { SeoHead } from '../components/SeoHead.jsx';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { findPhase3ToolByPath } from '../data/phase3Tools.js';
 import { PHASE3_TOOL_CONTENT } from '../data/phase3ToolContent.js';
+import { PAGE_CONTENT_BY_PATH } from '../data/pageContent/index.js';
 import { findExamBySlug } from '../data/exams.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
 import NotFoundPage from './NotFoundPage.jsx';
@@ -39,6 +40,8 @@ export default function Phase3ToolRoutePage({ toolPath }) {
 
   const editorial = PHASE3_TOOL_CONTENT[tool.id] || null;
   const effectivePath = routeExamSlug ? `/document-pack/${routeExamSlug}` : tool.path;
+  const pageContent = PAGE_CONTENT_BY_PATH[effectivePath] || null;
+  const faqList = pageContent?.faqs?.length ? pageContent.faqs : editorial?.faqs || [];
   const exam = routeExamSlug ? findExamBySlug(routeExamSlug) : null;
   if (routeExamSlug && !exam) return <NotFoundPage />;
 
@@ -80,12 +83,12 @@ export default function Phase3ToolRoutePage({ toolPath }) {
         { '@type': 'ListItem', position: 3, name: visibleTitle, item: `${SITE_ORIGIN}${effectivePath}` },
       ],
     },
-    ...(editorial?.faqs?.length
+    ...(faqList.length
       ? [
           {
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: editorial.faqs.map((f) => ({
+            mainEntity: faqList.map((f) => ({
               '@type': 'Question',
               name: f.question,
               acceptedAnswer: { '@type': 'Answer', text: f.answer },
@@ -135,6 +138,7 @@ export default function Phase3ToolRoutePage({ toolPath }) {
           ? `Build and download a local ${exam.name} document preparation pack.`
           : tool.subtitle}
         toolEditorial={editorial}
+        pageContent={pageContent}
         relatedToolLinks={relatedToolLinks}
       >
         <Suspense fallback={<ToolSkeleton />}>{renderTool()}</Suspense>

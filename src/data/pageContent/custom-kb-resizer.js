@@ -66,11 +66,42 @@ export default {
     caption:
       'Synthetic demonstration graphic processed locally in the browser to illustrate exact pixel dimensions and KB targeting.',
   },
+  visualGuide: {
+    type: 'custom-kb-comparison',
+    title: 'Visual Guide: Sweet-Spot KB Targeting & White Background Flattening',
+    subtitle: 'Aiming for the upper-middle of an allowed KB range keeps eyes and text sharp, while flattening PNG alpha onto solid white prevents black-box rejections.',
+  },
+  comparisonTable: {
+    title: 'Which Exam Preset Should You Use?',
+    headers: ['Target Portal', 'Recommended Preset Page', 'Typical Format & Purpose'],
+    rows: [
+      ['TNPSC OTR / Group Exams', 'TNPSC Photo & Signature Resizer', 'Standardized portrait & signature JPG with optional Name & Date strip'],
+      ['UPSC Civil Services / OTR', 'UPSC Photo & Signature Resizer', 'Square-friendly 350–1000 px photo and triple-signature workflow'],
+      ['SSC CGL / CHSL / MTS', 'SSC Photo & Signature Resizer', 'Strict 20–50 KB photo and 10–20 KB signature JPG targets'],
+      ['IBPS PO / Clerk / SBI', 'IBPS PO & Clerk Kit', 'Photo, signature, left thumb impression, and handwritten declaration'],
+      ['NEET UG / JEE Main', 'NEET & JEE Photo Resizer', 'Passport and postcard-size photo formatting with clean white backdrop'],
+    ],
+  },
   faqs: [
     {
       question: 'How do I resize a photo to 20 KB, 50 KB, 100 KB, or 200 KB without losing clarity?',
       answer:
         'Set your required pixel dimensions first, then enter your minKB and maxKB range. Formzilo runs a binary search over JPEG quality in your browser to land inside your target KB while keeping detail as high as possible.',
+    },
+    {
+      question: 'Why does my file size fall below the minimum?',
+      answer:
+        'Images with large plain white backgrounds or small pixel dimensions compress very aggressively even at high JPEG quality. Increasing quality toward 92–95% or setting a clear minKB floor prevents under-sized files; if a solid-white scan still stays tiny, slightly higher pixel dimensions within the portal’s allowed range help.',
+    },
+    {
+      question: 'Can I use this for a PDF?',
+      answer:
+        'No—Custom KB Resizer outputs standard .jpg images for photo, signature, and thumb slots. If you need to shrink a PDF document to 100 KB or 200 KB, use Formzilo’s dedicated PDF Compressor or Compress PDF to 200 KB tool.',
+    },
+    {
+      question: 'Does DPI matter if the portal only checks pixels?',
+      answer:
+        'Most web forms only validate pixel width × height and file size in KB, ignoring DPI headers. However, some desktop validation scripts and offline print workflows read JFIF APP0 DPI metadata, so setting 200 or 300 DPI ensures both checks pass cleanly.',
     },
     {
       question: 'Can I reduce a signature to 10 KB or 20 KB here?',
@@ -81,11 +112,6 @@ export default {
       question: 'Can I resize a photo using centimetres (cm) instead of pixels?',
       answer:
         'Yes. You can switch to centimetre mode and choose 200 DPI or 300 DPI so Formzilo calculates the matching pixel dimensions automatically.',
-    },
-    {
-      question: 'Does Custom KB Resizer check image size in KB before I upload?',
-      answer:
-        'Yes. Both the input file size and the exact output byte/KB size are displayed immediately in the browser.',
     },
     {
       question: 'Are my photos or signatures uploaded to a server?',

@@ -3,6 +3,7 @@ import { SeoHead } from '../components/SeoHead.jsx';
 import { AdSlot } from '../components/AdSlot.jsx';
 import { Breadcrumbs } from '../components/ui/index.jsx';
 import { FlowWorkspace } from '../components/flow/FlowWorkspace.jsx';
+import { PageVisualGuide } from '../components/PageVisualDiagrams.jsx';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
 
 const FLOW_FAQS = [
@@ -25,6 +26,18 @@ const FLOW_FAQS = [
   {
     q: 'What happens if I upload a password-protected or corrupted PDF?',
     a: 'Formzilo Flow inspects the PDF structure first and reports a clear error if the file is encrypted or corrupted instead of silently producing an empty output.',
+  },
+  {
+    q: 'Can Flow process password-protected PDFs?',
+    a: 'No—encrypted PDFs cannot be merged, split, or compressed directly without unlocking first. If you own the PDF and know its password (such as an e-Aadhaar file), unlock it locally using Formzilo’s Unlock PDF tool first, then drop the unlocked copy into Flow.',
+  },
+  {
+    q: 'What happens if one file fails in a batch?',
+    a: 'Errors are isolated per item. A corrupted or unsupported file shows an inline status message and is skipped safely while the remaining valid files in your batch continue processing and export cleanly into the ZIP.',
+  },
+  {
+    q: 'Does Flow preserve filenames in the ZIP?',
+    a: 'Yes. Flow keeps your sanitized original base filenames and appends clean suffixes when needed to avoid collisions inside the downloaded ZIP archive.',
   },
 ];
 
@@ -227,6 +240,42 @@ export default function FlowPage({ initialTab = 'image', canonicalPath = '/flow'
             </table>
           </div>
         </section>
+
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4 dark:border-slate-800 dark:bg-slate-900">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            When to Use Flow vs. a Single Tool
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 dark:border-indigo-900 dark:bg-indigo-950/30">
+              <h3 className="text-sm font-bold text-indigo-900 dark:text-indigo-200">Choose Formzilo Flow When:</h3>
+              <ul className="mt-2 list-disc space-y-1 pl-4 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                <li>You have a mixed folder of iPhone HEIC photos, WebP screenshots, and PDF certificates.</li>
+                <li>You want to batch-convert 10–30 files at once and download one organized ZIP archive.</li>
+                <li>You need quick crop, rotation, and Light/Strong PDF compression in a single tab.</li>
+              </ul>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Choose a Dedicated Single Tool When:</h3>
+              <ul className="mt-2 list-disc space-y-1 pl-4 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                <li>You need one exam photo with exact min/max KB binary search or a Name &amp; Date strip (<Link to="/custom-kb-resizer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Custom KB Resizer</Link>).</li>
+                <li>You need an exam-specific preset for TNPSC, UPSC, SSC, or IBPS (<Link to="/exam-kits" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Exam Kits</Link>).</li>
+                <li>You need to remove grey paper shadows from a handwritten signature (<Link to="/signature-cleaner" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Signature Cleaner</Link>).</li>
+              </ul>
+            </div>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-300">
+            <strong className="text-slate-900 dark:text-white">Worked Batch Example (20 TNPSC Photos + 3 PDF Certificates):</strong>{' '}
+            Drop all 20 candidate portrait photos and 3 scanned marksheet PDFs into Flow. Magic-byte detection routes the 20 images to the Canvas queue (convert to JPG at 85% quality, uniform aspect ratio) and routes the 3 PDFs to the PDF queue (Light compression or merge). Export the converted images as a single ZIP with preserved filenames—all inside local browser RAM.
+          </div>
+        </section>
+
+        <PageVisualGuide
+          visualGuide={{
+            type: 'flow-queue-workflow',
+            title: 'How Formzilo Flow Routes Mixed Batches Locally',
+            subtitle: 'Magic-byte inspection validates real file headers, separates images from PDFs, and processes queues with a 2-worker memory cap.',
+          }}
+        />
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4 dark:border-slate-800 dark:bg-slate-900">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">

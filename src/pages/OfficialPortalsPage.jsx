@@ -140,6 +140,25 @@ export default function OfficialPortalsPage() {
           <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
             Always download the active notification PDF directly from the official site’s Notice Board or Recruitment page, confirm the closing date and upload specifications there, and prepare your photographs, signatures, and certificate PDFs locally inside your browser with Formzilo before uploading to the official portal. Never share your OTR password or Aadhaar OTP on third-party websites, and bookmark the exact verified authority homepage from the table above so you return directly to the authentic government portal on admit-card and result days.
           </p>
+          <div className="space-y-2 pt-2">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">Frequently Asked Questions</h3>
+            <details className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+              <summary className="cursor-pointer text-sm font-semibold text-slate-900 dark:text-white">
+                How often are official portal links checked?
+              </summary>
+              <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                Each entry lists its last verification date. Formzilo checks authentic <code>.gov.in</code>, <code>.nic.in</code>, and <code>.ac.in</code> domains periodically and updates migrated OTR portals once confirmed.
+              </p>
+            </details>
+            <details className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+              <summary className="cursor-pointer text-sm font-semibold text-slate-900 dark:text-white">
+                What should I do if a portal link is broken?
+              </summary>
+              <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                Let us know on the <Link to="/contact" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Contact page</Link> with the exam body name so we can verify the updated government URL.
+              </p>
+            </details>
+          </div>
         </section>
       </div>
     </>

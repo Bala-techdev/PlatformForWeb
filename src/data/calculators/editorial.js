@@ -5,34 +5,43 @@ export const CALCULATOR_EDITORIAL = {
       {
         heading: 'What an age eligibility check can tell you',
         paragraphs: [
-          'An exam age check compares a candidate’s date of birth with the exact cut-off date printed in a recruitment notification. It is not enough to subtract birth year from the current year: a birthday may not yet have occurred, and the notice may use a date several months in the past. This calculator counts complete calendar years, months, and days, then compares the date of birth with the selected minimum and maximum age window.',
-          'The preset list is a convenient baseline, not a promise that a particular age rule applies. Rules can vary by post or recruitment cycle. Some notices also define a specific date for reckoning age and distinct relaxations for categories, disability, prior service, or state domicile. The presets reflect standard baseline exam rules and central/state relaxation norms; you can edit the cut-off date, age limits, and relaxation fields to match a specific recruitment notice before relying on the result.',
+          'An exam age check compares your date of birth with the exact cut-off date printed in a recruitment notification. Subtracting birth year from the current year is unreliable because a birthday may not have occurred yet, or the notice may reckon age on a past/future date. This calculator counts complete calendar years, months, and days against your selected minimum and maximum age window.',
+          'The presets reflect standard baseline exam norms and are not official guarantees. Always edit the cut-off date, age limits, and relaxation fields to match the active official notification before relying on the result.',
         ],
       },
       {
         heading: 'Exact date arithmetic and formula',
         paragraphs: [
-          'The displayed age is calculated by subtracting the birth year, month, and day from the cut-off year, month, and day. If the day difference is negative, one calendar month is borrowed; if the month difference is then negative, one year is borrowed. The eligibility test uses the complete birth-date interval. For whole-year limits, the latest eligible birth date is the cut-off date shifted back by the minimum age. The earliest is one day after the cut-off date shifted back by one year more than the maximum age, so a candidate who has just reached the maximum remains inside the interval.',
-          'Example: if a notice sets a cut-off of 1 August 2026 and a maximum age of 32, the latest date at the upper edge is determined by the candidate’s 33rd birthday rule: someone born on 2 August 1994 is 31 years old on the cut-off, while someone born on 1 August 1994 has completed 32 years. Leap-day birthdays and official interpretation can require special care; the notification and issuing authority take precedence over a software estimate.',
+          'Age is computed by subtracting birth year, month, and day from the cut-off year, month, and day, borrowing calendar months or years when negative. For whole-year limits, the latest eligible birth date shifts the cut-off back by the minimum age; the earliest is one day after shifting back by one year above the maximum age.',
+          'Example: for a 1 August 2026 cut-off and 32-year cap, someone born on 2 August 1994 is 31 on the cut-off, whereas someone born on 1 August 1994 has completed 32 years. Leap-day birthdays and special clauses follow the issuing authority’s interpretation.',
         ],
       },
       {
         heading: 'Worked example, relaxation, and practical checks',
         paragraphs: [
-          'Suppose a candidate was born on 15 March 1998, the cut-off is 1 August 2026, the minimum age is 18, and the base maximum is 30. The date arithmetic gives 28 years, 4 months, and 17 days. With no relaxation, that age falls between the entered limits. If the notification grants an additional three years to the candidate’s category, the effective upper limit becomes 33 and the date window moves accordingly. The output shows the category relaxation and any extra years separately in the inputs; check that a relaxation is allowed to be combined with any other concession before entering it.',
-          'Read the notice’s “age reckoning” section, not just a summary table on a coaching page. Confirm whether the upper limit is inclusive, the exact date format, any minimum age on the cut-off, and the documents required to prove category or service. Enter the date from the same identity document you will use in the application, and use the official cut-off rather than today’s date. If the form says “not born before” or “not born after,” compare those exact boundary dates too. Keep a copy of the relevant notice paragraph with your application records.',
+          'Born 15 March 1998 with a 1 August 2026 cut-off gives 28 years, 4 months, and 17 days—eligible under an 18–30 window. Adding a 3-year category relaxation raises the effective upper limit to 33. Confirm whether relaxations can be combined before entering extra years.',
+          'Read the notice’s “age reckoning” clause rather than third-party summaries. Verify whether the upper limit is inclusive, compare “not born earlier/later than” boundary dates, and enter your birth date from your Class 10 / Matriculation certificate.',
         ],
       },
       {
         heading: 'Common mistakes and responsible use',
         paragraphs: [
-          'Common mistakes include selecting an exam preset without checking its year, applying a relaxation automatically when the notice requires a certificate, confusing OBC-NCL with other OBC status, treating EWS as an age-relaxation category when the notice does not, and using a general post limit for a post with a narrower range. A custom relaxation field is not evidence that the authority will accept it. The “days until limit” result is a calendar illustration; it does not extend an application deadline or override a statutory rule.',
-          'Use this page as a transparent date calculator and a prompt to locate the source notice. The preset figures are standard baseline starting points; confirm them against the current official notification. If the notice has an unusual definition of age, a court order, a special regional rule, or a date convention for leap years, use the authority’s own guidance or contact its help desk. This tool is informational and does not provide legal or recruitment advice.',
+          'Common mistakes include selecting an exam preset without checking its notification year, applying OBC-NCL or EWS relaxation without verifying central/state certificate rules, using a general post cap for a narrower technical post, or treating the illustrative “days until limit” readout as an official deadline extension.',
+          'This tool is a transparent date calculator and educational guide, not legal or recruitment advice. Always verify boundary cases, leap-day conventions, and post-specific clauses directly against the issuing authority’s official notification.',
+        ],
+      },
+      {
+        heading: 'How to find the correct cut-off date and enter relaxations',
+        paragraphs: [
+          'Open the official notification PDF and search for “Age Limit” or “Crucial Date for Age Reckoning.” For example, UPSC Civil Services (CSE) notifications commonly reckon age as of 1 August of the examination year, whereas SSC CGL/CHSL notifications often specify 1 January or 1 August depending on the recruitment cycle. Enter your exact Date of Birth as printed on your Class 10 / Matriculation certificate in Input 1, and enter that notification’s cut-off date in Input 2.',
+          'Next, select your category (General/EWS, OBC-NCL, SC/ST) or enter extra relaxation years in the custom field only if the active notice explicitly permits combining concessions (for example, PwBD + SC/ST or Ex-Servicemen service credit). Review the upper-age boundary and birth-date window carefully before submitting your application. The output card immediately displays your exact age in complete years, months, and days, your effective upper-age limit, and the earliest and latest eligible birth-date boundaries for quick verification against the notice.',
         ],
       },
     ],
     faqs: [
       { question: 'Which date should I enter as the cut-off?', answer: 'Use the exact age-reckoning date printed in the active official notification, not today’s date or the application closing date unless the notice says they are the same.' },
+      { question: 'What if my birthday is on the exact cut-off date?', answer: 'Compare your birth date against the notification’s “not born earlier than” and “not born later than” clause. Most Indian notifications treat reaching the minimum age on the cut-off date as eligible, while upper-age boundaries depend on whether the wording says “must not have attained” or “must not exceed.”' },
+      { question: 'How do I combine category relaxation with PwBD relaxation?', answer: 'Check the notification’s Age Relaxation table first. Many central exams (such as UPSC/SSC) allow adding PwBD relaxation on top of OBC/SC/ST limits (e.g., 10 + 3 = 13 yrs for PwBD OBC, or 10 + 5 = 15 yrs for PwBD SC/ST), whereas some state posts cap total relaxation. Enter the verified combined years in the custom relaxation field.' },
       { question: 'Are the exam presets official?', answer: 'No. The presets are not official determinations. They reflect standard baseline exam rules and central/state relaxation norms; edit any field to match a specific recruitment notice and confirm the active official notification before using the result.' },
       { question: 'How is the upper-age birth-date boundary calculated?', answer: 'The date interval includes candidates who have reached the maximum age but have not yet had the birthday that would take them beyond it. The displayed dates make that calculation visible.' },
       { question: 'Does the calculator decide whether my category certificate is valid?', answer: 'No. It only adds the years you enter. Certificate format, validity date, subcategory, and whether relaxations can be combined are determined by the notification.' },
@@ -77,6 +86,9 @@ export const CALCULATOR_EDITORIAL = {
       { question: 'Why is a credit-weighted CGPA different from a simple average?', answer: 'A weighted calculation gives each semester influence in proportion to its credits. The ordinary average gives every semester equal weight regardless of workload.' },
       { question: 'How many decimal places should I submit?', answer: 'Follow the form or notification. This page displays a rounded value for readability while keeping additional precision during the calculation.' },
       { question: 'Is the downloaded statement an official certificate?', answer: 'No. It is a locally generated calculation summary and is not issued, signed, or certified by a university.' },
+      { question: 'Why does my university’s percentage differ from this calculator?', answer: 'Universities use different conversion rules such as CGPA × 9.5, (CGPA − 0.75) × 10, CGPA × 10, or custom linear offsets. If you pick a preset that does not match your transcript’s printed rule, the percentage will differ.' },
+      { question: 'Can I convert a 4-point CGPA?', answer: 'Yes. Select the 4-point scale mode or enter your institution’s published custom formula instead of applying a 10-point multiplier like × 9.5 to a 4-point GPA.' },
+      { question: 'Does a conversion statement PDF help with job applications?', answer: 'It helps you keep a neat local breakdown of semester SGPA, credits, and the exact formula you used while filling forms, though employers still require your official marksheet or university conversion letter for verification.' },
     ],
   },
   'education-loan': {
@@ -117,6 +129,9 @@ export const CALCULATOR_EDITORIAL = {
       { question: 'Does total payable include the processing fee?', answer: 'Yes. The estimate adds the entered fee to payments and interest, but does not assume the fee is financed into principal.' },
       { question: 'Does the extra payment include a prepayment penalty?', answer: 'No. The illustration assumes no penalty and applies extra money directly to repayment. Confirm the lender’s rules before making a payment.' },
       { question: 'Can I claim a tax deduction for this interest?', answer: 'This calculator does not assess tax. Verify current Income Tax rules, eligibility, documentation, and applicable time limits with official guidance.' },
+      { question: 'Does the moratorium interest capitalize?', answer: 'Only if you choose the capitalization option in the calculator or if your lender’s sanction terms add unpaid study-period interest to the opening repayment principal. Servicing simple interest monthly during the study period avoids capitalization.' },
+      { question: 'Can I prepay during the moratorium?', answer: 'Many education loan schemes allow voluntary interest payments or partial prepayments during the study and moratorium window without penalty, which lowers the balance entering EMI repayment. Check your sanction letter for exact rules.' },
+      { question: 'How is simple interest during the study period calculated?', answer: 'This illustration uses Original Principal × (Annual Rate ÷ 100) × (Study + Moratorium Months ÷ 12). Actual bank statements may accrue daily on disbursed tranches.' },
     ],
   },
   'government-salary': {
@@ -157,6 +172,9 @@ export const CALCULATOR_EDITORIAL = {
       { question: 'How is NPS calculated?', answer: 'For this estimate only, the entered employee percentage is applied to basic pay plus DA. Confirm the actual contribution basis and applicable scheme rules.' },
       { question: 'Does the city class decide my HRA automatically?', answer: 'No. You select a class and enter the rate. Confirm the employee’s posting classification and current rate in the relevant official order.' },
       { question: 'Why can my payslip differ from this result?', answer: 'Actual pay can include or omit allowances and deductions based on post, location, service, orders, tax, leave, housing, and personal elections.' },
+      { question: 'Which pay level should I select for a Group C post?', answer: 'Many Central Government Group C posts (such as SSC MTS, LDC, or Constable roles) start around Pay Level 1 to Level 4 in the 7th CPC matrix, while Group C/B posts like CGL Tax Assistant or Inspector range from Level 4 to Level 7. Always match the exact Pay Level printed on your recruitment notification.' },
+      { question: 'Does DA apply to NPS contribution?', answer: 'Yes. Under the standard NPS Tier-I contribution rule modeled here, the employee contribution percentage is calculated on (Basic Pay + Dearness Allowance), not Basic Pay alone.' },
+      { question: 'Why is my in-hand salary lower than the pay matrix cell value?', answer: 'The pay matrix cell shows only Basic Pay before allowances and deductions, or people confuse Gross Pay (Basic + DA + HRA + TA) with Net In-Hand Pay after subtracting NPS, Professional Tax, CGHS/CGEGIS, and Income Tax TDS.' },
     ],
   },
   sip: {
@@ -197,6 +215,9 @@ export const CALCULATOR_EDITORIAL = {
       { question: 'How does the annual step-up work?', answer: 'The monthly contribution increases by the selected percentage at the start of each new 12-month year, then stays at that level for that year.' },
       { question: 'What does the inflation-adjusted amount mean?', answer: 'It divides the estimated future value by the selected constant inflation factor for the chosen duration. It is a simplified present-value comparison, not a personal inflation forecast.' },
       { question: 'Is this investment advice or a product recommendation?', answer: 'No. The calculator does not recommend any investment, fund, broker, or product. Returns are not guaranteed, and this is not investment advice.' },
+      { question: 'What is a realistic return assumption?', answer: 'Because market-linked returns fluctuate and can be negative in any year, many learners test a conservative range (such as 8% to 12% p.a.) side by side rather than relying on a single optimistic rate.' },
+      { question: 'How does inflation adjustment work?', answer: 'It discounts the future maturity value by (1 + inflation rate)^years so you can see what that future corpus might represent in today’s purchasing power under a constant assumed inflation rate.' },
+      { question: 'Can I use this for a goal-based plan?', answer: 'Yes. You can test different monthly contribution amounts, horizons, and annual step-up percentages to see how much regular saving contributes versus assumed compounding, while keeping in mind that real returns vary.' },
     ],
   },
 };

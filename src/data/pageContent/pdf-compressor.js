@@ -106,9 +106,58 @@ export default {
         'Yes. Use the local page previews to rotate sideways pages or remove pages that are genuinely not needed before compression.',
     },
     {
-      question: 'Is my original PDF changed?',
+      question: 'Can I compress a scanned PDF under 100 KB without blurring?',
       answer:
-        'The tool reads the selected file and creates a separate downloadable result. Keep your original copy until you have checked the output.',
+        'For a clean 1-page certificate or ID card, yes—especially after cropping dark edges. For 4+ dense pages of small text, 100 KB often blurs digits; check readability at 100% zoom or use a higher allowed cap.',
+    },
+    {
+      question: 'What is the minimum readable size for a marksheet PDF?',
+      answer:
+        'A single-page marksheet typically stays sharp around 80–150 KB, whereas a 4–8 page semester marksheet bundle usually needs 250–500 KB to keep subject codes and CGPA digits legible.',
+    },
+  ],
+  visualGuide: {
+    type: 'pdf-compression-clarity',
+    title: 'Over-Compressed vs. Readable PDF Output',
+    subtitle: 'Why forcing too many pages into a tiny KB target breaks small digits and QR codes.',
+    notes: [
+      'Balanced Target: Roll numbers, decimal CGPA digits, and verification QR codes stay crisp.',
+      'Over-Compressed: Aggressive downscaling smudges 0/8/B digits and makes QR codes unscannable.',
+    ],
+  },
+  decisionTable: {
+    title: 'Realistic KB Target by Document Type & Page Count',
+    subtitle: 'Use this practical guide to pick a target KB that preserves legibility.',
+    columns: ['Document & Pages', 'Realistic Target Range', 'Best Compression Mode'],
+    rows: [
+      ['1-Page Fee Receipt / Admit Card', '50 KB – 100 KB', 'Strong mode (single page retains clean readability)'],
+      ['1–2 Page e-Aadhaar / PAN / Caste Cert', '100 KB – 200 KB', 'Light mode first; Strong 150 KB if still oversized'],
+      ['4–8 Page Semester Marksheets', '250 KB – 500 KB', 'Strong mode with 200–500 KB target or split PDFs'],
+      ['Digital Text-Only Word Export (1–5 Pages)', '50 KB – 200 KB', 'Light mode (keeps selectable, crisp vector text)'],
+    ],
+  },
+  deepDiveSections: [
+    {
+      title: 'When to Split a PDF Instead of Compressing Further',
+      intro:
+        'If your PDF still looks blurry after reaching the portal’s KB cap, compressing harder will only destroy evidence.',
+      bullets: [
+        'Remove Unnecessary Pages First: Delete blank back pages or instruction cover sheets using the thumbnail trash button before compressing.',
+        'Split Multi-Document Bundles: If the portal provides separate upload boxes (for example, 10th Marksheet and 12th Marksheet), split them with PDF Split & Rotate (/pdf-tools) instead of cramming both into one 200 KB file.',
+        'Switch to Light Mode for Digital PDFs: Vector PDFs exported from Word or DigiLocker often shrink cleanly in Light mode without rasterizing text.',
+      ],
+    },
+  ],
+  featuredGuides: [
+    {
+      to: '/blog/how-to-compress-pdf-to-specific-size',
+      label: 'How to Compress a PDF to 50 KB, 100 KB, or 200 KB',
+      description: 'Compare Light vs. Strong compression on real exam documents.',
+    },
+    {
+      to: '/blog/light-vs-strong-pdf-compression',
+      label: 'Light Lossless vs. Strong Target-KB PDF Compression',
+      description: 'Know which mode preserves selectable text vs. shrinks phone scans.',
     },
   ],
 };

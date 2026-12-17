@@ -2,15 +2,17 @@ import { SeoHead } from '../components/SeoHead.jsx';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { PhotoSignatureJoinerTool } from '../components/PhotoSignatureJoinerTool.jsx';
 import toolContent from '../data/toolContent.json';
+import { PAGE_CONTENT_BY_PATH } from '../data/pageContent/index.js';
 import { buildToolJsonLd } from '../utils/toolSeo.js';
 
 export default function PhotoSignatureJoinerPage() {
+  const pageContent = PAGE_CONTENT_BY_PATH['/photo-signature-joiner'] || null;
   const structuredData = buildToolJsonLd({
     name: 'Photo + Signature Joiner',
     description: 'Merge a passport photo and handwritten signature into a single JPG locally.',
     path: '/photo-signature-joiner',
-    steps: toolContent.photoSignatureJoiner?.steps,
-    faqs: toolContent.photoSignatureJoiner?.faqs,
+    steps: pageContent?.steps || toolContent.photoSignatureJoiner?.steps,
+    faqs: pageContent?.faqs || toolContent.photoSignatureJoiner?.faqs,
     breadcrumbName: 'Photo + Signature Joiner',
   });
 
@@ -30,6 +32,7 @@ export default function PhotoSignatureJoinerPage() {
         badgeCategory="Composite Studio"
         title="Photo + Signature Joiner"
         subtitle="Combine a portrait photograph and signature cleanly vertically or horizontally with custom spacing, margins, and output dimensions."
+        pageContent={pageContent}
         toolEditorial={toolContent.photoSignatureJoiner}
         relatedToolLinks={[
           {

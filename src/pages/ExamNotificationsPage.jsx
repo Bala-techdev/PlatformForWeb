@@ -15,6 +15,7 @@ import {
 import { SeoHead } from '../components/SeoHead.jsx';
 import { AdSlot } from '../components/AdSlot.jsx';
 import { RuleVerificationBadge } from '../components/RuleVerificationBadge.jsx';
+import { PageVisualGuide } from '../components/PageVisualDiagrams.jsx';
 import {
   EXAM_NOTIFICATIONS,
   NOTIFICATIONS_DISCLAIMER,
@@ -386,13 +387,52 @@ export default function ExamNotificationsPage() {
           })}
         </div>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            How Formzilo Calendar Reminders Work Privately
+            How to Use This Tracker &amp; Why Exam Deadlines Are Easy to Miss
           </h2>
           <p>
-            Every <code>.ics</code> file is generated inside your browser using standard iCalendar reminders (3 days and 1 day before your target deadline) with the official portal URL included inside the event description. Your saved exams and personal notes stay exclusively in your browser&apos;s <code>localStorage</code>—nothing is synced to Formzilo servers.
+            Indian recruitment cycles frequently overlap across TNPSC, UPSC, SSC, IBPS, SBI, RRB, and NTA portals, and closing windows can shift through corrigenda or extended fee dates. Instead of keeping scattered browser tabs open, save your target exams locally here, export an <code>.ics</code> calendar file for 3-day and 1-day alerts, and jump straight to the matching photo/signature kit before the final-day server rush.
           </p>
+          <p>
+            Every <code>.ics</code> file is generated inside your browser using standard iCalendar reminders with the official portal URL included inside the event description. Your saved exams and personal notes stay exclusively in your browser&apos;s <code>localStorage</code>—nothing is synced to Formzilo servers.
+          </p>
+        </section>
+
+        <PageVisualGuide
+          visualGuide={{
+            type: 'exam-tracker-flow',
+            title: 'Visual Workflow: Save Exam → Export .ics Reminder → Open Photo Kit',
+            subtitle: 'Calendar .ics alerts work offline on your phone or laptop calendar even when your browser is closed.',
+          }}
+        />
+
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-3">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">Frequently Asked Questions</h2>
+          <details className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+            <summary className="cursor-pointer text-sm font-semibold text-slate-900 dark:text-white">
+              How often is the exam list updated?
+            </summary>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              Formzilo reviews major recurring Indian recruitment portals periodically and never marks a specific closing date as confirmed until it has been verified against an official notification PDF. Always confirm active dates on the linked official portal.
+            </p>
+          </details>
+          <details className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+            <summary className="cursor-pointer text-sm font-semibold text-slate-900 dark:text-white">
+              Can I add an exam that is not listed here?
+            </summary>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              Yes—use the <Link to="/my-exams" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">My Exams</Link> workspace to track custom exam checklists and personal notes locally in your browser, and use <Link to="/custom-kb-resizer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Custom KB Resizer</Link> for any custom pixel or KB requirement.
+            </p>
+          </details>
+          <details className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+            <summary className="cursor-pointer text-sm font-semibold text-slate-900 dark:text-white">
+              Do reminders work if I close the browser?
+            </summary>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              Yes, once you download the <code>.ics</code> file or add it to Google Calendar, your device&apos;s native calendar app handles the 3-day and 1-day alerts even when Formzilo is closed.
+            </p>
+          </details>
         </section>
       </div>
     </>

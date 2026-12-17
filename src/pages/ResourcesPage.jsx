@@ -185,6 +185,46 @@ export default function ResourcesPage() {
             ))}
           </div>
         </section>
+
+        {/* 5. Verification Methodology & FAQs */}
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+            How We Verify Official Portals &amp; Avoid Fake Recruitment Sites
+          </h2>
+          <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Every portal link listed in Formzilo&apos;s Resources and Official Portals directory is checked against three criteria before publication: (1) domain authenticity (<code>.gov.in</code>, <code>.nic.in</code>, <code>.ac.in</code>, or officially notified examination domains), (2) cross-referencing with published commission press notices and OTR login pages, and (3) recording the exact verification date directly on the card.
+          </p>
+          <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Fake lookalike recruitment blogs often copy government logos and charge extra fees or collect OTR passwords. Never log in or share Aadhaar OTPs on unverified third-party domains—always confirm the URL in your browser&apos;s address bar before submitting an application.
+          </p>
+          <div className="space-y-2 pt-1">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">Frequently Asked Questions</h3>
+            <details className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+              <summary className="cursor-pointer text-sm font-semibold text-slate-900 dark:text-white">
+                How often are portal links checked?
+              </summary>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                Portal links are reviewed periodically and stamped with their most recent verification date. If a commission launches a new OTR subdomain (such as SSC or UPSC portal migrations), we update the directory link as soon as it is confirmed.
+              </p>
+            </details>
+            <details className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+              <summary className="cursor-pointer text-sm font-semibold text-slate-900 dark:text-white">
+                What should I do if a link is broken or changed?
+              </summary>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                Report the broken link via our <Link to="/contact" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Contact page</Link> along with the official agency homepage so we can verify and update it quickly.
+              </p>
+            </details>
+            <details className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+              <summary className="cursor-pointer text-sm font-semibold text-slate-900 dark:text-white">
+                Can I suggest an official portal or free textbook link?
+              </summary>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                Yes—send the official government or academic URL through our Contact page. Formzilo only lists authentic public sources and never hosts copyrighted third-party PDFs.
+              </p>
+            </details>
+          </div>
+        </section>
       </div>
     </>
   );

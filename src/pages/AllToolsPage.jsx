@@ -313,16 +313,67 @@ export default function AllToolsPage() {
         </section>
 
         {/* SEO / AdSense explanatory section */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            About the Formzilo All-Tools Directory
-          </h2>
-          <p>
-            Formzilo brings together Indian competitive exam photo and signature resizers, PDF compressors, Word/Excel document converters, offline English/Tamil/Hindi OCR, ATS resume builders, Tamil font converters, and student calculators inside one unified browser-local workspace. Every tool listed in this directory executes strictly inside your device&apos;s browser memory—meaning photographs, Aadhaar scans, marksheets, and signatures are never uploaded to remote servers.
-          </p>
-          <p>
-            Your starred favourites and recently opened tools are stored only in your browser&apos;s <code>localStorage</code> and can be cleared anytime with one click above. For exam-specific pixel and KB limits, always open the linked official source notification shown on each exam kit page.
-          </p>
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          <div className="space-y-2">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              How to Use the Formzilo Tools Directory
+            </h2>
+            <p>
+              Formzilo brings together Indian competitive exam photo and signature resizers, PDF compressors, Word/Excel document converters, offline English/Tamil/Hindi OCR, ATS resume builders, Tamil font converters, and student calculators inside one unified browser-local workspace. Use the search bar above to type what you need—such as &quot;TNPSC&quot;, &quot;200 KB&quot;, &quot;HEIC&quot;, or &quot;CGPA&quot;—or filter by category chips to narrow down the list.
+            </p>
+            <p>
+              Every tool listed in this directory executes strictly inside your device&apos;s browser memory—meaning photographs, Aadhaar scans, marksheets, and signatures are never uploaded to remote servers. Your starred favourites and recently opened tools are stored only in your browser&apos;s <code>localStorage</code> and can be cleared anytime with one click above.
+            </p>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">For TNPSC &amp; State PSC Candidates</h3>
+              <p className="mt-1 text-xs leading-relaxed">
+                Start with <Link to="/tnpsc-photo-resizer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">TNPSC Photo Resizer</Link>, clean your signature in <Link to="/signature-cleaner" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Signature Cleaner</Link>, and verify your crucial date in <Link to="/age-eligibility-calculator" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Age Calculator</Link>.
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">PDF Toolkit for Admissions</h3>
+              <p className="mt-1 text-xs leading-relaxed">
+                Combine scanned marksheets with <Link to="/pdf-merger" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">PDF Merger</Link>, shrink uploads in <Link to="/pdf-compressor" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">PDF Compressor</Link>, or scan phone photos via <Link to="/document-scanner" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Document Scanner</Link>.
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">KYC Document Toolkit</h3>
+              <p className="mt-1 text-xs leading-relaxed">
+                Unlock owned e-Aadhaar files in <Link to="/unlock-pdf" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Unlock PDF</Link>, compress IDs in <Link to="/compress-aadhaar-pdf" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Compress Aadhaar PDF</Link>, or convert iPhone <Link to="/heic-to-jpg" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">HEIC to JPG</Link>.
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">Frequently Asked Questions</h3>
+            <details className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+              <summary className="cursor-pointer text-sm font-semibold text-slate-900 dark:text-white">
+                How are tools categorised?
+              </summary>
+              <p className="mt-2 text-sm leading-relaxed">
+                Tools are grouped by task—Exam Kits, Image Tools, PDF Tools, Document &amp; OCR Tools, Student Tools, and Calculators—so you can either filter by workflow or search by exam or file format.
+              </p>
+            </details>
+            <details className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+              <summary className="cursor-pointer text-sm font-semibold text-slate-900 dark:text-white">
+                Are all tools free?
+              </summary>
+              <p className="mt-2 text-sm leading-relaxed">
+                Yes. Every image resizer, PDF tool, OCR utility, resume builder, and calculator in this directory is free to use without sign-up, watermarks, or upload limits.
+              </p>
+            </details>
+            <details className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+              <summary className="cursor-pointer text-sm font-semibold text-slate-900 dark:text-white">
+                How do I report a broken tool or updated exam rule?
+              </summary>
+              <p className="mt-2 text-sm leading-relaxed">
+                Visit our <Link to="/contact" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Contact page</Link> with the tool URL, your browser/device, and a link to the official notification if an exam specification changed.
+              </p>
+            </details>
+          </div>
         </section>
       </div>
     </>

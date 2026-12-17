@@ -105,9 +105,44 @@ export default {
         'No. The tool prepares files; the SSC application portal and its current instructions decide whether an upload is accepted.',
     },
     {
-      question: 'Why should I keep the original file?',
+      question: 'Why does SSC reject my signature even when the file size is 10–20 KB?',
       answer:
-        'Keeping an untouched original lets you make a different crop or export if the portal rejects a file, without losing image detail through repeated compression.',
+        'SSC portals frequently reject miniature, blurred, or squashed signatures caused by cropping too loosely around a full sheet or stretching a square photo into a wide 3:1 box. Crop tightly with a small margin before resizing.',
+    },
+    {
+      question: 'How do I remove shadow from an SSC signature photo?',
+      answer:
+        'Capture your signature in bright daylight near a window without flash, or pass the image through Formzilo’s Signature Background Cleaner to turn grey paper into pure #FFFFFF white.',
+    },
+  ],
+  visualGuide: {
+    type: 'ssc-signature-proportion',
+    title: 'SSC Signature Proportion: Balanced vs. Miniature/Squashed',
+    subtitle: 'Avoid miniature corner ink or vertical stretching when fitting a horizontal signature box.',
+    notes: [
+      'Accepted: Ink fills roughly 70–80% of the horizontal box with clean white padding around all edges.',
+      'Rejected: Uncropped A4 paper shrinks the signature into a tiny unreadable speck.',
+    ],
+  },
+  decisionTable: {
+    title: 'SSC Live Photo vs. Upload Slot Decision Guide',
+    subtitle: 'Know which photo workflow applies to your SSC CGL, CHSL, GD, or MTS application on ssc.gov.in.',
+    columns: ['Portal Prompt', 'When It Applies', 'Recommended Action'],
+    rows: [
+      ['Live Webcam / App Capture', 'Primary OTR & exam forms using ssc.gov.in live capture', 'Use a plain light wall, daylight, no spectacles glare, and keep head centred in the oval.'],
+      ['File Upload Fallback / Signature Slot', 'Signature upload (10–20 KB) or backup photo upload when permitted', 'Prepare a crisp cropped JPG locally in Formzilo matching the notice’s exact px & KB limits.'],
+    ],
+  },
+  featuredGuides: [
+    {
+      to: '/blog/ssc-signature-size-rules',
+      label: 'SSC Signature Size & Rejection Rules Guide',
+      description: 'Avoid squashed strokes, capital-letter rejections, and grey paper shadows.',
+    },
+    {
+      to: '/blog/what-to-do-when-portal-rejects-upload',
+      label: 'What to Do When an Exam Portal Rejects Your Upload',
+      description: 'Quick fixes for format, dimension, and KB errors.',
     },
   ],
 };

@@ -89,9 +89,49 @@ export default {
         'Open the exported PDF in our local PDF Compressor to fine-tune compression while inspecting page readability.',
     },
     {
-      question: 'Does Image to PDF work offline?',
+      question: 'Can I convert iPhone HEIC photos directly to PDF?',
       answer:
-        'Yes. Once loaded, Formzilo’s PWA and browser-local PDF engine continue working without sending files over the network.',
+        'Yes. Formzilo decodes HEIC and HEIF images locally in your browser before arranging them into your PDF, so you do not need a separate converter first.',
+    },
+    {
+      question: 'Why is my PDF still too large after conversion?',
+      answer:
+        'Multi-page 12 MP or 24 MP phone camera photos contain huge pixel dimensions. Crop table margins first, choose Balanced or Compact quality, or pass the exported PDF through Formzilo’s PDF Compressor.',
+    },
+  ],
+  decisionTable: {
+    title: 'Recommended Settings by Document Type',
+    subtitle: 'Match quality and approximate target KB to the certificate you are preparing.',
+    columns: ['Document Type', 'Typical Portal Target', 'Recommended Mode & Tips'],
+    rows: [
+      ['1-Page Caste / Income Certificate', '100 KB – 200 KB', 'Balanced A4; crop table edges so seals and QR codes stay crisp.'],
+      ['ID Card (Front + Back on 2 Pages)', '100 KB – 200 KB', 'Compact or 150 KB target; inspect 12-digit ID numbers at 100% zoom.'],
+      ['Multi-Page Semester Marksheets (4–8 Pages)', '300 KB – 1 MB', 'Use 300–500 KB+ where allowed; never force 8 dense pages under 100 KB.'],
+      ['Handwritten Assignment / Self-Declaration', '150 KB – 500 KB', 'Shoot in bright daylight without flash glare before converting.'],
+    ],
+  },
+  deepDiveSections: [
+    {
+      title: 'How to Verify Certificate Legibility Before Upload (Zoom Checklist)',
+      intro:
+        'Never judge a converted PDF from a tiny thumbnail. Open the downloaded PDF in your browser or PDF viewer and check these three zoom checkpoints:',
+      bullets: [
+        '100% Zoom Check: Confirm the entire page is upright, borders are not clipped, and every heading is readable without squinting.',
+        '200% Zoom Check on Numbers & Seals: Zoom into roll numbers, CGPA digits, registration dates, and registrar stamps to verify there is no JPEG ringing.',
+        'QR Code & Barcode Check: If the certificate has a digital verification QR code (such as e-Aadhaar, caste, or marksheet QR), ensure every square module remains sharp and unblurred.',
+      ],
+    },
+  ],
+  featuredGuides: [
+    {
+      to: '/blog/make-pdf-under-200kb',
+      label: 'How to Make a PDF Under 200 KB Without Blurring Text',
+      description: 'Step-by-step scan framing and target-KB tips.',
+    },
+    {
+      to: '/blog/scan-documents-on-phone-pdf',
+      label: 'How to Scan Certificates on Your Phone to Clean PDF',
+      description: 'Avoid shadows, skewed edges, and giant multi-megabyte files.',
     },
   ],
 };

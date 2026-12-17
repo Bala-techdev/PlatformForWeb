@@ -12,6 +12,22 @@ import neetJeeContent from './neet-jee-photo.js';
 import photoNameDateContent from './photo-name-date-strip.js';
 import customKbResizerContent from './custom-kb-resizer.js';
 import imageToPdfContent from './image-to-pdf.js';
+import signatureCleanerContent from './signature-cleaner.js';
+import resumeMakerContent from './resume-maker.js';
+import wordToPdfContent from './word-to-pdf.js';
+import pdfToWordContent from './pdf-to-word.js';
+import watermarkPdfContent from './watermark-pdf.js';
+import unlockPdfContent from './unlock-pdf.js';
+import heicToJpgContent from './heic-to-jpg.js';
+import compressPanCardPdfContent from './compress-pan-card-pdf.js';
+import batchResizerContent from './batch-resizer.js';
+import dpiChangerContent from './dpi-changer.js';
+import photoBackgroundContent from './photo-background.js';
+import passportPhotoSheetContent from './passport-photo-sheet.js';
+import photoSignatureJoinerContent from './photo-signature-joiner.js';
+import pdfMergerContent from './pdf-merger.js';
+import documentScannerContent from './document-scanner.js';
+import examChecklistContent from './exam-checklist.js';
 
 export const PAGE_CONTENT_BY_PATH = Object.fromEntries(
   [
@@ -25,6 +41,22 @@ export const PAGE_CONTENT_BY_PATH = Object.fromEntries(
     photoNameDateContent,
     customKbResizerContent,
     imageToPdfContent,
+    signatureCleanerContent,
+    resumeMakerContent,
+    wordToPdfContent,
+    pdfToWordContent,
+    watermarkPdfContent,
+    unlockPdfContent,
+    heicToJpgContent,
+    compressPanCardPdfContent,
+    batchResizerContent,
+    dpiChangerContent,
+    photoBackgroundContent,
+    passportPhotoSheetContent,
+    photoSignatureJoinerContent,
+    pdfMergerContent,
+    documentScannerContent,
+    examChecklistContent,
   ].map((content) => [
     content.path,
     content,

@@ -100,9 +100,53 @@ export default {
         'Portals often check pixel width, height, aspect ratio, or file extension (.jpg vs .jpeg/.png) in addition to KB size. Re-export directly as JPG with the exact pixel values from the notice.',
     },
     {
-      question: 'What if my UPSC ID proof PDF is too large?',
+      question: 'Does UPSC accept a live webcam photo or uploaded JPG?',
       answer:
-        'Use Formzilo’s local PDF Compressor to reduce your Aadhaar, PAN, or Voter ID PDF while keeping the ID number and QR code sharp.',
+        'Depending on the active UPSC OTR/CSE cycle, the portal may require uploading a prepared JPG or capturing a live photo alongside a JPG upload. Always follow the active notice instructions on upsconline.nic.in.',
+    },
+    {
+      question: 'What ID PDF size is required for UPSC applications?',
+      answer:
+        'UPSC typically enforces a specific PDF size ceiling (commonly 20 KB–300 KB depending on the form) for your Aadhaar, Passport, PAN, or Voter ID scan. Check the active notification and use our local PDF Compressor if needed.',
+    },
+    {
+      question: 'Can I use the same photo for UPSC Prelims and Mains (DAF)?',
+      answer:
+        'You should follow the exact photo-date and appearance rules in each stage’s notice. Keep your original unedited photo and freshly export any updated date strip if required for DAF.',
+    },
+  ],
+  visualGuide: {
+    type: 'upsc-triple-signature',
+    title: 'UPSC Triple-Signature Layout: Accepted vs. Rejected',
+    subtitle: 'When a UPSC form specifies signing three times vertically, even spacing and unruled white paper prevent clipping.',
+    notes: [
+      'Accepted: Three consistent black-ink signatures stacked vertically with clean white gaps between each line.',
+      'Rejected: Ruled notebook lines, overlapping strokes, or grey camera shadows across the sheet.',
+    ],
+  },
+  deepDiveSections: [
+    {
+      title: 'Mini-Guide: How to Photograph a Triple Signature Without Shadows',
+      intro:
+        'Phone shadows across white paper are the #1 reason UPSC triple-signature uploads turn grey or fail legibility checks.',
+      bullets: [
+        'Draw three evenly spaced signatures vertically on plain unruled white A4 paper using dark black ink.',
+        'Place the sheet near a bright window during daytime and hold your phone slightly off-angle or use diffuse light so your hand/phone casts zero shadow.',
+        'Crop cleanly around all three signatures with a small white border, or run the image through Formzilo’s Signature Background Cleaner before resizing.',
+        'Prepare your full document set using our printable Exam Document Checklist (/exam-checklist) before opening upsconline.nic.in.',
+      ],
+    },
+  ],
+  featuredGuides: [
+    {
+      to: '/blog/scan-signature-on-phone',
+      label: 'How to Scan a Signature on Your Phone Without Shadows',
+      description: 'Lighting and cropping tips for sharp black-ink strokes.',
+    },
+    {
+      to: '/blog/exam-application-document-checklist',
+      label: 'Government Exam Application Document Checklist',
+      description: 'Verify photo, triple signature, and ID PDF before locking OTR.',
     },
   ],
 };

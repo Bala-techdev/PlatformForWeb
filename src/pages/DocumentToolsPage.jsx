@@ -11,6 +11,29 @@ import {
 } from '../data/documentTools.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
 
+const DOC_HUB_FAQS = [
+  {
+    question: 'Are all Formzilo Document Tools completely free to use?',
+    answer:
+      'Yes. Every PDF, Word, OCR, and spreadsheet utility in this directory runs free in your browser with no sign-up, watermarks, or daily page paywalls.',
+  },
+  {
+    question: 'Are my Aadhaar, marksheets, or Word files uploaded to a server?',
+    answer:
+      'No. All PDF compression, merging, unlocking, watermarking, DOCX conversion, and spreadsheet cleaning execute locally inside your device browser memory. Only first-time OCR language packs (when you run OCR) are fetched from jsDelivr.',
+  },
+  {
+    question: 'Which tool should I use for a 200 KB PDF limit?',
+    answer:
+      'If you already have a PDF, open PDF Compressor (/pdf-compressor) and pick 200 KB. If you are starting from JPG or PNG phone photos of certificates, use Image to PDF first and then fine-tune the size.',
+  },
+  {
+    question: 'When should I use Word to PDF vs. PDF to Word?',
+    answer:
+      'Use Word to PDF when converting a finished DOCX assignment, bio-data, or resume into a locked printable A4 PDF. Use PDF to Word (with built-in OCR) when extracting editable text from an existing PDF or scanned certificate.',
+  },
+];
+
 export default function DocumentToolsPage() {
   const [category, setCategory] = useState('all');
   const [query, setQuery] = useState('');
@@ -56,6 +79,15 @@ export default function DocumentToolsPage() {
                 item: `${SITE_ORIGIN}/document-tools`,
               },
             ],
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: DOC_HUB_FAQS.map((faq) => ({
+              '@type': 'Question',
+              name: faq.question,
+              acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+            })),
           },
         ]}
       />
@@ -170,6 +202,98 @@ export default function DocumentToolsPage() {
             </Link>
           ))}
         </div>
+
+        <section className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+          <div className="space-y-3">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+              How Formzilo’s Document Toolkit Fits Indian Exam, College &amp; KYC Workflows
+            </h2>
+            <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+              Indian competitive examination portals, university counselling systems, and bank KYC forms rarely accept raw 5 MB phone scans or unformatted Word documents. Instead, they enforce strict upload ceilings—commonly 50 KB, 100 KB, or 200 KB for PDFs—alongside password-free files and self-attestation stamps. Formzilo’s Document Tools bring these everyday tasks into one private browser workspace so students, job applicants, and office staff never have to upload sensitive Aadhaar cards, PAN copies, or semester marksheets to remote servers.
+            </p>
+            <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+              Each utility focuses on a distinct step in the document lifecycle: converting phone images into ordered A4 PDFs, shrinking oversized scans without blurring roll numbers or QR codes, unlocking password-protected e-Aadhaar or bank statements you own, stamping purpose-limited watermarks, and cleaning messy CSV/Excel sheets or formatting college assignments in DOCX.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              Recommended Step-by-Step Workflows
+            </h3>
+            <div className="mt-3 grid gap-4 md:grid-cols-3">
+              {[
+                {
+                  title: '1. Exam Application Workflow',
+                  desc: 'Turn certificate photos into a single ordered PDF, shrink it under the portal’s KB cap, and add a self-attestation stamp if required.',
+                  links: [
+                    { to: '/image-to-pdf', label: '1. Image to PDF' },
+                    { to: '/pdf-compressor', label: '2. PDF Compressor' },
+                    { to: '/watermark-pdf', label: '3. Watermark PDF' },
+                  ],
+                },
+                {
+                  title: '2. College Admission & Assignment Workflow',
+                  desc: 'Format college assignments or bio-data in DOCX, convert to fixed-layout A4 PDF, or merge multiple semester marksheets in sequence.',
+                  links: [
+                    { to: '/word-to-pdf', label: '1. Word to PDF' },
+                    { to: '/pdf-merger', label: '2. PDF Merger' },
+                    { to: '/pdf-compressor', label: '3. Compress Under Cap' },
+                  ],
+                },
+                {
+                  title: '3. Safe KYC Document Workflow',
+                  desc: 'Remove the known password from your e-Aadhaar or e-PAN PDF, shrink it under 200 KB, and stamp “FOR KYC ONLY” without hiding the QR code.',
+                  links: [
+                    { to: '/unlock-pdf', label: '1. Unlock PDF' },
+                    { to: '/compress-aadhaar-pdf', label: '2. Compress Aadhaar PDF' },
+                    { to: '/watermark-pdf', label: '3. Stamp Purpose Watermark' },
+                  ],
+                },
+              ].map((wf) => (
+                <div key={wf.title} className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/60">
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-white">{wf.title}</h4>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{wf.desc}</p>
+                  <div className="mt-3 flex flex-col gap-1.5">
+                    {wf.links.map((l) => (
+                      <Link key={l.to} to={l.to} className="text-xs font-semibold text-indigo-700 hover:underline dark:text-indigo-300">
+                        {l.label} &rarr;
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Word to PDF vs. PDF to Word</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                Choose <Link to="/word-to-pdf" className="font-semibold text-indigo-600 underline dark:text-indigo-400">Word to PDF</Link> when finalizing a resume or assignment so margins stay locked across devices. Choose <Link to="/pdf-to-word" className="font-semibold text-indigo-600 underline dark:text-indigo-400">PDF to Word (OCR)</Link> when you need to edit text trapped inside a digital or scanned PDF.
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">PDF Compressor vs. Image to PDF</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                Use <Link to="/pdf-compressor" className="font-semibold text-indigo-600 underline dark:text-indigo-400">PDF Compressor</Link> when you already have an oversized PDF file. Use <Link to="/image-to-pdf" className="font-semibold text-indigo-600 underline dark:text-indigo-400">Image to PDF</Link> when combining fresh JPG, PNG, or HEIC camera photos into a compact PDF.
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">Document Tools FAQ</h3>
+            <div className="mt-3 divide-y divide-slate-200 dark:divide-slate-800">
+              {DOC_HUB_FAQS.map((faq) => (
+                <details key={faq.question} className="py-3">
+                  <summary className="cursor-pointer text-sm font-semibold text-slate-900 dark:text-white">
+                    {faq.question}
+                  </summary>
+                  <p className="pt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
       </div>
     </>
   );

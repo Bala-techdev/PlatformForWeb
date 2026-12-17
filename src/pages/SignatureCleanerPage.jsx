@@ -2,15 +2,17 @@ import { SeoHead } from '../components/SeoHead.jsx';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { SignatureCleanerTool } from '../components/SignatureCleanerTool.jsx';
 import toolContent from '../data/toolContent.json';
+import { PAGE_CONTENT_BY_PATH } from '../data/pageContent/index.js';
 import { buildToolJsonLd } from '../utils/toolSeo.js';
 
 export default function SignatureCleanerPage() {
+  const pageContent = PAGE_CONTENT_BY_PATH['/signature-cleaner'] || null;
   const structuredData = buildToolJsonLd({
     name: 'Signature Background Cleaner',
     description: 'Clean scanned signature backgrounds to pure white or transparent PNG locally.',
     path: '/signature-cleaner',
-    steps: toolContent.signatureCleaner?.steps,
-    faqs: toolContent.signatureCleaner?.faqs,
+    steps: pageContent?.steps || toolContent.signatureCleaner?.steps,
+    faqs: pageContent?.faqs || toolContent.signatureCleaner?.faqs,
     breadcrumbName: 'Signature Cleaner',
   });
 
@@ -31,6 +33,7 @@ export default function SignatureCleanerPage() {
         title="Signature Background Cleaner"
         subtitle="Whiten uneven grey phone scans into crisp #FFFFFF white or transparent PNG while protecting delicate cursive pen strokes."
         toolEditorial={toolContent.signatureCleaner}
+        pageContent={pageContent}
         relatedToolLinks={[
           {
             to: '/thumb-impression-cleaner',

@@ -100,9 +100,47 @@ export default {
         'Use Formzilo’s local Photo Background Tools before resizing, or retake the photo in daylight against a plain white wall for the cleanest result.',
     },
     {
-      question: 'What format should I upload to the NTA portal?',
+      question: 'Does NTA accept a NEET UG photo with a name and date strip?',
       answer:
-        'Most NTA photo and signature slots expect standard JPG/JPEG files, while category or PwD certificates typically use PDF. Always verify each slot label on the portal.',
+        'NTA bulletins have historically varied between requiring a name-and-date strip or allowing plain portraits. Check the active NEET UG / JEE Main Information Bulletin on exams.nta.ac.in before adding a strip.',
+    },
+    {
+      question: 'How do I photograph left and right thumb/finger impressions without smudging?',
+      answer:
+        'Use a clean blue or black stamp pad, tap lightly once on scrap paper to remove excess ink, then press gently onto unruled white A4 paper and photograph in bright daylight.',
+    },
+  ],
+  visualGuide: {
+    type: 'neet-face-coverage',
+    title: 'NEET UG 80% Face Coverage & Framing Guide',
+    subtitle: 'See how proper 80% face framing compares against excessive headroom or clipped edges.',
+    notes: [
+      'Accepted: Face and ears fill ~80% of the frame against a pure white background with natural expression.',
+      'Rejected: Distant full-body crops, dark walls, spectacles flash glare, or cropped forehead/chin.',
+    ],
+  },
+  deepDiveSections: [
+    {
+      title: 'NEET Postcard Photo & Finger/Thumb Impression Mini-Guide',
+      intro:
+        'In addition to a passport photograph, NTA NEET UG applications commonly require a larger 4×6 inch postcard photograph and a left/right fingers and thumb impression sheet.',
+      bullets: [
+        'Postcard Photo Posture: Stand straight facing the camera against a plain white background, keeping both ears visible and avoiding hats or tinted glasses.',
+        'Passport vs. Postcard Export: Never stretch a tiny 20 KB passport JPG up to postcard size—always export both sizes separately from your high-resolution camera original.',
+        'Finger & Thumb Impressions: Spread all five fingers of each hand cleanly without overlapping prints, then compress to the bulletin’s KB range using Custom KB Resizer.',
+      ],
+    },
+  ],
+  featuredGuides: [
+    {
+      to: '/blog/passport-photo-size-pixels-and-cm',
+      label: 'Passport & Postcard Photo Size Guide (Pixels, CM & DPI)',
+      description: 'Understand 300 DPI pixel math for NTA forms.',
+    },
+    {
+      to: '/blog/change-photo-background-to-white',
+      label: 'How to Make a Photo Background Pure White Locally',
+      description: 'Clean uneven indoor walls before uploading to NTA.',
     },
   ],
 };

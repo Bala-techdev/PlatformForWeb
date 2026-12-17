@@ -2,15 +2,17 @@ import { SeoHead } from '../components/SeoHead.jsx';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { PdfMergerTool } from '../components/PdfMergerTool.jsx';
 import toolContent from '../data/toolContent.json';
+import { PAGE_CONTENT_BY_PATH } from '../data/pageContent/index.js';
 import { buildToolJsonLd } from '../utils/toolSeo.js';
 
 export default function PdfMergerPage() {
+  const pageContent = PAGE_CONTENT_BY_PATH['/pdf-merger'] || null;
   const structuredData = buildToolJsonLd({
     name: 'PDF Merger',
     description: 'Merge multiple exam certificate PDFs into one verified document in your browser.',
     path: '/pdf-merger',
-    steps: toolContent.pdfMerger?.steps,
-    faqs: toolContent.pdfMerger?.faqs,
+    steps: pageContent?.steps || toolContent.pdfMerger?.steps,
+    faqs: pageContent?.faqs || toolContent.pdfMerger?.faqs,
     breadcrumbName: 'PDF Merger',
     parentPath: '/pdf-tools',
     parentName: 'PDF Tools',
@@ -32,6 +34,7 @@ export default function PdfMergerPage() {
         badgeCategory="PDF Utilities"
         title="PDF Merger"
         subtitle="Drag to reorder multiple local certificate PDFs, verify total page counts, and combine them into a single clean PDF without uploading files."
+        pageContent={pageContent}
         toolEditorial={toolContent.pdfMerger}
         relatedToolLinks={[
           {
