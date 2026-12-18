@@ -50,7 +50,11 @@ async function isAllowedByRobots(targetUrl, userAgent, timeoutMs) {
     for (const rawLine of lines) {
       const line = rawLine.split('#')[0].trim();
       if (!line) continue;
-      if (/^user-agent:\s*\*/i.test(line) || /^user-agent:\s*examsnap-monitor/i.test(line)) {
+      if (
+        /^user-agent:\s*\*/i.test(line) ||
+        /^user-agent:\s*formzilo-monitor/i.test(line) ||
+        /^user-agent:\s*examsnap-monitor/i.test(line)
+      ) {
         appliesToAll = true;
       } else if (/^user-agent:/i.test(line)) {
         appliesToAll = false;

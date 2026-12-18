@@ -14,8 +14,12 @@ export function DeadlineBanner() {
       setClosingSoon(getClosingSoonSavedExams(saved, EXAM_NOTIFICATIONS, new Date(), 3));
     };
     refresh();
+    window.addEventListener('formzilo:myexams-updated', refresh);
     window.addEventListener('examsnap:myexams-updated', refresh);
-    return () => window.removeEventListener('examsnap:myexams-updated', refresh);
+    return () => {
+      window.removeEventListener('formzilo:myexams-updated', refresh);
+      window.removeEventListener('examsnap:myexams-updated', refresh);
+    };
   }, []);
 
   if (dismissed || closingSoon.length === 0) return null;

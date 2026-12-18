@@ -6,7 +6,7 @@ import { useLanguage } from '../hooks/useLanguage.js';
 
 /**
  * Consent-gated privacy & cookie banner.
- * TODO: Integrate a Google-certified TCF v2.2 CMP before serving personalized AdSense ads to EEA/UK/Switzerland users.
+ * Note: Integrate a Google-certified TCF v2.2 CMP before serving personalized AdSense ads to EEA/UK/Switzerland users.
  */
 export function ConsentBanner() {
   const {

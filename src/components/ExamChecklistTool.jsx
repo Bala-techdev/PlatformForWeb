@@ -18,8 +18,10 @@ import {
 } from '../data/examChecklistExtras.js';
 import { buildChecklistPdf } from '../utils/pdfProcessor.js';
 import { triggerBlobDownload } from '../utils/download.js';
+import { readCompatStorage, removeCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
 
-const STORAGE_PREFIX = 'examsnap.checklist.';
+const STORAGE_PREFIX = 'formzilo.checklist.';
+const LEGACY_STORAGE_PREFIX = 'examsnap.checklist.';
 
 function buildItemsForPreset(preset) {
   const isUnverified = preset.verificationStatus !== 'verified';
@@ -62,7 +64,7 @@ function buildItemsForPreset(preset) {
 
 function loadSavedChecks(slug) {
   try {
-    const raw = window.localStorage.getItem(`${STORAGE_PREFIX}${slug}`);
+    const raw = readCompatStorage(`${STORAGE_PREFIX}${slug}`, `${LEGACY_STORAGE_PREFIX}${slug}`);
     return raw ? JSON.parse(raw) : {};
   } catch {
     return {};
@@ -102,22 +104,18 @@ export function ExamChecklistTool() {
   const toggleItem = (id) => {
     setCheckedMap((prev) => {
       const next = { ...prev, [id]: !prev[id] };
-      try {
-        window.localStorage.setItem(`${STORAGE_PREFIX}${preset.slug}`, JSON.stringify(next));
-      } catch {
-        // Ignore storage errors
-      }
+      writeCompatStorage(
+        `${STORAGE_PREFIX}${preset.slug}`,
+        JSON.stringify(next),
+        `${LEGACY_STORAGE_PREFIX}${preset.slug}`
+      );
       return next;
     });
   };
 
   const resetChecklist = () => {
     setCheckedMap({});
-    try {
-      window.localStorage.removeItem(`${STORAGE_PREFIX}${preset.slug}`);
-    } catch {
-      // Ignore storage errors
-    }
+    removeCompatStorage(`${STORAGE_PREFIX}${preset.slug}`, `${LEGACY_STORAGE_PREFIX}${preset.slug}`);
   };
 
   const handleDownloadPdf = async () => {

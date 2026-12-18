@@ -15,6 +15,7 @@ import { CALCULATOR_TOOLS } from '../data/calculators/index.js';
 import { calculatorUi } from '../data/calculators/ui.js';
 import { CALCULATOR_EDITORIAL } from '../data/calculators/editorial.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
+import { readCompatStorage, removeCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
 import {
   calculateAgeEligibility,
   calculateCgpaConversion,
@@ -181,7 +182,9 @@ function readInitialState(type) {
   if (typeof window === 'undefined') return defaults;
   let saved = {};
   try {
-    saved = JSON.parse(window.localStorage.getItem(`examsnap.calculator.${type}`) || '{}');
+    saved = JSON.parse(
+      readCompatStorage(`formzilo.calculator.${type}`, `examsnap.calculator.${type}`) || '{}'
+    );
   } catch {
     saved = {};
   }
@@ -1074,22 +1077,18 @@ export function StudentCalculator({ type }) {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    try {
-      window.localStorage.setItem(`examsnap.calculator.${type}`, JSON.stringify(state));
-    } catch {
-      // Storage can be disabled or full; calculator results remain usable.
-    }
+    writeCompatStorage(
+      `formzilo.calculator.${type}`,
+      JSON.stringify(state),
+      `examsnap.calculator.${type}`
+    );
   }, [state, type]);
 
   const reset = () => {
     setState(DEFAULTS[type]);
     setActionMessage('');
     if (typeof window !== 'undefined') {
-      try {
-        window.localStorage.removeItem(`examsnap.calculator.${type}`);
-      } catch {
-        // Continue resetting the in-memory state when storage is unavailable.
-      }
+      removeCompatStorage(`formzilo.calculator.${type}`, `examsnap.calculator.${type}`);
       window.history.replaceState({}, '', location.pathname);
     }
   };
@@ -1205,7 +1204,7 @@ export function StudentCalculator({ type }) {
 
   const clearSaved = () => {
     try {
-      window.localStorage.removeItem(`examsnap.calculator.${type}`);
+      removeCompatStorage(`formzilo.calculator.${type}`, `examsnap.calculator.${type}`);
       setActionMessage(m.clearSaved);
     } catch (error) {
       setActionMessage(`Could not clear saved inputs: ${error instanceof Error ? error.message : 'storage unavailable'}`);

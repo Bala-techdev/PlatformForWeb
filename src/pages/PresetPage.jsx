@@ -128,6 +128,7 @@ export default function PresetPage({ forcedSlug = null }) {
         description={exam.seoDescription}
         path={exam.canonicalPath}
         noindex={!examContentComplete || isNonCanonicalKitAlias}
+        bypassContentGate={examContentComplete}
         structuredData={structuredData}
       />
 

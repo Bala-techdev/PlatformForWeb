@@ -10,12 +10,10 @@ const CATEGORY_TO_STATUS = {
   'ssc-annual': 'upcoming',
   'ibps-banking': 'upcoming',
   'sbi-careers': 'upcoming',
-  'rrb-railways': 'upcoming',
-  'neet-ug': 'upcoming',
-  'jee-main': 'upcoming',
-  'gate-iit': 'upcoming',
-  'cuet-ug': 'upcoming',
-  'india-post-gds': 'upcoming',
+  'rrb-cen': 'upcoming',
+  'nta-entrances': 'upcoming',
+  'gate-goaps': 'upcoming',
+  'tnusrb-trb': 'upcoming',
 };
 
 /**

@@ -24,7 +24,7 @@ export const AUTHOR_LINKS = [
   },
 ];
 
-export const SITE_REVIEWED_ON = '';
+export const SITE_REVIEWED_ON = '2026-12-17';
 
 export const ABOUT_STORY = [
   'Formzilo was built to help students and job applicants prepare photographs, signatures, thumb impressions, and certificate PDFs for online recruitment, scholarship, and university forms.',

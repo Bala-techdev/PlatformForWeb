@@ -16,15 +16,17 @@ import {
 } from '../utils/docxFormatter.js';
 import { convertDocxToPdf, convertPlainTextToPdf, loadMammoth } from '../utils/wordToPdf.js';
 import { triggerBlobDownload } from '../utils/download.js';
+import { readCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
 
-const LOCAL_PRESETS_KEY = 'examsnap-word-presets-v1';
+const LOCAL_PRESETS_KEY = 'formzilo-word-presets-v1';
+const LEGACY_LOCAL_PRESETS_KEY = 'examsnap-word-presets-v1';
 
 export function WordFormatterTool({ defaultPresetId = 'assignment-thesis' }) {
   const [savedPresets, setSavedPresets] = useState(() => {
     const builtIn = wordPresetsData.presets || [];
     if (typeof window === 'undefined') return builtIn;
     try {
-      const raw = window.localStorage.getItem(LOCAL_PRESETS_KEY);
+      const raw = readCompatStorage(LOCAL_PRESETS_KEY, LEGACY_LOCAL_PRESETS_KEY);
       if (!raw) return builtIn;
       const custom = JSON.parse(raw);
       return Array.isArray(custom) ? [...builtIn, ...custom] : builtIn;
@@ -124,14 +126,10 @@ export function WordFormatterTool({ defaultPresetId = 'assignment-thesis' }) {
     setSavedPresets(next);
     setSelectedPresetId(newPreset.id);
     setCustomPresetName('');
-    try {
-      const customOnly = next.filter(
-        (p) => !(wordPresetsData.presets || []).some((b) => b.id === p.id)
-      );
-      window.localStorage.setItem(LOCAL_PRESETS_KEY, JSON.stringify(customOnly));
-    } catch {
-      // Ignore storage quota errors
-    }
+    const customOnly = next.filter(
+      (p) => !(wordPresetsData.presets || []).some((b) => b.id === p.id)
+    );
+    writeCompatStorage(LOCAL_PRESETS_KEY, JSON.stringify(customOnly), LEGACY_LOCAL_PRESETS_KEY);
   };
 
   const getCurrentOptions = () => ({

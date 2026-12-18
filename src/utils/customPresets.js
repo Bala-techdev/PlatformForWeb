@@ -4,7 +4,10 @@
  * so personal documents are NEVER persisted in saved preset configurations.
  */
 
-export const CUSTOM_PRESETS_STORAGE_KEY = 'examsnap.customPresets.v1';
+import { readCompatStorage, writeCompatStorage } from './localStorageCompat.js';
+
+export const CUSTOM_PRESETS_STORAGE_KEY = 'formzilo.customPresets.v1';
+export const LEGACY_CUSTOM_PRESETS_STORAGE_KEY = 'examsnap.customPresets.v1';
 
 const VALID_OUTPUT_FORMATS = ['JPG', 'PNG'];
 
@@ -99,7 +102,7 @@ export function sanitizeCustomPreset(raw) {
 export function loadCustomPresets(storage = typeof window !== 'undefined' ? window.localStorage : null) {
   if (!storage) return [];
   try {
-    const raw = storage.getItem(CUSTOM_PRESETS_STORAGE_KEY);
+    const raw = readCompatStorage(CUSTOM_PRESETS_STORAGE_KEY, LEGACY_CUSTOM_PRESETS_STORAGE_KEY, storage);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -122,7 +125,12 @@ export function persistCustomPresets(
     .map((res) => res.preset);
 
   if (storage) {
-    storage.setItem(CUSTOM_PRESETS_STORAGE_KEY, JSON.stringify(sanitized));
+    writeCompatStorage(
+      CUSTOM_PRESETS_STORAGE_KEY,
+      JSON.stringify(sanitized),
+      LEGACY_CUSTOM_PRESETS_STORAGE_KEY,
+      storage
+    );
   }
   return sanitized;
 }

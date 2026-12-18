@@ -34,7 +34,7 @@ import { TOOL_COUNT } from '../data/featureRegistry.js';
 import { FEATURED_HOME_GUIDES, TOTAL_GUIDES_COUNT } from '../data/featuredGuidesMeta.js';
 import { clearRecentHistory, loadRecentHistory } from '../utils/historyStore.js';
 import { useLanguage } from '../hooks/useLanguage.js';
-import { SITE_ORIGIN } from '../config/siteConfig.js';
+import { CONTACT_EMAIL, SITE_ORIGIN } from '../config/siteConfig.js';
 
 const PILLAR_ICONS = [Lock, ShieldCheck, Smartphone];
 
@@ -157,7 +157,7 @@ export default function HomePage() {
       name: 'Formzilo',
       url: `${SITE_ORIGIN}/`,
       logo: `${SITE_ORIGIN}/icon-512.png`,
-      email: 'contactformzilo@gmail.com',
+      ...(CONTACT_EMAIL ? { email: CONTACT_EMAIL } : {}),
       description: 'Independent browser-local utilities for exam documents, PDFs, images, and student work.',
     },
     {
@@ -262,6 +262,36 @@ export default function HomePage() {
 
             <div className="hidden justify-center lg:flex">
               <HeroIllustration />
+            </div>
+          </div>
+
+          <div
+            aria-label="How Formzilo works in 3 quick steps"
+            className="mt-6 grid gap-3 border-t border-slate-100 pt-5 dark:border-slate-800 sm:grid-cols-3"
+          >
+            <div className="rounded-xl bg-slate-50/80 px-3.5 py-2.5 dark:bg-slate-800/50">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                Step 1 &bull; Pick Exam or Tool
+              </p>
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
+                Choose a preset (TNPSC, UPSC, SSC, IBPS, NTA) or custom KB/PDF utility.
+              </p>
+            </div>
+            <div className="rounded-xl bg-slate-50/80 px-3.5 py-2.5 dark:bg-slate-800/50">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                Step 2 &bull; Format Offline in Browser
+              </p>
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
+                Files stay inside your device memory—crop, clean signatures, or compress PDFs locally.
+              </p>
+            </div>
+            <div className="rounded-xl bg-slate-50/80 px-3.5 py-2.5 dark:bg-slate-800/50">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                Step 3 &bull; Verify Output &amp; Upload
+              </p>
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
+                Check live pixel, DPI, and exact KB readouts against the official notice before downloading.
+              </p>
             </div>
           </div>
         </section>

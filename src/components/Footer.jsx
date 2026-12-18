@@ -61,7 +61,7 @@ export function Footer() {
   return (
     <footer className="border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12">
-        {/* Mobile Accordion Groups */}
+        {/* Mobile Accordion Groups + Always-visible Core Legal Links */}
         <div className="mb-6 space-y-2 md:hidden">
           {[
             { title: 'Supported Exams', links: EXAM_LINKS },
@@ -89,6 +89,13 @@ export function Footer() {
               </ul>
             </details>
           ))}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <Link to="/about" className="hover:text-indigo-600 dark:hover:text-indigo-400">About</Link>
+            <Link to="/contact" className="hover:text-indigo-600 dark:hover:text-indigo-400">Contact</Link>
+            <Link to="/privacy-policy" className="hover:text-indigo-600 dark:hover:text-indigo-400">Privacy</Link>
+            <Link to="/terms" className="hover:text-indigo-600 dark:hover:text-indigo-400">Terms</Link>
+            <Link to="/disclaimer" className="hover:text-indigo-600 dark:hover:text-indigo-400">Disclaimer</Link>
+          </div>
         </div>
 
         <div className="hidden gap-8 md:grid md:grid-cols-2 lg:grid-cols-12">

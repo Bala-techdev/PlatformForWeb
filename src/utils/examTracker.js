@@ -1,5 +1,9 @@
-export const MY_EXAMS_STORAGE_KEY = 'examsnap.myExams.v1';
-export const PROFILE_STORAGE_KEY = 'examsnap.profile.v1';
+import { readCompatStorage, writeCompatStorage } from './localStorageCompat.js';
+
+export const MY_EXAMS_STORAGE_KEY = 'formzilo.myExams.v1';
+export const LEGACY_MY_EXAMS_STORAGE_KEY = 'examsnap.myExams.v1';
+export const PROFILE_STORAGE_KEY = 'formzilo.profile.v1';
+export const LEGACY_PROFILE_STORAGE_KEY = 'examsnap.profile.v1';
 
 export const APPLICATION_STATUSES = [
   { id: 'planning', label: 'Planning' },
@@ -9,6 +13,32 @@ export const APPLICATION_STATUSES = [
   { id: 'hall-ticket-downloaded', label: 'Hall Ticket Downloaded' },
   { id: 'exam-done', label: 'Exam Done' },
 ];
+
+/**
+ * Validates that a value is a real calendar date in strict YYYY-MM-DD format.
+ */
+export function isValidIsoDate(value) {
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+  const utc = new Date(Date.UTC(year, month - 1, day));
+  return (
+    utc.getUTCFullYear() === year &&
+    utc.getUTCMonth() === month - 1 &&
+    utc.getUTCDate() === day
+  );
+}
+
+function getExportTargetDate(item) {
+  if (isValidIsoDate(item?.lastDate)) return item.lastDate.trim();
+  if (isValidIsoDate(item?.examDate)) return item.examDate.trim();
+  return '';
+}
 
 function toIcsDate(isoDate) {
   return String(isoDate || '').replace(/-/g, '').slice(0, 8);
@@ -31,9 +61,12 @@ function escapeIcsText(text) {
 
 /**
  * Generates an .ics calendar file string locally with 3-day and 1-day reminders.
+ * Returns null if neither lastDate nor examDate is a valid YYYY-MM-DD calendar date.
  */
 export function generateNotificationIcs(item) {
-  const targetDate = item?.lastDate || item?.examDate || new Date().toISOString().slice(0, 10);
+  const targetDate = getExportTargetDate(item);
+  if (!targetDate) return null;
+
   const dtStart = toIcsDate(targetDate);
   const dtEnd = addDaysIcs(targetDate, 1) || dtStart;
   const uid = `${item?.id || 'exam'}-${dtStart}@formzilo.in`;
@@ -76,8 +109,14 @@ export function generateNotificationIcs(item) {
   ].join('\r\n');
 }
 
+/**
+ * Builds a Google Calendar reminder URL.
+ * Returns null if neither lastDate nor examDate is a valid YYYY-MM-DD calendar date.
+ */
 export function buildGoogleCalendarUrl(item) {
-  const targetDate = item?.lastDate || item?.examDate || new Date().toISOString().slice(0, 10);
+  const targetDate = getExportTargetDate(item);
+  if (!targetDate) return null;
+
   const dtStart = toIcsDate(targetDate);
   const dtEnd = addDaysIcs(targetDate, 1) || dtStart;
   const title = `${item?.exam || 'Exam'} — Official Deadline Reminder`;
@@ -93,8 +132,8 @@ export function buildGoogleCalendarUrl(item) {
 }
 
 export function getDaysUntilDate(isoDate, now = new Date()) {
-  if (!isoDate) return null;
-  const target = new Date(`${isoDate}T23:59:59`);
+  if (!isValidIsoDate(isoDate)) return null;
+  const target = new Date(`${isoDate.trim()}T23:59:59`);
   if (Number.isNaN(target.getTime())) return null;
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const targetStart = new Date(target.getFullYear(), target.getMonth(), target.getDate());
@@ -111,7 +150,8 @@ export function getClosingSoonSavedExams(savedExams = [], catalogNotifications =
   for (const saved of savedExams) {
     const cat = catalogById.get(saved.id);
     const effectiveLastDate =
-      saved.lastDate || (cat?.verificationStatus === 'verified' ? cat?.lastDate : '');
+      (isValidIsoDate(saved.lastDate) ? saved.lastDate : '') ||
+      (cat?.verificationStatus === 'verified' && isValidIsoDate(cat?.lastDate) ? cat.lastDate : '');
     const daysLeft = getDaysUntilDate(effectiveLastDate, now);
     if (daysLeft !== null && daysLeft >= 0 && daysLeft <= withinDays) {
       matches.push({
@@ -127,7 +167,7 @@ export function getClosingSoonSavedExams(savedExams = [], catalogNotifications =
 export function loadSavedExams() {
   if (typeof window === 'undefined') return [];
   try {
-    const raw = window.localStorage.getItem(MY_EXAMS_STORAGE_KEY);
+    const raw = readCompatStorage(MY_EXAMS_STORAGE_KEY, LEGACY_MY_EXAMS_STORAGE_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -137,11 +177,11 @@ export function loadSavedExams() {
 
 export function saveSavedExams(list) {
   if (typeof window === 'undefined') return;
+  writeCompatStorage(MY_EXAMS_STORAGE_KEY, JSON.stringify(list), LEGACY_MY_EXAMS_STORAGE_KEY);
   try {
-    window.localStorage.setItem(MY_EXAMS_STORAGE_KEY, JSON.stringify(list));
-    window.dispatchEvent(new CustomEvent('examsnap:myexams-updated'));
+    window.dispatchEvent(new CustomEvent('formzilo:myexams-updated'));
   } catch {
-    // Ignore storage quota errors
+    // Ignore custom event errors
   }
 }
 
@@ -150,7 +190,7 @@ export function loadLocalProfile() {
     return { candidateName: '', preferredExamIds: [], defaultPhotoPreset: 'tnpsc' };
   }
   try {
-    const raw = window.localStorage.getItem(PROFILE_STORAGE_KEY);
+    const raw = readCompatStorage(PROFILE_STORAGE_KEY, LEGACY_PROFILE_STORAGE_KEY);
     const parsed = raw ? JSON.parse(raw) : null;
     return {
       candidateName: parsed?.candidateName || '',
@@ -164,9 +204,5 @@ export function loadLocalProfile() {
 
 export function saveLocalProfile(profile) {
   if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
-  } catch {
-    // Ignore storage quota errors
-  }
+  writeCompatStorage(PROFILE_STORAGE_KEY, JSON.stringify(profile), LEGACY_PROFILE_STORAGE_KEY);
 }

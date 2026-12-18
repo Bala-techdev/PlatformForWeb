@@ -17,6 +17,7 @@ import { SITE_ORIGIN } from '../config/siteConfig.js';
 import {
   APPLICATION_STATUSES,
   generateNotificationIcs,
+  isValidIsoDate,
   loadLocalProfile,
   loadSavedExams,
   saveLocalProfile,
@@ -50,13 +51,14 @@ export default function MyExamsPage() {
   const handleAddCustomExam = (e) => {
     e.preventDefault();
     if (!customExamName.trim()) return;
+    const cleanDate = isValidIsoDate(customLastDate) ? customLastDate.trim() : '';
     const item = {
       id: `custom-${Date.now()}`,
       exam: customExamName.trim(),
       officialLink: customUrl.trim(),
       kitPath: '/exam-kits',
       status: 'planning',
-      lastDate: customLastDate,
+      lastDate: cleanDate,
       examDate: '',
       notes: '',
       checklist: { photoReady: false, signatureReady: false, idReady: false, feePaid: false },
@@ -128,6 +130,7 @@ export default function MyExamsPage() {
 
   const downloadIcs = (item) => {
     const ics = generateNotificationIcs(item);
+    if (!ics) return;
     const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -258,7 +261,9 @@ export default function MyExamsPage() {
           </div>
         ) : (
           <div className="space-y-4">
-            {savedExams.map((item) => (
+            {savedExams.map((item) => {
+              const hasExportableDate = isValidIsoDate(item.lastDate) || isValidIsoDate(item.examDate);
+              return (
               <article
                 key={item.id}
                 className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4"
@@ -292,11 +297,17 @@ export default function MyExamsPage() {
                     </select>
                     <button
                       type="button"
+                      disabled={!hasExportableDate}
                       onClick={() => downloadIcs(item)}
-                      className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                      title={
+                        hasExportableDate
+                          ? 'Download .ics reminder with 3-day and 1-day alerts'
+                          : 'Enter a Last Date or Exam Date below to export an .ics reminder'
+                      }
+                      className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200"
                     >
                       <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                      .ics Reminder
+                      {hasExportableDate ? '.ics Reminder' : 'Set date for .ics'}
                     </button>
                     <button
                       type="button"
@@ -365,7 +376,8 @@ export default function MyExamsPage() {
                   ))}
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
         )}
 

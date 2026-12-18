@@ -354,6 +354,166 @@ export const SEO_PAGE_MAP = [
     h1: 'Exam Document Checklist Generator',
     uniqueContentFields: TOOL_CONTENT_FIELDS,
   },
+  {
+    path: '/exam-kits/ssc-chsl',
+    primaryKeyword: 'SSC CHSL photo and signature resizer',
+    secondaryKeywords: ['ssc chsl photo size kb', 'ssc chsl signature resizer', 'ssc chsl upload preparation'],
+    title: 'SSC CHSL Photo & Signature Resizer | Formzilo',
+    description:
+      'Prepare SSC CHSL photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.',
+    h1: 'SSC CHSL Photo & Signature Resizer',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/exam-kits/ssc-gd',
+    primaryKeyword: 'SSC GD photo and signature resizer',
+    secondaryKeywords: ['ssc gd constable photo size', 'ssc gd signature resizer', 'ssc gd upload format'],
+    title: 'SSC GD Photo & Signature Resizer | Formzilo',
+    description:
+      'Prepare SSC GD photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.',
+    h1: 'SSC GD Photo & Signature Resizer',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/exam-kits/ibps-clerk',
+    primaryKeyword: 'IBPS Clerk photo and signature resizer',
+    secondaryKeywords: ['ibps clerk photo size kb', 'ibps clerk signature thumb', 'ibps clerk upload kit'],
+    title: 'IBPS Clerk Photo & Signature Resizer | Formzilo',
+    description:
+      'Prepare IBPS Clerk photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.',
+    h1: 'IBPS Clerk Photo & Signature Resizer',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/sbi-po-clerk-kit',
+    primaryKeyword: 'SBI PO and Clerk photo signature resizer',
+    secondaryKeywords: ['sbi po photo size kb', 'sbi clerk signature thumb', 'sbi recruitment upload kit'],
+    title: 'SBI PO / Clerk Photo & Signature Resizer | Formzilo',
+    description:
+      'Prepare SBI PO / Clerk photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.',
+    h1: 'SBI PO / Clerk Photo & Signature Resizer',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/lic-photo-resizer',
+    primaryKeyword: 'LIC AAO ADO photo and signature resizer',
+    secondaryKeywords: ['lic aao photo size kb', 'lic ado signature resizer', 'lic recruitment photo format'],
+    title: 'LIC AAO / ADO Photo & Signature Resizer | Formzilo',
+    description:
+      'Prepare LIC AAO / ADO photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.',
+    h1: 'LIC AAO / ADO Photo & Signature Resizer',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/rrb-photo-resizer',
+    primaryKeyword: 'RRB NTPC photo and signature resizer',
+    secondaryKeywords: ['rrb ntpc photo size kb', 'railway rrb signature resizer', 'rrb photo background white'],
+    title: 'RRB NTPC Photo & Signature Resizer | Formzilo',
+    description:
+      'Prepare RRB NTPC photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.',
+    h1: 'RRB NTPC Photo & Signature Resizer',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/exam-kits/rrb-group-d',
+    primaryKeyword: 'RRB Group D photo and signature resizer',
+    secondaryKeywords: ['rrb group d photo size', 'railway group d signature', 'rrb level 1 upload kit'],
+    title: 'RRB Group D Photo & Signature Resizer | Formzilo',
+    description:
+      'Prepare RRB Group D photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.',
+    h1: 'RRB Group D Photo & Signature Resizer',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/exam-kits/jee-main',
+    primaryKeyword: 'JEE Main photo and signature resizer',
+    secondaryKeywords: ['nta jee main photo size', 'jee main signature kb', 'jee main 80 percent face'],
+    title: 'JEE Main Photo & Signature Resizer | Formzilo',
+    description:
+      'Prepare JEE Main photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.',
+    h1: 'JEE Main Photo & Signature Resizer',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/gate-photo-resizer',
+    primaryKeyword: 'GATE GOAPS photo and signature resizer',
+    secondaryKeywords: ['gate photo size kb', 'gate signature white background', 'goaps upload resizer'],
+    title: 'GATE Photo & Signature Resizer | Formzilo',
+    description:
+      'Prepare GATE photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.',
+    h1: 'GATE Photo & Signature Resizer',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/cuet-photo-resizer',
+    primaryKeyword: 'CUET UG PG photo and signature resizer',
+    secondaryKeywords: ['cuet ug photo size kb', 'nta cuet signature resizer', 'cuet white background photo'],
+    title: 'CUET UG / PG Photo & Signature Resizer | Formzilo',
+    description:
+      'Prepare CUET UG / PG photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.',
+    h1: 'CUET UG / PG Photo & Signature Resizer',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/tnpsc-group-4-photo',
+    primaryKeyword: 'TNPSC Group 4 photo and signature resizer',
+    secondaryKeywords: ['tnpsc group 4 photo kb', 'tnpsc ccse 4 signature', 'tnpsc otr photo size'],
+    title: 'TNPSC Group 4 Photo & Signature Resizer | Formzilo',
+    description:
+      'Prepare TNPSC Group 4 photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.',
+    h1: 'TNPSC Group 4 Photo & Signature Resizer',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/tnusrb-photo-resizer',
+    primaryKeyword: 'TNUSRB SI PC photo and signature resizer',
+    secondaryKeywords: ['tnusrb police photo size', 'tnusrb si signature kb', 'tnusrb upload resizer'],
+    title: 'TNUSRB SI / PC Photo & Signature Resizer | Formzilo',
+    description:
+      'Prepare TNUSRB SI / PC photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.',
+    h1: 'TNUSRB SI / PC Photo & Signature Resizer',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/trb-photo-resizer',
+    primaryKeyword: 'TN TRB photo and signature resizer',
+    secondaryKeywords: ['tn trb pg assistant photo', 'tn trb signature size kb', 'trb upload preparation'],
+    title: 'TN TRB Photo & Signature Resizer | Formzilo',
+    description:
+      'Prepare TN TRB photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.',
+    h1: 'TN TRB Photo & Signature Resizer',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/exam-kits/india-post-gds',
+    primaryKeyword: 'India Post GDS photo and signature resizer',
+    secondaryKeywords: ['india post gds photo size', 'gds signature kb format', 'gramin dak sevak photo'],
+    title: 'India Post GDS Photo & Signature Resizer | Formzilo',
+    description:
+      'Prepare India Post GDS photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.',
+    h1: 'India Post GDS Photo & Signature Resizer',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/passport-seva-photo',
+    primaryKeyword: 'Passport Seva photo and signature resizer',
+    secondaryKeywords: ['indian passport photo size', 'passport seva white backdrop', 'passport photo 630x810'],
+    title: 'Passport Seva Photo & Signature Resizer | Formzilo',
+    description:
+      'Prepare Passport Seva photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.',
+    h1: 'Passport Seva Photo & Signature Resizer',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/exam-kits/pan-nsdl',
+    primaryKeyword: 'PAN NSDL photo and signature resizer',
+    secondaryKeywords: ['nsdl pan photo 213x213', 'protean pan signature 600 dpi', 'nsdl pan upload resizer'],
+    title: 'PAN NSDL Photo & Signature Resizer | Formzilo',
+    description:
+      'Prepare PAN NSDL photos, signatures, and upload files 100% locally in your browser without server uploads. Confirm exact specs in the official notice.',
+    h1: 'PAN NSDL Photo & Signature Resizer',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
 ];
 
 export const SEO_PAGE_MAP_BY_PATH = Object.fromEntries(

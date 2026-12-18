@@ -52,4 +52,11 @@ describe('Phase 2: Notifications .ics & Deadline Banner Logic', () => {
     expect(soon[0].daysLeft).toBe(2);
     expect(soon[1].daysLeft).toBe(3);
   });
+
+  it('returns null instead of today’s date when generating ICS or Google Calendar URLs without a valid ISO date', () => {
+    expect(generateNotificationIcs({ exam: 'SSC CGL', lastDate: '', examDate: '' })).toBeNull();
+    expect(generateNotificationIcs({ exam: 'SSC CGL', lastDate: '2026-02-30' })).toBeNull();
+    expect(buildGoogleCalendarUrl({ exam: 'SSC CGL', lastDate: '' })).toBeNull();
+    expect(buildGoogleCalendarUrl({ exam: 'SSC CGL', lastDate: 'not-a-date' })).toBeNull();
+  });
 });

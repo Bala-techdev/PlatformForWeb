@@ -11,8 +11,10 @@ import {
 } from '../utils/studentCalculators.js';
 import { convertPlainTextToPdf } from '../utils/wordToPdf.js';
 import { triggerBlobDownload } from '../utils/download.js';
+import { readCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
 
-const COUNTDOWN_KEY = 'examsnap.countdowns.v1';
+const COUNTDOWN_KEY = 'formzilo.countdowns.v1';
+const LEGACY_COUNTDOWN_KEY = 'examsnap.countdowns.v1';
 
 export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
   // Percentage
@@ -52,7 +54,7 @@ export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
   const [countdowns, setCountdowns] = useState(() => {
     if (typeof window === 'undefined') return [{ id: '1', title: 'Target Exam', date: '2027-05-15' }];
     try {
-      const raw = window.localStorage.getItem(COUNTDOWN_KEY);
+      const raw = readCompatStorage(COUNTDOWN_KEY, LEGACY_COUNTDOWN_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -66,11 +68,7 @@ export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
   const [newExamDate, setNewExamDate] = useState('2027-06-01');
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(COUNTDOWN_KEY, JSON.stringify(countdowns));
-    } catch {
-      // Ignore
-    }
+    writeCompatStorage(COUNTDOWN_KEY, JSON.stringify(countdowns), LEGACY_COUNTDOWN_KEY);
   }, [countdowns]);
 
   const pctResult = useMemo(() => calculatePercentage({ mode: pctMode, a: pctA, b: pctB }), [pctMode, pctA, pctB]);
@@ -81,7 +79,7 @@ export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
 
   const handleExportPdf = async (summaryText) => {
     const bytes = await convertPlainTextToPdf(summaryText, { pageSize: 'a4', marginPt: 54 });
-    triggerBlobDownload(new Blob([bytes], { type: 'application/pdf' }), `examsnap-${calcType}.pdf`);
+    triggerBlobDownload(new Blob([bytes], { type: 'application/pdf' }), `formzilo-${calcType}.pdf`);
   };
 
   return (

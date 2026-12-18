@@ -134,7 +134,7 @@ export function exportTimetableIcs(plan, titlePrefix = 'Formzilo Study') {
     const desc = day.tasks.map((t) => `${t.subject}: ${t.mode} - ${t.hours} hrs`).join('\\n');
 
     lines.push('BEGIN:VEVENT');
-    lines.push(`UID:${ymd}-${day.dayIndex}@examsnap.local`);
+    lines.push(`UID:${ymd}-${day.dayIndex}@formzilo.local`);
     lines.push(`DTSTART;VALUE=DATE:${ymd}`);
     lines.push(`SUMMARY:${titlePrefix}: ${summary}`);
     lines.push(`DESCRIPTION:${desc}`);

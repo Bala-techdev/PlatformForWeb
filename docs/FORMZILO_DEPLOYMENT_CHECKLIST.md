@@ -1,49 +1,64 @@
-# Formzilo — Controlled Deployment & Rollback Checklist
+# Formzilo Deployment Checklist (Branch: `formzilo-comprehensive-fixes-dec-2026`)
 
-**Target:** Cloudflare Workers Static Assets (`wrangler.jsonc`, `directory: ./dist`, `not_found_handling: single-page-application`)  
-**Canonical Origin:** `https://formzilo.in`
+> **Safety Rule:** NEVER commit directly to `main`, NEVER force-push, and NEVER deploy preview changes directly to production until verified on a Cloudflare Pages preview URL.
 
 ---
 
-## 1. Pre-Deployment Checklist (Manual Gates)
-1. **Verify Local Build & Gates:**
+## Phase A — Safe Git Branch Creation & Push (Owner Terminal)
+
+1. Verify you are in your clean `Bala-techdev/PlatformForWeb` checkout on `main`:
    ```bash
-   npm test && npm run build && npm run check:content && npm run check:rules
+   git status
+   git checkout main
+   git pull origin main
    ```
-   Confirm `18/18` test files pass, `237` routes pre-render, and `0` errors in `check:content` / `check:rules`.
-2. **Environment Variables (Cloudflare Dashboard):**
-   - `VITE_SITE_URL=https://formzilo.in`
-   - `VITE_CONTACT_EMAIL=contactformzilo@gmail.com`
-   - `VITE_ADSENSE_CLIENT=` *(leave empty until AdSense account & domain are approved)*
-   - `VITE_CF_ANALYTICS_TOKEN=` / `VITE_PLAUSIBLE_DOMAIN=` *(optional; consent-gated)*
-3. **Commit & Tag Release (Only After User Approval):**
-   - Review `git status` and `git diff` to ensure only intended files are staged.
-   - Commit cleanly and push to `main` (or deploy via `npx wrangler deploy` after `npm run build`).
-4. **Post-Deploy Smoke Checks on Production URL:**
-   - Visit `/`, `/custom-kb-resizer`, `/exam-kits`, `/pdf-compressor`, `/image-to-pdf`, `/signature-cleaner`, `/pdf-merger`, `/dpi-changer`, `/batch-resizer`, `/document-tools`, `/ats-friendly-resume-builder`, `/privacy-policy`, `/sitemap.xml`, and `/robots.txt`.
-   - Confirm direct page reloads work cleanly without 404s.
-   - Run mobile Lighthouse on representative pages (`/`, `/custom-kb-resizer`, `/pdf-compressor`) and test on a physical Android Chrome device.
-
----
-
-## 2. AdSense Activation Checklist (After Domain & Content Verification)
-1. Verify high-priority exam rules against official notifications via `npm run verify:rule`.
-2. Submit `https://formzilo.in/sitemap.xml` in Google Search Console.
-3. Once approved by Google AdSense:
-   - Set `VITE_ADSENSE_CLIENT=ca-pub-...` in Cloudflare environment variables.
-   - Uncomment and update `public/ads.txt` with your real Publisher ID.
-   - If serving personalized ads to EEA/UK/Switzerland users, integrate a Google-certified TCF v2.2 CMP (per `src/components/ConsentBanner.jsx` `TODO`).
-   - Rebuild and redeploy.
-
----
-
-## 3. Rollback Instructions
-1. **Cloudflare Workers Rollback (Fastest):**
-   - Open Cloudflare Dashboard → Workers & Pages → `platformforweb` → **Deployments / Rollout history**.
-   - Select the previous healthy deployment version and click **Rollback** (or redeploy the previous known-good Git commit).
-2. **Git Rollback:**
+2. Create the dedicated fix branch from clean `main`:
    ```bash
-   git revert <commit-sha>
-   npm run build
+   git checkout -b formzilo-comprehensive-fixes-dec-2026
    ```
-   Then redeploy the reverted build to Cloudflare.
+3. Copy/apply the verified workspace files from this session into the branch working tree (keeping `.git/` intact), then inspect every modified/new file:
+   ```bash
+   git status
+   git diff --stat
+   ```
+4. Confirm zero unintended legacy branding leaks, zero secrets in `.env` / code, and confirm `main` was untouched:
+   ```bash
+   git branch
+   ```
+5. Commit and push strictly to `formzilo-comprehensive-fixes-dec-2026`:
+   ```bash
+   git add .
+   git commit -m "Comprehensive SEO, branding, date-safety, trust, UX, and exam-kit fixes"
+   git push -u origin formzilo-comprehensive-fixes-dec-2026
+   ```
+
+---
+
+## Phase B — Pre-Merge CI & Verification Gates
+
+Run locally or confirm in GitHub Actions (`.github/workflows/verify-and-deploy.yml`) on the branch preview:
+- [ ] `npm ci`
+- [ ] `npm test` (**23 test files / 121 tests passing**)
+- [ ] `npm run build` (**579 prerendered HTML files, 89 indexable sitemap URLs**)
+- [ ] `npm run check:content`
+- [ ] `npm run check:duplicates`
+- [ ] `npm run check:links`
+- [ ] `npm run check:sitemap`
+- [ ] `npm run check:placeholders`
+- [ ] `npm run check:schema`
+- [ ] `npm run check:rules`
+- [ ] `npm run qa`
+
+---
+
+## Phase C — Cloudflare Pages Preview Verification
+
+Inspect the Cloudflare Pages preview deployment for branch `formzilo-comprehensive-fixes-dec-2026`:
+- [ ] Homepage (`/`) renders Hero 3-step onboarding strip and tool cards cleanly on desktop & 375 px mobile
+- [ ] Navbar `Tools` menu opens cleanly; mobile drawer scrolls & closes automatically on navigation
+- [ ] Footer displays 1-click legal links (`About`, `Contact`, `Privacy`, `Terms`, `Disclaimer`) on both mobile and desktop
+- [ ] `/contact` submits validation feedback inline, checks honeypot, and opens email / clipboard cleanly
+- [ ] `/exam-notifications` hides `.ics` and Google Calendar links on unverified items and links cleanly to `/my-exams`
+- [ ] Existing browser `examsnap.*` localStorage data migrates automatically into `formzilo.*` keys without clearing saved items
+- [ ] Priority completed kits (`/exam-kits/ssc-chsl`, `/exam-kits/sbi`, `/exam-kits/jee-main`, `/exam-kits/gate`, `/exam-kits/tnpsc-group-4`, `/exam-kits/pan-nsdl`) load with unique editorial guides and indexable `<meta name="robots">`
+- [ ] Open Pull Request from `formzilo-comprehensive-fixes-dec-2026` → `main` only after manual preview sign-off

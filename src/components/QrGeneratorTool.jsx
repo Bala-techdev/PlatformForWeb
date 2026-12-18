@@ -84,7 +84,7 @@ export function QrGeneratorTool({ defaultType = 'url' }) {
   const handleDownloadPng = () => {
     if (!canvasRef.current) return;
     canvasRef.current.toBlob((blob) => {
-      if (blob) triggerBlobDownload(blob, `examsnap-${qrType}-qr.png`);
+      if (blob) triggerBlobDownload(blob, `formzilo-${qrType}-qr.png`);
     }, 'image/png');
   };
 
@@ -96,13 +96,13 @@ export function QrGeneratorTool({ defaultType = 'url' }) {
       margin: Number(margin),
       size: Number(size) || 300,
     });
-    triggerBlobDownload(new Blob([svg], { type: 'image/svg+xml' }), `examsnap-${qrType}-qr.svg`);
+    triggerBlobDownload(new Blob([svg], { type: 'image/svg+xml' }), `formzilo-${qrType}-qr.svg`);
   };
 
   const handleDownloadPdf = async () => {
     if (!canvasRef.current) return;
     const bytes = await exportQrPdf(canvasRef.current, `${qrType.toUpperCase()} QR Code`);
-    triggerBlobDownload(new Blob([bytes], { type: 'application/pdf' }), `examsnap-${qrType}-qr.pdf`);
+    triggerBlobDownload(new Blob([bytes], { type: 'application/pdf' }), `formzilo-${qrType}-qr.pdf`);
   };
 
   const setField = (k, v) => setFields((prev) => ({ ...prev, [k]: v }));

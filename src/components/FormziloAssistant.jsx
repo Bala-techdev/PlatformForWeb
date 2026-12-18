@@ -20,8 +20,10 @@ import {
   saveAssistantFeedback,
 } from '../utils/assistantEngine.js';
 import { RuleVerificationBadge } from './RuleVerificationBadge.jsx';
+import { readCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
 
-const OPEN_STATE_KEY = 'examsnap.assistantOpen.v1';
+const OPEN_STATE_KEY = 'formzilo.assistantOpen.v1';
+const LEGACY_OPEN_STATE_KEY = 'examsnap.assistantOpen.v1';
 
 const QUICK_ACTIONS = [
   { label: 'Resize my photo', query: 'Resize my photo for exam' },
@@ -43,7 +45,7 @@ export function FormziloAssistant() {
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(OPEN_STATE_KEY);
+      const saved = readCompatStorage(OPEN_STATE_KEY, LEGACY_OPEN_STATE_KEY);
       if (saved === 'true') setOpen(true);
     } catch {
       // ignore
@@ -51,11 +53,7 @@ export function FormziloAssistant() {
   }, []);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(OPEN_STATE_KEY, String(open));
-    } catch {
-      // ignore
-    }
+    writeCompatStorage(OPEN_STATE_KEY, String(open), LEGACY_OPEN_STATE_KEY);
   }, [open]);
 
   useEffect(() => {

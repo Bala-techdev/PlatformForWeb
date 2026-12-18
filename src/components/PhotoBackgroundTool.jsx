@@ -227,7 +227,7 @@ export function PhotoBackgroundTool() {
       const mime = format === 'png' || isTransparent ? 'image/png' : 'image/jpeg';
       const ext = mime === 'image/png' ? 'png' : 'jpg';
       const blob = await imageDataToBlob(finalData, mime, 0.94);
-      triggerBlobDownload(blob, `examsnap-background.${ext}`);
+      triggerBlobDownload(blob, `formzilo-background.${ext}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to export image.');
     } finally {

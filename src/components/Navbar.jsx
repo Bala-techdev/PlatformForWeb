@@ -17,7 +17,15 @@ const GlobalSearchModal = lazy(() => import('./GlobalSearchModal.jsx').then((m) 
 import { BrandLogo } from './ui/BrandLogo.jsx';
 import { NAV_TOOL_CATEGORIES } from '../data/navbarMenuData.js';
 
-const NAV_ITEMS = [
+const DESKTOP_NAV_ITEMS = [
+  { to: '/exam-kits', key: 'examKits' },
+  { to: '/calculators', key: 'calculators' },
+  { to: '/blog', key: 'blog' },
+  { to: '/about', key: 'about' },
+  { to: '/contact', key: 'contact' },
+];
+
+const MOBILE_PRIMARY_NAV_ITEMS = [
   { to: '/', key: 'home', end: true },
   { to: '/flow', key: 'flow' },
   { to: '/datalab', key: 'datalab' },
@@ -101,6 +109,11 @@ export function Navbar() {
     };
   }, []);
 
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setToolsMenuOpen(false);
+  }, [location.pathname]);
+
   const handleLanguageChange = (nextLang) => {
     setLanguage(nextLang);
     // If user is on a localized route prefix (/ta/... or /hi/...), keep URL aligned
@@ -144,20 +157,14 @@ export function Navbar() {
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Main navigation">
-            {NAV_ITEMS.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
-                {t.nav[item.key] || item.key}
-              </NavLink>
-            ))}
-
+          <nav className="hidden items-center gap-1 xl:flex" aria-label="Main navigation">
             <div className="relative" ref={toolsMenuRef}>
               <button
                 type="button"
                 aria-expanded={toolsMenuOpen}
                 aria-haspopup="menu"
                 onClick={() => setToolsMenuOpen((prev) => !prev)}
-                className="inline-flex min-h-[40px] items-center gap-1 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                className="inline-flex min-h-[40px] items-center gap-1 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
               >
                 <span>Tools</span>
                 <ChevronDown
@@ -169,12 +176,30 @@ export function Navbar() {
               {toolsMenuOpen ? (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-[620px] max-w-[92vw] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-800 dark:bg-slate-900"
+                  className="absolute left-0 mt-2 w-[640px] max-w-[92vw] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-800 dark:bg-slate-900"
                 >
-                  <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2 dark:border-slate-800">
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      All Tool Categories
-                    </span>
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5 dark:border-slate-800">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        Workspaces &amp; Tools
+                      </span>
+                      <NavLink
+                        to="/flow"
+                        role="menuitem"
+                        onClick={() => setToolsMenuOpen(false)}
+                        className="rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:text-indigo-300"
+                      >
+                        Formzilo Flow
+                      </NavLink>
+                      <NavLink
+                        to="/datalab"
+                        role="menuitem"
+                        onClick={() => setToolsMenuOpen(false)}
+                        className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
+                      >
+                        Formzilo DataLab
+                      </NavLink>
+                    </div>
                     <NavLink
                       to="/all-tools"
                       role="menuitem"
@@ -207,6 +232,12 @@ export function Navbar() {
                 </div>
               ) : null}
             </div>
+
+            {DESKTOP_NAV_ITEMS.map((item) => (
+              <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
+                {t.nav[item.key] || item.key}
+              </NavLink>
+            ))}
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
@@ -279,7 +310,7 @@ export function Navbar() {
             className="border-t border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 xl:hidden"
           >
             <ul className="grid gap-1">
-              {NAV_ITEMS.map((item) => (
+              {MOBILE_PRIMARY_NAV_ITEMS.map((item) => (
                 <li key={item.to}>
                   <NavLink
                     to={item.to}
