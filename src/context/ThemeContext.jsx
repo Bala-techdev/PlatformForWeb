@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { readCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
 
-const STORAGE_KEY = 'examsnap.theme';
+const STORAGE_KEY = 'formzilo.theme';
+const LEGACY_STORAGE_KEY = 'examsnap.theme';
 
 export const ThemeContext = createContext({
   theme: 'light',
@@ -12,7 +14,7 @@ export const ThemeContext = createContext({
 function getInitialTheme() {
   if (typeof window === 'undefined') return 'light';
   try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
+    const saved = readCompatStorage(STORAGE_KEY, LEGACY_STORAGE_KEY);
     if (saved === 'dark' || saved === 'light') return saved;
     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
       return 'dark';
@@ -33,21 +35,13 @@ export function ThemeProvider({ children }) {
   const setTheme = useCallback((nextTheme) => {
     const clean = nextTheme === 'dark' ? 'dark' : 'light';
     setThemeState(clean);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, clean);
-    } catch {
-      // Ignore storage errors
-    }
+    writeCompatStorage(STORAGE_KEY, clean, LEGACY_STORAGE_KEY);
   }, []);
 
   const toggleTheme = useCallback(() => {
     setThemeState((prev) => {
       const next = prev === 'dark' ? 'light' : 'dark';
-      try {
-        window.localStorage.setItem(STORAGE_KEY, next);
-      } catch {
-        // Ignore storage errors
-      }
+      writeCompatStorage(STORAGE_KEY, next, LEGACY_STORAGE_KEY);
       return next;
     });
   }, []);

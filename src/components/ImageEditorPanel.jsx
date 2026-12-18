@@ -67,7 +67,7 @@ export function ImageEditorPanel({
   requiresNameDate = false,
   allowStamp = true,
   notes = '',
-  filePrefix = 'examsnap-output',
+  filePrefix = 'formzilo-output',
   state,
   onStateChange,
   onDimensionsDetected,

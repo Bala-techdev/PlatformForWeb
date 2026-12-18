@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
+import { AUTHOR_EMAIL } from '../data/site.js';
 
 export default function DisclaimerPage() {
   return (
@@ -19,7 +20,7 @@ export default function DisclaimerPage() {
           <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
             Disclaimer
           </h1>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Last updated: 2026-12-09</p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Last updated: 2026-12-17</p>
         </header>
 
         <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
@@ -74,14 +75,19 @@ export default function DisclaimerPage() {
             &bull;{' '}
             <Link to="/contact" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
               Report an Outdated Rule
-            </Link>{' '}
-            &bull;{' '}
-            <a
-              href="mailto:contactformzilo@gmail.com"
-              className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
-            >
-              contactformzilo@gmail.com
-            </a>
+            </Link>
+            {AUTHOR_EMAIL ? (
+              <>
+                {' '}
+                &bull;{' '}
+                <a
+                  href={`mailto:${AUTHOR_EMAIL}`}
+                  className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                >
+                  {AUTHOR_EMAIL}
+                </a>
+              </>
+            ) : null}
           </p>
         </section>
       </article>

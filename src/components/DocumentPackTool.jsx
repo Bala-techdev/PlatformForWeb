@@ -5,8 +5,10 @@ import verifiedRulesData from '../data/verifiedRules.json';
 import { getExamRuleSummary } from '../utils/ruleVerification.js';
 import { RuleVerificationBadge } from './RuleVerificationBadge.jsx';
 import { decodeImageToSource, processImageToTargetJpg } from '../utils/imageProcessor.js';
+import { readCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
 
-const PACK_PROGRESS_KEY = 'examsnap.docPackProgress.v1';
+const PACK_PROGRESS_KEY = 'formzilo.docPackProgress.v1';
+const LEGACY_PACK_PROGRESS_KEY = 'examsnap.docPackProgress.v1';
 
 export function DocumentPackTool({ defaultExamSlug = 'tnpsc' }) {
   const [selectedSlug, setSelectedSlug] = useState(defaultExamSlug);
@@ -44,7 +46,10 @@ export function DocumentPackTool({ defaultExamSlug = 'tnpsc' }) {
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(`${PACK_PROGRESS_KEY}:${exam.slug}`);
+      const saved = readCompatStorage(
+        `${PACK_PROGRESS_KEY}:${exam.slug}`,
+        `${LEGACY_PACK_PROGRESS_KEY}:${exam.slug}`
+      );
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && typeof parsed === 'object') {
@@ -100,12 +105,12 @@ export function DocumentPackTool({ defaultExamSlug = 'tnpsc' }) {
         }));
       }
 
-      try {
-        const meta = { [step.id]: { fileName: file.name, pass: true } };
-        window.localStorage.setItem(`${PACK_PROGRESS_KEY}:${exam.slug}`, JSON.stringify(meta));
-      } catch {
-        // ignore
-      }
+      const meta = { [step.id]: { fileName: file.name, pass: true } };
+      writeCompatStorage(
+        `${PACK_PROGRESS_KEY}:${exam.slug}`,
+        JSON.stringify(meta),
+        `${LEGACY_PACK_PROGRESS_KEY}:${exam.slug}`
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : `Failed to process ${step.label}`);
     }

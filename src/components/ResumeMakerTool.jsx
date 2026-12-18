@@ -26,8 +26,10 @@ import {
 import { convertPlainTextToPdf } from '../utils/wordToPdf.js';
 import { generateFormattedDocxFromText } from '../utils/docxFormatter.js';
 import { triggerBlobDownload } from '../utils/download.js';
+import { readCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
 
-const STORAGE_KEY = 'examsnap.resumes.v1';
+const STORAGE_KEY = 'formzilo.resumes.v1';
+const LEGACY_STORAGE_KEY = 'examsnap.resumes.v1';
 
 function makeEmptyResume() {
   return { ...FRESHER_PRESETS.campus };
@@ -42,7 +44,7 @@ export function ResumeMakerTool({ defaultPreset = 'campus' }) {
       return [{ id: 'default', label: 'Primary Resume', data: FRESHER_PRESETS[defaultPreset] || makeEmptyResume() }];
     }
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
+      const raw = readCompatStorage(STORAGE_KEY, LEGACY_STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -76,11 +78,7 @@ export function ResumeMakerTool({ defaultPreset = 'campus' }) {
   const [clBodyOverride, setClBodyOverride] = useState('');
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(savedList));
-    } catch {
-      // Ignore quota errors
-    }
+    writeCompatStorage(STORAGE_KEY, JSON.stringify(savedList), LEGACY_STORAGE_KEY);
   }, [savedList]);
 
   const updateResume = (patch) => {

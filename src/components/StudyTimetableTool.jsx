@@ -5,8 +5,10 @@ import { exportTimetableIcs, generateStudyTimetable } from '../utils/studyPlanne
 import { calculateExamCountdown } from '../utils/studentCalculators.js';
 import { convertPlainTextToPdf } from '../utils/wordToPdf.js';
 import { triggerBlobDownload } from '../utils/download.js';
+import { readCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
 
-const PROGRESS_KEY = 'examsnap.studyplan.checks.v1';
+const PROGRESS_KEY = 'formzilo.studyplan.checks.v1';
+const LEGACY_PROGRESS_KEY = 'examsnap.studyplan.checks.v1';
 
 export function StudyTimetableTool() {
   const todayIso = new Date().toISOString().slice(0, 10);
@@ -30,7 +32,7 @@ export function StudyTimetableTool() {
   const [checks, setChecks] = useState(() => {
     if (typeof window === 'undefined') return {};
     try {
-      const raw = window.localStorage.getItem(PROGRESS_KEY);
+      const raw = readCompatStorage(PROGRESS_KEY, LEGACY_PROGRESS_KEY);
       return raw ? JSON.parse(raw) : {};
     } catch {
       return {};
@@ -38,11 +40,7 @@ export function StudyTimetableTool() {
   });
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(checks));
-    } catch {
-      // Ignore
-    }
+    writeCompatStorage(PROGRESS_KEY, JSON.stringify(checks), LEGACY_PROGRESS_KEY);
   }, [checks]);
 
   const { plan, error } = useMemo(() => {
@@ -85,7 +83,7 @@ export function StudyTimetableTool() {
       marginPt: 46,
       fontSizePt: 10,
     });
-    triggerBlobDownload(new Blob([bytes], { type: 'application/pdf' }), 'examsnap-study-timetable.pdf');
+    triggerBlobDownload(new Blob([bytes], { type: 'application/pdf' }), 'formzilo-study-timetable.pdf');
   };
 
   return (
@@ -213,7 +211,7 @@ export function StudyTimetableTool() {
                 type="button"
                 onClick={() => {
                   const ics = exportTimetableIcs(plan);
-                  triggerBlobDownload(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), 'examsnap-study-plan.ics');
+                  triggerBlobDownload(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), 'formzilo-study-plan.ics');
                 }}
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700"
               >

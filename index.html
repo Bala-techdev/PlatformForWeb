@@ -25,7 +25,7 @@
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem('examsnap.theme');
+          var saved = localStorage.getItem('formzilo.theme') || localStorage.getItem('examsnap.theme');
           var dark =
             saved === 'dark' ||
             (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);

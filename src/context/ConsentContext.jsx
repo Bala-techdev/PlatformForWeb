@@ -5,8 +5,10 @@ import {
   updateGoogleConsentMode,
 } from '../utils/adScriptLoader.js';
 import { initPrivacyAnalyticsIfConsented } from '../utils/analytics.js';
+import { readCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
 
-const CONSENT_STORAGE_KEY = 'examsnap.consent.v1';
+const CONSENT_STORAGE_KEY = 'formzilo.consent.v1';
+const LEGACY_CONSENT_STORAGE_KEY = 'examsnap.consent.v1';
 
 const DEFAULT_PREFS = {
   decided: false,
@@ -29,7 +31,7 @@ export const ConsentContext = createContext({
 function readStoredConsent() {
   if (typeof window === 'undefined') return DEFAULT_PREFS;
   try {
-    const raw = window.localStorage.getItem(CONSENT_STORAGE_KEY);
+    const raw = readCompatStorage(CONSENT_STORAGE_KEY, LEGACY_CONSENT_STORAGE_KEY);
     if (!raw) return DEFAULT_PREFS;
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed === 'object' && typeof parsed.decided === 'boolean') {
@@ -66,11 +68,7 @@ export function ConsentProvider({ children }) {
     };
     setConsent(record);
     setIsManageOpen(false);
-    try {
-      window.localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(record));
-    } catch {
-      // Ignore storage errors
-    }
+    writeCompatStorage(CONSENT_STORAGE_KEY, JSON.stringify(record), LEGACY_CONSENT_STORAGE_KEY);
   }, []);
 
   const acceptAll = useCallback(() => {

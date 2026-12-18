@@ -14,8 +14,10 @@ import {
   segmentGraphemes,
 } from '../utils/typingEngine.js';
 import { triggerBlobDownload } from '../utils/download.js';
+import { readCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
 
-const HISTORY_KEY = 'examsnap.typing.history.v1';
+const HISTORY_KEY = 'formzilo.typing.history.v1';
+const LEGACY_HISTORY_KEY = 'examsnap.typing.history.v1';
 
 export function TypingTestTool({ defaultLang = 'en', examMode = false, onTestRunningChange }) {
   const [lang, setLang] = useState(defaultLang);
@@ -35,7 +37,7 @@ export function TypingTestTool({ defaultLang = 'en', examMode = false, onTestRun
   const [history, setHistory] = useState(() => {
     if (typeof window === 'undefined') return [];
     try {
-      const raw = window.localStorage.getItem(HISTORY_KEY);
+      const raw = readCompatStorage(HISTORY_KEY, LEGACY_HISTORY_KEY);
       return raw ? JSON.parse(raw) : [];
     } catch {
       return [];
@@ -81,11 +83,7 @@ export function TypingTestTool({ defaultLang = 'en', examMode = false, onTestRun
     };
     setHistory((prev) => {
       const next = [entry, ...prev].slice(0, 12);
-      try {
-        window.localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
-      } catch {
-        // Ignore
-      }
+      writeCompatStorage(HISTORY_KEY, JSON.stringify(next), LEGACY_HISTORY_KEY);
       return next;
     });
   };
@@ -368,7 +366,7 @@ export function TypingTestTool({ defaultLang = 'en', examMode = false, onTestRun
                     durationMin,
                     stats,
                   });
-                  if (blob) triggerBlobDownload(blob, 'examsnap-typing-result.png');
+                  if (blob) triggerBlobDownload(blob, 'formzilo-typing-result.png');
                 }}
                 className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-semibold text-white hover:bg-emerald-700"
               >
@@ -384,7 +382,7 @@ export function TypingTestTool({ defaultLang = 'en', examMode = false, onTestRun
                   });
                   triggerBlobDownload(
                     new Blob([bytes], { type: 'application/pdf' }),
-                    'examsnap-typing-result.pdf'
+                    'formzilo-typing-result.pdf'
                   );
                 }}
                 className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700"

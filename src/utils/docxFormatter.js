@@ -194,7 +194,7 @@ export async function formatDocxInPlace(docxArrayBuffer, options = {}) {
         if (!relsXml.includes(rId)) {
           const updatedRels = relsXml.replace(
             '</Relationships>',
-            `<Relationship Id="${rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer_examsnap.xml"/></Relationships>`
+            `<Relationship Id="${rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer_formzilo.xml"/></Relationships>`
           );
           zip.file(relsPath, updatedRels);
         }
@@ -203,19 +203,19 @@ export async function formatDocxInPlace(docxArrayBuffer, options = {}) {
       const contentTypesFile = zip.file('[Content_Types].xml');
       if (contentTypesFile) {
         const ctXml = await contentTypesFile.async('string');
-        if (!ctXml.includes('/word/footer_examsnap.xml')) {
+        if (!ctXml.includes('/word/footer_formzilo.xml')) {
           zip.file(
             '[Content_Types].xml',
             ctXml.replace(
               '</Types>',
-              '<Override PartName="/word/footer_examsnap.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>'
+              '<Override PartName="/word/footer_formzilo.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>'
             )
           );
         }
       }
 
       zip.file(
-        'word/footer_examsnap.xml',
+        'word/footer_formzilo.xml',
         `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
   <w:p>

@@ -11,15 +11,17 @@ import {
 import { createBatchZipBlob, runBatchResize } from '../utils/batchProcessor.js';
 import { triggerBlobDownload } from '../utils/download.js';
 import { formatBytesToKb } from '../utils/validation.js';
+import { readCompatStorage, removeCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
 
-const BATCH_SETTINGS_KEY = 'examsnap.batch.settings.v1';
+const BATCH_SETTINGS_KEY = 'formzilo.batch.settings.v1';
+const LEGACY_BATCH_SETTINGS_KEY = 'examsnap.batch.settings.v1';
 
 function loadSavedBatchSettings() {
   if (typeof window === 'undefined') {
     return { widthPx: 413, heightPx: 531, minKB: 10, maxKB: 50 };
   }
   try {
-    const raw = window.localStorage.getItem(BATCH_SETTINGS_KEY);
+    const raw = readCompatStorage(BATCH_SETTINGS_KEY, LEGACY_BATCH_SETTINGS_KEY);
     if (raw) {
       const p = JSON.parse(raw);
       return {
@@ -69,14 +71,11 @@ export function BatchResizerTool() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(
-        BATCH_SETTINGS_KEY,
-        JSON.stringify({ widthPx, heightPx, minKB, maxKB })
-      );
-    } catch {
-      // Ignore storage errors
-    }
+    writeCompatStorage(
+      BATCH_SETTINGS_KEY,
+      JSON.stringify({ widthPx, heightPx, minKB, maxKB }),
+      LEGACY_BATCH_SETTINGS_KEY
+    );
   }, [widthPx, heightPx, minKB, maxKB]);
 
   const queueFiles = (selected) => {
@@ -206,11 +205,7 @@ export function BatchResizerTool() {
                 setHeightPx(531);
                 setMinKB(10);
                 setMaxKB(50);
-                try {
-                  window.localStorage.removeItem(BATCH_SETTINGS_KEY);
-                } catch {
-                  // Ignore storage errors
-                }
+                removeCompatStorage(BATCH_SETTINGS_KEY, LEGACY_BATCH_SETTINGS_KEY);
               }}
               className="mt-2 min-h-[32px] rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
             >

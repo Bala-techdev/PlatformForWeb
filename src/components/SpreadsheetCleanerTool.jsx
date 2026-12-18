@@ -259,7 +259,7 @@ export function SpreadsheetCleanerTool({ defaultTab = 'paste' }) {
       }
     }
     const zipBlob = await zip.generateAsync({ type: 'blob' });
-    triggerBlobDownload(zipBlob, 'examsnap-split-sheets.zip');
+    triggerBlobDownload(zipBlob, 'formzilo-split-sheets.zip');
   };
 
   const colTypes = useMemo(() => detectColumnTypes(rows, hasHeader), [rows, hasHeader]);

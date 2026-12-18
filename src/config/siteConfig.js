@@ -22,6 +22,11 @@ export const CONTACT_EMAIL =
   (typeof process !== 'undefined' && process.env?.VITE_CONTACT_EMAIL) ||
   'contactformzilo@gmail.com';
 
+export const CONTACT_API_URL =
+  (typeof import.meta !== 'undefined' && import.meta.env?.VITE_CONTACT_API_URL) ||
+  (typeof process !== 'undefined' && process.env?.VITE_CONTACT_API_URL) ||
+  '';
+
 export const ADSENSE_CLIENT =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_ADSENSE_CLIENT) || '';
 

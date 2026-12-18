@@ -3,8 +3,10 @@ import { FEATURE_REGISTRY, searchRegistry } from '../data/featureRegistry.js';
 import verifiedRulesData from '../data/verifiedRules.json';
 import guidesData from '../data/guides.json';
 import { getExamRuleSummary } from './ruleVerification.js';
+import { readCompatStorage, writeCompatStorage } from './localStorageCompat.js';
 
-export const ASSISTANT_FEEDBACK_KEY = 'examsnap.assistantFeedback.v1';
+export const ASSISTANT_FEEDBACK_KEY = 'formzilo.assistantFeedback.v1';
+const LEGACY_ASSISTANT_FEEDBACK_KEY = 'examsnap.assistantFeedback.v1';
 
 const SYNONYM_MAP = {
   kammi: 'compress resize reduce kb',
@@ -267,9 +269,15 @@ export function runGuidedAssistant(query) {
 export function saveAssistantFeedback(query, vote) {
   if (typeof window === 'undefined') return;
   try {
-    const list = JSON.parse(window.localStorage.getItem(ASSISTANT_FEEDBACK_KEY) || '[]');
+    const list = JSON.parse(
+      readCompatStorage(ASSISTANT_FEEDBACK_KEY, LEGACY_ASSISTANT_FEEDBACK_KEY) || '[]'
+    );
     list.unshift({ query: String(query || '').slice(0, 120), vote, at: new Date().toISOString() });
-    window.localStorage.setItem(ASSISTANT_FEEDBACK_KEY, JSON.stringify(list.slice(0, 50)));
+    writeCompatStorage(
+      ASSISTANT_FEEDBACK_KEY,
+      JSON.stringify(list.slice(0, 50)),
+      LEGACY_ASSISTANT_FEEDBACK_KEY
+    );
   } catch {
     // ignore
   }

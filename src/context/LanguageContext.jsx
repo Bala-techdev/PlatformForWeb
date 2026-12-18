@@ -1,7 +1,9 @@
 import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 import translations from '../data/translations.json';
+import { readCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
 
-const STORAGE_KEY = 'examsnap.language';
+const STORAGE_KEY = 'formzilo.language';
+const LEGACY_STORAGE_KEY = 'examsnap.language';
 const SUPPORTED_LANGUAGES = ['en', 'ta', 'hi'];
 
 export const LanguageContext = createContext(null);
@@ -40,7 +42,7 @@ export function LanguageProvider({ children, initialLanguage }) {
     if (initialLanguage || typeof window === 'undefined') return;
     if (extractLangFromPathname(window.location.pathname)) return;
     try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
+      const saved = readCompatStorage(STORAGE_KEY, LEGACY_STORAGE_KEY);
       if (saved && SUPPORTED_LANGUAGES.includes(saved) && saved !== language) {
         setLanguageState(saved);
       }
@@ -54,11 +56,7 @@ export function LanguageProvider({ children, initialLanguage }) {
       return;
     }
     setLanguageState(nextLang);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, nextLang);
-    } catch {
-      // Ignore storage errors in restricted browser contexts.
-    }
+    writeCompatStorage(STORAGE_KEY, nextLang, LEGACY_STORAGE_KEY);
   }, []);
 
   useEffect(() => {

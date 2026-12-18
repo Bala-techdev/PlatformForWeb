@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, Eraser, PenTool, RotateCw, Trash2, Upload } from 'lucide-react';
 import { loadPdfJs } from '../utils/pdfJsLoader.js';
+import { readCompatStorage, removeCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
 
-const SAVED_SIG_KEY = 'examsnap.savedSignature.v1';
+const SAVED_SIG_KEY = 'formzilo.savedSignature.v1';
+const LEGACY_SAVED_SIG_KEY = 'examsnap.savedSignature.v1';
 
 export function SignPdfTool() {
   const [pdfBytes, setPdfBytes] = useState(null);
@@ -30,7 +32,7 @@ export function SignPdfTool() {
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(SAVED_SIG_KEY);
+      const saved = readCompatStorage(SAVED_SIG_KEY, LEGACY_SAVED_SIG_KEY);
       if (saved) setSigDataUrl(saved);
     } catch {
       // ignore
@@ -111,11 +113,7 @@ export function SignPdfTool() {
     if (canvas) {
       const url = canvas.toDataURL('image/png');
       setSigDataUrl(url);
-      try {
-        window.localStorage.setItem(SAVED_SIG_KEY, url);
-      } catch {
-        // ignore
-      }
+      writeCompatStorage(SAVED_SIG_KEY, url, LEGACY_SAVED_SIG_KEY);
     }
   };
 
@@ -438,7 +436,7 @@ export function SignPdfTool() {
                 <button
                   type="button"
                   onClick={() => {
-                    window.localStorage.removeItem(SAVED_SIG_KEY);
+                    removeCompatStorage(SAVED_SIG_KEY, LEGACY_SAVED_SIG_KEY);
                     clearDraw();
                   }}
                   className="flex items-center gap-1 text-rose-600 hover:underline"

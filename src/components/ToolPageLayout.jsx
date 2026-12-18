@@ -487,21 +487,31 @@ export function ToolPageLayout({
                   {ui.aboutExamTitle || `About ${exam.name} Photo & Signature Rules`}
                 </h2>
                 <div className="mt-3 space-y-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-                  {examContent.overview.map((p, idx) => (
+                  {(Array.isArray(examData?.overview) && examData.overview.length > 0
+                    ? examData.overview
+                    : Array.isArray(exam.overview) && exam.overview.length > 0
+                      ? exam.overview
+                      : examContent.overview
+                  ).map((p, idx) => (
                     <p key={idx}>{p}</p>
                   ))}
                 </div>
 
-                <h3 className="mt-6 text-base font-bold text-slate-900 dark:text-white">
-                  {ui.howToTitle || `How to Prepare ${exam.name} Files`}
-                </h3>
-                <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-                  {examContent.guideSteps.map((step) => (
-                    <li key={step}>{step}</li>
-                  ))}
-                </ol>
+                {!(examData?.applicationSteps?.length > 0) ? (
+                  <>
+                    <h3 className="mt-6 text-base font-bold text-slate-900 dark:text-white">
+                      {ui.howToTitle || `How to Prepare ${exam.name} Files`}
+                    </h3>
+                    <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                      {examContent.guideSteps.map((step) => (
+                        <li key={step}>{step}</li>
+                      ))}
+                    </ol>
+                  </>
+                ) : null}
               </section>
 
+              {!(examData?.commonRejectionReasons?.length > 0) ? (
               <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
                 <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                   {ui.rejectionsTitle || 'Common Rejection Reasons & Fixes'}
@@ -522,6 +532,7 @@ export function ToolPageLayout({
                   ))}
                 </div>
               </section>
+              ) : null}
 
               {/* FAQs Accordion (rendered only if ExamKitRichSections did not already render #faqs) */}
               {!(examData?.faqs?.length > 0) ? (

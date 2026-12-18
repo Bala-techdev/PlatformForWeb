@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { FileText } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
+import { AUTHOR_EMAIL } from '../data/site.js';
 
 export default function TermsPage() {
   return (
@@ -19,7 +20,7 @@ export default function TermsPage() {
           <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
             Terms and Conditions
           </h1>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Last updated: 2026-12-09</p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Last updated: 2026-12-17</p>
         </header>
 
         <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
@@ -42,7 +43,7 @@ export default function TermsPage() {
             2. Independent Browser-Only Service
           </h2>
           <p>
-            Formzilo is provided free of charge &ldquo;as is&rdquo; for personal, educational, and document preparation use. All file operations (image cropping, compression, DPI patching, PDF merging/splitting, Word/Excel conversion, OCR, QR code generation, and resume building) execute locally in your browser memory. We do not store, access, or recover your uploaded or generated files, and we make no warranty of uninterrupted availability.
+            Formzilo is 100% free of charge to use—there are no paid subscriptions, user accounts, or paywalls—and all tools are provided &ldquo;as is&rdquo; for personal, educational, and document preparation use. All file operations (image cropping, compression, DPI patching, PDF merging/splitting, Word/Excel conversion, OCR, QR code generation, and resume building) execute locally in your browser memory. We do not store, access, or recover your uploaded or generated files, and we make no warranty of uninterrupted availability.
           </p>
         </section>
 
@@ -83,13 +84,19 @@ export default function TermsPage() {
             <Link to="/contact" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
               Contact Us
             </Link>{' '}
-            page or by emailing{' '}
-            <a
-              href="mailto:contactformzilo@gmail.com"
-              className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
-            >
-              contactformzilo@gmail.com
-            </a>
+            page
+            {AUTHOR_EMAIL ? (
+              <>
+                {' '}
+                or by emailing{' '}
+                <a
+                  href={`mailto:${AUTHOR_EMAIL}`}
+                  className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                >
+                  {AUTHOR_EMAIL}
+                </a>
+              </>
+            ) : null}
             .
           </p>
         </section>

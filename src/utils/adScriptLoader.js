@@ -45,7 +45,7 @@ export function updateGoogleConsentMode({ ads = false, analytics = false } = {})
 
 function injectAdSenseScriptTag(client) {
   if (typeof document === 'undefined') return false;
-  if (adScriptInjected || document.querySelector('script[data-examsnap-adsense="true"]')) {
+  if (adScriptInjected || document.querySelector('script[data-formzilo-adsense="true"]')) {
     adScriptInjected = true;
     return true;
   }
@@ -53,7 +53,7 @@ function injectAdSenseScriptTag(client) {
   const script = document.createElement('script');
   script.async = true;
   script.crossOrigin = 'anonymous';
-  script.dataset.examsnapAdsense = 'true';
+  script.dataset.formziloAdsense = 'true';
   script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(
     client
   )}`;
@@ -81,7 +81,7 @@ export function loadAdSenseScriptIfConsented(hasConsent, clientOverride = '') {
 
   ensureGoogleConsentDefaults();
 
-  if (adScriptInjected || document.querySelector('script[data-examsnap-adsense="true"]')) {
+  if (adScriptInjected || document.querySelector('script[data-formzilo-adsense="true"]')) {
     adScriptInjected = true;
     return true;
   }

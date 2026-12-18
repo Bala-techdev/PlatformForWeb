@@ -15,6 +15,7 @@ import notificationsData from '../data/notifications.json';
 import guidesData from '../data/guides.json';
 import { getResourcesForExam } from '../data/resources.js';
 import { UNVERIFIED_RULE_MESSAGE } from '../utils/examPublicContent.js';
+import { isValidIsoDate } from '../utils/examTracker.js';
 
 function formatVerifiedField(field, officialUrl) {
   if (field && (field.status === 'verified' || field.isBaselineFact) && field.value) {
@@ -36,9 +37,8 @@ function formatVerifiedField(field, officialUrl) {
 }
 
 function downloadIcsEvent({ title, dateStr, url }) {
-  if (typeof window === 'undefined' || !dateStr) return;
+  if (typeof window === 'undefined' || !isValidIsoDate(dateStr)) return;
   const compactDate = dateStr.replace(/-/g, '').slice(0, 8);
-  if (!/^\d{8}$/.test(compactDate)) return;
   const ics = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -99,8 +99,12 @@ export function ExamKitRichSections({
             { label: 'Exam Level', ...formatVerifiedField(examData.examLevel, officialSiteUrl) },
           ];
 
-  const matchingNotifications = (notificationsData.items || []).filter(
-    (item) => item.examSlug === exam.slug || (item.exam || '').toLowerCase() === exam.name.toLowerCase()
+  const rawCatalogItems = notificationsData.items || notificationsData.notifications || [];
+  const matchingNotifications = rawCatalogItems.filter(
+    (item) =>
+      item.examSlug === exam.slug ||
+      item.kitPath === exam.canonicalPath ||
+      (item.exam || '').toLowerCase() === exam.name.toLowerCase()
   );
 
   const curatedResources = getResourcesForExam(exam.slug, examData.resourceIds);
@@ -257,7 +261,8 @@ export function ExamKitRichSections({
             ? examData.eligibility.age.relaxationsSummary
             : `Age cut-off dates, post-wise upper age limits, and category relaxations for ${exam.name} are governed strictly by the active recruitment notification.`}
         </p>
-        {examData.eligibility?.education?.status === 'verified' && examData.eligibility?.education?.value ? (
+        {(examData.eligibility?.education?.status === 'verified' || examData.eligibility?.education?.isBaselineFact) &&
+        examData.eligibility?.education?.value ? (
           <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
             <strong>Educational Qualification:</strong> {examData.eligibility.education.value}
           </p>
@@ -364,34 +369,49 @@ export function ExamKitRichSections({
         </div>
         {matchingNotifications.length > 0 ? (
           <ul className="space-y-2.5">
-            {matchingNotifications.map((item) => (
-              <li
-                key={item.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-800/50"
-              >
-                <div>
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">{item.title}</p>
-                  <p className="text-xs text-slate-600 dark:text-slate-300">
-                    Window: {item.startDate || 'Check notice'} to {item.endDate || 'Check notice'}
-                  </p>
-                </div>
-                {item.endDate ? (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      downloadIcsEvent({
-                        title: `${exam.name}: ${item.title} Deadline`,
-                        dateStr: item.endDate,
-                        url: item.officialUrl || officialSiteUrl,
-                      })
-                    }
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-300"
-                  >
-                    Save to calendar (.ics)
-                  </button>
-                ) : null}
-              </li>
-            ))}
+            {matchingNotifications.map((item) => {
+              const titleText = item.title || item.examName || exam.name;
+              const hasVerifiedWindow =
+                item.verificationStatus === 'verified' && isValidIsoDate(item.endDate || item.lastDate);
+              const exportDate = hasVerifiedWindow ? (item.endDate || item.lastDate) : '';
+              return (
+                <li
+                  key={item.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-800/50"
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900 dark:text-white">{titleText}</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-300">
+                      {hasVerifiedWindow
+                        ? `Window: ${item.startDate || 'See notice'} to ${exportDate}`
+                        : item.lastDateNote || 'Dates are unconfirmed in catalog — check official portal or enter your cycle date in My Exams.'}
+                    </p>
+                  </div>
+                  {hasVerifiedWindow ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        downloadIcsEvent({
+                          title: `${exam.name}: ${titleText} Deadline`,
+                          dateStr: exportDate,
+                          url: item.officialUrl || item.officialPortalUrl || officialSiteUrl,
+                        })
+                      }
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-300"
+                    >
+                      Save to calendar (.ics)
+                    </button>
+                  ) : (
+                    <Link
+                      to="/my-exams"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                    >
+                      Track in My Exams
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         ) : exam.slug === 'tnpsc' ? (
           <div className="space-y-3 text-sm text-slate-700 dark:text-slate-300">

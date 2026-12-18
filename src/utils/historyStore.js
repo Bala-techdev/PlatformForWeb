@@ -3,14 +3,18 @@
  * Never records image data, filenames, or personal text. Stored purely in localStorage.
  */
 
-const HISTORY_KEY = 'examsnap.recent.history.v1';
-const RATINGS_KEY = 'examsnap.ratings.v1';
+import { readCompatStorage, removeCompatStorage, writeCompatStorage } from './localStorageCompat.js';
+
+const HISTORY_KEY = 'formzilo.recent.history.v1';
+const LEGACY_HISTORY_KEY = 'examsnap.recent.history.v1';
+const RATINGS_KEY = 'formzilo.ratings.v1';
+const LEGACY_RATINGS_KEY = 'examsnap.ratings.v1';
 const MAX_HISTORY_ITEMS = 8;
 
 export function loadRecentHistory() {
   if (typeof window === 'undefined') return [];
   try {
-    const raw = window.localStorage.getItem(HISTORY_KEY);
+    const raw = readCompatStorage(HISTORY_KEY, LEGACY_HISTORY_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
@@ -30,28 +34,20 @@ export function recordRecentHistory(entry) {
   };
   const filtered = existing.filter((item) => item.path !== cleanEntry.path);
   const next = [cleanEntry, ...filtered].slice(0, MAX_HISTORY_ITEMS);
-  try {
-    window.localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
-  } catch {
-    // Ignore storage errors
-  }
+  writeCompatStorage(HISTORY_KEY, JSON.stringify(next), LEGACY_HISTORY_KEY);
   return next;
 }
 
 export function clearRecentHistory() {
   if (typeof window === 'undefined') return [];
-  try {
-    window.localStorage.removeItem(HISTORY_KEY);
-  } catch {
-    // Ignore storage errors
-  }
+  removeCompatStorage(HISTORY_KEY, LEGACY_HISTORY_KEY);
   return [];
 }
 
 export function loadToolRatings() {
   if (typeof window === 'undefined') return {};
   try {
-    const raw = window.localStorage.getItem(RATINGS_KEY);
+    const raw = readCompatStorage(RATINGS_KEY, LEGACY_RATINGS_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     return parsed && typeof parsed === 'object' ? parsed : {};
@@ -70,10 +66,6 @@ export function saveToolRating(toolId, vote) {
       votedAt: new Date().toISOString(),
     },
   };
-  try {
-    window.localStorage.setItem(RATINGS_KEY, JSON.stringify(next));
-  } catch {
-    // Ignore storage errors
-  }
+  writeCompatStorage(RATINGS_KEY, JSON.stringify(next), LEGACY_RATINGS_KEY);
   return next[toolId];
 }

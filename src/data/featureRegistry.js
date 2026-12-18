@@ -5,6 +5,7 @@ import { PHASE3_TOOLS } from './phase3Tools.js';
 import { CALCULATOR_TOOLS } from './calculators/index.js';
 import { CALCULATOR_GUIDES } from './calculatorGuides.js';
 import guidesData from './guides.json';
+import { readCompatStorage, removeCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
 
 export const REGISTRY_CATEGORIES = [
   {
@@ -600,9 +601,12 @@ export function searchRegistry(query = '', { category = 'all', tag = 'all', sort
   return [...filtered].sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
 }
 
-const USAGE_KEY = 'examsnap.featureUsage.v1';
-const FAV_KEY = 'examsnap.featureFavs.v1';
-const RECENT_KEY = 'examsnap.featureRecents.v1';
+const USAGE_KEY = 'formzilo.featureUsage.v1';
+const LEGACY_USAGE_KEY = 'examsnap.featureUsage.v1';
+const FAV_KEY = 'formzilo.featureFavs.v1';
+const LEGACY_FAV_KEY = 'examsnap.featureFavs.v1';
+const RECENT_KEY = 'formzilo.featureRecents.v1';
+const LEGACY_RECENT_KEY = 'examsnap.featureRecents.v1';
 
 export function recordFeatureUsage(route) {
   if (typeof window === 'undefined' || !route) return;
@@ -610,13 +614,13 @@ export function recordFeatureUsage(route) {
     const clean = route.replace(/^\/(ta|hi)(?=\/|$)/, '') || '/';
     if (!FEATURE_BY_ROUTE.has(clean)) return;
 
-    const usage = JSON.parse(window.localStorage.getItem(USAGE_KEY) || '{}');
+    const usage = JSON.parse(readCompatStorage(USAGE_KEY, LEGACY_USAGE_KEY) || '{}');
     usage[clean] = (usage[clean] || 0) + 1;
-    window.localStorage.setItem(USAGE_KEY, JSON.stringify(usage));
+    writeCompatStorage(USAGE_KEY, JSON.stringify(usage), LEGACY_USAGE_KEY);
 
-    const recents = JSON.parse(window.localStorage.getItem(RECENT_KEY) || '[]');
+    const recents = JSON.parse(readCompatStorage(RECENT_KEY, LEGACY_RECENT_KEY) || '[]');
     const nextRecents = [clean, ...recents.filter((r) => r !== clean)].slice(0, 12);
-    window.localStorage.setItem(RECENT_KEY, JSON.stringify(nextRecents));
+    writeCompatStorage(RECENT_KEY, JSON.stringify(nextRecents), LEGACY_RECENT_KEY);
   } catch {
     // ignore storage errors
   }
@@ -627,7 +631,7 @@ export function getPopularThisWeek(limit = 6) {
     return FEATURE_REGISTRY.filter((f) => f.category !== 'Learn').slice(0, limit);
   }
   try {
-    const usage = JSON.parse(window.localStorage.getItem(USAGE_KEY) || '{}');
+    const usage = JSON.parse(readCompatStorage(USAGE_KEY, LEGACY_USAGE_KEY) || '{}');
     return [...FEATURE_REGISTRY]
       .filter((f) => f.category !== 'Learn')
       .sort((a, b) => (usage[b.route] || 0) * 100 + b.popularity - ((usage[a.route] || 0) * 100 + a.popularity))
@@ -640,7 +644,7 @@ export function getPopularThisWeek(limit = 6) {
 export function getFavouriteRoutes() {
   if (typeof window === 'undefined') return [];
   try {
-    const favs = JSON.parse(window.localStorage.getItem(FAV_KEY) || '[]');
+    const favs = JSON.parse(readCompatStorage(FAV_KEY, LEGACY_FAV_KEY) || '[]');
     return Array.isArray(favs) ? favs : [];
   } catch {
     return [];
@@ -651,18 +655,14 @@ export function toggleFavouriteRoute(route) {
   if (typeof window === 'undefined') return [];
   const current = getFavouriteRoutes();
   const next = current.includes(route) ? current.filter((r) => r !== route) : [route, ...current];
-  try {
-    window.localStorage.setItem(FAV_KEY, JSON.stringify(next));
-  } catch {
-    // ignore
-  }
+  writeCompatStorage(FAV_KEY, JSON.stringify(next), LEGACY_FAV_KEY);
   return next;
 }
 
 export function getRecentRoutes() {
   if (typeof window === 'undefined') return [];
   try {
-    const recents = JSON.parse(window.localStorage.getItem(RECENT_KEY) || '[]');
+    const recents = JSON.parse(readCompatStorage(RECENT_KEY, LEGACY_RECENT_KEY) || '[]');
     return Array.isArray(recents) ? recents : [];
   } catch {
     return [];
@@ -671,11 +671,7 @@ export function getRecentRoutes() {
 
 export function clearFeatureActivity() {
   if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.removeItem(USAGE_KEY);
-    window.localStorage.removeItem(FAV_KEY);
-    window.localStorage.removeItem(RECENT_KEY);
-  } catch {
-    // ignore
-  }
+  removeCompatStorage(USAGE_KEY, LEGACY_USAGE_KEY);
+  removeCompatStorage(FAV_KEY, LEGACY_FAV_KEY);
+  removeCompatStorage(RECENT_KEY, LEGACY_RECENT_KEY);
 }

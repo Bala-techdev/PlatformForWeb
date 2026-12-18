@@ -156,7 +156,7 @@ export function PresetBuilderTool() {
     }
     const json = exportCustomPresetsJson(presets);
     const blob = new Blob([json], { type: 'application/json' });
-    triggerBlobDownload(blob, 'examsnap-custom-presets.json');
+    triggerBlobDownload(blob, 'formzilo-custom-presets.json');
   };
 
   const handleImportFile = async (event) => {

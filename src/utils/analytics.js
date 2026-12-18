@@ -19,23 +19,23 @@ export function initPrivacyAnalyticsIfConsented(hasConsent) {
   const cfToken = String(CF_ANALYTICS_TOKEN || '').trim();
   const plausibleDomain = String(PLAUSIBLE_DOMAIN || '').trim();
 
-  if (cfToken && !document.querySelector('script[data-examsnap-cf-analytics="true"]')) {
+  if (cfToken && !document.querySelector('script[data-formzilo-cf-analytics="true"]')) {
     const s = document.createElement('script');
     s.defer = true;
     s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
     s.setAttribute('data-cf-beacon', JSON.stringify({ token: cfToken }));
-    s.dataset.examsnapCfAnalytics = 'true';
+    s.dataset.formziloCfAnalytics = 'true';
     document.head.appendChild(s);
     analyticsInitialized = true;
     return true;
   }
 
-  if (plausibleDomain && !document.querySelector('script[data-examsnap-plausible="true"]')) {
+  if (plausibleDomain && !document.querySelector('script[data-formzilo-plausible="true"]')) {
     const s = document.createElement('script');
     s.defer = true;
     s.setAttribute('data-domain', plausibleDomain);
     s.src = 'https://plausible.io/js/script.js';
-    s.dataset.examsnapPlausible = 'true';
+    s.dataset.formziloPlausible = 'true';
     document.head.appendChild(s);
     analyticsInitialized = true;
     return true;
