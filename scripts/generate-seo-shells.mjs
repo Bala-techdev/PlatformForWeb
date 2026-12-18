@@ -350,6 +350,27 @@ Sitemap: ${SITE_ORIGIN}/sitemap.xml
 fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsTxt);
 fs.writeFileSync(path.join(rootDir, 'public', 'robots.txt'), robotsTxt);
 
+// Ensure dist/_headers appends VITE_CONTACT_API_URL origin to CSP connect-src only when configured
+const headersSrcPath = path.join(rootDir, 'public', '_headers');
+if (fs.existsSync(headersSrcPath)) {
+  let headersText = fs.readFileSync(headersSrcPath, 'utf8');
+  const contactApiRaw = process.env.VITE_CONTACT_API_URL || '';
+  if (contactApiRaw) {
+    try {
+      const contactOrigin = new URL(contactApiRaw).origin;
+      if (contactOrigin.startsWith('https://') || contactOrigin.startsWith('http://')) {
+        headersText = headersText.replace(
+          /(connect-src\s+[^;\n]+)/i,
+          (match) => (match.includes(contactOrigin) ? match : `${match} ${contactOrigin}`)
+        );
+      }
+    } catch {
+      // Ignore malformed optional contact API URL
+    }
+  }
+  fs.writeFileSync(path.join(distDir, '_headers'), headersText);
+}
+
 // Clean temporary SSR bundle directory
 if (fs.existsSync(ssrDir)) {
   fs.rmSync(ssrDir, { recursive: true, force: true });

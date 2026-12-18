@@ -32,7 +32,7 @@ Command: `npm run build` (`vite build && vite build --ssr src/entry-server.jsx -
 Result: **PASSED**
 - Client & SSR Vite bundles compiled cleanly.
 - Pre-rendered static HTML for **579 routes**.
-- Wrote **89 indexable canonical URLs** to `dist/sitemap.xml` and `public/sitemap.xml` (`https://formzilo.in`).
+- Wrote **105 indexable canonical URLs** to `dist/sitemap.xml` and `public/sitemap.xml` (`https://formzilo.in`).
 
 ---
 
@@ -41,10 +41,10 @@ Result: **PASSED**
 | Script | Command | Exact Result |
 | --- | --- | --- |
 | Content Check | `npm run check:content` | **PASSED** — Checked 579 pre-rendered HTML files, **0 errors** |
-| Duplicate & SEO Map Check | `npm run check:duplicates` | **PASSED** — Compared 89 indexable, self-canonical, non-localized routes: 0 duplicate titles, 0 duplicate descriptions, 0 duplicate H1s, 0 shingle pairs `>= 70%`, 0 exam-name-only pairs `>= 70%`, 0 SEO map issues |
+| Duplicate & SEO Map Check | `npm run check:duplicates` | **PASSED** — Compared 105 indexable, self-canonical, non-localized routes: 0 duplicate titles, 0 duplicate descriptions, 0 duplicate H1s, 0 shingle pairs `>= 70%`, 0 exam-name-only pairs `>= 70%`, 0 SEO map issues |
 | Internal Link Check | `npm run check:links` | **PASSED** — Checked 579 prerendered routes: 0 broken links, 0 redirect-source links, 0 redirect chains, 0 orphan indexable pages, 0 pages >3 clicks, 0 sitemap issues |
-| Sitemap Check | `npm run check:sitemap` | **PASSED** — 89 indexable, 200, non-redirected, self-canonical URLs |
-| Placeholder Check | `npm run check:placeholders` | **PASSED** — Checked 89 indexable pre-rendered HTML pages, **0 issues** |
+| Sitemap Check | `npm run check:sitemap` | **PASSED** — 105 indexable, 200, non-redirected, self-canonical URLs |
+| Placeholder Check | `npm run check:placeholders` | **PASSED** — Checked 105 indexable pre-rendered HTML pages, **0 issues** |
 | Structured Data Check | `npm run check:schema` | **PASSED** — Parsed **1494 JSON-LD blocks** across 579 prerendered routes |
-| QA Crawl Audit | `npm run qa` | **PASSED** — 89 indexable URLs, 89 sitemap URLs, **0 issues across all 10 checks** |
+| QA Crawl Audit | `npm run qa` | **PASSED** — 105 indexable URLs, 105 sitemap URLs, **0 issues across all 10 checks** |
 | Rule Verification Check | `npm run check:rules` | **PASSED** — Checked 231 rules across 29 exams (`verified: 0, needs-recheck: 0, unverified: 231`), **0 errors** |

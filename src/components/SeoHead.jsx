@@ -30,6 +30,7 @@ export function SeoHead({
   description,
   path = '/',
   noindex = false,
+  bypassContentGate = false,
   structuredData = null,
 }) {
   const { language } = useLanguage();
@@ -43,6 +44,7 @@ export function SeoHead({
   const contentRequiresCompletion = TOOL_SEO_PATHS.has(basePath);
   const incompleteToolContent =
     contentRequiresCompletion &&
+    !bypassContentGate &&
     !INDEXABLE_TOOL_ALLOWLIST.has(basePath) &&
     !hasCompletePageContent(PAGE_CONTENT_BY_PATH[basePath]);
   const shouldNoindex = noindex || incompleteToolContent || !localeIndexable;
