@@ -72,10 +72,10 @@
     },
     "pages": {
       "home": {
-        "seoTitle": "Formzilo — Indian Exam Photo, Signature & PDF Tools",
-        "seoDescription": "Process Indian exam photos, signatures, thumb impressions, and PDFs 100% locally in your browser with zero server uploads and mobile-first precision tools.",
-        "heroTitle": "Prepare Exam Photos, Signatures & PDFs — Privately in Your Browser",
-        "heroSubtitle": "A mobile-first utility suite built for Indian examination portals. Every file stays on your device from start to finish.",
+        "seoTitle": "Formzilo — Free PDF, Image, Resume & Exam Tools (Offline)",
+        "seoDescription": "Free 100% browser-local PDF compressor (50/100/200 KB), ATS resume maker, OCR, Word/Excel converters, image resizer, and exam photo tools. Zero uploads.",
+        "heroTitle": "Free PDF, Image, Resume & Document Tools — 100% Private in Your Browser",
+        "heroSubtitle": "Compress PDFs to exact KB, build ATS resumes, convert Word/Excel/HEIC, run Hindi & Tamil OCR, and prepare exam or visa photos — zero server uploads.",
         "pillarsTitle": "Built on Privacy & Accuracy",
         "pillars": [
           {

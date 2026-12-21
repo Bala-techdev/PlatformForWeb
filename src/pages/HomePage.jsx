@@ -80,7 +80,8 @@ export default function HomePage() {
       url: `${SITE_ORIGIN}/`,
       logo: `${SITE_ORIGIN}/icon-512.png`,
       ...(CONTACT_EMAIL ? { email: CONTACT_EMAIL } : {}),
-      description: 'Independent browser-local utilities for exam documents, PDFs, images, and student work.',
+      description:
+        'Privacy-first browser-local utility platform for PDF compression, ATS resume building, document conversion, OCR, image editing, calculators, and exam photo kits.',
     },
     {
       '@context': 'https://schema.org',
@@ -140,12 +141,12 @@ export default function HomePage() {
               {/* 6 Big Task Shortcuts */}
               <div className="mt-5 grid grid-cols-1 gap-2.5 sm:mt-6 sm:grid-cols-2 lg:grid-cols-3">
                 {[
-                  { to: '/custom-kb-resizer', label: 'Resize photo for an exam', Icon: SlidersHorizontal, primary: true },
-                  { to: '/pdf-compressor', label: 'Compress PDF under 200 KB', Icon: FileImage },
-                  { to: '/document-scanner', label: 'Scan a document to PDF', Icon: Layers },
-                  { to: '/photo-checker', label: 'Check my photo quality', Icon: Sparkles },
-                  { to: '/age-eligibility-calculator', label: 'Calculate age eligibility', Icon: Calculator },
-                  { to: '/exam-notifications', label: 'Set a deadline reminder', Icon: CalendarClock },
+                  { to: '/pdf-compressor', label: 'Compress PDF (50/100/200 KB)', Icon: FileImage, primary: true },
+                  { to: '/resume-maker', label: 'ATS Resume Maker', Icon: BookOpen },
+                  { to: '/custom-kb-resizer', label: 'Resize Photo to Exact KB', Icon: SlidersHorizontal },
+                  { to: '/word-to-pdf', label: 'Word to PDF & OCR Tools', Icon: Layers },
+                  { to: '/heic-to-jpg', label: 'HEIC / Image Converters', Icon: Sparkles },
+                  { to: '/exam-kits', label: 'Exam & Visa Photo Kits', Icon: CalendarClock },
                 ].map(({ to, label, Icon, primary }) => (
                   <Link
                     key={to}

@@ -15,16 +15,17 @@ const TOOL_CONTENT_FIELDS = [
 export const SEO_PAGE_MAP = [
   {
     path: '/',
-    primaryKeyword: 'browser-based exam photo and PDF tools',
+    primaryKeyword: 'free offline PDF, image, resume, and document tools',
     secondaryKeywords: [
-      'private photo resizer online',
-      'local PDF tools',
-      'Indian exam document tools',
+      'compress PDF to 100 KB online',
+      'free ATS resume maker offline',
+      'private browser photo resizer and OCR',
+      'Indian exam photo and signature tools',
     ],
-    title: 'Formzilo — Indian Exam Photo, Signature & PDF Tools',
+    title: 'Formzilo — Free PDF, Image, Resume & Exam Tools (Offline)',
     description:
-      'Process Indian exam photos, signatures, thumb impressions, and PDFs 100% locally in your browser with zero server uploads and mobile-first precision tools.',
-    h1: 'Prepare Exam Photos, Signatures & PDFs — Privately in Your Browser',
+      'Free 100% browser-local PDF compressor (50/100/200 KB), ATS resume maker, OCR, Word/Excel converters, image resizer, and exam photo tools. Zero uploads.',
+    h1: 'Free PDF, Image, Resume & Document Tools — 100% Private in Your Browser',
     uniqueContentFields: ['tool directory', 'privacy explanation', 'popular tools', 'FAQ'],
   },
   {
