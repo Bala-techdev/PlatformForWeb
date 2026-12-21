@@ -6,18 +6,10 @@ import {
   Calculator,
   CalendarClock,
   ChevronDown,
-  ClipboardCheck,
-  Columns2,
-  Eraser,
   FileImage,
-  FilePlus2,
-  Fingerprint,
-  Gauge,
   History,
   Layers,
   Lock,
-  Printer,
-  Settings2,
   ShieldCheck,
   SlidersHorizontal,
   Smartphone,
@@ -26,7 +18,6 @@ import {
 } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
 import { AdSlot } from '../components/AdSlot.jsx';
-import { PortalDirectory } from '../components/PortalDirectory.jsx';
 import { HeroIllustration } from '../components/ui/Illustrations.jsx';
 import { TopToolsGrid } from '../components/TopToolsGrid.jsx';
 import { HomeToolsDirectory } from '../components/HomeToolsDirectory.jsx';
@@ -58,75 +49,6 @@ const HOME_FAQS = [
     question: 'Can I use Formzilo on my Android or iPhone mobile browser?',
     answer:
       'Yes. Every workspace is built mobile-first with touch-friendly crop/zoom controls, sequential memory-safe batch processing, PWA offline support, and local HEIC/HEIF decoding for iPhone photos.',
-  },
-];
-
-const STUDIO_TOOLS = [
-  {
-    to: '/photo-name-date-strip',
-    title: 'Photo + Name & Date Strip',
-    description: 'Add crisp uppercase candidate name & DD-MM-YYYY strip.',
-    icon: CalendarClock,
-  },
-  {
-    to: '/thumb-impression-cleaner',
-    title: 'Thumb Impression Cleaner',
-    description: 'Whiten scanned paper & resize IBPS/SBI 240×240 thumb JPGs.',
-    icon: Fingerprint,
-  },
-  {
-    to: '/signature-cleaner',
-    title: 'Signature Background Cleaner',
-    description: 'Whiten scanned paper, auto-crop ink & export JPG/PNG.',
-    icon: Sparkles,
-  },
-  {
-    to: '/dpi-changer',
-    title: 'DPI Changer (200 / 300 DPI)',
-    description: 'Patch JPEG JFIF APP0 DPI headers without losing pixels.',
-    icon: Gauge,
-  },
-  {
-    to: '/pdf-merger',
-    title: 'PDF Merger',
-    description: 'Drag-to-reorder and combine multiple PDFs locally.',
-    icon: FilePlus2,
-  },
-  {
-    to: '/photo-signature-joiner',
-    title: 'Photo + Signature Joiner',
-    description: 'Merge photo and signature vertically or horizontally.',
-    icon: Columns2,
-  },
-  {
-    to: '/passport-photo-sheet',
-    title: 'Passport Photo Sheet Maker',
-    description: 'Export printable A4 or 4x6 PDF sheets with cut guides.',
-    icon: Printer,
-  },
-  {
-    to: '/batch-resizer',
-    title: 'Batch Image Resizer',
-    description: 'Resize multiple photos at once and export a ZIP archive.',
-    icon: Layers,
-  },
-  {
-    to: '/photo-background',
-    title: 'Photo Background Tools',
-    description: 'Replace backdrop to white/blue/grey & manual touch-up brush.',
-    icon: Eraser,
-  },
-  {
-    to: '/exam-checklist',
-    title: 'Exam Document Checklist',
-    description: 'Track required files & download a verified checklist PDF.',
-    icon: ClipboardCheck,
-  },
-  {
-    to: '/preset-builder',
-    title: 'Custom Preset Builder',
-    description: 'Save, edit, export JSON & share custom rule URLs.',
-    icon: Settings2,
   },
 ];
 

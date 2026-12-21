@@ -23,7 +23,7 @@ export const STUDENT_TOOLS = [
     category: 'resume',
     name: 'Resume Maker',
     h1: 'Free ATS Resume Maker & CV Builder',
-    seoTitle: 'Free ATS Resume Maker Online | Formzilo',
+    seoTitle: 'Free ATS Resume Maker for Freshers | Formzilo',
     seoDescription:
       'Build clean, single-column ATS-friendly resumes and cover letters locally in your browser with 5 templates, PDF and DOCX export, and auto-save.',
     subtitle:
@@ -223,9 +223,9 @@ export const STUDENT_TOOLS = [
     category: 'image',
     name: 'Compress PAN Card PDF',
     h1: 'Compress PAN Card PDF Under 200 KB',
-    seoTitle: 'Compress PAN Card PDF Free | Formzilo',
+    seoTitle: 'Compress PAN Card PDF to 100 KB / 200 KB | Formzilo',
     seoDescription:
-      'Compress e-PAN or scanned PAN card PDFs locally in your browser to 200 KB or 100 KB with zero uploads. Verify exact size in official portal.',
+      'Shrink e-PAN or scanned PAN card PDFs to 100 KB or 200 KB for KYC, mutual funds, and portals locally in your browser with zero uploads.',
     subtitle:
       'Shrink PAN PDFs locally with Strong target-KB search or Light lossless rewrite. Always verify portal size limits in the official notice.',
     badge: 'PAN PDF',

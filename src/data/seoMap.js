@@ -95,10 +95,10 @@ export const SEO_PAGE_MAP = [
       'compress PDF under 200 KB',
       'compress PDF locally in browser',
     ],
-    title: 'PDF Compressor to Target KB (Offline) | Formzilo',
+    title: 'Compress PDF to 50 KB, 100 KB, 200 KB | Formzilo',
     description:
       'Compress PDF files in your browser using Light lossless or Strong target-KB mode (50 KB, 100 KB, 200 KB). Zero uploads, page preview, and batch ZIP.',
-    h1: 'Compress PDF Online Without Losing Quality',
+    h1: 'Compress PDF to 50 KB, 100 KB, 200 KB or Custom KB',
     uniqueContentFields: TOOL_CONTENT_FIELDS,
   },
   {
@@ -208,7 +208,7 @@ export const SEO_PAGE_MAP = [
       'Indian government bio-data resume',
       'ATS keyword analyzer resume',
     ],
-    title: 'Free ATS Resume Maker Online | Formzilo',
+    title: 'Free ATS Resume Maker for Freshers | Formzilo',
     description:
       'Build clean, single-column ATS-friendly resumes and cover letters locally in your browser with 5 templates, PDF and DOCX export, and auto-save.',
     h1: 'Free ATS Resume Maker & CV Builder',
@@ -268,9 +268,9 @@ export const SEO_PAGE_MAP = [
     path: '/compress-pan-card-pdf',
     primaryKeyword: 'compress PAN card PDF under 200 KB',
     secondaryKeywords: ['reduce e-pan pdf size', 'pan card pdf 100 kb', 'compress pan pdf for kyc'],
-    title: 'Compress PAN Card PDF Free | Formzilo',
+    title: 'Compress PAN Card PDF to 100 KB / 200 KB | Formzilo',
     description:
-      'Compress e-PAN or scanned PAN card PDFs locally in your browser to 200 KB or 100 KB with zero uploads. Verify exact size in official portal.',
+      'Shrink e-PAN or scanned PAN card PDFs to 100 KB or 200 KB for KYC, mutual funds, and portals locally in your browser with zero uploads.',
     h1: 'Compress PAN Card PDF Under 200 KB',
     uniqueContentFields: TOOL_CONTENT_FIELDS,
   },

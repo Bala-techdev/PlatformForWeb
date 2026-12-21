@@ -79,3 +79,29 @@
 - **Phase 5:** Security fix (`wordToPdf.js` HTML preview sanitization), tool/i18n checks.
 - **Phase 6:** Add `Article` JSON-LD to `GuideArticlePage.jsx`, verify sitemap/robots/prerendering.
 - **Phase 7–8:** Performance, accessibility, full test/build verification, and complete `docs/FORMZILO_ADSENSE_CHECKLIST.md`, `docs/FORMZILO_CHANGELOG.md`, `docs/FORMZILO_TEST_REPORT.md`.
+
+---
+
+## 6. Post-Audit Follow-Up Fixes (Completed 2026-12-21)
+
+### Completed Fixes
+1. **Fix 1 — HSTS Header (`public/_headers`):** Added `Strict-Transport-Security: max-age=31536000` under `/*` (intentionally omitting `includeSubDomains` until `www.formzilo.in` DNS/TLS is configured).
+2. **Fix 2 — Outdated Tool & Resource Counts (`src/components/Navbar.jsx`, `src/data/featureRegistry.js`):**
+   - Updated `Navbar.jsx` dropdown labels: `All Student Tools (43)` → `(35)` and `All Document Tools (22)` → `(19)`.
+   - Updated `featureRegistry.js` descriptions: `27` → `29` exam/ID presets, `22` → `19` document tools, `45+` → `35` student tools, and `31+` → `39` practical guides.
+3. **Fix 3 — Clarify `117` Tools vs `167` Searchable Resources (`src/pages/AllToolsPage.jsx`):**
+   - Updated the `/all-tools` subtitle to distinguish `117` (`TOOL_COUNT`) browser-local tools from `50` guides & info pages (`167` total searchable resources), and updated the results heading from `Matching Tools` to `Matching Resources`.
+4. **Fix 4 — Dead Code Removal (`src/pages/HomePage.jsx`):**
+   - Removed unused `PortalDirectory` import, unused `STUDIO_TOOLS` constant, and 8 icon imports only referenced by `STUDIO_TOOLS`.
+
+### Verification After Edits
+- `npm test`: **PASS** — `23/23` test files passed, `121/121` tests passed.
+- `npm run build`: **PASS** — Pre-rendered `579` static HTML routes and wrote `105` indexable canonical URLs to `sitemap.xml`.
+- `npm run qa`: **PASS** — `10/10` checks passed across `105` indexable/sitemap URLs (`0` issues).
+- `npm run check:content`: **PASS** — Checked `579` pre-rendered HTML files (`0` errors).
+
+### Remaining Tasks
+1. **Cloudflare DNS (`www.formzilo.in`):** Add a proxied `CNAME` (`www` → `formzilo.in`) and `301` redirect rule to apex; once verified over HTTPS, consider adding `includeSubDomains` to HSTS.
+2. **Live Browser / CWV / Mobile Audit:** Run PageSpeed Insights / Lighthouse on mobile & desktop for `/`, `/tnpsc-photo-resizer`, `/pdf-compressor`, and `/blog`.
+3. **AdSense Activation (User Input Required):** Keep `VITE_ADSENSE_CLIENT` empty and `public/ads.txt` inactive until publisher ID is supplied; integrate a Google-certified TCF v2.2 CMP if serving personalized ads in EEA/UK/Switzerland.
+4. **Incomplete Exam Kits & Rule Verification:** Complete the 5 missing editorial fields on the `8` `noindex` exam kits (`pan-utiitsl`, `tnea`, `us-ds-160`, `uk-passport`, `schengen-visa`, `canada-ircc`, `australia`, `uae`) and verify the `231` rules in `verifiedRules.json`.

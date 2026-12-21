@@ -11,25 +11,42 @@ export default function PhotoNameDatePage() {
   const description =
     'Add uppercase candidate name and DD-MM-YYYY date on a white strip below passport photos locally in your browser with exact KB verification.';
 
+  const faqs = (toolContent.photoNameDateStrip?.faqs || []).map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  }));
+
   return (
     <>
       <SeoHead
         title={title}
         description={description}
         path="/photo-name-date-strip"
-        structuredData={{
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: 'Photo + Name & Date Strip',
-              item: `${SITE_ORIGIN}/photo-name-date-strip`,
-            },
-          ],
-        }}
+        structuredData={[
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: 'Photo + Name & Date Strip',
+                item: `${SITE_ORIGIN}/photo-name-date-strip`,
+              },
+            ],
+          },
+          ...(faqs.length > 0
+            ? [
+                {
+                  '@context': 'https://schema.org',
+                  '@type': 'FAQPage',
+                  mainEntity: faqs,
+                },
+              ]
+            : []),
+        ]}
       />
       <ToolPageLayout
         toolId="photo-name-date-strip"

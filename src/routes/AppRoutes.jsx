@@ -3,9 +3,8 @@ import { TOP_LEVEL_EXAM_ROUTES } from '../data/examRouteSlugs.js';
 import { DOCUMENT_TOOL_PATHS } from '../data/documentToolRoutes.js';
 import { STUDENT_TOOL_PATHS } from '../data/studentToolRoutes.js';
 import { PHASE3_TOOL_PATHS } from '../data/phase3ToolRoutes.js';
-import { findExamBySlug } from '../data/exams.js';
-import guidesData from '../data/guides.json';
-import { CALCULATOR_GUIDES } from '../data/calculatorGuides.js';
+import { findExamMetaBySlug } from '../data/examsMeta.js';
+import { GUIDES_META, CALCULATOR_GUIDES_META } from '../data/guidesMeta.js';
 
 function getLangPrefix(pathname) {
   const m = String(pathname || '/').match(/^\/(ta|hi)(?=\/|$)/);
@@ -21,7 +20,7 @@ function LangAwareRedirect({ to }) {
 function DocumentPackRedirect({ NotFoundComp }) {
   const { exam } = useParams();
   const { pathname } = useLocation();
-  const matched = findExamBySlug(exam);
+  const matched = findExamMetaBySlug(exam);
   if (!matched) return <NotFoundComp />;
   const prefix = getLangPrefix(pathname);
   return <Navigate to={`${prefix}/exam-kits/${matched.slug}`} replace />;
@@ -30,7 +29,7 @@ function DocumentPackRedirect({ NotFoundComp }) {
 function GuidesSlugRedirect({ NotFoundComp }) {
   const { slug } = useParams();
   const { pathname } = useLocation();
-  const allGuides = [...(guidesData.guides || []), ...CALCULATOR_GUIDES];
+  const allGuides = [...GUIDES_META, ...CALCULATOR_GUIDES_META];
   const matched = allGuides.find(
     (item) => item.slug === slug || (Array.isArray(item.aliases) && item.aliases.includes(slug))
   );

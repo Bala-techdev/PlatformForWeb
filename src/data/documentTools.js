@@ -20,8 +20,8 @@ export const DOCUMENT_TOOLS = [
     path: '/pdf-compressor',
     category: 'pdf',
     name: 'PDF Compressor',
-    h1: 'Compress PDF Online Without Losing Quality',
-    seoTitle: 'PDF Compressor to Target KB (Offline) | Formzilo',
+    h1: 'Compress PDF to 50 KB, 100 KB, 200 KB or Custom KB',
+    seoTitle: 'Compress PDF to 50 KB, 100 KB, 200 KB | Formzilo',
     seoDescription:
       'Compress PDF files in your browser using Light lossless or Strong target-KB mode (50 KB, 100 KB, 200 KB). Zero uploads, page preview, and batch ZIP.',
     subtitle:

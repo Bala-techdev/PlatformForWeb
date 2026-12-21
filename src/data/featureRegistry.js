@@ -1,10 +1,9 @@
-import { EXAMS } from './exams.js';
+import { EXAMS_META } from './examsMeta.js';
 import { DOCUMENT_TOOLS, getDocumentToolHref } from './documentTools.js';
 import { STUDENT_TOOLS } from './studentTools.js';
 import { PHASE3_TOOLS } from './phase3Tools.js';
 import { CALCULATOR_TOOLS } from './calculators/index.js';
-import { CALCULATOR_GUIDES } from './calculatorGuides.js';
-import guidesData from './guides.json';
+import { GUIDES_META, CALCULATOR_GUIDES_META } from './guidesMeta.js';
 import { readCompatStorage, removeCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
 
 export const REGISTRY_CATEGORIES = [
@@ -47,7 +46,7 @@ export const REGISTRY_CATEGORIES = [
   {
     id: 'Exam Kits & Notifications',
     label: 'Exam Kits & Notifications',
-    description: '27 Indian exam & ID presets, notifications, My Exams tracker, and checklists.',
+    description: '29 Indian exam & ID presets, notifications, My Exams tracker, and checklists.',
     icon: 'Award',
   },
   {
@@ -246,7 +245,7 @@ const STANDALONE_TOOLS = [
     category: 'Document Tools',
     tags: ['free', 'offline', 'popular'],
     searchKeywords: ['document tools', 'word to pdf', 'pdf to word', 'excel'],
-    shortDescription: 'Browse 22 browser-local PDF, Word, Excel, and text formatting utilities.',
+    shortDescription: 'Browse 19 browser-local PDF, Word, Excel, and text formatting utilities.',
     icon: 'FileStack',
     popularity: 87,
     status: 'active',
@@ -258,7 +257,7 @@ const STANDALONE_TOOLS = [
     category: 'Student Tools',
     tags: ['free', 'offline', 'popular'],
     searchKeywords: ['student tools', 'resume', 'typing', 'qr', 'tamil'],
-    shortDescription: 'Browse 45+ career, typing, Tamil font, QR, image, and academic student utilities.',
+    shortDescription: 'Browse 35 career, typing, Tamil font, QR, image, and academic student utilities.',
     icon: 'GraduationCap',
     popularity: 88,
     status: 'active',
@@ -294,7 +293,7 @@ const STANDALONE_TOOLS = [
     category: 'Exam Kits & Notifications',
     tags: ['free', 'offline', 'popular'],
     searchKeywords: ['exam kits', 'tnpsc', 'upsc', 'ssc', 'ibps', 'passport'],
-    shortDescription: 'Browse all 27 Indian competitive exam, government ID, and visa photo presets.',
+    shortDescription: 'Browse all 29 Indian competitive exam, government ID, and visa photo presets.',
     icon: 'Award',
     popularity: 96,
     status: 'active',
@@ -342,7 +341,7 @@ const STANDALONE_TOOLS = [
     category: 'Learn',
     tags: ['free', 'popular'],
     searchKeywords: ['blog', 'guides', 'tutorials', 'how to'],
-    shortDescription: '31+ practical guides on exam photo rules, PDFs, OCR, resumes, and deadlines.',
+    shortDescription: '39 practical guides on exam photo rules, PDFs, OCR, resumes, and deadlines.',
     icon: 'BookOpen',
     popularity: 85,
     status: 'active',
@@ -481,7 +480,7 @@ function mapPhase3Category(tool) {
 
 export const FEATURE_REGISTRY = [
   ...STANDALONE_TOOLS,
-  ...EXAMS.map((exam) => ({
+  ...EXAMS_META.map((exam) => ({
     id: `exam-${exam.slug}`,
     title: `${exam.name} Photo & Signature Kit`,
     route: exam.canonicalPath,
@@ -542,7 +541,7 @@ export const FEATURE_REGISTRY = [
     popularity: 85,
     status: 'active',
   })),
-  ...guidesData.guides.map((g) => ({
+  ...GUIDES_META.map((g) => ({
     id: `guide-${g.slug}`,
     title: g.title,
     route: `/blog/${g.slug}`,
@@ -554,7 +553,7 @@ export const FEATURE_REGISTRY = [
     popularity: 68,
     status: 'active',
   })),
-  ...CALCULATOR_GUIDES.map((g) => ({
+  ...CALCULATOR_GUIDES_META.map((g) => ({
     id: `calc-guide-${g.slug}`,
     title: g.title,
     route: `/blog/${g.slug}`,

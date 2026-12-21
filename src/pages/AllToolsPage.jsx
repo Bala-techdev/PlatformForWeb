@@ -5,6 +5,7 @@ import { SeoHead } from '../components/SeoHead.jsx';
 import { Breadcrumbs, Chip, EmptyState, ToolCard } from '../components/ui/index.jsx';
 import {
   FEATURE_BY_ROUTE,
+  FEATURE_REGISTRY,
   REGISTRY_CATEGORIES,
   TOOL_COUNT,
   clearFeatureActivity,
@@ -92,7 +93,7 @@ export default function AllToolsPage() {
                 All Formzilo Tools &amp; Exam Kits
               </h1>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                Search across {results.length} browser-local utilities, exam presets, calculators, and guides. Everything runs locally on your device.
+                Search across {TOOL_COUNT} browser-local tools and {FEATURE_REGISTRY.length - TOOL_COUNT} guides &amp; info pages ({FEATURE_REGISTRY.length} total searchable resources). Everything runs locally on your device.
               </p>
             </div>
             {(favItems.length > 0 || recentItems.length > 0) ? (
@@ -250,7 +251,7 @@ export default function AllToolsPage() {
         {/* Filtered Results */}
         <section className="space-y-3">
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
-            Matching Tools ({results.length})
+            Matching Resources ({results.length})
           </h2>
 
           {results.length === 0 ? (

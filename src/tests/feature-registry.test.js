@@ -3,11 +3,14 @@ import { resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { FEATURE_REGISTRY, FEATURE_BY_ROUTE } from '../data/featureRegistry.js';
 import { EXAMS } from '../data/exams.js';
+import { EXAMS_META } from '../data/examsMeta.js';
 import { DOCUMENT_TOOLS } from '../data/documentTools.js';
 import { STUDENT_TOOLS } from '../data/studentTools.js';
 import { findPhase3ToolByPath, PHASE3_TOOLS } from '../data/phase3Tools.js';
 import { CALCULATOR_TOOLS } from '../data/calculators/index.js';
+import { CALCULATOR_GUIDES } from '../data/calculatorGuides.js';
 import guidesData from '../data/guides.json';
+import { GUIDES_META, CALCULATOR_GUIDES_META } from '../data/guidesMeta.js';
 
 describe('Phase 0: Feature Registry & Route Parity Safety Net', () => {
   it('contains valid required metadata for every registry entry', () => {
@@ -45,6 +48,9 @@ describe('Phase 0: Feature Registry & Route Parity Safety Net', () => {
     for (const guide of guidesData.guides) {
       expect(FEATURE_BY_ROUTE.has(`/blog/${guide.slug}`)).toBe(true);
     }
+    expect(EXAMS_META.length).toBe(EXAMS.length);
+    expect(GUIDES_META.length).toBe(guidesData.guides.length);
+    expect(CALCULATOR_GUIDES_META.length).toBe(CALCULATOR_GUIDES.length);
   });
 
   it('redirects the legacy scan-to-pdf route to the single document scanner tool', () => {
