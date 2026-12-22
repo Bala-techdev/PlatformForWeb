@@ -269,7 +269,7 @@ export function ExamKitRichSections({
         ) : null}
         <div className="flex flex-wrap gap-3 pt-1">
           <Link
-            to={`/age-eligibility-calculator?exam=${encodeURIComponent(exam.slug)}`}
+            to="/age-eligibility-calculator"
             className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
           >
             Check Age Eligibility Calculator
