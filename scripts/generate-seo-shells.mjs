@@ -7,7 +7,7 @@ import { CALCULATOR_GUIDES } from '../src/data/calculatorGuides.js';
 import { DOCUMENT_TOOLS } from '../src/data/documentTools.js';
 import { STUDENT_TOOLS } from '../src/data/studentTools.js';
 import { PHASE3_TOOLS } from '../src/data/phase3Tools.js';
-import { SITE_URL } from '../src/config/siteConfig.js';
+import { LOCALE_INDEX_ALLOWLIST, SITE_URL } from '../src/config/siteConfig.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -203,6 +203,7 @@ const canonicalSitemapPaths = Array.from(
     '/privacy-policy',
     '/disclaimer',
     '/terms',
+    ...LOCALE_INDEX_ALLOWLIST,
   ])
 );
 
@@ -367,6 +368,9 @@ if (fs.existsSync(headersSrcPath)) {
     } catch {
       // Ignore malformed optional contact API URL
     }
+  }
+  if (LOCALE_INDEX_ALLOWLIST.length > 0) {
+    headersText += '\n' + LOCALE_INDEX_ALLOWLIST.map((p) => `${p}\n  X-Robots-Tag: index, follow`).join('\n\n') + '\n';
   }
   fs.writeFileSync(path.join(distDir, '_headers'), headersText);
 }

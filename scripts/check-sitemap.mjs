@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LOCALE_INDEX_ALLOWLIST } from '../src/config/siteConfig.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -112,7 +113,7 @@ function runLocalDistCheck() {
 
   for (const { loc, lastmod } of entries) {
     const routePath = normalizePath(loc);
-    if (/^\/(ta|hi)(\/|$)/.test(routePath)) {
+    if (/^\/(ta|hi)(\/|$)/.test(routePath) && !LOCALE_INDEX_ALLOWLIST.includes(routePath)) {
       issues.push(`[${loc}] localized URL should not be in English-only sitemap`);
     }
     if (lastmod && !/^\d{4}-\d{2}-\d{2}$/.test(lastmod)) {
