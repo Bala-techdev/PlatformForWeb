@@ -228,7 +228,7 @@ export function PageContentSections({
           </>
         ) : (
           <p className="font-medium text-slate-700 dark:text-slate-200">
-            Prepared by the Formzilo Editorial Team.
+            Prepared by Bala S.
           </p>
         )}
         {showRuleStatus ? (

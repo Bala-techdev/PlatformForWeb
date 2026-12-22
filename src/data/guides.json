@@ -1,5 +1,5 @@
 {
-  "editorialVerificationNote": "Guides are written and maintained by the Formzilo Editorial Team. Always verify final dimensions, dates, and fees against the active official notification.",
+  "editorialVerificationNote": "Guides are written and maintained by Bala S. Always verify final dimensions, dates, and fees against the active official notification.",
   "guides": [
     {
       "slug": "reduce-photo-to-50kb",
@@ -7,7 +7,7 @@
       "title": "How to Reduce a Passport Photo to 20–50 KB Without Losing Facial Clarity",
       "summary": "Step-by-step guide to hitting strict 20–50 KB Indian exam photo limits using pixel resizing and adaptive JPEG binary search without blurry faces.",
       "category": "Image Compression",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -109,7 +109,7 @@
       "title": "Signature Size Rules for SSC CGL, CHSL, MTS & GD Uploads (Complete Guide)",
       "summary": "Avoid blurred signature rejections on ssc.gov.in by getting aspect ratio, 10–20 KB file weight, dark ink contrast, and clean paper right locally.",
       "category": "Exam Signatures",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -195,7 +195,7 @@
       "title": "9 Reasons Indian Exam Forms Reject Photos (And How to Fix Each One)",
       "summary": "Checklist covering spectacles glare, background clutter, missing date strips, wrong dimensions, and masked face rejections across Indian portals.",
       "category": "Application Tips",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-08",
       "readingTime": "7 min read",
       "relatedTools": [
@@ -309,7 +309,7 @@
       "title": "How to Photograph & Clean a Signature on Your Phone Without Gray Shadows",
       "summary": "Turn a dim mobile camera snapshot of pen ink on paper into a bright #FFFFFF white background exam signature scan completely in your browser.",
       "category": "Mobile Workflow",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -425,7 +425,7 @@
       "title": "How to Compress Scanned Certificate PDFs Under 200 KB Without Unreadable Text",
       "summary": "Learn why phone-scanned certificate PDFs hit 5 MB+ and how controlled A4 downsampling + grayscale clarity hits 100 KB–200 KB portal rules cleanly.",
       "category": "PDF & Certificates",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -515,7 +515,7 @@
       "title": "Difference Between DPI and Pixels Explained (What Exam Portals Actually Check)",
       "summary": "Demystifying 200 DPI, 300 DPI, pixel dimensions, and JFIF APP0 headers so you never stretch or distort photos when notifications mention DPI.",
       "category": "Technical Fundamentals",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -603,7 +603,7 @@
       "title": "Passport Photo Size in Pixels, cm & Inches at 200 and 300 DPI (Reference Guide)",
       "summary": "Exact conversion chart connecting Indian exam centimeters (3.5x4.5 cm, 4.5x3.5 cm, 2x2 inch) to pixels at 200 DPI and 300 DPI plus printable sheets.",
       "category": "Dimensions Reference",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -693,7 +693,7 @@
       "title": "How to Change a Passport Photo Background to Clean White Locally in Your Browser",
       "summary": "Practical guide to cleaning off-white, pale yellow, or shadowed bedroom walls into bright passport white or light blue without uploading your face.",
       "category": "Photo Editing",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -776,7 +776,7 @@
       "title": "How to Order, Clean & Merge Multi-Page Certificates Into One Exam PDF",
       "summary": "Combine 10th and 12th mark sheets, semester transcripts, category certificates, and self-attested scans into one ordered PDF locally in-browser.",
       "category": "PDF Workflows",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -862,7 +862,7 @@
       "title": "Complete Pre-Upload Document Checklist Before Filling Indian Exam Forms",
       "summary": "Save hours and beat portal session timeouts by preparing verified JPGs, signatures, thumb impressions, declarations, and PDFs before opening registration.",
       "category": "Preparation Strategy",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-08",
       "readingTime": "7 min read",
       "relatedTools": [
@@ -965,7 +965,7 @@
       "title": "How to Compress a PDF to a Specific Size (50 KB, 100 KB, or 200 KB)",
       "summary": "Learn how to shrink scanned mark sheets, certificates, and application PDFs to strict KB ceilings without blurry text or server uploads anywhere.",
       "category": "Document Tools",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -1060,7 +1060,7 @@
       "title": "Light vs Strong PDF Compression: Which Mode Should You Choose?",
       "summary": "Understand the practical difference between lossless structural PDF optimization (Light) and rasterized target-KB compression (Strong) in Formzilo.",
       "category": "Document Tools",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -1131,7 +1131,7 @@
       "title": "How to Convert Word (DOCX) to PDF Without Losing Formatting",
       "summary": "Practical guide to preparing clean .docx files, understanding browser-local conversion limits, and exporting selectable-text PDFs without uploads.",
       "category": "Document Tools",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -1202,7 +1202,7 @@
       "title": "How to Clean Messy Data Before Importing to Excel (Dates, Spaces & Indian Numbers)",
       "summary": "Fix broken delimiters, trailing spaces, duplicate rows, dd/mm/yyyy dates, and 1,00,000 Indian comma numbers cleanly in your browser before Excel.",
       "category": "Document Tools",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -1275,7 +1275,7 @@
       "title": "How to Format an Assignment in Word (Times New Roman 12pt, 1.5 Spacing & Margins)",
       "summary": "Step-by-step guide to standard university assignment and thesis formatting, clean paragraph justification, and preserving embedded Word images.",
       "category": "Document Tools",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -1343,7 +1343,7 @@
       "title": "Why a Scanned PDF Needs OCR (And How Browser-Local English, Tamil & Hindi OCR Works)",
       "summary": "Learn why scanned paper image PDFs cannot be edited directly in Word, when OCR is required, and how offline-cached Tesseract OCR works locally.",
       "category": "Document Tools",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -1411,7 +1411,7 @@
       "title": "How to Write a Fresher Resume That Passes ATS Scanners (Complete 1-Page Guide)",
       "summary": "Step-by-step guide for college students and freshers to structure education, projects, skills, and internships on a clean single-column ATS resume.",
       "category": "Student Tools",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -1486,7 +1486,7 @@
       "title": "How to Convert iPhone HEIC Photos to JPG on Android, Windows, or Browser",
       "summary": "Why portals reject Apple .heic photos and how to batch-convert HEIC/HEIF images into clean JFIF .jpg files locally without uploading personal photos.",
       "category": "Student Tools",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -1557,7 +1557,7 @@
       "title": "How to Make a UPI Payment QR Code Locally (With Contrast Check & Printable PDF)",
       "summary": "Create a standard upi://pay QR code for GPay, PhonePe, Paytm, and BHIM locally in your browser with VPA validation and scan-reliability tips.",
       "category": "Student Tools",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -1628,7 +1628,7 @@
       "title": "How to Improve Typing Speed & Accuracy for Competitive Exams (WPM & KDPH Guide)",
       "summary": "Practical touch-typing drills, gross vs net WPM formulas, backspace discipline, and English, Tamil, and Hindi exam skill-test preparation tips.",
       "category": "Student Tools",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -1696,7 +1696,7 @@
       "title": "How to Convert Bamini, TAM & TAB Tamil Fonts to Unicode (Without Garbled Text)",
       "summary": "Understand why legacy Tamil fonts look like English symbols and how two-way Bamini/TAM-to-Unicode conversion handles prefix vowels and grantha letters.",
       "category": "Student Tools",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -1760,7 +1760,7 @@
       "title": "How to Make a Realistic Exam Study Timetable (With Revision Cycles & .ICS Export)",
       "summary": "Build a balanced day-by-day study schedule weighted by subject difficulty, weekly rest days, and final revision cycles—exported to PDF and Google Calendar.",
       "category": "Student Tools",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -1830,7 +1830,7 @@
       "title": "How to Calculate College Attendance Percentage & Check the 75% Rule",
       "summary": "Learn exact college attendance formulas to calculate how many classes you must attend for 75% attendance or how many you can safely skip today.",
       "category": "Student Tools",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -1895,7 +1895,7 @@
       "title": "How to Compress an Aadhaar PDF Safely Under 200 KB Without Uploading It",
       "summary": "Why you should never upload e-Aadhaar PDFs or passwords to cloud compressors, and how to unlock and compress Aadhaar PDFs locally in your browser.",
       "category": "Student Tools",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-08",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -2025,7 +2025,7 @@
         }
       ],
       "summary": "Understand Formzilo’s three rule verification states, official government domain allowlist, 90-day recheck cycle, and public changelog workflow.",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "checklist": [
         "Open the linked official notification.",
         "Compare the rule with the evidence date.",
@@ -2120,7 +2120,7 @@
         }
       ],
       "summary": "Check image sharpness, lighting, plain background uniformity, pixel box, and KB size locally before uploading to TNPSC, UPSC, SSC, or IBPS portals.",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "checklist": [
         "Confirm JPG format and pixel box.",
         "Check face centring and both ears.",
@@ -2212,7 +2212,7 @@
         }
       ],
       "summary": "Turn phone camera photos of paper certificates and marksheets into crisp, shadow-free, multi-page A4 PDFs locally without watermarks or uploads.",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "checklist": [
         "Shoot flat pages in even daylight.",
         "Trim desk borders and shadows.",
@@ -2305,7 +2305,7 @@
         }
       ],
       "summary": "Self-attest declarations, undertakings, and college admission PDFs on mobile or desktop locally without printing, signing, and re-scanning pages.",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "checklist": [
         "Place the signature on the correct line.",
         "Add the date if the form asks.",
@@ -2399,7 +2399,7 @@
         }
       ],
       "summary": "Convert scanned Tamil circulars, Hindi study notes, and bilingual PDFs into editable Unicode text and .docx documents 100% locally in-browser.",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "checklist": [
         "Use a straight, high-contrast scan.",
         "Select the matching language pack.",
@@ -2493,7 +2493,7 @@
         }
       ],
       "summary": "Never miss a recruitment closing date or fee payment deadline with browser-local .ics calendar alerts and the offline My Exams Tracker tool.",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "checklist": [
         "Record every stage, not only the exam date.",
         "Add a personal target three days early.",
@@ -2584,7 +2584,7 @@
         }
       ],
       "summary": "Eliminate the top photo, signature, filename, and PDF mistakes that trigger Indian government exam portal rejections before final submission.",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "checklist": [
         "Verify the active notification first.",
         "Check photo and signature format.",
@@ -2604,7 +2604,7 @@
       "title": "How to Calculate Age for Government Exams Without Cut-Off Mistakes",
       "summary": "Learn how Indian recruitment boards evaluate age cut-off dates, inclusive birth-date boundaries, and category relaxations using your browser.",
       "category": "Eligibility Guides",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-12",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -2703,7 +2703,7 @@
       "title": "How CGPA Conversion Works and Why Universities Differ",
       "summary": "Understand why Indian universities use different CGPA-to-percentage formulas, how to check your official transcript rules, and how to avoid form-fill errors.",
       "category": "Academic Guides",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-12",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -2807,7 +2807,7 @@
       "title": "How to Take a Passport-Style Photo at Home for Exam & ID Forms",
       "summary": "Practical daylight setup, wall background, camera distance, and local cropping steps to capture a crisp passport-style photograph on your phone.",
       "category": "Photo Guides",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-12",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -2912,7 +2912,7 @@
       "title": "What to Do When an Exam Portal Rejects Your Photo, Signature, or PDF",
       "summary": "Diagnose and fix common Indian recruitment portal upload errors—wrong file type, KB bounds, pixel ratio, encrypted PDFs, and blurry scans—step by step.",
       "category": "Troubleshooting Guides",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-12",
       "readingTime": "6 min read",
       "relatedTools": [
@@ -3036,7 +3036,7 @@
       "title": "Checklist of Documents for Any Government Job Application in India",
       "summary": "A practical pre-application checklist covering IDs, educational certificates, category proofs, and digital photo/signature files to keep ready.",
       "category": "Application Checklists",
-      "author": "Formzilo Editorial Team",
+      "author": "Bala S",
       "publishedAt": "2026-12-12",
       "readingTime": "6 min read",
       "relatedTools": [

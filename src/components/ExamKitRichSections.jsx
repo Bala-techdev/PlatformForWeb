@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { EDITORIAL_BYLINE } from '../data/site.js';
 import {
   BookOpen,
   Calendar,
@@ -668,7 +669,7 @@ export function ExamKitRichSections({
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300">
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-          Prepared by Formzilo Editorial Team •{' '}
+          {EDITORIAL_BYLINE} •{' '}
           <Link to="/how-we-verify" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
             How we verify rules
           </Link>

@@ -6,7 +6,7 @@ import guidesData from '../data/guides.json';
 import { CALCULATOR_GUIDES } from '../data/calculatorGuides.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
 
-const EDITORIAL_AUTHOR = 'Formzilo Editorial Team';
+const EDITORIAL_AUTHOR = 'Bala S';
 
 export default function GuidesPage() {
   const guides = [...CALCULATOR_GUIDES, ...guidesData.guides];

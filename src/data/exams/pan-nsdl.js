@@ -68,7 +68,8 @@ export default {
     },
     {
       title: 'Resize 3.5 × 2.5 cm Portrait to 200 DPI (<50 KB)',
-      text: 'Format your recent light-background portrait cleanly into NSDL’s slightly wider passport ratio (213 × 213 px square or 3.5 × 2.5 cm per active prompt) at 200 DPI within the max KB limit.',
+      // TODO(verify): https://www.onlineservices.nsdl.com/paam/endUserRegisterContact.html (confirm NSDL 197x276 vs 213x213)
+      text: 'Format your recent light-background portrait cleanly into NSDL’s passport box (197 × 276 px / 2.5 × 3.5 cm per preset) at 200 DPI within the max KB limit.',
       tip: 'Avoid cropping forehead or chin tightly inside the wider NSDL box.',
       usesTool: 'photo',
     },

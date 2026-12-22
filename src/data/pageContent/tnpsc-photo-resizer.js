@@ -1,3 +1,12 @@
+import { findExamBySlug } from '../exams.js';
+import { formatExamSlotsSummary, formatSlotDimensions, formatSlotKbRange } from '../../utils/examPresetTemplates.js';
+
+// TODO(verify): https://www.tnpsc.gov.in/ (confirm TNPSC OTR signature 230x75 px vs 140x60 px in latest notice)
+const tnpscExam = findExamBySlug('tnpsc');
+const tnpscPhotoSlot = tnpscExam?.slots?.find((s) => s.documentType === 'photo');
+const tnpscSigSlot = tnpscExam?.slots?.find((s) => s.documentType === 'signature');
+const tnpscSummary = formatExamSlotsSummary(tnpscExam);
+
 export default {
   path: '/tnpsc-photo-resizer',
   intro:
@@ -81,8 +90,7 @@ export default {
   faqs: [
     {
       question: 'What are the standard TNPSC OTR photo and signature dimensions and KB limits?',
-      answer:
-        'Under standard TNPSC One-Time Registration (OTR) guidelines, the passport photograph is typically 276 × 354 px (3.5 × 4.5 cm) in 200 DPI JPG format between 20 KB and 50 KB with the candidate’s name and photo date printed at the bottom, and the signature is 140 × 60 px (3.5 × 1.5 cm) in 200 DPI JPG format between 10 KB and 20 KB in black or blue ink on white paper. Always confirm with your active recruitment notification.',
+      answer: `${tnpscSummary}. Always confirm with your active recruitment notification.`,
     },
     {
       question: 'What if my TNPSC photo is 51 KB instead of 50 KB?',
@@ -127,7 +135,7 @@ export default {
       bullets: [
         'Name & Date Strip Placement: Place the white band cleanly at the bottom edge below your shoulders—never float text across your shirt or chin.',
         'Light Background Rules: Avoid patterned curtains, tiles, or warm yellow tube-light casts; stand facing a bright window against a plain white wall.',
-        '10–20 KB Signature Trap: Signing with a dry ballpoint pen on ruled paper leaves broken strokes at 140 × 60 px. Use dark black or blue gel ink on plain white paper.',
+        `${formatSlotKbRange(tnpscSigSlot)} Signature Trap: Signing with a dry ballpoint pen on ruled paper leaves broken strokes at ${formatSlotDimensions(tnpscSigSlot)}. Use dark black or blue gel ink on plain white paper.`,
       ],
     },
   ],

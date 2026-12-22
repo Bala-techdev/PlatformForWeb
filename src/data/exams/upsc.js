@@ -132,7 +132,8 @@ export default {
   "faqs": [
     {
       "question": "What are the standard UPSC photo and signature specifications?",
-      "answer": "Passport Photograph: 350 × 350 px to 550 × 550 px (20 KB – 300 KB JPG as per active notice) and Signature: 350 × 150 px (20 KB – 300 KB JPG). Confirm exact active CSE/OTR specs before submitting."
+      // TODO(verify): https://upsconline.nic.in/ (confirm UPSC OTR 400x500 / 400x400 vs 350x350-550x550 in latest notice)
+      "answer": "Passport Photograph: 400 × 500 px (20 KB – 200 KB, 200 DPI JPG) and Signature: 400 × 400 px (20 KB – 100 KB, 200 DPI JPG) in the Formzilo preset. Confirm exact active CSE/OTR specs on upsconline.nic.in before submitting."
     },
     {
       "question": "What format must the UPSC Photo ID document be uploaded in?",
