@@ -631,6 +631,25 @@ export function ExamKitRichSections({
         </section>
       ) : null}
 
+      {Array.isArray(examData.portalQuirks) && examData.portalQuirks.length > 0 ? (
+        <section
+          id="portal-quirks"
+          className="scroll-mt-28 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6 space-y-3"
+        >
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            {exam.name} Portal Quirks &amp; Upload Notes
+          </h2>
+          <ul className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+            {examData.portalQuirks.map((quirk) => (
+              <li key={quirk} className="flex items-start gap-2">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                <span>{quirk}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {!hasPageContent && Array.isArray(examData.faqs) && examData.faqs.length > 0 ? (
         <section
           id="faqs"

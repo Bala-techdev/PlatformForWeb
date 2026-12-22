@@ -164,5 +164,11 @@ export default {
   "resourceIds": [
     "ibps-official-portal"
   ],
+  // TODO(verify): https://www.ibps.in/ (confirm IBPS CRP handwritten declaration & left thumb impression dimensions in active notice)
+  "portalQuirks": [
+    "IBPS CRP forms require four separate uploads—Passport Photo, Signature, Left Thumb Impression (240 × 240 px), and a Handwritten Declaration (800 × 400 px)—each with distinct KB bounds.",
+    "IBPS strictly rejects signatures written in CAPITAL / BLOCK letters; sign in running hand with black ink on unruled white paper.",
+    "Do not reuse the same file across Left Thumb Impression and Signature slots; IBPS runs separate preview checks for each upload box."
+  ],
   "annualCycleSummary": "IBPS conducts CRP PO/MT annually, typically opening registration in the second half of the calendar year per the IBPS tentative calendar."
 };

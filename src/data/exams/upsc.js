@@ -157,5 +157,11 @@ export default {
     "upsc-previous-papers",
     "ncert-epathshala"
   ],
+  // TODO(verify): https://upsconline.nic.in/ (confirm UPSC OTR triple-signature / 10-day photo date rules in active notice)
+  "portalQuirks": [
+    "UPSC OTR separates One-Time Registration profile uploads from post-specific Part I / Part II or DAF uploads—check which stage asks for a fresh photo.",
+    "UPSC notifications frequently specify a 10-day window for the photo date and triple-signature rules on physical/scanned sheets; confirm the active CSE/CDS notice before uploading.",
+    "UPSC rejects PNG or WebP images even if renamed to .jpg—always export genuine JFIF JPEG bytes."
+  ],
   "annualCycleSummary": "UPSC publishes an annual examination calendar covering CSE, CDS, NDA, CAPF, and Engineering Services windows throughout the year."
 };

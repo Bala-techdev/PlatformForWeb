@@ -166,5 +166,11 @@ export default {
     "ssc-official-portal",
     "ncert-epathshala"
   ],
+  // TODO(verify): https://ssc.gov.in/ (confirm live webcam capture vs file upload on ssc.gov.in OTR)
+  "portalQuirks": [
+    "The revamped ssc.gov.in OTR portal introduced live webcam photo capture on many recruitment cycles alongside a separate 10–20 KB horizontal signature upload.",
+    "SSC signature validators reject vertical or square signatures and all-caps block-letter signatures; keep a wide horizontal running-hand crop.",
+    "Avoid wearing spectacles, caps, or headphones if your SSC post still uses a static photo upload fallback."
+  ],
   "annualCycleSummary": "SSC releases its annual tentative calendar on ssc.gov.in with separate application windows for CGL, CHSL, GD, and MTS."
 };

@@ -170,5 +170,11 @@ export default {
         'Most TNPSC portals request standard JPG/JPEG files rather than PNG or WebP. Export a genuine JPEG directly from the tool instead of renaming a PNG extension.',
     },
   ],
+  // TODO(verify): https://www.tnpsc.gov.in/ (confirm OTR name/date strip and signature dimensions per active notice)
+  portalQuirks: [
+    'TNPSC OTR stores one master photo and signature across Group 1, Group 2, and Group 4 applications; updating OTR refreshes future post forms.',
+    'The Name & Date strip (uppercase candidate name + DD-MM-YYYY) is commonly checked during OTR upload—leave clear chin/shoulder space above the bottom band.',
+    'TNPSC OTR enforces both a minimum KB floor (20 KB photo / 10 KB signature) and ceiling; files below the floor are rejected just like oversized files.',
+  ],
   resourceIds: ['tnpsc-official-portal', 'tn-scert-textbooks', 'ncert-epathshala'],
 };

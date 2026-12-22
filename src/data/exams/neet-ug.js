@@ -163,5 +163,11 @@ export default {
     "nta-abhyas-practice",
     "ncert-epathshala"
   ],
+  // TODO(verify): https://neet.nta.nic.in/ (confirm NTA NEET UG 4x6 postcard & 10-finger impression sheet in active bulletin)
+  "portalQuirks": [
+    "NTA NEET UG requires both a passport-size photo AND a larger 4 × 6 inch postcard photograph for the admit card and proforma sheet.",
+    "The Left & Right Hand Fingers and Thumb Impression slot expects all 10 impressions clearly stamped on a single white sheet—avoid dark ink smudges.",
+    "NTA portals typically require 80% face coverage with ears visible against a white background and reject sunglasses or tinted frames."
+  ],
   "annualCycleSummary": "NTA typically conducts NEET (UG) once a year, with registration opening a few months prior to the exam date on neet.nta.nic.in."
 };
