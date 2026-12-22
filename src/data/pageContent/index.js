@@ -108,6 +108,8 @@ const CUSTOM_TOOL_PATHS = [
 
 export const INDEXABLE_TOOL_ALLOWLIST = new Set([
   '/flow',
+  '/compress-pdf-to-50kb',
+  '/compress-pdf-to-100kb',
   '/pdf-to-word',
   '/compress-pan-card-pdf',
   '/watermark-pdf',

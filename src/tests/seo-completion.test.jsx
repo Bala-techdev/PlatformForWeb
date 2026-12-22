@@ -17,8 +17,10 @@ import guidesData from '../data/guides.json';
 import { CALCULATOR_GUIDES } from '../data/calculatorGuides.js';
 
 describe('SEO Completion: Tool Indexability, P2 Linking & Multilingual Canonicals', () => {
-  it('keeps INDEXABLE_TOOL_ALLOWLIST focused on the 18 priority tools and keeps Group C routes gated', () => {
-    expect(INDEXABLE_TOOL_ALLOWLIST.size).toBe(18);
+  it('keeps INDEXABLE_TOOL_ALLOWLIST focused on the 20 priority tools and keeps Group C routes gated', () => {
+    expect(INDEXABLE_TOOL_ALLOWLIST.size).toBe(20);
+    expect(INDEXABLE_TOOL_ALLOWLIST.has('/compress-pdf-to-50kb')).toBe(true);
+    expect(INDEXABLE_TOOL_ALLOWLIST.has('/compress-pdf-to-100kb')).toBe(true);
     expect(INDEXABLE_TOOL_ALLOWLIST.has('/flow')).toBe(true);
     expect(INDEXABLE_TOOL_ALLOWLIST.has('/custom-kb-resizer')).toBe(true);
     expect(INDEXABLE_TOOL_ALLOWLIST.has('/pdf-to-word')).toBe(true);

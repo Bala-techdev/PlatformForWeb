@@ -43,12 +43,6 @@
 /scan-to-pdf /document-scanner 301
 /ta/scan-to-pdf /ta/document-scanner 301
 /hi/scan-to-pdf /hi/document-scanner 301
-/compress-pdf-to-50kb /pdf-compressor?size=50kb 301
-/ta/compress-pdf-to-50kb /ta/pdf-compressor?size=50kb 301
-/hi/compress-pdf-to-50kb /hi/pdf-compressor?size=50kb 301
-/compress-pdf-to-100kb /pdf-compressor?size=100kb 301
-/ta/compress-pdf-to-100kb /ta/pdf-compressor?size=100kb 301
-/hi/compress-pdf-to-100kb /hi/pdf-compressor?size=100kb 301
 /compress-pdf-to-200kb /pdf-compressor?size=200kb 301
 /ta/compress-pdf-to-200kb /ta/pdf-compressor?size=200kb 301
 /hi/compress-pdf-to-200kb /hi/pdf-compressor?size=200kb 301

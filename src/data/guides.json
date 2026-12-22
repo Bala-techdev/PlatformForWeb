@@ -974,11 +974,11 @@
           "label": "Compress PDF to 200 KB"
         },
         {
-          "to": "/pdf-compressor?target=100",
+          "to": "/compress-pdf-to-100kb",
           "label": "Compress PDF to 100 KB"
         },
         {
-          "to": "/pdf-compressor?target=50",
+          "to": "/compress-pdf-to-50kb",
           "label": "Compress PDF to 50 KB"
         }
       ],

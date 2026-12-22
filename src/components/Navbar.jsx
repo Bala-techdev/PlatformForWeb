@@ -45,7 +45,7 @@ const MORE_TOOLS = [
   { to: '/bamini-to-unicode', label: 'Bamini & Tamil Font Converter' },
   { to: '/attendance-calculator', label: '75% Attendance & GPA Calculators' },
   { to: '/study-timetable-maker', label: 'Study Timetable Maker (.ICS)' },
-  { to: '/document-tools', label: 'All Document Tools (19)' },
+  { to: '/document-tools', label: 'All Document Tools (21)' },
   { to: '/pdf-compressor', label: 'PDF Compressor (50/100/200 KB)' },
   { to: '/word-to-pdf', label: 'Word to PDF Converter' },
   { to: '/pdf-to-word', label: 'PDF to Word (+ Offline OCR)' },

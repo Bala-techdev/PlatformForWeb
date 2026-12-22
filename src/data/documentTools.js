@@ -28,8 +28,42 @@ export const DOCUMENT_TOOLS = [
       'Reduce PDF file size locally with Light (selectable text) or Strong (target-KB binary search) compression, per-page rotate/delete, and batch ZIP export.',
     badge: 'PDF Compression',
     lastVerified: DOCUMENT_TOOLS_LAST_VERIFIED,
-    relatedPaths: ['/pdf-compressor?target=200', '/pdf-compressor?target=100', '/pdf-to-jpg', '/pdf-merger'],
+    relatedPaths: ['/compress-pdf-to-50kb', '/compress-pdf-to-100kb', '/pdf-to-jpg', '/pdf-merger'],
     keywords: ['compress pdf', 'pdf compressor', 'reduce pdf size', 'pdf kb reducer'],
+  },
+  {
+    id: 'compress-pdf-to-50kb',
+    path: '/compress-pdf-to-50kb',
+    category: 'pdf',
+    name: 'Compress PDF to 50 KB',
+    h1: 'Compress PDF to 50 KB Online Free',
+    seoTitle: 'Compress PDF to 50KB Online Free – No Upload | Formzilo',
+    seoDescription:
+      'Shrink 1-page PDFs, declarations, and ID scans to 50 KB or less locally in your browser. Zero uploads, instant page preview, and honest quality checks.',
+    subtitle:
+      'Pre-set to 50 KB Strong target-KB compression inside your browser—ideal for strict 1-page declarations, fee receipts, and KYC uploads.',
+    badge: '50 KB PDF',
+    defaultTargetKb: 50,
+    lastVerified: DOCUMENT_TOOLS_LAST_VERIFIED,
+    relatedPaths: ['/compress-pdf-to-100kb', '/pdf-compressor', '/blog/light-vs-strong-pdf-compression', '/blog/make-pdf-under-200kb'],
+    keywords: ['compress pdf to 50kb', 'pdf compressor 50kb', 'reduce pdf under 50kb', '50kb pdf'],
+  },
+  {
+    id: 'compress-pdf-to-100kb',
+    path: '/compress-pdf-to-100kb',
+    category: 'pdf',
+    name: 'Compress PDF to 100 KB',
+    h1: 'Compress PDF to 100 KB Online Free',
+    seoTitle: 'Compress PDF to 100KB Online Free – No Upload | Formzilo',
+    seoDescription:
+      'Compress PDF documents to 100 KB locally in your browser with zero uploads. Sharp text, QR code legibility checks, and page rotate/delete.',
+    subtitle:
+      'Pre-set to 100 KB target-KB compression inside your browser—built for 1–2 page certificates, PAN/Aadhaar KYC, and scholarship forms.',
+    badge: '100 KB PDF',
+    defaultTargetKb: 100,
+    lastVerified: DOCUMENT_TOOLS_LAST_VERIFIED,
+    relatedPaths: ['/compress-pdf-to-50kb', '/pdf-compressor', '/blog/light-vs-strong-pdf-compression', '/blog/make-pdf-under-200kb'],
+    keywords: ['compress pdf to 100kb', '100 kb pdf converter', 'pdf size reducer 100 kb', '100kb pdf'],
   },
 
   // Tool 2: Word to PDF

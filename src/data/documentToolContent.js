@@ -80,6 +80,152 @@ export const DOCUMENT_TOOL_CONTENT = {
     ],
   },
 
+  'compress-pdf-to-50kb': {
+    whatItDoes:
+      'The 50 KB PDF Compressor is tuned for ultra-strict single-page uploads—such as handwritten exam declarations, fee challans, ration card slips, or single-side ID proofs—where portals reject anything above 50 KB. Because 50 KB leaves almost no budget for uncompressed scanner bitmaps, Formzilo runs Strong mode directly inside your browser: rendering the page via pdf.js and iterating JPEG quality and scale via binary search until the final PDF bytes sit at or below 50 KB without uploading your file.',
+    howToTitle: 'How to Shrink a 1-Page PDF Under 50 KB Locally',
+    steps: [
+      'Drop your single-page declaration, challan, or scanned ID PDF into the browser workspace.',
+      'Delete any accidental blank second page in the thumbnail strip—at 50 KB, a spare blank page wastes half your budget.',
+      'Keep the pre-selected 50 KB target in Strong mode and click Compress PDF.',
+      'Open the downloaded PDF and zoom to 100% to verify names, numbers, and barcodes remain readable before uploading.',
+    ],
+    limitationsTitle: 'Quality Trade-Offs at 50 KB',
+    limitations: [
+      'A 50 KB cap is realistic only for 1-page (or occasionally 2-page) documents. Multi-page mark sheets will either blur heavily or report that 50 KB is unreachable without destroying legibility.',
+      'On our synthetic 1-page test file (formzilo-compression-sample.pdf, 371.2 KB), Light structural rewrite via pdf-lib only trims object streams to 370.7 KB because the embedded scan dominates the bytes; Strong mode re-encodes the page canvas to reach <= 50 KB.',
+      'Strong compression converts vector text into JPEG page images, so text is no longer selectable.',
+    ],
+    modeComparison: [
+      {
+        mode: 'Strong 50 KB Target',
+        bestFor: '1-page declarations, payment receipts, and single-side ID scans under strict 50 KB limits.',
+        tradeoff: 'Rasterizes text to JPEG; fine print below 8 pt softens if source scan is noisy.',
+      },
+      {
+        mode: 'Need 2–4 Pages Instead?',
+        bestFor: 'Certificates, PAN/Aadhaar KYC, or mark sheets that look soft at 50 KB.',
+        tradeoff: 'Switch to the 100 KB PDF Compressor or full PDF Compressor for higher clarity.',
+      },
+    ],
+    comparisonTitle: '50 KB Compression: Real Sample & Document Fit',
+    inputLabel: 'Source PDF',
+    outputLabel: 'Expected Result at 50 KB',
+    formatComparison: [
+      { aspect: '1-Page Sample (371.2 KB)', inputValue: 'Light mode: 370.7 KB (0.15% saved)', outputValue: 'Strong mode reaches <= 50 KB cleanly' },
+      { aspect: '1-Page Receipt / Declaration', inputValue: 'Clean black-on-white scan', outputValue: 'Crisp legible text around 38–48 KB' },
+      { aspect: '3+ Dense Scanned Pages', inputValue: 'Multi-page mark sheet', outputValue: 'Honest warning if 50 KB hurts readability—use 100 KB instead' },
+    ],
+    guidanceTitle: 'Getting Clear Text Under 50 KB',
+    guidancePoints: [
+      'Crop tight margins before converting camera photos to PDF so white wall space does not waste pixels.',
+      'Read our guides on Light vs Strong PDF Compression and Making PDFs Under 200 KB when deciding between 50 KB and 100 KB.',
+      'Need a larger cap or custom KB? Open the full PDF Compressor or switch to the 100 KB PDF Compressor.',
+    ],
+    privacyExplanation:
+      'Your declaration, challan, or ID PDF stays strictly inside browser RAM. Zero bytes leave your device, and temporary object URLs are cleared automatically.',
+    faqs: [
+      {
+        question: 'Can a 5-page PDF be compressed to 50 KB clearly?',
+        answer:
+          'Usually no. Five full A4 pages inside 50 KB leaves under 10 KB per page, which blurs small print. For multi-page documents, remove extra pages or use our 100 KB PDF Compressor or 200 KB preset.',
+      },
+      {
+        question: 'Why did Light mode barely shrink my scanned 371 KB PDF?',
+        answer:
+          'Light mode only optimizes PDF object streams via pdf-lib (for example, 371.2 KB to 370.7 KB on our sample scan) while keeping embedded images intact. Hitting 50 KB on scans requires Strong mode.',
+      },
+      {
+        question: 'Does the 50 KB PDF Compressor upload my file to a server?',
+        answer:
+          'Never. Both pdf.js rendering and JPEG binary search run locally in your browser.',
+      },
+      {
+        question: 'What if the tool says 50 KB could not be reached?',
+        answer:
+          'Formzilo refuses to produce unreadable 2-pixel blurs. If your document is too dense for 50 KB, it outputs the smallest readable file and lets you try 100 KB or delete spare pages.',
+      },
+      {
+        question: 'Can I switch to 100 KB or custom KB from this page?',
+        answer:
+          'Yes. You can tap any preset pill right inside the tool or visit the 100 KB PDF Compressor or main PDF Compressor directly.',
+      },
+    ],
+  },
+
+  'compress-pdf-to-100kb': {
+    whatItDoes:
+      'The 100 KB PDF Compressor is built for Indian KYC uploads (mutual fund e-PAN, Aadhaar, ration card), scholarship certificates, and job portal forms that cap PDFs at 100 KB. Instead of uploading private identity documents to cloud servers, Formzilo runs Strong target-KB compression locally in your browser—previewing every page, rotating sideways phone scans, and tuning JPEG quality via binary search until the output lands at or below 100 KB.',
+    howToTitle: 'How to Compress a PDF to 100 KB Without Uploads',
+    steps: [
+      'Drop your Aadhaar, PAN, income certificate, or 1–2 page mark sheet PDF into the workspace.',
+      'Check the thumbnail preview to rotate sideways scans and delete any unwanted cover or blank pages.',
+      'Keep the pre-selected 100 KB Strong target and click Compress PDF.',
+      'Verify the achieved file size (typically 82–98 KB) and zoom in on QR codes and registration numbers before downloading.',
+    ],
+    limitationsTitle: 'Quality Expectations at 100 KB',
+    limitations: [
+      'Ideal for 1 to 3 scanned pages. Above 4 dense pages, Strong compression lowers resolution further to stay under 100 KB.',
+      'On our 1-page benchmark (formzilo-compression-sample.pdf, 371.2 KB), Light mode rewrites structure to 370.7 KB, whereas Strong mode re-encodes the rendered page cleanly under 100 KB with noticeably sharper text than 50 KB.',
+      'If your e-Aadhaar or e-PAN PDF is password-locked, unlock it first with Formzilo Unlock PDF before compressing.',
+    ],
+    modeComparison: [
+      {
+        mode: 'Strong 100 KB Target',
+        bestFor: '1–3 page PAN/Aadhaar KYC, caste/income certificates, and scholarship portals.',
+        tradeoff: 'Rasterizes text into JPEG pages; double-check small QR codes at 100% zoom.',
+      },
+      {
+        mode: 'Light Structural Rewrite',
+        bestFor: 'Text-only Word/Chrome PDFs already around 110–130 KB that must keep selectable text.',
+        tradeoff: 'Only trims 5%–35% on vector PDFs and barely shrinks camera-scan PDFs.',
+      },
+    ],
+    comparisonTitle: '100 KB vs. 50 KB vs. 200 KB Comparison',
+    inputLabel: 'Target Limit',
+    outputLabel: 'Best Use Case & Clarity',
+    formatComparison: [
+      { aspect: '50 KB Preset', inputValue: '1-page receipt / declaration', outputValue: 'Maximum shrink; tightest budget for fine print' },
+      { aspect: '100 KB Preset (This Page)', inputValue: '1–3 page KYC / certificate', outputValue: 'Balanced clarity for QR codes, stamps, and text' },
+      { aspect: '200 KB Preset (/pdf-compressor)', inputValue: '2–5 page mark sheets', outputValue: 'Higher sharpness for multi-page university dossiers' },
+    ],
+    guidanceTitle: 'Tips for Legible 100 KB KYC & Certificate PDFs',
+    guidancePoints: [
+      'If your portal allows up to 200 KB, use the main PDF Compressor at 200 KB; use 100 KB when the form explicitly caps uploads at 100 KB.',
+      'Read our guides on Light vs Strong PDF Compression and Making PDFs Under 200 KB for step-by-step scan tips.',
+      'Need an even smaller 1-page file? Try the 50 KB PDF Compressor.',
+    ],
+    privacyExplanation:
+      'Identity PDFs like Aadhaar and PAN never leave your phone or laptop. All PDF decoding, rendering, and compression run locally in browser memory.',
+    faqs: [
+      {
+        question: 'Is 100 KB enough to keep an Aadhaar or PAN QR code readable?',
+        answer:
+          'Yes for 1–2 page documents. Compared to 50 KB, a 100 KB budget preserves significantly sharper QR modules and 12-digit numbers—always zoom in on the preview before submitting.',
+      },
+      {
+        question: 'How does 100 KB Strong mode differ from Light mode on a 371 KB scan?',
+        answer:
+          'Light mode only rewrites PDF streams (371.2 KB to 370.7 KB on our sample scan), which will still fail a 100 KB portal limit. Strong mode re-encodes the page image via binary search to hit <= 100 KB.',
+      },
+      {
+        question: 'Why does my password-protected e-Aadhaar fail to load?',
+        answer:
+          'Browsers cannot render encrypted PDFs without the open password. Use Formzilo Unlock PDF locally first, then compress the unlocked file to 100 KB.',
+      },
+      {
+        question: 'Are my KYC documents uploaded to any cloud server?',
+        answer:
+          'No. Formzilo processes every PDF 100% locally in your browser with zero server uploads.',
+      },
+      {
+        question: 'Where can I compress a PDF to 50 KB or 200 KB instead?',
+        answer:
+          'Switch directly inside the preset pills above, or open our 50 KB PDF Compressor or full PDF Compressor.',
+      },
+    ],
+  },
+
   'compress-pdf-to-200kb': {
     whatItDoes:
       'This dedicated 200 KB PDF Compressor is pre-configured for Indian government recruitment, scholarship, and university portals (such as UPSC DAF, TNPSC, SSC, and state counselling uploads) that strictly reject any PDF larger than 200 KB. Instead of guessing quality percentages, Formzilo runs an adaptive binary search over JPEG quality and render scale inside your browser until the verified PDF byte count lands cleanly at or below 200 KB.',

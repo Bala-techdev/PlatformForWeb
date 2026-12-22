@@ -253,7 +253,7 @@ export const STUDENT_TOOLS = [
     defaultTargetKb: 200,
     source: 'Formzilo local PDF compressor (verify portal limit in official notice)',
     lastVerified: STUDENT_TOOLS_LAST_VERIFIED,
-    relatedPaths: ['/pdf-compressor?target=200', '/image-to-pdf', '/pdf-merger', '/pdf-compressor?target=100'],
+    relatedPaths: ['/pdf-compressor?target=200', '/image-to-pdf', '/pdf-merger', '/compress-pdf-to-100kb'],
     relatedExamPaths: ['/neet-jee-photo', '/gate-photo-resizer'],
     keywords: ['compress marksheet pdf', 'reduce mark sheet pdf size'],
   },
