@@ -44,3 +44,10 @@ export const LOCALE_INDEXING = {
   hi: false,
   ta: false,
 };
+
+/**
+ * Pilot allowlist for individual localized routes that may be indexed while
+ * LOCALE_INDEXING.hi / LOCALE_INDEXING.ta remain false. Default list is empty ([]).
+ * TODO(human-review): A native Tamil speaker must review /ta/compress-pdf-to-100kb before deploying.
+ */
+export const LOCALE_INDEX_ALLOWLIST = ['/ta/compress-pdf-to-100kb'];

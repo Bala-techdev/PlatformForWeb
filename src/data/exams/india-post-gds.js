@@ -38,7 +38,8 @@ export default {
   },
   overview: [
     'India Post Gramin Dak Sevak (GDS) engages Branch Postmasters (BPM), Assistant Branch Postmasters (ABPM), and Dak Sevaks across 23 postal circles without a competitive written examination. Instead, an automated merit engine ranks candidates strictly by Class 10 (Secondary School) aggregate marks converted uniformly across boards, followed by physical Document Verification at the Division Head office.',
-    'Because GDS applicants choose post-office preferences down to individual village branches and confirm local language proficiency at Class 10 level, accurate registration uploads—matching exact 200 × 230 px portrait limits and crisp 140 × 60 px white-paper signatures—alongside exact board grading entry prevent merit-list disqualification.',
+    // TODO(verify): https://indiapostgdsonline.gov.in/ (confirm GDS 320x400 / 300x120 vs 200x230 / 140x60 in latest notice)
+    'Because GDS applicants choose post-office preferences down to individual village branches and confirm local language proficiency at Class 10 level, accurate registration uploads—matching exact 320 × 400 px portrait limits and crisp 300 × 120 px white-paper signatures—alongside exact board grading entry prevent merit-list disqualification.',
   ],
   eligibility: {
     age: {
@@ -68,13 +69,13 @@ export default {
     },
     {
       title: 'Resize Recent Portrait Photograph (under 50 KB)',
-      text: 'Format a clear studio-style front photograph to 200 × 230 px JPG with plain light wall lighting and zero masks or dark glasses.',
+      text: 'Format a clear studio-style front photograph to 320 × 400 px JPG with plain light wall lighting and zero masks or dark glasses.',
       tip: 'Keep output comfortably around 30–40 KB so portal validation passes instantly on mobile data.',
       usesTool: 'photo',
     },
     {
       title: 'Crop Crisp Horizontal Signature (under 20 KB)',
-      text: 'Sign naturally in black or dark blue pen on unruled blank paper, lift dull paper shadows via Signature Cleaner, and export cleanly at 140 × 60 px.',
+      text: 'Sign naturally in black or dark blue pen on unruled blank paper, lift dull paper shadows via Signature Cleaner, and export cleanly at 300 × 120 px.',
       tip: 'Write your full everyday signature—shortlist slips match signatures directly against original ID proofs.',
       usesTool: 'signature',
     },

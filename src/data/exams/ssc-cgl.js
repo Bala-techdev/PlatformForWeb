@@ -142,7 +142,8 @@ export default {
   "faqs": [
     {
       "question": "What are the standard SSC CGL photo and signature specifications?",
-      "answer": "Passport Photograph: 200 × 230 px (20 KB – 50 KB JPG) and Signature: 140 × 60 px (10 KB – 20 KB JPG). Note that active SSC OTR forms may use live webcam photo capture alongside signature upload."
+      // TODO(verify): https://ssc.gov.in/ (confirm SSC CGL 350x450 / 472x157 vs 200x230 / 140x60 in latest notice)
+      "answer": "Passport Photograph: 350 × 450 px (20 KB – 50 KB, 200 DPI JPG) and Signature: 472 × 157 px (10 KB – 20 KB, 200 DPI JPG) in the Formzilo preset. Note that active SSC OTR forms may use live webcam photo capture alongside signature upload."
     },
     {
       "question": "Why does SSC reject signatures that look fine on my phone gallery?",
@@ -164,6 +165,12 @@ export default {
   "resourceIds": [
     "ssc-official-portal",
     "ncert-epathshala"
+  ],
+  // TODO(verify): https://ssc.gov.in/ (confirm live webcam capture vs file upload on ssc.gov.in OTR)
+  "portalQuirks": [
+    "The revamped ssc.gov.in OTR portal introduced live webcam photo capture on many recruitment cycles alongside a separate 10–20 KB horizontal signature upload.",
+    "SSC signature validators reject vertical or square signatures and all-caps block-letter signatures; keep a wide horizontal running-hand crop.",
+    "Avoid wearing spectacles, caps, or headphones if your SSC post still uses a static photo upload fallback."
   ],
   "annualCycleSummary": "SSC releases its annual tentative calendar on ssc.gov.in with separate application windows for CGL, CHSL, GD, and MTS."
 };

@@ -146,8 +146,6 @@ function RouteSet({ pages }) {
         />
       ))}
       <Route path="/compress-pdf-under-200kb" element={<LangAwareRedirect to="/pdf-compressor?size=200kb" />} />
-      <Route path="/compress-pdf-to-50kb" element={<LangAwareRedirect to="/pdf-compressor?size=50kb" />} />
-      <Route path="/compress-pdf-to-100kb" element={<LangAwareRedirect to="/pdf-compressor?size=100kb" />} />
       <Route path="/compress-pdf-to-200kb" element={<LangAwareRedirect to="/pdf-compressor?size=200kb" />} />
       <Route path="/resize-photo-20kb" element={<LangAwareRedirect to="/custom-kb-resizer?size=20kb" />} />
       <Route path="/resize-photo-50kb" element={<LangAwareRedirect to="/custom-kb-resizer?size=50kb" />} />

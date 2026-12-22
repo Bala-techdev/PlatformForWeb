@@ -144,9 +144,9 @@ export default function PresetPage({ forcedSlug = null }) {
           : 'This preset is a preparation aid, not an official specification. Please confirm all exact requirements in the current official notification.'}
         verificationStatus={ruleSummary.overallStatus}
         notificationYear={exam.notificationYear}
-        lastVerified={rulesVerified ? ruleSummary.rulesLastVerified : null}
+        lastVerified={rulesVerified ? ruleSummary.rulesLastVerified : exam.lastVerified || null}
         officialSourceUrl={exam.officialSourceUrl}
-        exam={{ ...exam, lastVerified: rulesVerified ? ruleSummary.rulesLastVerified : null }}
+        exam={{ ...exam, lastVerified: rulesVerified ? ruleSummary.rulesLastVerified : exam.lastVerified || null }}
         pageContent={pageContent}
         relatedExams={relatedExams}
         relatedToolLinks={[

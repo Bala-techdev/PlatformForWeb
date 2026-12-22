@@ -245,7 +245,7 @@ const STANDALONE_TOOLS = [
     category: 'Document Tools',
     tags: ['free', 'offline', 'popular'],
     searchKeywords: ['document tools', 'word to pdf', 'pdf to word', 'excel'],
-    shortDescription: 'Browse 19 browser-local PDF, Word, Excel, and text formatting utilities.',
+    shortDescription: 'Browse 21 browser-local PDF, Word, Excel, and text formatting utilities.',
     icon: 'FileStack',
     popularity: 87,
     status: 'active',

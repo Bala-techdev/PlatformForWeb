@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { EDITORIAL_BYLINE } from '../data/site.js';
 import {
   BookOpen,
   Calendar,
@@ -269,7 +270,7 @@ export function ExamKitRichSections({
         ) : null}
         <div className="flex flex-wrap gap-3 pt-1">
           <Link
-            to={`/age-eligibility-calculator?exam=${encodeURIComponent(exam.slug)}`}
+            to="/age-eligibility-calculator"
             className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
           >
             Check Age Eligibility Calculator
@@ -630,6 +631,25 @@ export function ExamKitRichSections({
         </section>
       ) : null}
 
+      {Array.isArray(examData.portalQuirks) && examData.portalQuirks.length > 0 ? (
+        <section
+          id="portal-quirks"
+          className="scroll-mt-28 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6 space-y-3"
+        >
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            {exam.name} Portal Quirks &amp; Upload Notes
+          </h2>
+          <ul className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+            {examData.portalQuirks.map((quirk) => (
+              <li key={quirk} className="flex items-start gap-2">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                <span>{quirk}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {!hasPageContent && Array.isArray(examData.faqs) && examData.faqs.length > 0 ? (
         <section
           id="faqs"
@@ -668,7 +688,7 @@ export function ExamKitRichSections({
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300">
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-          Prepared by Formzilo Editorial Team •{' '}
+          {EDITORIAL_BYLINE} •{' '}
           <Link to="/how-we-verify" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
             How we verify rules
           </Link>

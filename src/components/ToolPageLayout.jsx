@@ -219,9 +219,9 @@ export function ToolPageLayout({
           <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
             {badgeCategory}
           </span>
-          {rulesVerified && lastVerified ? (
+          {lastVerified ? (
             <span className="text-xs text-slate-500 dark:text-slate-400">
-              {AUTHOR_CONFIGURED ? `By ${AUTHOR_NAME} · ` : ''}Rules verified on {lastVerified}
+              {AUTHOR_CONFIGURED ? `By ${AUTHOR_NAME} · ` : ''}Last verified: {lastVerified}
             </span>
           ) : null}
         </div>

@@ -85,8 +85,8 @@ describe('Document Tools Suite: SEO, Core Engines & Route Rendering', () => {
     vi.restoreAllMocks();
   });
 
-  it('validates SEO metadata (title <= 60, description <= 160), lastVerified, and editorial depth for all 19 Document Tools', () => {
-    expect(DOCUMENT_TOOLS.length).toBe(19);
+  it('validates SEO metadata (title <= 60, description <= 160), lastVerified, and editorial depth for all 21 Document Tools', () => {
+    expect(DOCUMENT_TOOLS.length).toBe(21);
     const titles = new Set();
     const paths = new Set();
 

@@ -17,6 +17,8 @@ export const AUTHOR_CONFIGURED =
   !AUTHOR_NAME.startsWith('TODO:') &&
   !AUTHOR_BIO.startsWith('TODO:');
 
+export const EDITORIAL_BYLINE = AUTHOR_CONFIGURED ? `Prepared by ${AUTHOR_NAME}` : 'Prepared by Formzilo';
+
 export const AUTHOR_LINKS = [
   {
     name: 'GitHub',

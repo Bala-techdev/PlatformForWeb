@@ -29,9 +29,9 @@ import { triggerBlobDownload } from '../utils/download.js';
 const TYPE_CONFIG = {
   'age-eligibility': {
     title: 'Exam Age Eligibility Calculator',
-    seoTitle: 'Exam Age & Relaxation Calculator (SSC, UPSC) | Formzilo',
+    seoTitle: 'Exam Age Eligibility Calculator Free – Cut-Off Date Check',
     description:
-      'Check age eligibility and category relaxation for SSC, UPSC, and TNPSC cut-off dates locally. Illustrative tool—confirm final rules in the official notice.',
+      'Check exact age in years, months, and days on any exam cut-off date free in your browser. No uploads, instant DOB eligibility window.',
     route: '/age-eligibility-calculator',
   },
   cgpa: {

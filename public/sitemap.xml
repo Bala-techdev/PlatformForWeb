@@ -6,7 +6,7 @@
   </url>
   <url>
     <loc>https://formzilo.in/all-tools</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://formzilo.in/exam-kits</loc>
@@ -14,7 +14,7 @@
   </url>
   <url>
     <loc>https://formzilo.in/tnpsc-photo-resizer</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://formzilo.in/tnpsc-group-4-photo</loc>
@@ -24,7 +24,7 @@
   </url>
   <url>
     <loc>https://formzilo.in/ssc-photo-signature</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://formzilo.in/ibps-po-clerk-kit</loc>
@@ -126,6 +126,12 @@
     <lastmod>2026-12-08</lastmod>
   </url>
   <url>
+    <loc>https://formzilo.in/compress-pdf-to-50kb</loc>
+  </url>
+  <url>
+    <loc>https://formzilo.in/compress-pdf-to-100kb</loc>
+  </url>
+  <url>
     <loc>https://formzilo.in/word-to-pdf</loc>
     <lastmod>2026-12-08</lastmod>
   </url>
@@ -143,7 +149,7 @@
   </url>
   <url>
     <loc>https://formzilo.in/student-tools</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://formzilo.in/resume-maker</loc>
@@ -231,7 +237,7 @@
   </url>
   <url>
     <loc>https://formzilo.in/blog</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://formzilo.in/blog/reduce-photo-to-50kb</loc>
@@ -399,7 +405,7 @@
   </url>
   <url>
     <loc>https://formzilo.in/about</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://formzilo.in/how-it-works-privacy</loc>
@@ -411,7 +417,7 @@
   </url>
   <url>
     <loc>https://formzilo.in/contact</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://formzilo.in/privacy-policy</loc>
@@ -424,5 +430,8 @@
   <url>
     <loc>https://formzilo.in/terms</loc>
     <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://formzilo.in/ta/compress-pdf-to-100kb</loc>
   </url>
 </urlset>

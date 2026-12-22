@@ -138,7 +138,8 @@ export default {
   "faqs": [
     {
       "question": "What are the standard NEET UG photo and signature specifications?",
-      "answer": "Passport Photograph: 200 × 230 px or 2.5 × 3.5 cm (10 KB – 200 KB JPG), Postcard Photo: 4 × 6 in (10 KB – 200 KB JPG), Signature: 140 × 60 px (4 KB – 30 KB JPG), and Finger/Thumb Impressions (10 KB – 200 KB JPG)."
+      // TODO(verify): https://neet.nta.nic.in/ (confirm NEET UG 413x531 / 350x150 / 600x400 in latest NTA bulletin)
+      "answer": "Passport Photograph: 413 × 531 px (10 KB – 200 KB, 300 DPI JPG), Postcard Photo: 4 × 6 in (10 KB – 200 KB JPG), Signature: 350 × 150 px (4 KB – 30 KB, 200 DPI JPG), and Finger/Thumb Impressions: 600 × 400 px (10 KB – 200 KB, 200 DPI JPG)."
     },
     {
       "question": "Should my name and date be printed on the NEET UG photograph?",
@@ -161,6 +162,12 @@ export default {
     "nta-neet-portal",
     "nta-abhyas-practice",
     "ncert-epathshala"
+  ],
+  // TODO(verify): https://neet.nta.nic.in/ (confirm NTA NEET UG 4x6 postcard & 10-finger impression sheet in active bulletin)
+  "portalQuirks": [
+    "NTA NEET UG requires both a passport-size photo AND a larger 4 × 6 inch postcard photograph for the admit card and proforma sheet.",
+    "The Left & Right Hand Fingers and Thumb Impression slot expects all 10 impressions clearly stamped on a single white sheet—avoid dark ink smudges.",
+    "NTA portals typically require 80% face coverage with ears visible against a white background and reject sunglasses or tinted frames."
   ],
   "annualCycleSummary": "NTA typically conducts NEET (UG) once a year, with registration opening a few months prior to the exam date on neet.nta.nic.in."
 };

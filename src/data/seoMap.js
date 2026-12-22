@@ -103,6 +103,34 @@ export const SEO_PAGE_MAP = [
     uniqueContentFields: TOOL_CONTENT_FIELDS,
   },
   {
+    path: '/compress-pdf-to-50kb',
+    primaryKeyword: 'compress PDF to 50 KB online free',
+    secondaryKeywords: [
+      'reduce PDF under 50 KB',
+      '50 KB PDF compressor no upload',
+      '1-page PDF 50 KB offline',
+    ],
+    title: 'Compress PDF to 50KB Online Free – No Upload | Formzilo',
+    description:
+      'Shrink 1-page PDFs, declarations, and ID scans to 50 KB or less locally in your browser. Zero uploads, instant page preview, and honest quality checks.',
+    h1: 'Compress PDF to 50 KB Online Free',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
+    path: '/compress-pdf-to-100kb',
+    primaryKeyword: 'compress PDF to 100 KB online free',
+    secondaryKeywords: [
+      '100 KB PDF converter',
+      'PDF size reducer 100 KB no upload',
+      'compress certificate PDF 100 KB',
+    ],
+    title: 'Compress PDF to 100KB Online Free – No Upload | Formzilo',
+    description:
+      'Compress PDF documents to 100 KB locally in your browser with zero uploads. Sharp text, QR code legibility checks, and page rotate/delete.',
+    h1: 'Compress PDF to 100 KB Online Free',
+    uniqueContentFields: TOOL_CONTENT_FIELDS,
+  },
+  {
     path: '/compress-aadhaar-pdf',
     primaryKeyword: 'compress Aadhaar PDF safely in browser',
     secondaryKeywords: [

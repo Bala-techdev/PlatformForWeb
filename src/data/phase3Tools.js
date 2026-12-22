@@ -98,11 +98,11 @@ export const PHASE3_TOOLS = [
     defaultLang: 'hin',
     name: 'Hindi OCR (Image to Hindi Text)',
     h1: 'Hindi Image & PDF to Unicode Text OCR',
-    seoTitle: 'Hindi OCR: PDF & Image to Text Free | Formzilo',
+    seoTitle: 'Hindi OCR Online Free – Image to Hindi Text, No Upload',
     seoDescription:
-      'Convert scanned Hindi (Devanagari) PDFs, exam notes, and images into editable Unicode text locally in your browser. Zero uploads, offline-ready.',
+      'Convert scanned Hindi (Devanagari) images and PDFs to editable Unicode text free in your browser. Zero uploads, offline-ready.',
     subtitle:
-      'Pre-configured with Hindi (hin) Devanagari OCR pack cached locally after first load—export as .txt or .docx.',
+      'Extract editable Hindi Unicode text from scanned JPG, PNG, and PDF pages directly in your browser. Zero server uploads—the Devanagari OCR pack caches locally after first load.',
     badge: 'Hindi OCR',
     relatedPaths: ['/image-to-text', '/tamil-ocr', '/hindi-typing-test', '/word-counter'],
     keywords: ['hindi ocr', 'hindi image to text', 'devanagari ocr'],

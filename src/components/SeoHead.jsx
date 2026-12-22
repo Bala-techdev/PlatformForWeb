@@ -1,7 +1,7 @@
 import { Helmet } from 'react-helmet-async';
 import { useLanguage } from '../hooks/useLanguage.js';
 import { stripLangPrefix, withLangPrefix } from '../context/LanguageContext.jsx';
-import { LOCALE_INDEXING, SITE_ORIGIN } from '../config/siteConfig.js';
+import { LOCALE_INDEXING, LOCALE_INDEX_ALLOWLIST, SITE_ORIGIN } from '../config/siteConfig.js';
 import {
   hasCompletePageContent,
   INDEXABLE_TOOL_ALLOWLIST,
@@ -39,7 +39,9 @@ export function SeoHead({
   const canonicalUrl = `${SITE_ORIGIN}${localizedPath === '/' ? '/' : localizedPath}`;
   const canonicalBaseUrl = `${SITE_ORIGIN}${basePath === '/' ? '/' : basePath}`;
   const isLocalizedRoute = language === 'ta' || language === 'hi';
-  const localeIndexable = isLocalizedRoute ? Boolean(LOCALE_INDEXING[language]) : true;
+  const normalizedLocalizedPath = localizedPath === '/' ? '/' : localizedPath;
+  const isAllowlistedLocale = isLocalizedRoute && LOCALE_INDEX_ALLOWLIST.includes(normalizedLocalizedPath);
+  const localeIndexable = isLocalizedRoute ? Boolean(LOCALE_INDEXING[language]) || isAllowlistedLocale : true;
   const effectiveCanonical = isLocalizedRoute && localeIndexable ? canonicalUrl : canonicalBaseUrl;
   const contentRequiresCompletion = TOOL_SEO_PATHS.has(basePath);
   const incompleteToolContent =
@@ -50,10 +52,12 @@ export function SeoHead({
   const shouldNoindex = noindex || incompleteToolContent || !localeIndexable;
 
   const enUrl = `${SITE_ORIGIN}${basePath === '/' ? '/' : basePath}`;
-  const taUrl = `${SITE_ORIGIN}${withLangPrefix(basePath, 'ta')}`;
-  const hiUrl = `${SITE_ORIGIN}${withLangPrefix(basePath, 'hi')}`;
-  const emitTaHreflang = Boolean(LOCALE_INDEXING.ta);
-  const emitHiHreflang = Boolean(LOCALE_INDEXING.hi);
+  const taPath = withLangPrefix(basePath, 'ta');
+  const hiPath = withLangPrefix(basePath, 'hi');
+  const taUrl = `${SITE_ORIGIN}${taPath}`;
+  const hiUrl = `${SITE_ORIGIN}${hiPath}`;
+  const emitTaHreflang = Boolean(LOCALE_INDEXING.ta) || LOCALE_INDEX_ALLOWLIST.includes(taPath);
+  const emitHiHreflang = Boolean(LOCALE_INDEXING.hi) || LOCALE_INDEX_ALLOWLIST.includes(hiPath);
 
   const ldItems = Array.isArray(structuredData)
     ? structuredData.filter(Boolean)

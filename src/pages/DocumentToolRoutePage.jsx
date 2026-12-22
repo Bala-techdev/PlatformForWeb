@@ -1,5 +1,6 @@
 import { SeoHead } from '../components/SeoHead.jsx';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import { useLanguage } from '../hooks/useLanguage.js';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { getDocumentToolLink, DOCUMENT_TOOLS_BY_PATH } from '../data/documentTools.js';
 import { DOCUMENT_TOOL_CONTENT } from '../data/documentToolContent.js';
@@ -81,6 +82,7 @@ function renderWorkspace(tool, defaultTargetKb) {
 export default function DocumentToolRoutePage({ toolPath }) {
   const [searchParams] = useSearchParams();
   const location = useLocation();
+  const { language } = useLanguage();
   const tool = DOCUMENT_TOOLS_BY_PATH[toolPath];
   if (!tool) return null;
   const hashParams = new URLSearchParams(String(location?.hash || '').replace(/^#/, ''));
@@ -113,20 +115,40 @@ export default function DocumentToolRoutePage({ toolPath }) {
     });
   }
 
-  const relatedLinks = (tool.relatedPaths || [])
-    .map((p) => {
-      const docToolLink = getDocumentToolLink(p);
-      if (docToolLink) return docToolLink;
-      const toolPath = p.split('?')[0];
-      return RELATED_LOOKUP[toolPath] || null;
-    })
-    .filter(Boolean);
+  const relatedLinks = [
+    ...(tool.relatedPaths || [])
+      .map((p) => {
+        const docToolLink = getDocumentToolLink(p);
+        if (docToolLink) return docToolLink;
+        const toolPath = p.split('?')[0];
+        return RELATED_LOOKUP[toolPath] || null;
+      })
+      .filter(Boolean),
+    ...(tool.id === 'compress-pdf-to-100kb' && language !== 'ta'
+      ? [
+          {
+            to: '/ta/compress-pdf-to-100kb',
+            label: '100 KB PDF சுருக்கி (தமிழ்)',
+            description: 'தமிழ் பதிப்பில் 100 KB PDF சுருக்கி கருவியைப் பயன்படுத்தவும்.',
+          },
+        ]
+      : []),
+  ];
+
+  // TODO(human-review): Native Tamil speaker must review /ta/compress-pdf-to-100kb metadata before deploying.
+  const isTamil100KbPilot = language === 'ta' && tool.id === 'compress-pdf-to-100kb';
+  const effectiveSeoTitle = isTamil100KbPilot
+    ? '100 KB PDF சுருக்கி – இலவசம் (தமிழ்) | Formzilo'
+    : tool.seoTitle;
+  const effectiveSeoDescription = isTamil100KbPilot
+    ? 'உங்கள் உலாவியிலேயே PDF கோப்புகளை 100 KB-க்குள் இலவசமாக சுருக்கவும். சர்வர் பதிவேற்றம் இல்லை, QR மற்றும் எழுத்து தெளிவு சரிபார்ப்பு.'
+    : tool.seoDescription;
 
   return (
     <>
       <SeoHead
-        title={tool.seoTitle}
-        description={tool.seoDescription}
+        title={effectiveSeoTitle}
+        description={effectiveSeoDescription}
         path={canonicalPath}
         structuredData={schemas}
       />

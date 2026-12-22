@@ -10,7 +10,7 @@ import { CALCULATOR_GUIDES } from '../data/calculatorGuides.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
 import NotFoundPage from './NotFoundPage.jsx';
 
-const EDITORIAL_AUTHOR = 'Formzilo Editorial Team';
+const EDITORIAL_AUTHOR = 'Bala S';
 
 const DANGLING_TITLE_WORDS = new Set([
   'to',
