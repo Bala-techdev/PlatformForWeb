@@ -2229,7 +2229,7 @@
     {
       "slug": "add-signature-to-pdf-guide",
       "title": "How to Add a Handwritten Signature & Date to Any PDF Locally",
-      "seoTitle": "Add Signature to PDF Locally | Formzilo",
+      "seoTitle": "Add Signature to PDF Online Free – No Upload | Formzilo",
       "seoDescription": "Draw, type, or upload your handwritten signature, add a date stamp, and sign multi-page PDF declarations in your browser with zero uploads.",
       "publishedAt": "2026-12-09",
       "readingTime": "5 min read",
@@ -2304,7 +2304,7 @@
           ]
         }
       ],
-      "summary": "Self-attest declarations, undertakings, and college admission PDFs on mobile or desktop locally without printing, signing, and re-scanning pages.",
+      "summary": "Add your handwritten signature and date to any PDF form free in your browser. Clean paper shadows, place signature, and export with zero uploads.",
       "author": "Bala S",
       "checklist": [
         "Place the signature on the correct line.",
@@ -2602,7 +2602,7 @@
       "slug": "how-to-calculate-age-for-government-exams",
       "aliases": [],
       "title": "How to Calculate Age for Government Exams Without Cut-Off Mistakes",
-      "summary": "Learn how Indian recruitment boards evaluate age cut-off dates, inclusive birth-date boundaries, and category relaxations using your browser.",
+      "summary": "Calculate your exact age on any government exam cut-off date, review category relaxation placeholders, and verify DOB windows free with zero uploads.",
       "category": "Eligibility Guides",
       "author": "Bala S",
       "publishedAt": "2026-12-12",
@@ -2660,6 +2660,52 @@
             "Many notifications publish explicit birth-date bounds instead of expecting you to perform calendar math—for instance, stating that a candidate must have been born not earlier than a specific date and not later than another date, both dates inclusive. When both dates inclusive is printed, a person born on either boundary date qualifies; when not earlier than or strictly below is used without inclusive wording, verify the exact clause carefully.",
             "Finally, remember that different cadres within the same recruitment cycle often carry distinct upper-age caps. A Combined Graduate Level notification may set 27 years for certain clerical or tax assistant roles, 30 years for inspector posts, and 32 years for specialized statistical roles. Always match your post preference order against the exact age table in the official PDF before locking your application. For deeper rules on category clauses and born-on-or-after windows, read [how age relaxation works in government exams](/blog/how-age-relaxation-works-in-government-exams)."
           ]
+        },
+        {
+          "heading": "Category-Wise Age Relaxation Reference (Verify Official Notice)",
+          "paragraphs": [
+            "Recruitment boards publish category-wise upper age relaxation rules in each official notification PDF. Never assume a fixed number across different exams—always verify the exact years in the active notice on upsc.gov.in, ssc.gov.in, or tnpsc.gov.in before applying.",
+            "Worked age-calculation example (independent of relaxation): For Date of Birth 2000-01-01 evaluated against a cut-off date of 2026-01-01 with an illustrative 18–30 year window (0 relaxation), Formzilo computes an exact age of 26 years, 0 months, 0 days (Eligible; qualifying DOB window 1995-01-02 to 2008-01-01). Last verified: 2026-12-22."
+          ],
+          "table": {
+            "headers": [
+              "Category",
+              "Relaxation Rule Status",
+              "Official Source to Confirm"
+            ],
+            "rows": [
+              [
+                "General / UR",
+                "TODO(verify): Confirm standard upper limit in active notice",
+                "https://upsc.gov.in/ / https://ssc.gov.in/"
+              ],
+              [
+                "OBC (Non-Creamy Layer)",
+                "TODO(verify): Confirm NCL certificate & relaxation years in notice",
+                "https://ssc.gov.in/ / https://www.tnpsc.gov.in/"
+              ],
+              [
+                "SC / ST",
+                "TODO(verify): Confirm reserved category relaxation years in notice",
+                "https://upsc.gov.in/ / https://www.tnpsc.gov.in/"
+              ],
+              [
+                "EWS",
+                "TODO(verify): Confirm EWS income-asset & age rules in notice",
+                "https://upsc.gov.in/ / https://ssc.gov.in/"
+              ],
+              [
+                "PwBD (Benchmark Disability)",
+                "TODO(verify): Confirm disability category relaxation in notice",
+                "https://upsc.gov.in/ / https://ssc.gov.in/"
+              ],
+              [
+                "Ex-Servicemen (ESM)",
+                "TODO(verify): Confirm military service deduction rules in notice",
+                "https://ssc.gov.in/ / https://www.rrbapply.gov.in/"
+              ]
+            ]
+          }
         }
       ],
       "faqs": [
@@ -2695,7 +2741,9 @@
         "how-age-relaxation-works-in-government-exams",
         "government-job-application-document-checklist",
         "avoid-common-application-rejections"
-      ]
+      ],
+      "seoTitle": "Age Eligibility & Relaxation Cut-Off Guide Free | Formzilo",
+      "lastVerified": "2026-12-22"
     },
     {
       "slug": "how-cgpa-conversion-works",
@@ -3034,7 +3082,7 @@
       "slug": "government-job-application-document-checklist",
       "aliases": [],
       "title": "Checklist of Documents for Any Government Job Application in India",
-      "summary": "A practical pre-application checklist covering IDs, educational certificates, category proofs, and digital photo/signature files to keep ready.",
+      "summary": "Complete checklist of photos, signatures, ID proofs, and mark sheets for Indian government job portals—prepare files free with zero uploads.",
       "category": "Application Checklists",
       "author": "Bala S",
       "publishedAt": "2026-12-12",
@@ -3133,7 +3181,8 @@
         "exam-application-document-checklist",
         "merge-pdfs-for-exam-uploads",
         "how-to-calculate-age-for-government-exams"
-      ]
+      ],
+      "seoTitle": "Govt Job Application Document Checklist Free | Formzilo"
     }
   ]
 }

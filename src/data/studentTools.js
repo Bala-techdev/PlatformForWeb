@@ -406,11 +406,11 @@ export const STUDENT_TOOLS = [
     category: 'typing',
     name: 'Tamil Font Converter',
     h1: 'Tamil Font Converter (Unicode / Bamini / TAM)',
-    seoTitle: 'Tamil Font Converter (Unicode) | Formzilo',
+    seoTitle: 'Tamil Font Converter Free – Bamini, TAM to Unicode Offline',
     seoDescription:
-      'Convert two-way between Tamil Unicode and Bamini, TAM, TAB, Shree Tam, or Vanavil Avvaiyar locally. Verify critical texts.',
+      'Convert Bamini, TAM, TAB, Shree Tam & Vanavil text to Tamil Unicode free in your browser. Two-way conversion, zero uploads.',
     subtitle:
-      'Two-way conversion between Unicode and legacy Tamil fonts with prefix-vowel reordering and grantha handling.',
+      'Convert Tamil text two-way between legacy fonts (Bamini, TAM, TAB, Shree Tam, Vanavil) and modern Tamil Unicode locally in your browser with zero uploads.',
     badge: 'Tamil Fonts',
     defaultMode: 'bamini-to-unicode',
     source: 'Community Tamil legacy font mapping tables (needs verification)',
@@ -581,11 +581,11 @@ export const STUDENT_TOOLS = [
     category: 'calculators',
     name: 'Average Marks Calculator',
     h1: 'Average Marks & Subject Score Calculator',
-    seoTitle: 'Average Marks Calculator Free | Formzilo',
+    seoTitle: 'Average Marks Calculator Online Free – Instant % & Mean',
     seoDescription:
-      'Enter subject marks and maximum marks to compute total, overall percentage, mean, highest, and lowest scores locally.',
+      'Calculate total marks, overall percentage, subject mean, highest and lowest scores free in your browser. Zero uploads, instant results.',
     subtitle:
-      'Add any number of subjects to calculate total marks, overall percentage, subject average, and highest/lowest score.',
+      'Enter your subject marks and maximum marks to calculate total score, overall percentage, subject mean, and highest/lowest marks in real time (e.g., 430 / 500 = 86.0%).',
     badge: 'Average Marks',
     calcType: 'average',
     source: 'Arithmetic mean and aggregate percentage formulas',
