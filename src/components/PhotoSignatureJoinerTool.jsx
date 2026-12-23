@@ -1,10 +1,10 @@
+import { UploadArt, BrowseAction } from './ToolWorkspace.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
   Download,
   Trash2,
-  Upload,
 } from 'lucide-react';
 import { decodeImageToSource, joinPhotoAndSignature } from '../utils/imageProcessor.js';
 import { triggerBlobDownload } from '../utils/download.js';
@@ -146,8 +146,9 @@ export function PhotoSignatureJoinerTool() {
               htmlFor={photoInputId}
               className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white px-4 py-7 text-center hover:border-indigo-400"
             >
-              <Upload className="h-5 w-5 text-indigo-600" aria-hidden="true" />
+              <UploadArt />
               <span className="mt-2 text-xs font-semibold text-slate-800">Upload Photo</span>
+              <BrowseAction />
             </label>
           ) : (
             <div className="space-y-2">
@@ -192,8 +193,9 @@ export function PhotoSignatureJoinerTool() {
               htmlFor={sigInputId}
               className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white px-4 py-7 text-center hover:border-indigo-400"
             >
-              <Upload className="h-5 w-5 text-indigo-600" aria-hidden="true" />
+              <UploadArt />
               <span className="mt-2 text-xs font-semibold text-slate-800">Upload Signature</span>
+              <BrowseAction />
             </label>
           ) : (
             <div className="space-y-2">

@@ -1,3 +1,4 @@
+import { UploadArt, BrowseAction } from './ToolWorkspace.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -7,7 +8,6 @@ import {
   RefreshCw,
   RotateCcw,
   Trash2,
-  Upload,
 } from 'lucide-react';
 import {
   decodeImageToSource,
@@ -317,13 +317,14 @@ export function ThumbCleanerTool() {
             }}
             className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-10 text-center transition-colors hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-800/40"
           >
-            <Upload className="h-6 w-6 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+            <UploadArt />
             <p className="mt-3 text-sm font-semibold text-slate-900 dark:text-white">
               {busy ? 'Reading thumb scan...' : 'Upload, drop, or paste thumb impression photo'}
             </p>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               Zero server upload — biometric scans never leave your device memory.
             </p>
+            <BrowseAction />
           </label>
         ) : (
           <div className="grid gap-6 lg:grid-cols-12">

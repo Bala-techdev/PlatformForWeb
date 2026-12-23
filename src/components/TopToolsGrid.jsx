@@ -1,90 +1,60 @@
 import { Link } from 'react-router-dom';
 import {
-  Award,
-  Calculator,
-  Calendar,
-  Camera,
-  FilePlus2,
-  FileText,
-  Gauge,
-  GraduationCap,
-  Image,
-  Layers,
-  PenTool,
-  SlidersHorizontal,
-  Sparkles,
-  Wrench,
+  ArrowUpRight, Calculator, FileDown, FileUser, GraduationCap, Image,
+  Languages, ScanText, Signature, FileText, Images, BookOpen, Award,
 } from 'lucide-react';
 import { getTop15Tools } from '../data/topTools.js';
 import { TOOL_COUNT } from '../data/featureRegistry.js';
 
-const ICON_MAP = {
-  Award,
-  Calculator,
-  Calendar,
-  Camera,
-  FilePlus2,
-  FileText,
-  Gauge,
-  GraduationCap,
-  Image,
-  Layers,
-  PenTool,
-  SlidersHorizontal,
-  Sparkles,
-  Wrench,
+const shortcuts = {
+  '/pdf-compressor': [FileDown, 'Compress PDF', 'Reduce file size or set a KB target'],
+  '/custom-kb-resizer': [Image, 'Resize image', 'Adjust dimensions and file size'],
+  '/exam-kits': [Award, 'Exam kits', 'Find photo and signature presets'],
+  '/resume-maker': [FileUser, 'Resume maker', 'Build a printable résumé'],
+  '/image-to-text': [ScanText, 'Image to text', 'Extract text with OCR'],
+  '/image-to-pdf': [Images, 'Image to PDF', 'Combine photos into one PDF'],
+  '/student-tools': [GraduationCap, 'Student tools', 'Plan, practise and study'],
+  '/age-eligibility-calculator': [Calculator, 'Age eligibility', 'Check age on a cutoff date'],
+  '/signature-cleaner': [Signature, 'Signature cleaner', 'Remove the paper background'],
+  '/word-to-pdf': [FileText, 'Word to PDF', 'Convert a Word document'],
+  '/heic-to-jpg': [Image, 'HEIC to JPG', 'Convert iPhone photos'],
+  '/tamil-ocr': [Languages, 'Tamil OCR', 'Read Tamil text from a scan'],
+  '/hindi-ocr': [Languages, 'Hindi OCR', 'Read Hindi text from a scan'],
+  '/tnpsc-photo-resizer': [Award, 'TNPSC photo kit', 'Prepare a photo for TNPSC'],
+  '/photo-checker': [BookOpen, 'Photo checker', 'Inspect dimensions and size'],
 };
 
 export function TopToolsGrid() {
-  const tools = getTop15Tools();
-
   return (
-    <section aria-labelledby="top-15-heading" className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2
-            id="top-15-heading"
-            className="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl"
-          >
-            Quick Access — Most Popular Tools
-          </h2>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-            Jump straight into our 15 most-used exam photo resizers, PDF tools, and calculators.
-          </p>
-        </div>
-        <Link
-          to="/all-tools"
-          className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
-        >
-          View All {TOOL_COUNT} Tools &rarr;
+    <section aria-labelledby="top-15-heading" className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="top-15-heading" className="text-2xl font-bold tracking-tight">
+          <span className="sr-only">Quick Access — </span>Most Popular Tools
+        </h2>
+        <Link to="/all-tools" className="text-sm font-semibold text-indigo-700 hover:underline dark:text-indigo-300">
+          View all {TOOL_COUNT} tools &rarr;
         </Link>
       </div>
-
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        {tools.map((tool) => {
-          const Icon = ICON_MAP[tool.icon] || Sparkles;
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {getTop15Tools().map((tool) => {
+          const [Icon, title, description] = shortcuts[tool.route] || [FileText, tool.title, tool.shortDescription];
           return (
-            <Link
-              key={tool.route}
-              to={tool.route}
-              className="group flex h-full flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-slate-50/70 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-700 dark:hover:bg-slate-800/80"
-            >
-              <div className="space-y-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 transition-colors group-hover:bg-indigo-600 group-hover:text-white dark:bg-indigo-950/60 dark:text-indigo-400">
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-semibold leading-snug text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
-                    {tool.title}
-                  </h3>
-                  <p className="mt-1 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
-                    {tool.shortDescription}
-                  </p>
-                </div>
-              </div>
+            <Link key={tool.route} to={tool.route} className="popular-card">
+              <span className="category-mark" data-category={tool.category}>
+                <Icon size={24} aria-hidden="true" />
+              </span>
+              <ArrowUpRight size={18} aria-hidden="true" />
+              <h3>{title}</h3>
+              <p>{description}</p>
             </Link>
           );
         })}
+        <Link to="/all-tools" className="popular-card browse-card">
+          <span className="category-mark"><BookOpen aria-hidden="true" /></span>
+          <ArrowUpRight size={18} aria-hidden="true" />
+          <h3>All tools</h3>
+          <p>Explore the full directory</p>
+        </Link>
       </div>
     </section>
   );

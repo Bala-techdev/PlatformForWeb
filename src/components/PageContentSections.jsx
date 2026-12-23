@@ -4,18 +4,19 @@ import { SamplePdfExample } from './SamplePdfExample.jsx';
 import { PageVisualGuide } from './PageVisualDiagrams.jsx';
 import { AUTHOR_BIO, AUTHOR_CONFIGURED, AUTHOR_NAME } from '../data/site.js';
 
-function ListSection({ title, items, renderItem }) {
+function ListSection({ title, items, renderItem, ordered = false }) {
+  const List = ordered ? 'ol' : 'ul';
   if (!items?.length) return null;
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
       <h2 className="text-lg font-bold text-slate-900 dark:text-white">{title}</h2>
-      <ul className="mt-4 space-y-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+      <List data-steps={ordered || undefined} className="mt-4 space-y-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
         {items.map((item, index) => (
           <li key={`${title}-${index}`} className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
             {renderItem ? renderItem(item) : item}
           </li>
         ))}
-      </ul>
+      </List>
     </section>
   );
 }
@@ -37,7 +38,7 @@ export function PageContentSections({
         </p>
       ) : null}
 
-      <ListSection title="How to use this tool" items={content.steps} />
+      <ListSection title="How to use this tool" items={content.steps} ordered />
 
       <ListSection
         title="Why applications can be rejected"

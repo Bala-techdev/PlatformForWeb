@@ -1,5 +1,6 @@
+import { UploadArt, BrowseAction } from './ToolWorkspace.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
-import { ClipboardPaste, Upload } from 'lucide-react';
+import { ClipboardPaste } from 'lucide-react';
 import { triggerHaptic } from '../utils/haptics.js';
 
 /**
@@ -81,7 +82,8 @@ export function FileDropZone({
         setDragging(false);
       }}
       onDrop={handleDrop}
-      className={`rounded-2xl border-2 border-dashed transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      data-compact={compact || undefined}
+      className={`file-drop rounded-2xl border-2 border-dashed transition-[transform,border-color,background-color] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         dragging
           ? 'scale-[1.01] border-indigo-500 bg-indigo-50/80 dark:border-indigo-400 dark:bg-indigo-950/40'
           : 'border-slate-300 bg-slate-50/60 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800/40 dark:hover:border-indigo-600'
@@ -107,14 +109,13 @@ export function FileDropZone({
         htmlFor={inputId}
         className="flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-2"
       >
-        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
-          <Upload className="h-5 w-5" aria-hidden="true" />
-        </span>
+        <UploadArt />
         <span className="text-sm font-semibold text-slate-900 dark:text-white">{label}</span>
         <span className="flex items-center justify-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-          <ClipboardPaste className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          {enablePaste && <ClipboardPaste className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
           <span>{hint}</span>
         </span>
+        <BrowseAction multiple={multiple} />
       </label>
     </div>
   );

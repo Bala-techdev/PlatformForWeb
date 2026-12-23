@@ -1059,7 +1059,16 @@ export function StudentCalculator({ type }) {
   const { language } = useLanguage();
   const m = getMessages(language);
   const location = useLocation();
-  const [state, setState] = useState(() => readInitialState(type));
+  const [state, setState] = useState(() => DEFAULTS[type]);
+  const [restoredType, setRestoredType] = useState(null);
+
+  // Shared URL values and saved inputs can change the entire results panel.
+  // Restore them after hydration and never persist the temporary defaults.
+  useEffect(() => {
+    setState(readInitialState(type));
+    setRestoredType(type);
+  }, [type]);
+
   const [actionMessage, setActionMessage] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -1076,13 +1085,13 @@ export function StudentCalculator({ type }) {
   const tableData = getTableData(type, result, state, m);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (restoredType !== type) return;
     writeCompatStorage(
       `formzilo.calculator.${type}`,
       JSON.stringify(state),
       `examsnap.calculator.${type}`
     );
-  }, [state, type]);
+  }, [state, type, restoredType]);
 
   const reset = () => {
     setState(DEFAULTS[type]);
@@ -1281,46 +1290,52 @@ export function StudentCalculator({ type }) {
         }))}
         showAds={false}
       >
-        <div className="space-y-6">
-          <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
-            <h2 className="mb-4 text-lg font-bold text-slate-900 dark:text-white">{m.inputs}</h2>
-            <div className="space-y-4">
-              <CalculatorForm type={type} state={state} setValue={setValue} m={m} />
-            </div>
-            {calculation.error ? (
-              <p role="alert" className="mt-4 rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-900 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">{calculation.error}</p>
-            ) : null}
-            <div className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-              <button type="button" onClick={copyResult} disabled={!result} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">
-                <Copy className="h-4 w-4" aria-hidden="true" />{m.copy}
-              </button>
-              <button type="button" onClick={share} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800">
-                <Share2 className="h-4 w-4" aria-hidden="true" />{m.share}
-              </button>
-              <button type="button" onClick={downloadPdf} disabled={!result || busy} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800">
-                <Download className="h-4 w-4" aria-hidden="true" />{busy ? 'Preparing PDF…' : m.download}
-              </button>
-              <button type="button" onClick={reset} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800">
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />{m.reset}
-              </button>
-            </div>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-              <p>{m.savedLocally} Share links include the values you choose to share.</p>
-              <button type="button" onClick={clearSaved} className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-2 font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
-                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />{m.clearSaved}
-              </button>
-            </div>
-            {actionMessage ? <p role="status" aria-live="polite" className="mt-2 break-all text-sm text-indigo-700 dark:text-indigo-300">{actionMessage}</p> : null}
-          </section>
+        <div className="calculator-workspace space-y-6">
+          <div className="calculator-panels">
+            <section className="calculator-form rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+              <h2 className="mb-4 text-lg font-bold text-slate-900 dark:text-white">{m.inputs}</h2>
+              <div className="space-y-4">
+                <CalculatorForm type={type} state={state} setValue={setValue} m={m} />
+              </div>
+              {calculation.error ? (
+                <p role="alert" className="mt-4 rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-900 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">{calculation.error}</p>
+              ) : null}
+              <div className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                <button type="button" onClick={copyResult} disabled={!result} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">
+                  <Copy className="h-4 w-4" aria-hidden="true" />{m.copy}
+                </button>
+                <button type="button" onClick={share} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800">
+                  <Share2 className="h-4 w-4" aria-hidden="true" />{m.share}
+                </button>
+                <button type="button" onClick={downloadPdf} disabled={!result || busy} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800">
+                  <Download className="h-4 w-4" aria-hidden="true" />{busy ? 'Preparing PDF…' : m.download}
+                </button>
+                <button type="button" onClick={reset} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800">
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />{m.reset}
+                </button>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <p>{m.savedLocally} Share links include the values you choose to share.</p>
+                <button type="button" onClick={clearSaved} className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-2 font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800">
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />{m.clearSaved}
+                </button>
+              </div>
+              {actionMessage ? <p role="status" aria-live="polite" className="mt-2 break-all text-sm text-indigo-700 dark:text-indigo-300">{actionMessage}</p> : null}
+            </section>
 
+            {result ? (
+              <section className="calculator-summary space-y-4 rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4 dark:border-indigo-900 dark:bg-indigo-950/30 sm:p-6">
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">{m.results}</h2>
+                  <ResultCards items={summary} />
+                  <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">{notes}</p>
+                  {selectedPreset && !selectedPreset.verified ? <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">{AGE_BASELINE_NOTE}</p> : null}
+              </section>
+            ) : (
+              <Notice tone="blue">{calculation.error || m.noData}</Notice>
+            )}
+          </div>
           {result ? (
             <>
-              <section className="space-y-4 rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4 dark:border-indigo-900 dark:bg-indigo-950/30 sm:p-6">
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">{m.results}</h2>
-                <ResultCards items={summary} />
-                <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">{notes}</p>
-                {selectedPreset && !selectedPreset.verified ? <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">{AGE_BASELINE_NOTE}</p> : null}
-              </section>
             {type === 'age-eligibility' ? (
                 <ChartCard title={m.chart} description={`${m.exactAge}: ${chartAge.toFixed(2)} years`}>
                   <AgeTimeline age={chartAge} lower={Number(state.lowerAge)} upper={Number(state.upperAge) + result.relaxationYears} label={`Age timeline from ${state.lowerAge} to ${Number(state.upperAge) + result.relaxationYears} years, user age ${chartAge.toFixed(2)} years`} />
@@ -1332,9 +1347,7 @@ export function StudentCalculator({ type }) {
               {type === 'education-loan' ? <DataTable caption={m.dataTable} columns={tableColumns} rows={tableData.rows} single /> : null}
               {type === 'education-loan' ? <LoanSchedule rows={result.schedule} m={m} /> : null}
             </>
-          ) : (
-            <Notice tone="blue">{calculation.error || m.noData}</Notice>
-          )}
+          ) : null}
 
           <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-7">
             <h2 className="flex items-center gap-2 text-xl font-bold text-slate-900 dark:text-white">

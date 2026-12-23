@@ -29,7 +29,7 @@ export function LargeFileWarning({ fileSizeBytes }) {
   return (
     <div
       role="status"
-      className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200"
+      className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200"
     >
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
       <span>
@@ -61,9 +61,9 @@ export function ProcessingProgressBar({ progress, statusText, onCancel }) {
           </button>
         ) : null}
       </div>
-      <div className="h-2.5 w-full overflow-hidden rounded-full bg-indigo-100 dark:bg-slate-800">
+      <div role="progressbar" aria-label="File processing" aria-valuenow={Math.round(progress)} className="h-2.5 w-full overflow-hidden rounded-full bg-indigo-100 dark:bg-slate-800">
         <div
-          className="h-full rounded-full bg-indigo-600 transition-all duration-200"
+          className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 transition-[width] duration-200"
           style={{ width: `${Math.max(4, Math.min(100, progress))}%` }}
         />
       </div>
@@ -92,7 +92,7 @@ export function BeforeAfterSizeBar({ originalBytes, resultBytes, extraLabel, onR
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
-      <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-emerald-950 dark:text-emerald-200">
+      <div role="status" className="flex flex-wrap items-center gap-2 text-sm font-medium text-emerald-950 dark:text-emerald-200">
         <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
         {originalBytes ? (
           <span>
@@ -105,7 +105,7 @@ export function BeforeAfterSizeBar({ originalBytes, resultBytes, extraLabel, onR
           </span>
         ) : null}
         {savedPct !== null && savedPct > 0 ? (
-          <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[11px] font-bold text-white">
+          <span className="rounded-full bg-emerald-700 px-2 py-0.5 text-[11px] font-bold text-white">
             -{savedPct}%
           </span>
         ) : null}

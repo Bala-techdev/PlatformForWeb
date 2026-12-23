@@ -1,3 +1,4 @@
+import { ToolWorkspace, WorkspaceBadge, workspaceCategory } from './ToolWorkspace.jsx';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -61,7 +62,7 @@ export function ToolPageLayout({
   const { t } = useLanguage();
   const ui = t.examUi || {};
   const [openFaq, setOpenFaq] = useState(0);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [categoryLinksOpen, setCategoryLinksOpen] = useState(true);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportText, setReportText] = useState('');
   const [reportSourceUrl, setReportSourceUrl] = useState('');
@@ -96,6 +97,7 @@ export function ToolPageLayout({
     return [];
   })();
   const examContent = exam ? getExamPublicContent(exam, rulesVerified) : null;
+  const category = workspaceCategory(toolId, backTo, exam);
   const siblingTools = getSiblingFeatures(canonicalPath, 8);
   const relevantGuides = (() => {
     const context = `${canonicalPath || ''} ${title || ''} ${badgeCategory || ''}`.toLowerCase();
@@ -147,7 +149,7 @@ export function ToolPageLayout({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="tool-page space-y-6" data-workspace={category}>
       {exam && !pageContent ? (
         <div
           role="note"
@@ -179,47 +181,11 @@ export function ToolPageLayout({
         </Link>
       </div>
 
-      <div className={sidebarOpen && siblingTools.length > 0 ? 'lg:grid lg:grid-cols-[220px_1fr] lg:items-start lg:gap-6' : ''}>
-        {siblingTools.length > 0 ? (
-          <aside className="hidden lg:block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Related in Category
-              </span>
-              <button
-                type="button"
-                onClick={() => setSidebarOpen((v) => !v)}
-                className="text-[11px] font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
-              >
-                {sidebarOpen ? 'Hide' : 'Show'}
-              </button>
-            </div>
-            {sidebarOpen ? (
-              <ul className="space-y-1 text-xs">
-                {siblingTools.map((sib) => (
-                  <li key={sib.route}>
-                    <Link
-                      to={sib.href || sib.route}
-                      className="block rounded-lg px-2 py-1.5 text-slate-700 hover:bg-slate-50 hover:text-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-indigo-400"
-                    >
-                      {sib.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </aside>
-        ) : null}
-
-        <div className="min-w-0 space-y-6">
-
       {/* Intro Header */}
-      <header className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-            {badgeCategory}
-          </span>
-          {lastVerified ? (
+      <header className="workspace-intro">
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <WorkspaceBadge category={category}>{badgeCategory}</WorkspaceBadge>
+          {lastVerified && (!exam || rulesVerified) ? (
             <span className="text-xs text-slate-500 dark:text-slate-400">
               {AUTHOR_CONFIGURED ? `By ${AUTHOR_NAME} · ` : ''}Last verified: {lastVerified}
             </span>
@@ -318,7 +284,7 @@ export function ToolPageLayout({
       </header>
 
       {/* Main Interactive Tool Area (padded for clear separation from future ad slots) */}
-      <div className="my-5 py-2">{children}</div>
+      <ToolWorkspace category={category}>{children}</ToolWorkspace>
 
       {/* Keep the primary tool close to the H1 before any ad slot. */}
       {showAds ? <AdSlot label="Advertisement" /> : null}
@@ -502,7 +468,7 @@ export function ToolPageLayout({
                     <h3 className="mt-6 text-base font-bold text-slate-900 dark:text-white">
                       {ui.howToTitle || `How to Prepare ${exam.name} Files`}
                     </h3>
-                    <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                    <ol className="workspace-steps mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
                       {examContent.guideSteps.map((step) => (
                         <li key={step}>{step}</li>
                       ))}
@@ -704,10 +670,40 @@ export function ToolPageLayout({
         sharePath={canonicalPath}
       />
 
+      {siblingTools.length > 0 ? (
+        <aside className="workspace-links rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Related in Category
+            </span>
+            <button
+              type="button"
+              aria-expanded={categoryLinksOpen}
+              onClick={() => setCategoryLinksOpen((v) => !v)}
+              className="text-[11px] font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+            >
+              {categoryLinksOpen ? 'Hide' : 'Show'}
+            </button>
+          </div>
+          {categoryLinksOpen ? (
+            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4 text-sm">
+              {siblingTools.map((sib) => (
+                <li key={sib.route}>
+                  <Link
+                    to={sib.href || sib.route}
+                    className="block rounded-lg px-2 py-1.5 text-slate-700 hover:bg-slate-50 hover:text-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-indigo-400"
+                  >
+                    {sib.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </aside>
+      ) : null}
+
       {/* Related Internal Links */}
       {relatedToolLinks.length > 0 ? <RelatedToolsBar links={relatedToolLinks} /> : null}
-        </div>
-      </div>
     </div>
   );
 }

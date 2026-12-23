@@ -1,3 +1,4 @@
+import { UploadArt, BrowseAction } from './ToolWorkspace.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -11,7 +12,6 @@ import {
   Scissors,
   Trash2,
   Unlock,
-  Upload,
 } from 'lucide-react';
 import {
   buildCompressedCertificatePdf,
@@ -330,15 +330,14 @@ export function PdfTool({ initialTab = 'imageToPdf' }) {
               }}
               className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-8 text-center transition-colors hover:border-indigo-400 hover:bg-indigo-50/30 dark:border-slate-700 dark:bg-slate-800/40"
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
-                <Upload className="h-5 w-5" aria-hidden="true" />
-              </div>
+              <UploadArt />
               <p className="mt-2.5 text-sm font-semibold text-slate-900 dark:text-white">
                 Add or drop JPG / PNG certificate images
               </p>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 Select one or multiple scans at once. Never uploaded to any server.
               </p>
+              <BrowseAction multiple />
             </label>
 
             {pages.length > 0 ? (
@@ -648,11 +647,12 @@ export function PdfTool({ initialTab = 'imageToPdf' }) {
               }}
               className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-10 text-center hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-800/40"
             >
-              <Upload className="h-6 w-6 text-indigo-600" aria-hidden="true" />
+              <UploadArt />
               <p className="mt-2.5 text-sm font-semibold text-slate-900 dark:text-white">
                 {orgBusy ? 'Inspecting PDF pages...' : 'Drop or upload a PDF to split, rotate, or clean'}
               </p>
               <p className="mt-1 text-xs text-slate-500">100% browser-local via pdf-lib</p>
+              <BrowseAction />
             </label>
           ) : (
             <div className="space-y-5">

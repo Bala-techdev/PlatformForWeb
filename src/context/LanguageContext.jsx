@@ -1,4 +1,4 @@
-import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
+import { createContext, startTransition, useCallback, useEffect, useMemo, useState } from 'react';
 import translations from '../data/translations.json';
 import { readCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
 
@@ -44,7 +44,7 @@ export function LanguageProvider({ children, initialLanguage }) {
     try {
       const saved = readCompatStorage(STORAGE_KEY, LEGACY_STORAGE_KEY);
       if (saved && SUPPORTED_LANGUAGES.includes(saved) && saved !== language) {
-        setLanguageState(saved);
+        startTransition(() => setLanguageState(saved));
       }
     } catch {
       // Ignore storage errors in restricted browser contexts.

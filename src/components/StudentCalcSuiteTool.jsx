@@ -153,12 +153,16 @@ export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
         ) : null}
 
         {calcType === 'average' ? (
-          <div className="space-y-4">
-            <div className="space-y-2">
+          <div className="calculator-panels">
+            <div className="workspace-panel space-y-2">
+              <div className="subject-row text-xs font-semibold">
+                <span>Subject</span><span>Obtained</span><span>Maximum</span>
+              </div>
               {subjects.map((sub, idx) => (
-                <div key={idx} className="grid grid-cols-12 gap-2">
+                <div key={idx} className="subject-row">
                   <input
                     type="text"
+                    aria-label={`Subject ${idx + 1}`}
                     value={sub.name}
                     onChange={(e) =>
                       setSubjects((prev) => prev.map((s, i) => (i === idx ? { ...s, name: e.target.value } : s)))
@@ -201,7 +205,7 @@ export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add Subject
               </button>
             </div>
-            <div className="grid grid-cols-2 gap-3 rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 sm:grid-cols-4 dark:border-indigo-900 dark:bg-indigo-950/30">
+            <div aria-live="polite" className="calculator-summary grid grid-cols-2 gap-3 rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 dark:border-indigo-900 dark:bg-indigo-950/30">
               <div><div className="text-lg font-bold text-indigo-700 dark:text-indigo-300">{avgResult.totalObtained}/{avgResult.totalMax}</div><div className="text-[11px]">Total Marks</div></div>
               <div><div className="text-lg font-bold text-indigo-700 dark:text-indigo-300">{avgResult.overallPercent}%</div><div className="text-[11px]">Aggregate %</div></div>
               <div><div className="text-lg font-bold text-indigo-700 dark:text-indigo-300">{avgResult.averageObtained}</div><div className="text-[11px]">Mean Score</div></div>

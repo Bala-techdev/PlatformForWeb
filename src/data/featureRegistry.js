@@ -580,12 +580,20 @@ export function getSiblingFeatures(route, limit = 10) {
   ).slice(0, limit);
 }
 
+// Surface size-specific presets even for short queries such as “PDF 50 KB”.
+export function pdfPresetForQuery(query) {
+  if (!/pdf/i.test(query)) return undefined;
+  const size = query.match(/\b(\d+)\s*kb\b/i);
+  return size ? FEATURE_BY_ROUTE.get(`/compress-pdf-to-${size[1]}kb`) : undefined;
+}
+
 export function searchRegistry(query = '', { category = 'all', tag = 'all', sort = 'popular' } = {}) {
   const q = query.trim().toLowerCase();
+  const preset = pdfPresetForQuery(q);
   const filtered = FEATURE_REGISTRY.filter((item) => {
     if (category !== 'all' && item.category !== category) return false;
     if (tag !== 'all' && !(item.tags || []).includes(tag)) return false;
-    if (!q) return true;
+    if (!q || item === preset) return true;
     return (
       item.title.toLowerCase().includes(q) ||
       item.shortDescription.toLowerCase().includes(q) ||
@@ -597,7 +605,9 @@ export function searchRegistry(query = '', { category = 'all', tag = 'all', sort
   if (sort === 'az') {
     return [...filtered].sort((a, b) => a.title.localeCompare(b.title));
   }
-  return [...filtered].sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
+  return filtered.sort((a, b) =>
+    Number(b === preset) - Number(a === preset) || (b.popularity || 0) - (a.popularity || 0)
+  );
 }
 
 const USAGE_KEY = 'formzilo.featureUsage.v1';

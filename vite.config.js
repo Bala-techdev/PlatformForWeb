@@ -8,6 +8,7 @@ export default defineConfig(({ isSsrBuild }) => ({
   },
   build: {
     target: 'es2020',
+    manifest: !isSsrBuild,
     cssTarget: 'chrome90',
     outDir: 'dist',
     sourcemap: false,

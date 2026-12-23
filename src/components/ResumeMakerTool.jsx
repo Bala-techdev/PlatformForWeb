@@ -39,23 +39,27 @@ export function ResumeMakerTool({ defaultPreset = 'campus' }) {
   const [activeMainTab, setActiveMainTab] = useState('resume'); // 'resume' | 'cover-letter'
   const [mobileView, setMobileView] = useState('edit'); // 'edit' | 'preview'
 
-  const [savedList, setSavedList] = useState(() => {
-    if (typeof window === 'undefined') {
-      return [{ id: 'default', label: 'Primary Resume', data: FRESHER_PRESETS[defaultPreset] || makeEmptyResume() }];
-    }
+  // Hydrate with the prerendered profile before reading browser-only data.
+  const [savedList, setSavedList] = useState(() => [
+    { id: 'default', label: 'Primary Resume', data: FRESHER_PRESETS[defaultPreset] || makeEmptyResume() },
+  ]);
+  const [activeId, setActiveId] = useState('default');
+  const [restored, setRestored] = useState(false);
+
+  useEffect(() => {
     try {
       const raw = readCompatStorage(STORAGE_KEY, LEGACY_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      const profiles = raw && JSON.parse(raw);
+      if (Array.isArray(profiles) && profiles.length > 0) {
+        setSavedList(profiles);
+        setActiveId(profiles[0]?.id || 'default');
       }
     } catch {
-      // Ignore storage read error
+      // Keep the initial profile when storage is unavailable.
     }
-    return [{ id: 'default', label: 'Primary Resume', data: FRESHER_PRESETS[defaultPreset] || makeEmptyResume() }];
-  });
+    setRestored(true);
+  }, []);
 
-  const [activeId, setActiveId] = useState(savedList[0]?.id || 'default');
   const activeEntry = savedList.find((x) => x.id === activeId) || savedList[0];
   const resume = activeEntry?.data || makeEmptyResume();
 
@@ -78,8 +82,9 @@ export function ResumeMakerTool({ defaultPreset = 'campus' }) {
   const [clBodyOverride, setClBodyOverride] = useState('');
 
   useEffect(() => {
+    if (!restored) return;
     writeCompatStorage(STORAGE_KEY, JSON.stringify(savedList), LEGACY_STORAGE_KEY);
-  }, [savedList]);
+  }, [savedList, restored]);
 
   const updateResume = (patch) => {
     setSavedList((prev) =>

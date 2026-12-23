@@ -1,3 +1,4 @@
+import { UploadArt, BrowseAction } from './ToolWorkspace.jsx';
 import { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -9,7 +10,6 @@ import {
   FileText,
   GripVertical,
   Trash2,
-  Upload,
 } from 'lucide-react';
 import { inspectAndValidatePdf, mergePdfFiles, verifyPdfOutputIntegrity } from '../utils/pdfProcessor.js';
 import { triggerBlobDownload } from '../utils/download.js';
@@ -209,15 +209,14 @@ export function PdfMergerTool() {
         }}
         className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-8 text-center transition-colors hover:border-indigo-400 hover:bg-indigo-50/30"
       >
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-          <Upload className="h-5 w-5" aria-hidden="true" />
-        </div>
+        <UploadArt />
         <p className="mt-2.5 text-sm font-semibold text-slate-900">
           Drop or add PDF files to merge
         </p>
         <p className="mt-1 text-xs text-slate-500">
           Select two or more PDFs. Drag rows or tap arrows to set exact order locally.
         </p>
+        <BrowseAction multiple />
       </label>
 
       {files.length > 0 ? (

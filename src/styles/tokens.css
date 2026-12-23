@@ -16,7 +16,10 @@
   --es-info-fg: #1e40af;
 
   /* Surfaces & Ink */
-  --es-bg: #f8fafc;
+  --es-violet: #7c3aed;
+  --es-blue: #2563eb;
+  --es-emerald: #059669;
+  --es-bg: #f8faff;
   --es-surface: #ffffff;
   --es-surface-soft: #f1f5f9;
   --es-border: #e2e8f0;
@@ -53,9 +56,14 @@
   --es-z-toast: 70;
 }
 
+/* Avoid probing script-specific fonts for Latin text on a cold load. */
+:root:lang(en) {
+  --es-font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Noto Sans Tamil', 'Noto Sans Devanagari', sans-serif;
+}
+
 .dark {
-  --es-bg: #020617;
-  --es-surface: #0f172a;
+  --es-bg: #080d1c;
+  --es-surface: #111827;
   --es-surface-soft: #1e293b;
   --es-border: #1e293b;
   --es-ink: #f8fafc;

@@ -1,3 +1,4 @@
+import { UploadArt, BrowseAction } from './ToolWorkspace.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -6,7 +7,6 @@ import {
   Info,
   RefreshCw,
   Trash2,
-  Upload,
 } from 'lucide-react';
 import { decodeImageToSource } from '../utils/imageProcessor.js';
 import { extractBoundedImageData, imageDataToBlob } from '../utils/signatureCleaner.js';
@@ -276,13 +276,14 @@ export function PhotoBackgroundTool() {
           }}
           className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-10 text-center transition-colors hover:border-indigo-400 hover:bg-indigo-50/30"
         >
-          <Upload className="h-6 w-6 text-indigo-600" aria-hidden="true" />
+          <UploadArt />
           <p className="mt-3 text-sm font-semibold text-slate-900">
             {busy ? 'Reading photograph...' : 'Upload, drop, or paste photograph'}
           </p>
           <p className="mt-1 text-xs text-slate-500">
             Original image remains untouched. Zero server uploads (Ctrl+V supported).
           </p>
+          <BrowseAction />
         </label>
       ) : (
         <div className="space-y-5">

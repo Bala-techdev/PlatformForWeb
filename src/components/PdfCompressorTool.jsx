@@ -240,17 +240,17 @@ export function PdfCompressorTool({ defaultTargetKb = 200 }) {
   return (
     <DocumentToolErrorBoundary>
       <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
-        <DocumentPrivacyBanner />
-
         <FileDropZone
           accept=".pdf,application/pdf"
           multiple
+          compact={files.length > 0}
           enablePaste={false}
           onFiles={handleFilesSelected}
           label="Drop PDF file(s) here or tap to select"
           hint="Single PDF (with page thumbnails & rotate/delete) or multiple PDFs for batch ZIP compression"
         />
 
+        <DocumentPrivacyBanner />
         <LargeFileWarning fileSizeBytes={maxFileBytes} />
 
         {files.length > 0 ? (
@@ -279,190 +279,199 @@ export function PdfCompressorTool({ defaultTargetKb = 200 }) {
               </button>
             </div>
 
-            {/* Mode selector */}
-            <div className="grid gap-3 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() => setMode('strong')}
-                className={`min-h-[44px] rounded-xl border p-3.5 text-left transition-colors ${
-                  mode === 'strong'
-                    ? 'border-indigo-600 bg-indigo-50/70 dark:border-indigo-500 dark:bg-indigo-950/40'
-                    : 'border-slate-200 hover:border-slate-300 dark:border-slate-800'
-                }`}
-              >
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">
-                  Strong Mode (Target KB Search)
-                </div>
-                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                  Best for hitting strict 50 KB, 100 KB, or 200 KB portal limits. Re-encodes pages as compressed JPEGs (text becomes unselectable).
-                </p>
-              </button>
+            <div className="pdf-panels">
+              {thumbnails.length > 0 || loadingThumbs ? (
+                <div className="workspace-panel pdf-preview">
+                  {/* Single-file page thumbnails */}
+                  {loadingThumbs ? (
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Generating page thumbnails locally...
+                    </p>
+                  ) : null}
 
-              <button
-                type="button"
-                onClick={() => setMode('light')}
-                className={`min-h-[44px] rounded-xl border p-3.5 text-left transition-colors ${
-                  mode === 'light'
-                    ? 'border-indigo-600 bg-indigo-50/70 dark:border-indigo-500 dark:bg-indigo-950/40'
-                    : 'border-slate-200 hover:border-slate-300 dark:border-slate-800'
-                }`}
-              >
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">
-                  Light Mode (Keep Selectable Text)
-                </div>
-                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                  Lossless structural rewrite via pdf-lib: strips metadata & unused objects while keeping vector text crisp and searchable.
-                </p>
-              </button>
-            </div>
+                  {thumbnails.length > 0 ? (
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Layers className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
+                          Page Preview ({activePagesCount} of {thumbnails.length} kept)
+                        </span>
+                        <span className="text-slate-500 dark:text-slate-400">
+                          Rotate or remove unnecessary pages before compressing
+                        </span>
+                      </div>
 
-            {mode === 'strong' ? (
-              <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                    Target File Size Preset
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <label htmlFor="custom-pdf-target-kb" className="text-xs text-slate-600 dark:text-slate-300">
-                      Custom KB:
-                    </label>
-                    <input
-                      id="custom-pdf-target-kb"
-                      type="number"
-                      min={20}
-                      max={10240}
-                      value={targetKb}
-                      onChange={(e) => setTargetKb(Number(e.target.value) || 200)}
-                      className="min-h-[40px] w-24 rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {TARGET_PRESETS_KB.map((p) => (
-                    <button
-                      key={p.kb}
-                      type="button"
-                      onClick={() => {
-                        triggerHaptic(12);
-                        setTargetKb(p.kb);
-                      }}
-                      className={`min-h-[44px] rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
-                        targetKb === p.kb
-                          ? 'border-indigo-600 bg-indigo-600 text-white'
-                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
-                      }`}
-                    >
-                      {p.label}
-                    </button>
-                  ))}
-                </div>
-
-                <p className="flex items-center gap-1.5 text-xs text-amber-800 dark:text-amber-300">
-                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>
-                    Note: Strong mode rasterizes pages to JPEG so text inside the compressed PDF will not be selectable.
-                  </span>
-                </p>
-              </div>
-            ) : null}
-
-            {/* Single-file page thumbnails */}
-            {loadingThumbs ? (
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Generating page thumbnails locally...
-              </p>
-            ) : null}
-
-            {thumbnails.length > 0 ? (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Layers className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
-                    Page Preview ({activePagesCount} of {thumbnails.length} kept)
-                  </span>
-                  <span className="text-slate-500 dark:text-slate-400">
-                    Rotate or remove unnecessary pages before compressing
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-5">
-                  {thumbnails.map((thumb) => {
-                    const op = pageOps.find((p) => p.pageNumber === thumb.pageNumber) || {
-                      rotate: 0,
-                      deleted: false,
-                    };
-                    return (
-                      <div
-                        key={thumb.pageNumber}
-                        className={`flex flex-col items-center rounded-xl border p-2 transition-opacity ${
-                          op.deleted
-                            ? 'border-rose-200 bg-rose-50/40 opacity-50 dark:border-rose-900'
-                            : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950'
-                        }`}
-                      >
-                        <div className="flex h-28 w-full items-center justify-center overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-900">
-                          <img
-                            src={thumb.dataUrl}
-                            alt={`Page ${thumb.pageNumber}`}
-                            style={{ transform: `rotate(${op.rotate}deg)` }}
-                            className="max-h-full max-w-full object-contain transition-transform"
-                          />
-                        </div>
-                        <div className="mt-2 flex w-full items-center justify-between gap-1">
-                          <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-                            P.{thumb.pageNumber}
-                          </span>
-                          <div className="flex items-center gap-1">
-                            <button
-                              type="button"
-                              aria-label={`Rotate page ${thumb.pageNumber}`}
-                              onClick={() => rotatePage(thumb.pageNumber)}
-                              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
-                            >
-                              <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
-                            </button>
-                            <button
-                              type="button"
-                              aria-label={
+                      <div className="page-thumbnails grid gap-3">
+                        {thumbnails.map((thumb) => {
+                          const op = pageOps.find((p) => p.pageNumber === thumb.pageNumber) || {
+                            rotate: 0,
+                            deleted: false,
+                          };
+                          return (
+                            <div
+                              key={thumb.pageNumber}
+                              className={`flex flex-col items-center rounded-xl border p-2 transition-opacity ${
                                 op.deleted
-                                  ? `Restore page ${thumb.pageNumber}`
-                                  : `Remove page ${thumb.pageNumber}`
-                              }
-                              onClick={() => togglePageDelete(thumb.pageNumber)}
-                              className={`flex h-9 w-9 items-center justify-center rounded-lg border ${
-                                op.deleted
-                                  ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
-                                  : 'border-rose-200 text-rose-600 hover:bg-rose-50 dark:border-rose-900'
+                                  ? 'border-rose-200 bg-rose-50/40 opacity-50 dark:border-rose-900'
+                                  : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950'
                               }`}
                             >
-                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            </button>
-                          </div>
-                        </div>
+                              <div className="page-tile flex h-28 w-full items-center justify-center overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-900">
+                                <img
+                                  src={thumb.dataUrl}
+                                  alt={`Page ${thumb.pageNumber}`}
+                                  style={{ transform: `rotate(${op.rotate}deg)` }}
+                                  className="max-h-full max-w-full object-contain transition-transform"
+                                />
+                              </div>
+                              <div className="mt-2 flex w-full items-center justify-between gap-1">
+                                <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                                  P.{thumb.pageNumber}
+                                </span>
+                                <div className="flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    aria-label={`Rotate page ${thumb.pageNumber}`}
+                                    onClick={() => rotatePage(thumb.pageNumber)}
+                                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
+                                  >
+                                    <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    aria-label={
+                                      op.deleted
+                                        ? `Restore page ${thumb.pageNumber}`
+                                        : `Remove page ${thumb.pageNumber}`
+                                    }
+                                    onClick={() => togglePageDelete(thumb.pageNumber)}
+                                    className={`flex h-9 w-9 items-center justify-center rounded-lg border ${
+                                      op.deleted
+                                        ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
+                                        : 'border-rose-200 text-rose-600 hover:bg-rose-50 dark:border-rose-900'
+                                    }`}
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
-                    );
-                  })}
+                    </div>
+                  ) : null}
                 </div>
-              </div>
-            ) : null}
+              ) : null}
+              <div className="workspace-panel space-y-4">
+                {/* Mode selector */}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    aria-pressed={mode === 'strong'}
+                    onClick={() => setMode('strong')}
+                    className={`min-h-[44px] rounded-xl border p-3.5 text-left transition-colors ${
+                      mode === 'strong'
+                        ? 'border-indigo-600 bg-indigo-50/70 dark:border-indigo-500 dark:bg-indigo-950/40'
+                        : 'border-slate-200 hover:border-slate-300 dark:border-slate-800'
+                    }`}
+                  >
+                    <div className="text-sm font-semibold text-slate-900 dark:text-white">
+                      Strong Mode (Target KB Search)
+                    </div>
+                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                      Best for hitting strict 50 KB, 100 KB, or 200 KB portal limits. Re-encodes pages as compressed JPEGs (text becomes unselectable).
+                    </p>
+                  </button>
 
-            {/* Action button */}
-            {!processing ? (
-              <button
-                type="button"
-                onClick={handleCompress}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 sm:w-auto"
-              >
-                {files.length > 1 ? `Compress ${files.length} PDFs (ZIP)` : 'Compress PDF'}
-              </button>
-            ) : (
-              <ProcessingProgressBar
-                progress={progress}
-                statusText={statusText}
-                onCancel={handleCancel}
-              />
-            )}
+                  <button
+                    type="button"
+                    aria-pressed={mode === 'light'}
+                    onClick={() => setMode('light')}
+                    className={`min-h-[44px] rounded-xl border p-3.5 text-left transition-colors ${
+                      mode === 'light'
+                        ? 'border-indigo-600 bg-indigo-50/70 dark:border-indigo-500 dark:bg-indigo-950/40'
+                        : 'border-slate-200 hover:border-slate-300 dark:border-slate-800'
+                    }`}
+                  >
+                    <div className="text-sm font-semibold text-slate-900 dark:text-white">
+                      Light Mode (Keep Selectable Text)
+                    </div>
+                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                      Lossless structural rewrite via pdf-lib: strips metadata & unused objects while keeping vector text crisp and searchable.
+                    </p>
+                  </button>
+                </div>
+
+                {mode === 'strong' ? (
+                  <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                        Target File Size Preset
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <label htmlFor="custom-pdf-target-kb" className="text-xs text-slate-600 dark:text-slate-300">
+                          Custom KB:
+                        </label>
+                        <input
+                          id="custom-pdf-target-kb"
+                          type="number"
+                          min={20}
+                          max={10240}
+                          value={targetKb}
+                          onChange={(e) => setTargetKb(Number(e.target.value) || 200)}
+                          className="min-h-[40px] w-24 rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {TARGET_PRESETS_KB.map((p) => (
+                        <button
+                          key={p.kb}
+                          aria-pressed={targetKb === p.kb}
+                          type="button"
+                          onClick={() => {
+                            triggerHaptic(12);
+                            setTargetKb(p.kb);
+                          }}
+                          className={`min-h-[44px] rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                            targetKb === p.kb
+                              ? 'border-indigo-600 bg-indigo-600 text-white'
+                              : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
+                          }`}
+                        >
+                          {p.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <p className="flex items-center gap-1.5 text-xs text-amber-800 dark:text-amber-300">
+                      <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>
+                        Note: Strong mode rasterizes pages to JPEG so text inside the compressed PDF will not be selectable.
+                      </span>
+                    </p>
+                  </div>
+                ) : null}
+                {/* Action button */}
+                {!processing ? (
+                  <button
+                    type="button"
+                    onClick={handleCompress}
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+                  >
+                    {files.length > 1 ? `Compress ${files.length} PDFs (ZIP)` : 'Compress PDF'}
+                  </button>
+                ) : (
+                  <ProcessingProgressBar
+                    progress={progress}
+                    statusText={statusText}
+                    onCancel={handleCancel}
+                  />
+                )}
+              </div>
+            </div>
           </div>
         ) : null}
 

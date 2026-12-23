@@ -1,3 +1,4 @@
+import { UploadArt, BrowseAction } from './ToolWorkspace.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -6,7 +7,6 @@ import {
   Download,
   Layers,
   Trash2,
-  Upload,
 } from 'lucide-react';
 import { createBatchZipBlob, runBatchResize } from '../utils/batchProcessor.js';
 import { triggerBlobDownload } from '../utils/download.js';
@@ -313,13 +313,14 @@ export function BatchResizerTool() {
           }}
           className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-8 text-center transition-colors hover:border-indigo-400 hover:bg-indigo-50/30"
         >
-          <Upload className="h-6 w-6 text-indigo-600" aria-hidden="true" />
+          <UploadArt />
           <p className="mt-2.5 text-sm font-semibold text-slate-900">
             Drop or select multiple images for batch resize
           </p>
           <p className="mt-1 text-xs text-slate-500">
             JPG, PNG, WebP, or HEIC/HEIF. Settings are remembered locally on your device.
           </p>
+          <BrowseAction multiple />
         </label>
 
         {items.length > 0 ? (

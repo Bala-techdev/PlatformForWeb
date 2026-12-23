@@ -3,25 +3,19 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   BookOpen,
-  Calculator,
-  CalendarClock,
   ChevronDown,
-  FileImage,
   History,
-  Layers,
   Lock,
+  Search,
   ShieldCheck,
-  SlidersHorizontal,
   Smartphone,
-  Sparkles,
   Trash2,
 } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
 import { AdSlot } from '../components/AdSlot.jsx';
-import { HeroIllustration } from '../components/ui/Illustrations.jsx';
 import { TopToolsGrid } from '../components/TopToolsGrid.jsx';
 import { HomeToolsDirectory } from '../components/HomeToolsDirectory.jsx';
-import { TOOL_COUNT } from '../data/featureRegistry.js';
+import { FEATURE_BY_ROUTE } from '../data/featureRegistry.js';
 import { FEATURED_HOME_GUIDES, TOTAL_GUIDES_COUNT } from '../data/featuredGuidesMeta.js';
 import { clearRecentHistory, loadRecentHistory } from '../utils/historyStore.js';
 import { useLanguage } from '../hooks/useLanguage.js';
@@ -55,8 +49,9 @@ const HOME_FAQS = [
 const FEATURED_GUIDES = FEATURED_HOME_GUIDES;
 
 export default function HomePage() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const page = t.pages.home;
+  const [headline, privacyLine] = page.heroTitle.split(' — ');
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
   const [recentItems, setRecentItems] = useState([]);
 
@@ -122,101 +117,37 @@ export default function HomePage() {
       />
 
       <div className="space-y-10">
-        {/* Hero */}
-        <section className="w-full max-w-full rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8 lg:p-10">
-          <div className="grid gap-8 lg:grid-cols-[1fr_290px] lg:items-center">
-            <div className="min-w-0">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t.privacy.badge}</span>
-              </div>
-
-              <h1 className="max-w-3xl text-2xl font-bold tracking-tight text-slate-900 dark:text-white min-[380px]:text-3xl sm:text-4xl lg:text-5xl">
-                {page.heroTitle}
-              </h1>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:mt-4 sm:text-lg">
-                {page.heroSubtitle}
-              </p>
-
-              {/* 6 Big Task Shortcuts */}
-              <div className="mt-5 grid grid-cols-1 gap-2.5 sm:mt-6 sm:grid-cols-2 lg:grid-cols-3">
-                {[
-                  { to: '/pdf-compressor', label: 'Compress PDF (50/100/200 KB)', Icon: FileImage, primary: true },
-                  { to: '/resume-maker', label: 'ATS Resume Maker', Icon: BookOpen },
-                  { to: '/custom-kb-resizer', label: 'Resize Photo to Exact KB', Icon: SlidersHorizontal },
-                  { to: '/word-to-pdf', label: 'Word to PDF & OCR Tools', Icon: Layers },
-                  { to: '/heic-to-jpg', label: 'HEIC / Image Converters', Icon: Sparkles },
-                  { to: '/exam-kits', label: 'Exam & Visa Photo Kits', Icon: CalendarClock },
-                ].map(({ to, label, Icon, primary }) => (
-                  <Link
-                    key={to}
-                    to={to}
-                    className={`flex min-h-[48px] w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-colors ${
-                      primary
-                        ? 'border-indigo-300 bg-indigo-50/80 text-indigo-800 hover:bg-indigo-100/70 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-200'
-                        : 'border-slate-200 bg-slate-50/70 text-slate-800 hover:border-indigo-300 hover:bg-white dark:border-slate-700 dark:bg-slate-800/70 dark:text-white'
-                    }`}
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <Icon className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-                      <span>{label}</span>
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-                  </Link>
-                ))}
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-center gap-3 text-xs">
-                <Link
-                  to="/all-tools"
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700"
-                >
-                  <span>Browse All {TOOL_COUNT} Tools</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        <section className="tool-hero">
+          <div>
+            <span className="local-badge">
+              <ShieldCheck size={16} aria-hidden="true" />
+              {language === 'en' ? 'Files stay on your device' : t.privacy.badge}
+            </span>
+            <h1>
+              {headline}{privacyLine && <em> — {privacyLine}</em>}
+            </h1>
+            <p>{language === 'en'
+              ? 'Compress PDFs, resize photos and prepare exam documents without uploading your files.'
+              : page.heroSubtitle}</p>
+            <button type="button" className="tool-search" aria-haspopup="dialog"
+              onClick={() => document.dispatchEvent(new Event('formzilo:search'))}>
+              <Search size={22} aria-hidden="true" />
+              <span>{language === 'en' ? 'Search tools and exams…' : t.nav.searchButton.replace(" (Ctrl+K)", "")}</span>
+              <kbd aria-hidden="true">Ctrl K</kbd>
+              <ArrowRight aria-hidden="true" />
+            </button>
+            <div className="quick-links">
+              {['/compress-pdf-to-50kb', '/compress-pdf-to-100kb', '/image-to-pdf'].map((route, i) => (
+                <Link key={route} to={FEATURE_BY_ROUTE.get(route).route}>
+                  {i === 2 ? t.nav.imageToPdf : i === 0 ? 'PDF → 50 KB' : 'PDF → 100 KB'}
                 </Link>
-                <Link
-                  to="/image-to-pdf"
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-2 font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
-                >
-                  <span>{t.nav.imageToPdf}</span>
-                </Link>
-              </div>
-            </div>
-
-            <div className="hidden justify-center lg:flex">
-              <HeroIllustration />
+              ))}
             </div>
           </div>
-
-          <div
-            aria-label="How Formzilo works in 3 quick steps"
-            className="mt-6 grid gap-3 border-t border-slate-100 pt-5 dark:border-slate-800 sm:grid-cols-3"
-          >
-            <div className="rounded-xl bg-slate-50/80 px-3.5 py-2.5 dark:bg-slate-800/50">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                Step 1 &bull; Pick Exam or Tool
-              </p>
-              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
-                Choose a preset (TNPSC, UPSC, SSC, IBPS, NTA) or custom KB/PDF utility.
-              </p>
-            </div>
-            <div className="rounded-xl bg-slate-50/80 px-3.5 py-2.5 dark:bg-slate-800/50">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                Step 2 &bull; Format Offline in Browser
-              </p>
-              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
-                Files stay inside your device memory—crop, clean signatures, or compress PDFs locally.
-              </p>
-            </div>
-            <div className="rounded-xl bg-slate-50/80 px-3.5 py-2.5 dark:bg-slate-800/50">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                Step 3 &bull; Verify Output &amp; Upload
-              </p>
-              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
-                Check live pixel, DPI, and exact KB readouts against the official notice before downloading.
-              </p>
-            </div>
-          </div>
+          <picture>
+            <source media="(min-width: 960px)" srcSet="/toolkit.svg" />
+            <img src="/favicon.svg" alt="" width="460" height="350" />
+          </picture>
         </section>
 
         {/* Recent Local Activity (only if user has processed items) */}

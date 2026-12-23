@@ -1,4 +1,5 @@
-import { Suspense, lazy } from 'react';
+import { lazy } from 'react';
+import { ClientSuspense } from '../components/ClientSuspense.jsx';
 import { useParams } from 'react-router-dom';
 import { SeoHead } from '../components/SeoHead.jsx';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
@@ -141,7 +142,7 @@ export default function Phase3ToolRoutePage({ toolPath }) {
         pageContent={pageContent}
         relatedToolLinks={relatedToolLinks}
       >
-        <Suspense fallback={<ToolSkeleton />}>{renderTool()}</Suspense>
+        <ClientSuspense fallback={<ToolSkeleton />}>{renderTool()}</ClientSuspense>
       </ToolPageLayout>
     </>
   );

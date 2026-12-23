@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -374,6 +375,31 @@ if (fs.existsSync(headersSrcPath)) {
   }
   fs.writeFileSync(path.join(distDir, '_headers'), headersText);
 }
+
+// A first visit loads scripts before the worker controls the page. Precache
+// the shell's static imports, keeping processing engines on demand.
+const manifestPath = path.join(distDir, '.vite/manifest.json');
+const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+const shellAssets = new Set();
+function includeChunk(key) {
+  const chunk = manifest[key];
+  if (shellAssets.has(chunk.file)) return;
+  shellAssets.add(chunk.file);
+  for (const dependency of chunk.imports || []) includeChunk(dependency);
+}
+for (const [key, chunk] of Object.entries(manifest)) {
+  if (chunk.isEntry || /\/(FormziloAssistant|GlobalSearchModal|DocumentToolsPage|StudentToolsPage)\.jsx$/.test(key)) {
+    includeChunk(key);
+  }
+}
+const workerPath = path.join(distDir, 'sw.js');
+const worker = fs.readFileSync(workerPath, 'utf8');
+const version = createHash('sha256').update(worker).update(baseHtml)
+  .update(JSON.stringify([...shellAssets])).digest('hex').slice(0, 16);
+fs.writeFileSync(workerPath, worker
+  .replace('formzilo-offline-dev', `formzilo-offline-${version}`)
+  .replace('/* SHELL_CHUNKS */', [...shellAssets].map(file => JSON.stringify('/' + file)).join(', ')));
+fs.unlinkSync(manifestPath);
 
 // Clean temporary SSR bundle directory
 if (fs.existsSync(ssrDir)) {

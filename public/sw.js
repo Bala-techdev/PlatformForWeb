@@ -1,5 +1,5 @@
 // Formzilo offline Service Worker cache
-const CACHE_NAME = 'formzilo-offline-v6';
+const CACHE_NAME = 'formzilo-offline-dev';
 const CORE_SHELL_URLS = [
   '/',
   '/index.html',
@@ -9,15 +9,19 @@ const CORE_SHELL_URLS = [
   '/favicon.svg',
   '/icon-192.png',
   '/icon-512.png',
+  '/toolkit.svg',
+  /* SHELL_CHUNKS */
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_SHELL_URLS))
+      .then((cache) => cache.addAll(CORE_SHELL_URLS.map((url) =>
+        url.startsWith('/assets/') ? url : new Request(url, { cache: 'reload' })
+      )))
+      // Keep the previous worker active if any required asset is unavailable.
       .then(() => self.skipWaiting())
-      .catch(() => self.skipWaiting())
   );
 });
 
@@ -49,42 +53,43 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  const currentCache = caches.open(CACHE_NAME);
   // Network-first for HTML documents so updated routes/SEO always stay fresh,
   // falling back cleanly to cached route or root shell offline.
   if (request.mode === 'navigate' || request.headers.get('accept')?.includes('text/html')) {
     event.respondWith(
       fetch(request)
-        .then((response) => {
+        .then(async (response) => {
           if (response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            event.waitUntil(currentCache.then(cache => cache.put(request, copy)).catch(() => {}));
           }
           return response;
         })
         .catch(async () => {
-          const cachedExact = await caches.match(request);
+          const cache = await currentCache;
+          const cachedExact = await cache.match(request);
           if (cachedExact) return cachedExact;
-          const cachedIndex = await caches.match('/index.html');
+          const cachedIndex = await cache.match('/');
           return cachedIndex || Response.error();
         })
     );
     return;
   }
 
-  // Stale-while-revalidate for JS/CSS chunks and icons
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      const fetchPromise = fetch(request)
-        .then((networkResponse) => {
-          if (networkResponse.ok) {
-            const copy = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return networkResponse;
-        })
-        .catch(() => cached);
-
-      return cached || fetchPromise;
-    })
-  );
+  // Vite asset filenames already include a content hash.
+  event.respondWith((async () => {
+    const cache = await currentCache;
+    const cached = await cache.match(request);
+    if (cached && url.pathname.startsWith('/assets/')) return cached;
+    try {
+      const response = await fetch(request);
+      if (response.ok && response.status !== 206) {
+        event.waitUntil(cache.put(request, response.clone()).catch(() => {}));
+      }
+      return response;
+    } catch {
+      return cached || Response.error();
+    }
+  })());
 });

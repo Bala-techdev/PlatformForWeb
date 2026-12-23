@@ -101,9 +101,12 @@ export function Navbar() {
         setSearchOpen(true);
       }
     };
+    const openSearch = () => setSearchOpen(true);
+    document.addEventListener('formzilo:search', openSearch);
     document.addEventListener('mousedown', handleOutsideClick);
     document.addEventListener('keydown', handleKeyDown);
     return () => {
+      document.removeEventListener('formzilo:search', openSearch);
       document.removeEventListener('mousedown', handleOutsideClick);
       document.removeEventListener('keydown', handleKeyDown);
     };
@@ -132,7 +135,7 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/95">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
@@ -235,7 +238,7 @@ export function Navbar() {
 
             {DESKTOP_NAV_ITEMS.map((item) => (
               <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
-                {t.nav[item.key] || item.key}
+                {t.nav[item.key] || (item.key === 'contact' ? 'Contact' : item.key)}
               </NavLink>
             ))}
           </nav>
@@ -307,7 +310,7 @@ export function Navbar() {
           <nav
             id="mobile-navigation"
             aria-label="Mobile navigation"
-            className="border-t border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 xl:hidden"
+            className="max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain border-t border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 xl:hidden"
           >
             <ul className="grid gap-1">
               {MOBILE_PRIMARY_NAV_ITEMS.map((item) => (
@@ -325,7 +328,7 @@ export function Navbar() {
                     }
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    {t.nav[item.key] || item.key}
+                    {t.nav[item.key] || (item.key === 'contact' ? 'Contact' : item.key)}
                   </NavLink>
                 </li>
               ))}
@@ -346,6 +349,7 @@ export function Navbar() {
                   <button
                     key={code}
                     type="button"
+                    aria-pressed={language === code}
                     onClick={() => handleLanguageChange(code)}
                     className={`min-h-[40px] rounded-lg px-2.5 text-xs font-semibold ${
                       language === code

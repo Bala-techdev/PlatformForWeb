@@ -28,7 +28,7 @@ export function MobileBottomNav() {
     <>
       <nav
         aria-label="Mobile bottom navigation"
-        className="fixed inset-x-0 bottom-0 z-[45] border-t border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 md:hidden"
+        className="mobile-dock fixed inset-x-0 bottom-0 z-[45] border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 md:hidden"
       >
         <div className="grid grid-cols-5">
           {navLinks.map(({ to, label, Icon }) => {
@@ -36,6 +36,7 @@ export function MobileBottomNav() {
             return (
               <Link
                 key={to}
+                aria-current={active ? 'page' : undefined}
                 to={withLangPrefix(to, language)}
                 className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${
                   active ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-600 dark:text-slate-300'

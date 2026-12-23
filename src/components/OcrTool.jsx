@@ -1,3 +1,4 @@
+import { UploadArt } from './ToolWorkspace.jsx';
 import { useState } from 'react';
 import { Copy, Download, FileText, Upload } from 'lucide-react';
 import { loadPdfJs } from '../utils/pdfJsLoader.js';
@@ -126,7 +127,7 @@ export function OcrTool({ defaultLang = 'eng' }) {
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6 space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="ocr-options grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="ocr-lang" className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
               OCR Language Pack (Cached Locally)
@@ -146,7 +147,8 @@ export function OcrTool({ defaultLang = 'eng' }) {
             </select>
           </div>
 
-          <div className="flex items-end">
+          <div className="ocr-select">
+            <UploadArt />
             <label className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700">
               <Upload className="h-4 w-4" aria-hidden="true" />
               <span>{running ? 'Extracting Text...' : 'Upload Image or Scanned PDF'}</span>
@@ -162,7 +164,7 @@ export function OcrTool({ defaultLang = 'eng' }) {
         </div>
 
         {running || statusMsg ? (
-          <div className="space-y-1.5 text-xs">
+          <div role="status" className="space-y-1.5 text-sm">
             <div className="flex justify-between text-slate-600 dark:text-slate-300">
               <span>{statusMsg}</span>
               <span>{progressPct}%</span>
@@ -176,7 +178,7 @@ export function OcrTool({ defaultLang = 'eng' }) {
           </div>
         ) : null}
 
-        {error ? <p className="text-xs font-medium text-rose-600">{error}</p> : null}
+        {error ? <p role="alert" className="text-sm font-medium text-rose-700 dark:text-rose-300">{error}</p> : null}
 
         <div className="space-y-2">
           <label htmlFor="ocr-output" className="block text-xs font-semibold text-slate-700 dark:text-slate-200">

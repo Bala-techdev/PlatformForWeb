@@ -1,3 +1,4 @@
+import { UploadArt, BrowseAction } from './ToolWorkspace.jsx';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -5,7 +6,6 @@ import {
   Download,
   Printer,
   Trash2,
-  Upload,
 } from 'lucide-react';
 import { decodeImageToSource } from '../utils/imageProcessor.js';
 import {
@@ -146,13 +146,14 @@ export function PhotoSheetMakerTool() {
               htmlFor={inputId}
               className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-10 text-center hover:border-indigo-400"
             >
-              <Upload className="h-6 w-6 text-indigo-600" aria-hidden="true" />
+              <UploadArt />
               <p className="mt-2.5 text-sm font-semibold text-slate-900">
                 Upload Passport Photograph
               </p>
               <p className="mt-1 text-xs text-slate-500">
                 Aspect ratio is preserved automatically without stretching.
               </p>
+              <BrowseAction />
             </label>
           ) : (
             <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">

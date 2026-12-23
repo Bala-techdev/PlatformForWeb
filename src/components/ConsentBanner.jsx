@@ -32,7 +32,7 @@ export function ConsentBanner() {
   return (
     <div
       data-no-print="true"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 p-4 shadow-2xl backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95 sm:p-5"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white p-4 shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:p-5"
       role="region"
       aria-label="Cookie and Privacy Consent"
     >

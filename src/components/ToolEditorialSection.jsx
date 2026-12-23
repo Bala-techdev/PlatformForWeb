@@ -74,7 +74,7 @@ export function ToolEditorialSection({ content }) {
               <BookOpen className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
               <h2>{content.howToTitle}</h2>
             </div>
-            <ol className="mt-4 list-decimal space-y-2.5 pl-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+            <ol className="workspace-steps mt-4 list-decimal space-y-2.5 pl-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
               {content.steps.map((step) => (
                 <li key={step}>{step}</li>
               ))}

@@ -95,6 +95,9 @@ export function Footer() {
             <Link to="/privacy-policy" className="hover:text-indigo-600 dark:hover:text-indigo-400">Privacy</Link>
             <Link to="/terms" className="hover:text-indigo-600 dark:hover:text-indigo-400">Terms</Link>
             <Link to="/disclaimer" className="hover:text-indigo-600 dark:hover:text-indigo-400">Disclaimer</Link>
+            <button type="button" onClick={openManage} className="min-h-[44px] font-semibold text-indigo-700 dark:text-indigo-300">
+              Cookie Preferences
+            </button>
           </div>
         </div>
 
@@ -112,7 +115,7 @@ export function Footer() {
 
           {/* Supported Exams Column */}
           <nav aria-label="Supported Exams" className="lg:col-span-3 space-y-3">
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
               Supported Exams
             </h2>
             <ul className="space-y-2 text-sm">
@@ -120,7 +123,7 @@ export function Footer() {
                 <li key={item.to}>
                   <Link
                     to={item.to}
-                    className="inline-block py-0.5 text-slate-600 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
+                    className="inline-block py-1 text-slate-600 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
                   >
                     {item.label}
                   </Link>
@@ -131,7 +134,7 @@ export function Footer() {
 
           {/* Image & PDF Tools Column */}
           <nav aria-label="Image & PDF Tools" className="lg:col-span-2 space-y-3">
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
               Image &amp; PDF Tools
             </h2>
             <ul className="space-y-2 text-sm">
@@ -139,7 +142,7 @@ export function Footer() {
                 <li key={item.to}>
                   <Link
                     to={item.to}
-                    className="inline-block py-0.5 text-slate-600 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
+                    className="inline-block py-1 text-slate-600 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
                   >
                     {item.label}
                   </Link>
@@ -149,14 +152,14 @@ export function Footer() {
           </nav>
 
           <nav aria-label={t.nav.calculators} className="lg:col-span-2 space-y-3">
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
               {t.nav.calculators}
             </h2>
             <ul className="space-y-2 text-sm">
               <li>
                 <Link
                   to="/calculators"
-                  className="inline-block py-0.5 font-semibold text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-200 dark:hover:text-indigo-400"
+                  className="inline-block py-1 font-semibold text-slate-700 transition-colors hover:text-indigo-600 dark:text-slate-200 dark:hover:text-indigo-400"
                 >
                   Student Calculators
                 </Link>
@@ -165,7 +168,7 @@ export function Footer() {
                 <li key={item.id}>
                   <Link
                     to={item.path}
-                    className="inline-block py-0.5 text-slate-600 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
+                    className="inline-block py-1 text-slate-600 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
                   >
                     {item.title}
                   </Link>
@@ -176,7 +179,7 @@ export function Footer() {
 
           {/* Company & Legal Column */}
           <nav aria-label={t.footer.linksHeading} className="lg:col-span-2 space-y-3">
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
               Company &amp; Legal
             </h2>
             <ul className="space-y-2 text-sm">
@@ -184,7 +187,7 @@ export function Footer() {
                 <li key={item.to}>
                   <Link
                     to={item.to}
-                    className="inline-block py-0.5 text-slate-600 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
+                    className="inline-block py-1 text-slate-600 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
                   >
                     {item.label}
                   </Link>
@@ -194,7 +197,7 @@ export function Footer() {
                 <button
                   type="button"
                   onClick={openManage}
-                  className="inline-block py-0.5 text-left text-slate-600 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
+                  className="inline-block py-1 text-left text-slate-600 transition-colors hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400"
                 >
                   Cookie Preferences
                 </button>
@@ -205,7 +208,7 @@ export function Footer() {
 
         {/* Bottom Disclaimer & Copyright Row */}
         <div className="mt-10 flex flex-col gap-4 border-t border-slate-200 pt-6 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
-          <p className="max-w-4xl text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+          <p className="max-w-4xl text-xs leading-relaxed text-slate-500 dark:text-slate-400">
             <strong className="font-semibold text-slate-700 dark:text-slate-200">
               Independent Platform Disclaimer:
             </strong>{' '}

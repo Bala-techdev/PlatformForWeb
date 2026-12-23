@@ -23,12 +23,14 @@ describe('Production SSR -> CSR Hydration Parity', () => {
   it.each([
     ['/', 'dist/index.html'],
     ['/pdf-compressor', 'dist/pdf-compressor/index.html'],
+    ['/image-to-text', 'dist/image-to-text/index.html'],
     ['/tnpsc-photo-resizer', 'dist/tnpsc-photo-resizer/index.html'],
   ])('hydrates %s without React hydration mismatch errors', async (routePath, distRelPath) => {
     const distFile = path.resolve(process.cwd(), distRelPath);
     if (!fs.existsSync(distFile)) return;
 
     const rootHtml = extractRootInnerHtml(distRelPath);
+    expect(rootHtml).not.toContain('<!--$!-->');
     document.body.innerHTML = `<div id="root">${rootHtml}</div>`;
     window.history.pushState({}, '', routePath);
 
@@ -41,7 +43,7 @@ describe('Production SSR -> CSR Hydration Parity', () => {
       });
       const allErrors = errorSpy.mock.calls.map((args) => args.map(String).join(' '));
       const hydrationErrors = allErrors.filter((msg) =>
-        /hydrat|did not match|expected server html|418|423|425/i.test(msg)
+        /hydrat|did not match|expected server html|418|419|422|423|425/i.test(msg)
       );
       expect(hydrationErrors).toEqual([]);
     } finally {

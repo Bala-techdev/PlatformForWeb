@@ -1,3 +1,4 @@
+import { UploadArt, BrowseAction } from './ToolWorkspace.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -5,7 +6,6 @@ import {
   Download,
   Info,
   Trash2,
-  Upload,
 } from 'lucide-react';
 import { canvasToBlob, decodeImageToSource } from '../utils/imageProcessor.js';
 import { patchJpegDpi, readJpegDpiMetadata } from '../utils/jpegDpi.js';
@@ -270,15 +270,14 @@ export function DpiChangerTool() {
           }}
           className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-10 text-center transition-colors hover:border-indigo-400 hover:bg-indigo-50/30 dark:border-slate-700 dark:bg-slate-800/40"
         >
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
-            <Upload className="h-6 w-6" aria-hidden="true" />
-          </div>
+          <UploadArt />
           <p className="mt-3 text-sm font-semibold text-slate-900 dark:text-white">
             {busy ? 'Inspecting JPEG headers...' : 'Upload, drop, or paste JPEG (or PNG/WebP)'}
           </p>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Reads and updates JFIF APP0 DPI metadata locally in your browser (Ctrl+V supported).
           </p>
+          <BrowseAction />
         </label>
       ) : (
         <div className="grid gap-6 lg:grid-cols-12">

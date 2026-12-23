@@ -5,21 +5,21 @@ import { FEATURE_BY_ROUTE } from './featureRegistry.js';
  * Edit, reorder, or swap any route path below to update the Top 15 grid.
  */
 export const TOP_15_TOOL_ROUTES = [
-  '/tnpsc-photo-resizer',
-  '/upsc-photo-resizer',
-  '/ssc-photo-signature',
-  '/ibps-po-clerk-kit',
-  '/custom-kb-resizer',
-  '/signature-cleaner',
-  '/photo-name-date-strip',
   '/pdf-compressor',
+  '/custom-kb-resizer',
+  '/exam-kits',
+  '/resume-maker',
+  '/image-to-text',
   '/image-to-pdf',
-  '/document-scanner',
-  '/sign-pdf',
-  '/photo-checker',
+  '/student-tools',
+  '/age-eligibility-calculator',
+  '/signature-cleaner',
   '/word-to-pdf',
   '/heic-to-jpg',
-  '/age-eligibility-calculator',
+  '/tamil-ocr',
+  '/hindi-ocr',
+  '/tnpsc-photo-resizer',
+  '/photo-checker',
 ];
 
 export function getTop15Tools() {

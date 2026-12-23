@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { readCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
 
 const STORAGE_KEY = 'formzilo.theme';
@@ -29,7 +29,7 @@ export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState('light');
 
   useEffect(() => {
-    setThemeState(getInitialTheme());
+    startTransition(() => setThemeState(getInitialTheme()));
   }, []);
 
   const setTheme = useCallback((nextTheme) => {

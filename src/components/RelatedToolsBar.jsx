@@ -19,7 +19,7 @@ export function RelatedToolsBar({ title = 'Related Utilities', links }) {
   return (
     <nav
       aria-label={title}
-      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6"
+      className="workspace-related rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6"
     >
       <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{title}</h2>
       <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

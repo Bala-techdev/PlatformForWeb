@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   ensureGoogleConsentDefaults,
   loadAdSenseScriptIfConsented,
@@ -55,7 +55,7 @@ export function ConsentProvider({ children }) {
   useEffect(() => {
     const stored = readStoredConsent();
     if (stored.decided) {
-      setConsent(stored);
+      startTransition(() => setConsent(stored));
     }
   }, []);
 

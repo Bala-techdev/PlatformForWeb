@@ -14,7 +14,7 @@ import {
   Search,
   Sparkles,
 } from 'lucide-react';
-import { FEATURE_REGISTRY } from '../data/featureRegistry.js';
+import { FEATURE_REGISTRY, pdfPresetForQuery } from '../data/featureRegistry.js';
 
 const DIRECTORY_TABS = [
   { id: 'all', label: 'All' },
@@ -58,12 +58,13 @@ export function HomeToolsDirectory() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const preset = pdfPresetForQuery(q);
     return directoryItems.filter((item) => {
       if (activeTab !== 'all') {
         const allowedCats = TAB_CATEGORY_MAP[activeTab] || [];
         if (!allowedCats.includes(item.category)) return false;
       }
-      if (!q) return true;
+      if (!q || item === preset) return true;
       return (
         item.title.toLowerCase().includes(q) ||
         item.shortDescription.toLowerCase().includes(q) ||
@@ -114,7 +115,7 @@ export function HomeToolsDirectory() {
       </div>
 
       {/* Sticky Search + Filter Tabs */}
-      <div className="sticky top-[62px] z-20 rounded-xl border border-slate-200 bg-white/95 p-3.5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 space-y-3">
+      <div className="sticky top-[62px] z-20 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-3">
         <div className="relative">
           <Search
             className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400"
@@ -130,13 +131,12 @@ export function HomeToolsDirectory() {
           />
         </div>
 
-        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Directory categories">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Directory categories">
           {DIRECTORY_TABS.map((tab) => (
             <button
               key={tab.id}
               type="button"
-              role="tab"
-              aria-selected={activeTab === tab.id}
+              aria-pressed={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                 activeTab === tab.id
@@ -174,7 +174,7 @@ export function HomeToolsDirectory() {
                   className="flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60 sm:px-5"
                 >
                   <span className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
+                    <span data-category={categoryName} className="category-mark flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
                       <CatIcon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <span className="text-sm font-bold text-slate-900 dark:text-white sm:text-base">

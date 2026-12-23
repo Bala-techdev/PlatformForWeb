@@ -1,4 +1,5 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { lazy, useEffect } from 'react';
+import { ClientSuspense } from './ClientSuspense.jsx';
 import { flushSync } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Navbar } from './Navbar.jsx';
@@ -89,7 +90,7 @@ export function Layout({ children }) {
   }, [pathname]);
 
   return (
-    <div className="flex min-h-screen w-full max-w-full flex-col overflow-x-hidden bg-slate-50 pb-20 text-slate-900 dark:bg-slate-950 dark:text-slate-100 md:pb-0">
+    <div className="app-shell flex min-h-screen w-full max-w-full flex-col overflow-x-hidden bg-slate-50 pb-20 text-slate-900 dark:bg-slate-950 dark:text-slate-100 md:pb-0">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-indigo-700 focus:shadow-lg dark:focus:bg-slate-900 dark:focus:text-indigo-300"
@@ -104,9 +105,9 @@ export function Layout({ children }) {
       </main>
       <Footer />
       <MobileBottomNav />
-      <Suspense fallback={null}>
+      <ClientSuspense>
         <FormziloAssistant />
-      </Suspense>
+      </ClientSuspense>
       <ConsentBanner />
     </div>
   );
