@@ -475,11 +475,20 @@ export async function exportToXlsxBytes(rows, { sheetName = 'Formzilo_Data' } = 
 }
 
 /**
- * Export 2D rows to RFC-4180 CSV string (with optional UTF-8 BOM for Excel compatibility).
+ * Export 2D rows to RFC-4180 CSV string (with optional UTF-8 BOM and formula injection protection).
  */
-export function exportToCsvString(rows, { includeBom = true } = {}) {
+export function exportToCsvString(rows, { includeBom = true, protectFormulas = true } = {}) {
+  const neutralizeFormula = (str) => {
+    if (!protectFormulas || !str) return str;
+    // Leave ordinary signed numbers (e.g. -125.50, +91 9876543210) untouched
+    if (/^[+-]\d[\d\s.,/-]*$/.test(str.trim())) return str;
+    if (/^[=+\-@\t\r]/.test(str)) {
+      return `'${str}`;
+    }
+    return str;
+  };
   const escapeCell = (val) => {
-    const str = String(val ?? '');
+    const str = neutralizeFormula(String(val ?? ''));
     if (/[",\r\n]/.test(str)) {
       return `"${str.replace(/"/g, '""')}"`;
     }

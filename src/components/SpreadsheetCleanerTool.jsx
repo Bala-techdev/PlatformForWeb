@@ -35,6 +35,14 @@ import {
   splitColumnBySeparator,
 } from '../utils/dataCleaner.js';
 import { triggerBlobDownload } from '../utils/download.js';
+import {
+  DATA_CLEANING_RECIPES,
+  detectAmbiguousDates,
+  findPossibleDuplicatesAndConflicts,
+  flagPdfTableUncertainty,
+  inspectIdentifierAndFormatColumns,
+  parseWhatsappOrCopiedTable,
+} from '../utils/documentProductivity.js';
 
 const ROW_HEIGHT_PX = 36;
 const VISIBLE_WINDOW = 18;
@@ -119,8 +127,10 @@ export function SpreadsheetCleanerTool({ defaultTab = 'paste' }) {
       setError('Paste some messy text or upload a file first.');
       return;
     }
-    const detected = delimiter === 'auto' ? detectDelimiter(source) : delimiter;
-    const parsed = parseDelimitedText(source, detected);
+    const parsed =
+      delimiter === 'auto'
+        ? parseWhatsappOrCopiedTable(source).rows
+        : parseDelimitedText(source, delimiter);
     setHasHeader(detectHeaderRow(parsed));
     setCleanReport(null);
     pushRows(parsed);
@@ -587,7 +597,47 @@ export function SpreadsheetCleanerTool({ defaultTab = 'paste' }) {
                 >
                   Apply Cleanup &amp; Deduplicate
                 </button>
+                {DATA_CLEANING_RECIPES.map((recipe) => (
+                  <button
+                    key={recipe.id}
+                    type="button"
+                    onClick={() => {
+                      setTrimSpaces(Boolean(recipe.options.trimSpaces));
+                      setRemoveBlankRows(Boolean(recipe.options.removeBlankRows));
+                      setFixNumbers(Boolean(recipe.options.fixNumbers));
+                      setFixDates(Boolean(recipe.options.fixDates));
+                    }}
+                    title={recipe.description}
+                    className="inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-3 text-[11px] font-semibold text-slate-700 hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                  >
+                    {recipe.name}
+                  </button>
+                ))}
               </div>
+
+              {rows.length > 0 ? (() => {
+                const ambiguousDates = detectAmbiguousDates(rows, hasHeader);
+                const idCols = inspectIdentifierAndFormatColumns(rows, hasHeader);
+                const dupReview = findPossibleDuplicatesAndConflicts(rows, 0, hasHeader);
+                const pdfFlags = inputMode === 'pdf' ? flagPdfTableUncertainty(rows) : { uncertainCount: 0 };
+                return (
+                  <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-[11px] text-amber-900 space-y-1 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
+                    <p><strong>Safety Review:</strong> CSV exports protect against formula injection (<code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>). Ambiguous dates and leading-zero IDs are never modified silently.</p>
+                    {ambiguousDates.length > 0 ? (
+                      <p>Ambiguous dates found: <strong>{ambiguousDates.length}</strong> (e.g. {ambiguousDates[0].value} — confirm DD/MM vs MM/DD).</p>
+                    ) : null}
+                    {idCols.length > 0 ? (
+                      <p>Leading-zero / phone columns detected: <strong>{idCols.map((c) => c.header).join(', ')}</strong> (preserve as text).</p>
+                    ) : null}
+                    {dupReview.totalFlagged > 0 ? (
+                      <p>Possible duplicates flagged (Col 1): <strong>{dupReview.exactDuplicates.length}</strong> exact, <strong>{dupReview.conflictingDuplicates.length}</strong> conflicting.</p>
+                    ) : null}
+                    {pdfFlags.uncertainCount > 0 ? (
+                      <p>PDF table alignment warnings: <strong>{pdfFlags.uncertainCount}</strong> row(s) may need column split tuning.</p>
+                    ) : null}
+                  </div>
+                );
+              })() : null}
 
               {/* Column Split / Merge */}
               {colHeaders.length >= 1 ? (

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Download, QrCode, RotateCcw } from 'lucide-react';
+import { EverydayUtilitiesPanel } from './EverydayUtilitiesPanel.jsx';
 import { DocumentPrivacyBanner, DocumentToolErrorBoundary, ToolErrorAlert } from './DocumentToolShell.jsx';
 import {
   buildQrPayload,
@@ -410,10 +411,18 @@ export function QrGeneratorTool({ defaultType = 'url' }) {
                   setLogoDataUrl('');
                   setDarkColor('#0f172a');
                   setLightColor('#ffffff');
+                  setFields((prev) => ({
+                    ...prev,
+                    password: '',
+                    upiId: '',
+                    payeeName: '',
+                    amount: '',
+                    note: '',
+                  }));
                 }}
                 className="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-900"
               >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Reset
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Clear Sensitive Data &amp; Reset
               </button>
             </div>
           </div>
@@ -421,6 +430,18 @@ export function QrGeneratorTool({ defaultType = 'url' }) {
 
         <ToolErrorAlert error={error} />
       </div>
+
+      <EverydayUtilitiesPanel
+        qrType={qrType}
+        fields={fields}
+        qrCanvasRef={canvasRef}
+        darkColor={darkColor}
+        lightColor={lightColor}
+        ecl={ecl}
+        margin={margin}
+        size={size}
+        hasLogo={Boolean(logoDataUrl)}
+      />
     </DocumentToolErrorBoundary>
   );
 }

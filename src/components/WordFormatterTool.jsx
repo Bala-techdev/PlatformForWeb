@@ -17,6 +17,11 @@ import {
 import { convertDocxToPdf, convertPlainTextToPdf, loadMammoth } from '../utils/wordToPdf.js';
 import { triggerBlobDownload } from '../utils/download.js';
 import { readCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
+import {
+  analyzeWordFormattingLossWarnings,
+  buildDocumentBeforeAfterPreview,
+  detectParagraphsAndHeadings,
+} from '../utils/documentProductivity.js';
 
 const LOCAL_PRESETS_KEY = 'formzilo-word-presets-v1';
 const LEGACY_LOCAL_PRESETS_KEY = 'examsnap-word-presets-v1';
@@ -487,6 +492,32 @@ export function WordFormatterTool({ defaultPresetId = 'assignment-thesis' }) {
                 </div>
               </div>
             </div>
+
+            {(() => {
+              const docSummary = buildDocumentBeforeAfterPreview(beforeText, afterText);
+              const { headings } = detectParagraphsAndHeadings(afterText);
+              const lossWarnings = analyzeWordFormattingLossWarnings({
+                fromPlainText: !docxBuffer,
+                fontFamily,
+              });
+              return (
+                <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs space-y-1 dark:border-slate-800 dark:bg-slate-800/40">
+                  <p className="text-slate-700 dark:text-slate-200">
+                    <strong>Summary:</strong> {docSummary.wordsBefore} → {docSummary.wordsAfter} words &middot; {docSummary.paragraphsAfter} paragraph(s) &middot; {headings.length} heading(s) detected
+                  </p>
+                  {headings.length > 0 ? (
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                      Outline: {headings.slice(0, 6).map((h) => h.title).join(' · ')}
+                    </p>
+                  ) : null}
+                  {lossWarnings.map((w, idx) => (
+                    <p key={idx} className="text-[11px] text-amber-700 dark:text-amber-300">
+                      Note: {w}
+                    </p>
+                  ))}
+                </div>
+              );
+            })()}
 
             <div className="flex flex-wrap gap-3">
               <button

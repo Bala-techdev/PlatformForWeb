@@ -62,6 +62,12 @@ import {
 import { analyzeTextStats, cleanExtraSpacesText } from '../../utils/wordCounter.js';
 import { triggerBlobDownload } from '../../utils/download.js';
 import { DataChartPanel } from './DataChartPanel.jsx';
+import {
+  DATALAB_PRESETS,
+  applyCsvTransformRecipe,
+  explainRegexPattern,
+  profileDataColumns,
+} from '../../utils/datalab/productivity.js';
 
 const SAMPLE_CSV = `Region,Category,Revenue,Email\nNorth,Electronics,12400,north@example.org\nSouth,Books,6800,south@example.org\nNorth,Books,4200,invalid-email\nWest,Electronics,15900,west@example.org\nNorth,Electronics,12400,north@example.org`;
 
@@ -524,6 +530,57 @@ export function DataLabWorkspace() {
             ) : null}
           </div>
 
+          {csvRows.length > 0 ? (() => {
+            const profiles = profileDataColumns(csvRows, hasHeader);
+            return (
+              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3 dark:border-slate-800 dark:bg-slate-900">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    Column Profile &amp; Reusable Transforms
+                  </h3>
+                  <div className="flex flex-wrap gap-1.5 text-[11px]">
+                    {DATALAB_PRESETS.map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => setCsvRows((prev) => applyCsvTransformRecipe(prev, preset.steps, { hasHeader }))}
+                        className="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                      >
+                        {preset.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-[11px] text-slate-500 dark:border-slate-700">
+                        <th className="py-1.5 pr-3">Column</th>
+                        <th className="py-1.5 pr-3">Type</th>
+                        <th className="py-1.5 pr-3">Missing</th>
+                        <th className="py-1.5 pr-3">Unique</th>
+                        <th className="py-1.5 pr-3">Duplicates</th>
+                        <th className="py-1.5">Range</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {profiles.map((p) => (
+                        <tr key={p.colIndex} className="border-b border-slate-100 dark:border-slate-800">
+                          <td className="py-1 pr-3 font-medium">{p.name}</td>
+                          <td className="py-1 pr-3">{p.inferredType}</td>
+                          <td className="py-1 pr-3">{p.missingCount} ({p.missingPct}%)</td>
+                          <td className="py-1 pr-3">{p.uniqueCount}</td>
+                          <td className="py-1 pr-3">{p.duplicateCount}</td>
+                          <td className="py-1">{p.min !== null ? `${p.min} – ${p.max}` : '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            );
+          })() : null}
+
           <DataChartPanel rows={csvRows} hasHeader={hasHeader} />
         </div>
       ) : null}
@@ -709,6 +766,18 @@ export function DataLabWorkspace() {
                 <p className="mt-2 text-[11px] text-slate-500">{regexRes.matches.length} match(es)</p>
               </div>
             )}
+            {(() => {
+              const explained = explainRegexPattern(regexPattern);
+              return explained.length > 0 ? (
+                <ul className="flex flex-wrap gap-1.5 text-[11px]">
+                  {explained.map((item) => (
+                    <li key={item.token} className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 dark:border-slate-700 dark:bg-slate-800">
+                      <code>{item.token}</code>: {item.description}
+                    </li>
+                  ))}
+                </ul>
+              ) : null;
+            })()}
           </div>
 
           {/* URL & Base64 */}
