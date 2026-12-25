@@ -44,6 +44,27 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+self.addEventListener('message', (event) => {
+  const data = event.data;
+  if (!data || typeof data !== 'object') return;
+  if (data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+  if (data.type === 'CLEAR_CACHES') {
+    event.waitUntil(
+      caches
+        .keys()
+        .then((keys) =>
+          Promise.all(
+            keys
+              .filter((k) => k.startsWith('examsnap-offline-') || k.startsWith('formzilo-offline-'))
+              .map((k) => caches.delete(k))
+          )
+        )
+    );
+  }
+});
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
@@ -52,23 +73,29 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) {
     return;
   }
+  // Never cache API calls or uploaded/generated file blobs.
+  if (url.pathname.startsWith('/api/')) {
+    return;
+  }
 
   const currentCache = caches.open(CACHE_NAME);
   // Network-first for HTML documents so updated routes/SEO always stay fresh,
   // falling back cleanly to cached route or root shell offline.
+  // Never cache HTML URLs containing query parameters (may hold user settings/inputs).
   if (request.mode === 'navigate' || request.headers.get('accept')?.includes('text/html')) {
+    const canCacheNav = !url.search;
     event.respondWith(
       fetch(request)
         .then(async (response) => {
-          if (response.ok) {
+          if (response.ok && canCacheNav) {
             const copy = response.clone();
-            event.waitUntil(currentCache.then(cache => cache.put(request, copy)).catch(() => {}));
+            event.waitUntil(currentCache.then((cache) => cache.put(request, copy)).catch(() => {}));
           }
           return response;
         })
         .catch(async () => {
           const cache = await currentCache;
-          const cachedExact = await cache.match(request);
+          const cachedExact = await cache.match(url.pathname);
           if (cachedExact) return cachedExact;
           const cachedIndex = await cache.match('/');
           return cachedIndex || Response.error();
@@ -84,7 +111,7 @@ self.addEventListener('fetch', (event) => {
     if (cached && url.pathname.startsWith('/assets/')) return cached;
     try {
       const response = await fetch(request);
-      if (response.ok && response.status !== 206) {
+      if (response.ok && response.status !== 206 && !url.search) {
         event.waitUntil(cache.put(request, response.clone()).catch(() => {}));
       }
       return response;

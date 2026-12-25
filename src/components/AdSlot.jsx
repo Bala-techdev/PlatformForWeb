@@ -15,13 +15,14 @@ export function AdSlot({
   variant = 'horizontal', // 'horizontal' | 'sidebar'
   className = '',
   clientOverride = '',
+  disabled = false,
 }) {
   const client = String(clientOverride || ADSENSE_CLIENT || '').trim();
   const { consent } = useConsent();
   const pushedRef = useRef(false);
 
   useEffect(() => {
-    if (!client || !consent.ads || pushedRef.current || typeof window === 'undefined') {
+    if (disabled || !client || !consent.ads || pushedRef.current || typeof window === 'undefined') {
       return;
     }
     try {
@@ -32,9 +33,9 @@ export function AdSlot({
     } catch {
       // Ignore AdSense runtime initialization issues
     }
-  }, [client, consent.ads]);
+  }, [disabled, client, consent.ads]);
 
-  if (!client) {
+  if (disabled || !client) {
     return null;
   }
 

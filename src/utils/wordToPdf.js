@@ -39,24 +39,51 @@ function sanitizePdfText(str) {
     .replace(/\s+/g, ' ');
 }
 
-function sanitizeHtmlPreview(htmlString) {
+const DANGEROUS_HTML_TAGS =
+  'script, iframe, object, embed, style, link, meta, base, svg, math, form, input, button, textarea, select, template, noscript, applet, audio, video, source, track, marquee';
+const DANGEROUS_ATTRS = new Set(['style', 'srcdoc', 'formaction', 'action', 'background', 'poster', 'data', 'xlink:href']);
+const SAFE_DATA_IMAGE_RE = /^data:image\/(?:png|jpeg|jpg|gif|webp);base64,/i;
+const SAFE_HREF_RE = /^(?:https?:|mailto:|#|\/(?!\/))/i;
+
+function normalizeSchemeCheck(value) {
+  return String(value || '').replace(/[\u0000-\u0020]+/g, '').toLowerCase();
+}
+
+export function sanitizeHtmlPreview(htmlString) {
   const raw = String(htmlString || '');
   if (typeof DOMParser === 'undefined') {
-    return raw.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+\s*=\s*(['"]).*?\1/gi, '');
+    return raw
+      .replace(/<(script|iframe|object|embed|style|svg|math|form|noscript|template|applet)\b[\s\S]*?<\/\1>/gi, '')
+      .replace(/<(?:script|iframe|object|embed|style|link|meta|base|svg|math|form|input|button|textarea|select|template|noscript|applet|audio|video|source|track|marquee)\b[^>]*\/?>/gi, '')
+      .replace(/\s(?:on\w+|style|srcdoc|formaction|action|background|poster|xlink:href)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+      .replace(/\s(href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi, (match, attr, dq, sq, uq) => {
+        const val = dq ?? sq ?? uq ?? '';
+        const normalized = normalizeSchemeCheck(val);
+        if (attr.toLowerCase() === 'src') {
+          return SAFE_DATA_IMAGE_RE.test(normalized) ? match : '';
+        }
+        return SAFE_HREF_RE.test(normalized) ? match : '';
+      });
   }
   const doc = new DOMParser().parseFromString(raw, 'text/html');
-  doc.querySelectorAll('script, iframe, object, embed, style, link, meta, base').forEach((el) => el.remove());
+  doc.querySelectorAll(DANGEROUS_HTML_TAGS).forEach((el) => el.remove());
   doc.querySelectorAll('*').forEach((el) => {
     for (const attr of [...el.attributes]) {
       const name = attr.name.toLowerCase();
-      const val = attr.value.trim().toLowerCase();
-      if (name.startsWith('on')) {
+      const normalized = normalizeSchemeCheck(attr.value);
+      if (name.startsWith('on') || DANGEROUS_ATTRS.has(name)) {
         el.removeAttribute(attr.name);
-      } else if (
-        (name === 'href' || name === 'src' || name === 'xlink:href') &&
-        (val.startsWith('javascript:') || val.startsWith('vbscript:') || val.startsWith('data:text/html'))
-      ) {
-        el.removeAttribute(attr.name);
+      } else if (name === 'src') {
+        if (!SAFE_DATA_IMAGE_RE.test(normalized)) {
+          el.removeAttribute(attr.name);
+        }
+      } else if (name === 'href') {
+        const hasScheme = /^[a-z][a-z0-9+.-]*:/i.test(normalized);
+        if (hasScheme && !/^(?:https?:|mailto:)/i.test(normalized)) {
+          el.removeAttribute(attr.name);
+        } else if (normalized.startsWith('//')) {
+          el.removeAttribute(attr.name);
+        }
       }
     }
   });

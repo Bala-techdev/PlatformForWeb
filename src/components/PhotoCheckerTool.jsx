@@ -155,7 +155,7 @@ export function PhotoCheckerTool({ defaultExamSlug = 'tnpsc' }) {
           </div>
 
           <div className="flex items-end">
-            <label className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-indigo-300 bg-indigo-50/40 px-4 py-2.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-700 dark:bg-indigo-950/30 dark:text-indigo-300">
+            <label className="file-drop flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-indigo-300 bg-indigo-50/40 px-4 py-2.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 focus-within:ring-2 focus-within:ring-indigo-500 focus-within:ring-offset-2 dark:border-indigo-700 dark:bg-indigo-950/30 dark:text-indigo-300">
               <Upload className="h-4 w-4" aria-hidden="true" />
               <span>{analyzing ? 'Analyzing on device...' : 'Upload Photo to Check'}</span>
               <input
