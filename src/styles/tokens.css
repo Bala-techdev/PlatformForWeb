@@ -61,6 +61,23 @@
   --es-font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Noto Sans Tamil', 'Noto Sans Devanagari', sans-serif;
 }
 
+/* Generous line height and safe wrapping for Tamil and Devanagari scripts on mobile */
+:lang(ta),
+:lang(hi) {
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+:lang(ta) p,
+:lang(hi) p,
+:lang(ta) li,
+:lang(hi) li,
+:lang(ta) label,
+:lang(hi) label {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
 .dark {
   --es-bg: #080d1c;
   --es-surface: #111827;

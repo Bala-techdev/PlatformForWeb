@@ -4,6 +4,7 @@ import { SeoHead } from '../components/SeoHead.jsx';
 import { OFFICIAL_DOMAINS, REVIEW_DAYS } from '../config/officialDomains.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
 import { AUTHOR_CONFIGURED, AUTHOR_NAME, SITE_REVIEWED_ON } from '../data/site.js';
+import { EDITORIAL_EVIDENCE_PROCESS, PRIORITY_DEMONSTRATIONS } from '../data/editorialEvidence.js';
 
 export default function HowWeVerifyPage() {
   const structuredData = [
@@ -133,6 +134,35 @@ export default function HowWeVerifyPage() {
             </Link>
             .
           </p>
+        </section>
+
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            5. Editorial Evidence Process &amp; Synthetic Tool Demonstrations
+          </h2>
+          <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Every worked example and troubleshooting note in Formzilo&apos;s tool guides uses synthetic, non-sensitive test inputs executed against the actual browser-local engines rather than fabricated screenshots or unverified benchmarks:
+          </p>
+          <ol className="space-y-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300 list-none">
+            {EDITORIAL_EVIDENCE_PROCESS.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {PRIORITY_DEMONSTRATIONS.map((demo) => (
+              <article key={demo.id} className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs space-y-1.5 dark:border-slate-800 dark:bg-slate-800/30">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-bold text-slate-900 dark:text-white">{demo.title}</h3>
+                  <Link to={demo.toolPath} className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400 shrink-0">
+                    {demo.toolLabel} &rarr;
+                  </Link>
+                </div>
+                <p className="text-slate-600 dark:text-slate-300"><strong>Synthetic input:</strong> {demo.syntheticInput}</p>
+                <p className="text-slate-700 dark:text-slate-200"><strong>Observed behavior:</strong> {demo.expectedOutput}</p>
+                <p className="text-amber-700 dark:text-amber-300"><strong>Limitation:</strong> {demo.limitation}</p>
+              </article>
+            ))}
+          </div>
         </section>
       </div>
     </>

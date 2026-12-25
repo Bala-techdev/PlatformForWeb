@@ -11,10 +11,17 @@ export default function PhotoNameDatePage() {
   const description =
     'Add uppercase candidate name and DD-MM-YYYY date on a white strip below passport photos locally in your browser with exact KB verification.';
 
-  const faqs = (toolContent.photoNameDateStrip?.faqs || []).map((f) => ({
+  const visibleFaqs = (pageContent?.faqs || toolContent.photoNameDateStrip?.faqs || [])
+    .map((f) => ({
+      question: String(f.question || f.q || '').trim(),
+      answer: String(f.answer || f.a || '').trim(),
+    }))
+    .filter((f) => f.question && f.answer);
+
+  const faqs = visibleFaqs.map((f) => ({
     '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
   }));
 
   return (

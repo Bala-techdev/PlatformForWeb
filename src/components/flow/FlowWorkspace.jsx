@@ -1,4 +1,5 @@
 import { FlowPipeline } from './FlowPipeline.jsx';
+import { BrowsingCentrePanel } from './BrowsingCentrePanel.jsx';
 import { takeFile } from '../../utils/smartFix/handoff.js';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useLocation, Link } from 'react-router-dom';
@@ -499,6 +500,7 @@ export function FlowWorkspace({ initialTab = 'image' }) {
           { id: 'pdf', label: `PDF Workspace (${pdfItems.length})`, Icon: FileText },
           { id: 'pipeline', label: 'Pipelines', Icon: Sparkles },
           { id: 'batch', label: `Batch Queue (${queue.length})`, Icon: Layers },
+          { id: 'centre', label: 'Browsing Centre', Icon: ShieldCheck },
         ].map(({ id, label, Icon }) => (
           <button
             key={id}
@@ -936,6 +938,24 @@ export function FlowWorkspace({ initialTab = 'image' }) {
               </div>
             )}
           </div>
+        </div>
+      ) : null}
+
+      {activeTab === 'centre' ? (
+        <div role="tabpanel" id={`${tabId}-panel`} aria-labelledby={`${tabId}-centre`}>
+          <BrowsingCentrePanel
+            queue={queue}
+            onSwitchTab={(t) => setActiveTab(t)}
+            onResetCustomerWorkspace={() => {
+              workspace.reset();
+              setQueue([]);
+              setPdfPages([]);
+              setPdfInfo(null);
+              setPdfResult(null);
+              setGlobalError('');
+              setTransferKind(null);
+            }}
+          />
         </div>
       ) : null}
 

@@ -42,9 +42,17 @@ function inspectSchema(page, schema) {
       requireVisible(page, type, value.headline, 'headline');
     }
     if (type === 'FAQPage') {
-      for (const entity of value.mainEntity || []) {
-        requireVisible(page, 'FAQPage', entity.name, 'Question.name');
-        requireVisible(page, 'FAQPage', entity.acceptedAnswer?.text, 'Answer.text');
+      const entities = value.mainEntity || [];
+      if (!entities.length) {
+        failures.push(`${page.route}: FAQPage.mainEntity is empty`);
+      }
+      for (const entity of entities) {
+        const qName = String(entity?.name || '').trim();
+        const aText = String(entity?.acceptedAnswer?.text || '').trim();
+        if (!qName) failures.push(`${page.route}: FAQPage Question.name is empty`);
+        if (!aText) failures.push(`${page.route}: FAQPage acceptedAnswer.text is empty`);
+        if (qName) requireVisible(page, 'FAQPage', qName, 'Question.name');
+        if (aText) requireVisible(page, 'FAQPage', aText, 'Answer.text');
       }
     }
     if (type === 'HowTo') {
