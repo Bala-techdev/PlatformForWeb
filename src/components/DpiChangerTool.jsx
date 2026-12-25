@@ -1,3 +1,4 @@
+import {verifyImage} from '../utils/imageReview.js';
 import { UploadArt, BrowseAction } from './ToolWorkspace.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import {
@@ -27,6 +28,7 @@ const DPI_PRESETS = [200, 300];
 export function DpiChangerTool() {
   const inputId = useId();
   const fileStateRef = useRef(null);
+  const [strip,setStrip] = useState(false);
   const [targetDpi, setTargetDpi] = useState(300);
   const [fileState, setFileState] = useState(null); // { fileName, sizeBytes, sourceMeta, jpegBytes, previewUrl, revoke }
 
@@ -160,14 +162,43 @@ export function DpiChangerTool() {
     return () => window.removeEventListener('paste', onPaste);
   }, []);
 
-  const handlePatchDpi = () => {
+  const handlePatchDpi = async () => {
     if (!fileState?.jpegBytes && !fileState?.pngBytes) return;
     setError('');
     try {
-      if (fileState.pngBytes) {
-        const patchedPng = patchPngDpi(fileState.pngBytes, targetDpi);
+      setBusy(true);
+      setResult(null);
+      if (!Number.isInteger(targetDpi) || targetDpi<1 || targetDpi>65535) throw new Error('Use a whole DPI from 1 to 65535.');
+      const img = new Image();
+      img.src = fileState.previewUrl;
+      await img.decode();
+      const png = Boolean(fileState.pngBytes);
+      let bytes = fileState.pngBytes || fileState.jpegBytes;
+      if (strip) {
+        if (img.naturalWidth*img.naturalHeight>12000000) throw new Error('Reduce to 12 MP before removing metadata.');
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        try {
+          const ctx = canvas.getContext('2d');
+          if (!png) {
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0,0,canvas.width,canvas.height);
+          }
+          ctx.drawImage(img,0,0);
+          const clean = await canvasToBlob(canvas,png?'image/png':'image/jpeg',0.96);
+          bytes = await readBinaryBytes(clean);
+        } finally { canvas.width = canvas.height = 0; }
+      }
+      const verify = async (blob,format) => {
+        await verifyImage(blob,format,img.naturalWidth,img.naturalHeight);
+        if (fileStateRef.current !== fileState) throw new Error('The selected file changed. Try again.');
+      };
+      if (png) {
+        const patchedPng = patchPngDpi(bytes, targetDpi);
         const pngMeta = readPngDpiMetadata(patchedPng);
         const blob = new Blob([patchedPng], { type: 'image/png' });
+        await verify(blob,'png');
         setResult({
           blob,
           outputExt: 'png',
@@ -182,23 +213,24 @@ export function DpiChangerTool() {
             pixelHeight: pngMeta.pixelHeight,
           },
           sizeBytes: blob.size,
-          losslessPreserved: true,
+          losslessPreserved: !strip,
         });
       } else {
-        const patchedBytes = patchJpegDpi(fileState.jpegBytes, targetDpi);
+        const patchedBytes = patchJpegDpi(bytes, targetDpi);
         const verifiedMeta = readJpegDpiMetadata(patchedBytes);
         const blob = new Blob([patchedBytes], { type: 'image/jpeg' });
+        await verify(blob,'jpeg');
         setResult({
           blob,
           outputExt: 'jpg',
           meta: verifiedMeta,
           sizeBytes: blob.size,
-          losslessPreserved: fileState.losslessPreserved,
+          losslessPreserved: !strip && fileState.losslessPreserved,
         });
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to patch image DPI metadata.');
-    }
+    } finally { setBusy(false); }
   };
 
   const handleClear = () => {
@@ -235,7 +267,7 @@ export function DpiChangerTool() {
           <div>
             <p className="font-semibold">Pixel Dimensions vs. DPI Metadata</p>
             <p className="mt-0.5 text-indigo-800">
-              Changing DPI patches the JPEG JFIF APP0 header (units = pixels per inch, X/Y density) for printers and exam portal header checks. Your actual pixel dimensions (width &times; height px) remain unchanged and JPEG image data is preserved without recompression.
+              DPI sets print density. Changing it alone adds no detail. JPEG and PNG keep their encoded pixels by default. Other inputs convert to JPEG.
             </p>
           </div>
         </div>
@@ -275,7 +307,7 @@ export function DpiChangerTool() {
             {busy ? 'Inspecting JPEG headers...' : 'Upload, drop, or paste JPEG (or PNG/WebP)'}
           </p>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Reads and updates JFIF APP0 DPI metadata locally in your browser (Ctrl+V supported).
+            Reads and updates JPEG or PNG density metadata locally in your browser (Ctrl+V supported).
           </p>
           <BrowseAction />
         </label>
@@ -317,17 +349,17 @@ export function DpiChangerTool() {
                 </dd>
               </div>
               <div>
-                <dt className="text-slate-500">Current JFIF DPI</dt>
+                <dt className="text-slate-500">Current density</dt>
                 <dd className="font-semibold text-slate-900">
                   {fileState.sourceMeta.hasJfifApp0
                     ? `${fileState.sourceMeta.xDensity} × ${fileState.sourceMeta.yDensity} (${fileState.sourceMeta.unitsLabel})`
-                    : 'No JFIF APP0 header'}
+                    : 'No density header'}
                 </dd>
               </div>
               <div>
                 <dt className="text-slate-500">Image Data Mode</dt>
                 <dd className="font-semibold text-slate-900">
-                  {fileState.losslessPreserved ? 'Lossless JPEG Patch' : 'Converted to JPEG'}
+                  {strip ? 'Re-encode' : fileState.pngBytes ? 'PNG density patch' : fileState.losslessPreserved ? 'Lossless JPEG Patch' : 'Converted to JPEG'}
                 </dd>
               </div>
             </dl>
@@ -375,12 +407,15 @@ export function DpiChangerTool() {
                 </div>
               </div>
 
+              <label className="block text-sm"><input type="checkbox" checked={strip} disabled={busy}
+                onChange={e=>{setStrip(e.target.checked);setResult(null);}}/> Remove personal metadata including GPS by re-encoding. JPEG quality may change. Visible text remains.</label>
+              <p className="text-sm">At {targetDpi} DPI the stored grid prints at {(fileState.sourceMeta.pixelWidth*25.4/targetDpi).toFixed(1)} × {(fileState.sourceMeta.pixelHeight*25.4/targetDpi).toFixed(1)} mm. Portrait orientation may swap the sides.</p>
               <button
-                type="button"
+                type="button" disabled={busy}
                 onClick={handlePatchDpi}
                 className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
               >
-                Update &amp; Verify JFIF DPI ({targetDpi} DPI)
+                Update &amp; Verify DPI ({targetDpi} DPI)
               </button>
 
               {result ? (
@@ -395,7 +430,7 @@ export function DpiChangerTool() {
                     {dpiVerified ? (
                       <>
                         <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-                        <span>Verified JFIF APP0 Metadata</span>
+                        <span>Verified density metadata</span>
                       </>
                     ) : (
                       <>
@@ -432,14 +467,14 @@ export function DpiChangerTool() {
               ) : null}
             </div>
 
-            {result ? (
+            {dpiVerified ? (
               <button
                 type="button"
                 onClick={handleDownload}
                 className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-indigo-600 bg-white px-4 py-2.5 text-sm font-semibold text-indigo-700 hover:bg-indigo-50"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
-                Download {targetDpi} DPI JPEG
+                Download {targetDpi} DPI {result.outputExt.toUpperCase()} · {result.blob.size} bytes
               </button>
             ) : null}
           </div>

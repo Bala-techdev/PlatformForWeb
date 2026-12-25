@@ -812,7 +812,7 @@
           "heading": "Fixing Sideways Scans, Unwanted Blank Pages & Restriction Locks",
           "paragraphs": [
             "Before merging files together, inspect individual pages inside Formzilo PDF Tools. Rotate any 90-degree sideways page cleanly upright, remove stray blank trailing sheets exported by college portals, or extract only specific required pages using the Split / Extract range control (`1-3, 5`).",
-            "If an official portal or DigiLocker download includes owner-level edit/print flags without an open password, Formzilo loads permitted page streams in browser memory and saves a clean, unlocked merged output. (Files encrypted with a user open password still require unlocking in your local reader before uploading.)"
+            "If a portal download restricts editing or printing, request an authorized copy from the issuer. Keep the original for digital signature checks."
           ]
         },
         {
@@ -1016,7 +1016,7 @@
         {
           "heading": "Common Reasons Target-KB PDF Compression Fails (And Quick Fixes)",
           "paragraphs": [
-            "First, check whether the PDF has an open password or owner restriction: bank statements and e-Aadhaar PDFs must be unlocked locally via Unlock PDF before compression. Second, if a 10-page document refuses to fit inside 100 KB, split out only the required semester mark sheets into a smaller PDF first. Third, on budget Android phones, avoid dropping giant 80 MB raw scanner PDFs in one tab—split large bundles into 10-page chunks so browser memory stays fast and responsive.",
+            "First, check whether the PDF has an open password or owner restriction: open only documents you are authorized to copy, using the correct password. Second, if a 10-page document refuses to fit inside 100 KB, split out only the required semester mark sheets into a smaller PDF first. Third, on budget Android phones, avoid dropping giant 80 MB raw scanner PDFs in one tab—split large bundles into 10-page chunks so browser memory stays fast and responsive.",
             "Write the target KB on a sticky note before you start, then compare the exported file size twice—once in the browser and once in your phone’s file manager—before uploading. For e-Aadhaar KYC files, see [how to compress an Aadhaar PDF safely](/blog/how-to-compress-aadhaar-pdf-safely)."
           ]
         }
@@ -1917,7 +1917,7 @@
           "heading": "Why You Must Never Upload e-Aadhaar PDFs to Online Compression Websites",
           "paragraphs": [
             "Your Aadhaar PDF contains your 12-digit identity number, full address, date of birth, photograph, and scannable QR code. Uploading that PDF—especially together with its opening password—to an unknown cloud server exposes sensitive personal identity records outside your control.",
-            "Instead, modern browsers can decrypt, inspect, watermark, and compress PDFs 100% locally in device RAM using pdf.js and pdf-lib, ensuring zero bytes ever cross the internet. Remove owner restrictions in [Unlock PDF](/unlock-pdf) if needed, then shrink e-Aadhaar pages under 200 KB locally in [Compress Aadhaar PDF](/compress-aadhaar-pdf) or [Watermark PDF](/watermark-pdf)."
+            "Instead, modern browsers can decrypt, inspect, watermark, and compress PDFs 100% locally in device RAM using pdf.js and pdf-lib, ensuring zero bytes ever cross the internet. Use [Unlock PDF](/unlock-pdf) only with the correct password and permission to make a copy, then shrink e-Aadhaar pages under 200 KB locally in [Compress Aadhaar PDF](/compress-aadhaar-pdf) or [Watermark PDF](/watermark-pdf)."
           ]
         },
         {

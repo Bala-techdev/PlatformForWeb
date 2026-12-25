@@ -1,8 +1,12 @@
-import { useState } from 'react';
+import {assertPdfCopy} from '../utils/pdfProcessor.js';
+import { useSendFile } from './flow/SendFile.jsx';
+import { createLocalWorkspace } from '../utils/localTask.js';
+import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Camera, Download, Trash2, Upload } from 'lucide-react';
-import { applyScanFilterToImageData } from '../utils/documentScanner.js';
+import { rectifyScan, applyScanFilterToImageData } from '../utils/documentScanner.js';
 import { triggerBlobDownload } from '../utils/download.js';
 
+const corners=[{x:0,y:0},{x:1,y:0},{x:1,y:1},{x:0,y:1}];
 const FILTERS = [
   { id: 'original', label: 'Original' },
   { id: 'enhance', label: 'Enhance Document' },
@@ -12,6 +16,9 @@ const FILTERS = [
 ];
 
 export function DocumentScannerTool() {
+  const send = useSendFile();
+  const [workspace] = useState(createLocalWorkspace);
+  useEffect(() => workspace.reset, [workspace]);
   const [pages, setPages] = useState([]);
   const [filterMode, setFilterMode] = useState('enhance');
   const [trimMarginPct, setTrimMarginPct] = useState(0);
@@ -27,7 +34,7 @@ export function DocumentScannerTool() {
       files.map(
         (file) =>
           new Promise((resolve) => {
-            const url = URL.createObjectURL(file);
+            const url = workspace.preview(file);
             resolve({
               id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
               name: file.name,
@@ -50,12 +57,13 @@ export function DocumentScannerTool() {
   const removePage = (id) => {
     setPages((prev) => {
       const target = prev.find((p) => p.id === id);
-      if (target?.url) URL.revokeObjectURL(target.url);
+      if (target?.url) workspace.release(target.url);
       return prev.filter((p) => p.id !== id);
     });
   };
 
-  const exportPdf = async () => {
+  const exportPdf = async (toFlow = false) => {
+    const { signal } = workspace;
     if (pages.length === 0) return;
     setExporting(true);
     setError('');
@@ -64,6 +72,7 @@ export function DocumentScannerTool() {
       const pdfDoc = await PDFDocument.create();
 
       for (const p of pages) {
+        if (signal.aborted) return;
         const img = new Image();
         await new Promise((resolve, reject) => {
           img.onload = resolve;
@@ -71,8 +80,8 @@ export function DocumentScannerTool() {
           img.src = p.url;
         });
 
-        const marginX = Math.floor((trimMarginPct / 100) * img.naturalWidth);
-        const marginY = Math.floor((trimMarginPct / 100) * img.naturalHeight);
+        const marginX = p.corners ? 0 : Math.floor((trimMarginPct / 100) * img.naturalWidth);
+        const marginY = p.corners ? 0 : Math.floor((trimMarginPct / 100) * img.naturalHeight);
         const sx = marginX;
         const sy = marginY;
         const sw = Math.max(20, img.naturalWidth - marginX * 2);
@@ -89,8 +98,9 @@ export function DocumentScannerTool() {
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
 
+        if (p.corners) rectifyScan(canvas,p.corners);
         if (filterMode !== 'original') {
-          const imgData = ctx.getImageData(0, 0, cw, ch);
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
           applyScanFilterToImageData(imgData, filterMode);
           ctx.putImageData(imgData, 0, 0);
         }
@@ -102,17 +112,24 @@ export function DocumentScannerTool() {
             jpegQuality / 100
           );
         });
+        const outputSize=[canvas.width,canvas.height];
         const jpgBytes = await jpgBlob.arrayBuffer();
         canvas.width = 0;
         canvas.height = 0;
         const embedded = await pdfDoc.embedJpg(jpgBytes);
-        const page = pdfDoc.addPage([cw, ch]);
-        page.drawImage(embedded, { x: 0, y: 0, width: cw, height: ch });
+        const page = pdfDoc.addPage(outputSize);
+        page.drawImage(embedded, { x: 0, y: 0, width: outputSize[0], height: outputSize[1] });
       }
 
       const bytes = await pdfDoc.save();
-      const blob = new Blob([bytes], { type: 'application/pdf' });
-      triggerBlobDownload(blob, `formzilo-scanned-${pages.length}pages.pdf`);
+      await assertPdfCopy(bytes,pages.length);
+      if (signal.aborted) return;
+      const file = new File([bytes], `formzilo-scanned-${pages.length}pages.pdf`, { type: 'application/pdf' });
+      if (toFlow) {
+        const { inspectFile } = await import('../utils/smartFix/process.js');
+        await inspectFile(file, { signal }, pages.length);
+        if (!signal.aborted) send(file, 'flow');
+      } else triggerBlobDownload(file, file.name);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to export scanned PDF.');
     } finally {
@@ -209,11 +226,30 @@ export function DocumentScannerTool() {
                   key={p.id}
                   className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-700 dark:bg-slate-800 space-y-2"
                 >
+                  <div className="relative">
                   <img
                     src={p.url}
                     alt={`Scanned page ${idx + 1}`}
-                    className="h-40 w-full rounded-lg object-contain bg-white"
+                    className={p.corners?'w-full':'h-40 w-full rounded-lg object-contain bg-white'}
                   />
+                  {p.corners && <svg aria-hidden="true" className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <polygon points={p.corners.map(c=>[100*c.x,100*c.y].join(',')).join(' ')} fill="#4f46e51a" stroke="#4f46e5" strokeWidth="1"/>
+                  </svg>}
+                  </div>
+                  <label className="my-2 block text-sm"><input type="checkbox" checked={!!p.corners} disabled={exporting}
+                    onChange={e=>setPages(pages.map(item=>item===p?{...p,corners:e.target.checked?corners:null}:item))}/> Correct perspective</label>
+                  {p.corners && <fieldset className="min-w-0 text-xs">
+                    <legend>Align the outline to the paper. Replaces margin trim.</legend>
+                    {p.corners.map((point,i)=><div key={i}>
+                      {['Top left','Top right','Bottom right','Bottom left'][i]}
+                      {['x','y'].map(axis=><label key={axis} className="flex min-h-9 items-center gap-1">
+                        {axis} <input type="range" min="0" max="100" value={Math.round(point[axis]*100)} disabled={exporting}
+                          className="min-w-0 flex-1" aria-label={'Page '+(idx+1)+' corner '+(i+1)+' '+axis}
+                          onChange={e=>setPages(pages.map(item=>item===p?{...p,corners:p.corners.map((c,k)=>k===i?{...c,[axis]:Number(e.target.value)/100}:c)}:item))}/>
+                        {Math.round(point[axis]*100)}%
+                      </label>)}
+                    </div>)}
+                  </fieldset>}
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold">Page {idx + 1}</span>
                     <div className="flex items-center gap-1">
@@ -252,11 +288,15 @@ export function DocumentScannerTool() {
             <button
               type="button"
               disabled={exporting}
-              onClick={exportPdf}
+              onClick={() => exportPdf()}
               className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>{exporting ? 'Building Scanned PDF...' : `Export ${pages.length}-Page PDF`}</span>
+            </button>
+            <button type="button" disabled={exporting} onClick={() => exportPdf(true)}
+              className="min-h-11 px-3 font-semibold underline">
+              Send scanned PDF to Flow (leaves scanner)
             </button>
           </>
         ) : null}

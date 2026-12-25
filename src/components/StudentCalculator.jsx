@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import { DiscoveryLink as Link } from './DiscoveryLink.jsx';
 import { ArrowRight, BookOpen, Copy, Download, RotateCcw, Share2, Trash2 } from 'lucide-react';
 import { AdSlot } from './AdSlot.jsx';
 import { SeoHead } from './SeoHead.jsx';
@@ -1725,6 +1726,11 @@ export function StudentCalculatorsHub() {
           <h1 className="mt-2 text-3xl font-bold text-slate-900 dark:text-white">{m.hubTitle}</h1>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-700 dark:text-slate-300">{m.hubDescription}</p>
         </header>
+        <nav aria-label="Calculator groups" className="flex flex-wrap gap-3 text-sm font-semibold text-indigo-700 dark:text-indigo-300">
+          <Link className="inline-flex min-h-[44px] items-center" to="/attendance-calculator">School attendance</Link>
+          <Link className="inline-flex min-h-[44px] items-center" to="/gpa-calculator">Semester GPA</Link>
+          <Link className="inline-flex min-h-[44px] items-center" to="/education-loan-emi-calculator">Education loan EMI</Link>
+        </nav>
         <section aria-label={m.studentCalculators} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {CALCULATOR_TOOLS.map((tool) => (
             <article key={tool.id} className="flex min-h-48 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">

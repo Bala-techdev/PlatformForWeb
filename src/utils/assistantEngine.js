@@ -227,6 +227,12 @@ export function runGuidedAssistant(query) {
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score || (b.item.popularity || 0) - (a.item.popularity || 0));
 
+  const matches = searchRegistry(raw);
+  if (matches.length) {
+    const routes = new Set(matches.map(item => item.route));
+    const remaining = scored.filter(entry => !routes.has(entry.item.route));
+    scored.splice(0, scored.length, ...matches.map(item => ({ item, score: 5 })), ...remaining);
+  }
   if (scored.length > 0 && scored[0].score >= 4) {
     const topTools = scored
       .filter((s) => s.item.category !== 'Learn')
@@ -241,7 +247,7 @@ export function runGuidedAssistant(query) {
     return {
       mode: 'guided',
       title: primary.title,
-      reply: `${primary.shortDescription} Runs 100% locally in your browser.`,
+      reply: primary.shortDescription,
       actions: topTools.length > 0 ? topTools : [{ to: primary.route, label: `Open ${primary.title}` }],
       guides: topGuides,
       verification: null,

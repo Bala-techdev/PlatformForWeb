@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { DiscoveryLink as Link } from './DiscoveryLink.jsx';
 import {
   ArrowUpRight, Calculator, FileDown, FileUser, GraduationCap, Image,
   Languages, ScanText, Signature, FileText, Images, BookOpen, Award,
@@ -29,7 +29,7 @@ export function TopToolsGrid() {
     <section aria-labelledby="top-15-heading" className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="top-15-heading" className="text-2xl font-bold tracking-tight">
-          <span className="sr-only">Quick Access — </span>Most Popular Tools
+          <span className="sr-only">Quick Access — </span>Editor’s picks
         </h2>
         <Link to="/all-tools" className="text-sm font-semibold text-indigo-700 hover:underline dark:text-indigo-300">
           View all {TOOL_COUNT} tools &rarr;

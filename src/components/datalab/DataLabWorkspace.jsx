@@ -1,3 +1,5 @@
+import { DataTable, Input } from '../ui/index.jsx';
+import { createOutputZip } from '../../utils/batchExport.js';
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -425,7 +427,7 @@ export function DataLabWorkspace() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <input type="text" placeholder="Filter rows..." value={filterQuery} onChange={(e) => { setFilterQuery(e.target.value); setCsvPage(0); }} className="rounded-lg border border-slate-300 px-2.5 py-1.5 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+                  <Input type="text" aria-label="Filter rows" placeholder="Filter rows..." value={filterQuery} onChange={(e) => { setFilterQuery(e.target.value); setCsvPage(0); }} className="rounded-lg border border-slate-300 px-2.5 py-1.5 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
                   <input type="text" placeholder="Find" value={findTxt} onChange={(e) => setFindTxt(e.target.value)} className="w-24 rounded-lg border border-slate-300 px-2 py-1.5 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
                   <input type="text" placeholder="Replace" value={replaceTxt} onChange={(e) => setReplaceTxt(e.target.value)} className="w-24 rounded-lg border border-slate-300 px-2 py-1.5 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
                   <button type="button" onClick={() => commitCsvChange(findAndReplaceCells(csvRows, findTxt, replaceTxt), `Replaced "${findTxt}".`)} className="rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold dark:border-slate-700">
@@ -463,32 +465,36 @@ export function DataLabWorkspace() {
                   <button
                     type="button"
                     onClick={async () => {
-                      const groups = splitCsvByColumn(csvRows, sortCol, { hasHeader });
-                      const { default: JSZip } = await import('jszip');
-                      const zip = new JSZip();
-                      Object.entries(groups).forEach(([k, rows]) => {
-                        zip.file(`${k.replace(/[^A-Za-z0-9_-]/g, '_')}.csv`, serializeCsv(rows, ','));
-                      });
-                      const blob = await zip.generateAsync({ type: 'blob' });
-                      triggerBlobDownload(blob, 'formzilo-split-datasets.zip');
+                      setCsvReport('');
+                      try {
+                        const groups = splitCsvByColumn(filteredCsvRows, sortCol, { hasHeader });
+                        if (!Object.keys(groups).length) throw new Error('There are no matching rows to split.');
+                        const zip = await createOutputZip();
+                        for (const [key, rows] of Object.entries(groups)) {
+                          const stem = key.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 80);
+                          zip.add(`${stem}.csv`, serializeCsv(rows, ','));
+                        }
+                        triggerBlobDownload(await zip.finish(), 'formzilo-split-datasets.zip');
+                      } catch (err) {
+                        setCsvReport(err.message || 'Unable to export split CSV files.');
+                      }
                     }}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200"
                   >
                     Split by Col (ZIP)
                   </button>
                 </div>
-                {csvReport ? <p className="text-xs font-medium text-indigo-700 dark:text-indigo-300">{csvReport}</p> : null}
+                {csvReport ? <p role="status" className="text-xs font-medium text-indigo-700 dark:text-indigo-300">{csvReport}</p> : null}
               </div>
             </div>
 
             {/* Editable Paginated Grid */}
-            <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-              <table className="min-w-full divide-y divide-slate-200 text-xs dark:divide-slate-800">
+            <DataTable label="CSV preview">
                 {hasHeader && filteredCsvRows[0] ? (
                   <thead className="bg-slate-50 dark:bg-slate-950">
                     <tr>
                       {filteredCsvRows[0].map((h, cIdx) => (
-                        <th key={cIdx} className="px-3 py-2 text-left font-bold text-slate-800 dark:text-slate-200">
+                        <th scope="col" key={cIdx} className="px-3 py-2 text-left font-bold text-slate-800 dark:text-slate-200">
                           {h || `Column ${cIdx + 1}`}
                         </th>
                       ))}
@@ -506,8 +512,7 @@ export function DataLabWorkspace() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
-            </div>
+              </DataTable>
             {pageCount > 1 ? (
               <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
                 <span>Page {csvPage + 1} of {pageCount}</span>

@@ -1,5 +1,9 @@
+import {LocalImage} from './ImageReview.jsx';
+import { DownloadButton } from './ui/ToolControls.jsx';
+import { buildOutputZip } from '../utils/batchExport.js';
+import { createLocalWorkspace } from '../utils/localTask.js';
 import { useEffect, useState } from 'react';
-import { Archive, Download, Image as ImageIcon } from 'lucide-react';
+import { Archive, Image as ImageIcon } from 'lucide-react';
 import { FileDropZone } from './FileDropZone.jsx';
 import {
   DocumentPrivacyBanner,
@@ -24,20 +28,21 @@ export function ImageConverterTool({ defaultToFormat = 'jpeg' }) {
   const [error, setError] = useState('');
   const [outputs, setOutputs] = useState([]); // [{ filename, blob, url, width, height, originalBytes, outputBytes, error }]
 
-  useEffect(() => {
-    setTargetFormat(defaultToFormat);
-  }, [defaultToFormat]);
-
-  useEffect(() => {
-    return () => {
-      outputs.forEach((o) => o.url && URL.revokeObjectURL(o.url));
-    };
-  }, [outputs]);
+  const [workspace] = useState(createLocalWorkspace);
 
   const clearOutputs = () => {
-    outputs.forEach((o) => o.url && URL.revokeObjectURL(o.url));
+    workspace.reset();
     setOutputs([]);
+    setProcessing(false);
   };
+
+  useEffect(() => {
+    setTargetFormat(defaultToFormat);
+    setOutputs([]);
+    setProcessing(false);
+    setError('');
+    return workspace.reset;
+  }, [defaultToFormat, workspace]);
 
   const handleConvert = async () => {
     if (files.length === 0) return;
@@ -46,6 +51,7 @@ export function ImageConverterTool({ defaultToFormat = 'jpeg' }) {
     setProcessing(true);
     setProgress(5);
 
+    const { signal } = workspace;
     const results = [];
     for (let i = 0; i < files.length; i += 1) {
       const f = files[i];
@@ -56,8 +62,10 @@ export function ImageConverterTool({ defaultToFormat = 'jpeg' }) {
           maxWidth: Number(maxWidth) || 0,
           backgroundColor,
         });
-        results.push({ ...res, url: URL.createObjectURL(res.blob), error: '' });
+        if (signal.aborted) return;
+        results.push({ ...res, url: workspace.preview(res.blob), error: '' });
       } catch (err) {
+        if (signal.aborted) return;
         results.push({
           filename: f.name,
           originalBytes: f.size,
@@ -75,11 +83,14 @@ export function ImageConverterTool({ defaultToFormat = 'jpeg' }) {
   const handleDownloadZip = async () => {
     const valid = outputs.filter((o) => o.blob);
     if (valid.length === 0) return;
-    const JSZip = (await import('jszip')).default;
-    const zip = new JSZip();
-    valid.forEach((item) => zip.file(item.filename, item.blob));
-    const zipBlob = await zip.generateAsync({ type: 'blob' });
-    triggerBlobDownload(zipBlob, `formzilo-converted-${targetFormat}.zip`);
+    const { signal } = workspace;
+    setError('');
+    try {
+      const zipBlob = await buildOutputZip(valid);
+      if (!signal.aborted) triggerBlobDownload(zipBlob, `formzilo-converted-${targetFormat}.zip`);
+    } catch (err) {
+      if (!signal.aborted) setError(err.message || 'Unable to export converted images.');
+    }
   };
 
   const resetAll = () => {
@@ -130,7 +141,7 @@ export function ImageConverterTool({ defaultToFormat = 'jpeg' }) {
                 <select
                   id="ic-format"
                   value={targetFormat}
-                  onChange={(e) => setTargetFormat(e.target.value)}
+                  onChange={(e) => { clearOutputs(); setTargetFormat(e.target.value); }}
                   className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-900"
                 >
                   <option value="jpeg">JPG (.jpg)</option>
@@ -150,7 +161,7 @@ export function ImageConverterTool({ defaultToFormat = 'jpeg' }) {
                   max={100}
                   disabled={targetFormat === 'png'}
                   value={quality}
-                  onChange={(e) => setQuality(Number(e.target.value))}
+                  onChange={(e) => { clearOutputs(); setQuality(Number(e.target.value)); }}
                   className="mt-3 w-full"
                 />
               </div>
@@ -165,7 +176,7 @@ export function ImageConverterTool({ defaultToFormat = 'jpeg' }) {
                   min={0}
                   max={8000}
                   value={maxWidth}
-                  onChange={(e) => setMaxWidth(Number(e.target.value) || 0)}
+                  onChange={(e) => { clearOutputs(); setMaxWidth(Number(e.target.value) || 0); }}
                   className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-900"
                 />
               </div>
@@ -179,13 +190,20 @@ export function ImageConverterTool({ defaultToFormat = 'jpeg' }) {
                     id="ic-bg"
                     type="color"
                     value={backgroundColor}
-                    onChange={(e) => setBackgroundColor(e.target.value)}
+                    onChange={(e) => { clearOutputs(); setBackgroundColor(e.target.value); }}
                     className="mt-1 h-[44px] w-full rounded-xl border border-slate-300 bg-white p-1 dark:border-slate-700 dark:bg-slate-900"
                   />
                 </div>
               ) : null}
             </div>
 
+            {targetFormat==='jpeg' && files.map((file,i)=>
+              /heic|heif/i.test(file.type+file.name) ? <p key={i}>HEIC preview available after decoding.</p> :
+              <figure key={i} className="grid grid-cols-2 gap-2 text-xs">
+                <LocalImage blob={file} backgroundColor="#94a3b8" alt="Source over grey"/>
+                <LocalImage blob={file} backgroundColor={backgroundColor} alt="JPG fill preview"/>
+                <figcaption className="col-span-2">{file.name} · Original over grey / JPG fill. JPG flattens transparency.</figcaption>
+              </figure>)}
             {!processing ? (
               <button
                 type="button"
@@ -206,7 +224,9 @@ export function ImageConverterTool({ defaultToFormat = 'jpeg' }) {
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Converted {outputs.filter((o) => o.blob).length} of {outputs.length}
+                {outputs.some(o => o.blob)
+                  ? `Converted ${outputs.filter(o => o.blob).length} of ${outputs.length}`
+                  : 'No images were converted.'}
               </span>
               <div className="flex flex-wrap gap-2">
                 {outputs.filter((o) => o.blob).length > 1 ? (
@@ -236,23 +256,16 @@ export function ImageConverterTool({ defaultToFormat = 'jpeg' }) {
                   className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-800 dark:bg-slate-950"
                 >
                   {item.error ? (
-                    <p className="text-rose-600">{item.filename}: {item.error}</p>
+                    <p role="alert" className="text-rose-600">{item.filename}: {item.error}</p>
                   ) : (
                     <>
                       <img src={item.url} alt={item.filename} className="h-36 w-full rounded-lg bg-white object-contain" />
                       <div className="mt-2 space-y-1">
                         <p className="truncate font-semibold text-slate-800 dark:text-slate-200">{item.filename}</p>
-                        <p className="text-slate-500">
+                        <p className="text-slate-600 dark:text-slate-300">
                           {formatBytesCompact(item.originalBytes)} &rarr; <strong>{formatBytesCompact(item.outputBytes)}</strong> ({item.width}&times;{item.height})
                         </p>
-                        <button
-                          type="button"
-                          onClick={() => triggerBlobDownload(item.blob, item.filename)}
-                          className="mt-1 inline-flex min-h-[38px] w-full items-center justify-center gap-1 rounded-lg bg-indigo-600 font-semibold text-white hover:bg-indigo-700"
-                        >
-                          <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                          Download
-                        </button>
+                        <DownloadButton blob={item.blob} filename={item.filename} className="mt-2 w-full" />
                       </div>
                     </>
                   )}

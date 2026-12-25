@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { DiscoveryLink as Link } from '../components/DiscoveryLink.jsx';
 import { StudentCalculatorsHub } from '../components/StudentCalculator.jsx';
 import { STUDENT_TOOLS } from '../data/studentTools.js';
 

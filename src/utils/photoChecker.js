@@ -149,15 +149,14 @@ export function evaluatePhotoAgainstExam(metrics, exam) {
       id: 'kb',
       label: `File Size (${slot.minKB}–${slot.maxKB} KB)`,
       pass: metrics.sizeKB >= slot.minKB && metrics.sizeKB <= slot.maxKB,
-      detail: `Current size: ${metrics.sizeKB} KB.`,
+      detail: `Current size: ${Number(metrics.sizeKB.toFixed(3))} KB.`,
       fix: `Resize/compress to land inside ${slot.minKB}–${slot.maxKB} KB.`,
     },
     {
       id: 'dimensions',
       label: `Dimensions (${slot.widthPx} × ${slot.heightPx} px)`,
       pass:
-        Math.abs(metrics.width - slot.widthPx) <= 10 &&
-        Math.abs(metrics.height - slot.heightPx) <= 10,
+        metrics.width === slot.widthPx && metrics.height === slot.heightPx,
       detail: `Current: ${metrics.width} × ${metrics.height} px.`,
       fix: `Crop and resize to ${slot.widthPx} × ${slot.heightPx} px.`,
     },

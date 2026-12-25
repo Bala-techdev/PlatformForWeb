@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, BookOpen, FileText, GraduationCap, Search, Wrench, X } from 'lucide-react';
-import { searchRegistry } from '../data/featureRegistry.js';
+import { withLangPrefix } from '../context/LanguageContext.jsx';
+import { featureKind, searchRegistry } from '../data/featureRegistry.js';
 
-export function GlobalSearchModal({ isOpen, onClose }) {
+export function GlobalSearchModal({ isOpen, onClose, language = 'en' }) {
   const [query, setQuery] = useState('');
   const inputRef = useRef(null);
   const navigate = useNavigate();
@@ -30,19 +31,19 @@ export function GlobalSearchModal({ isOpen, onClose }) {
     return searchRegistry(query, { sort: 'popular' })
       .slice(0, 14)
       .map((item) => ({
-        to: item.href || item.route,
+        to: withLangPrefix(item.href || item.route, language),
         title: item.title,
         subtitle: item.shortDescription,
-        kind: item.category,
+        kind: featureKind(item),
       }));
-  }, [query]);
+  }, [query, language]);
 
   if (!isOpen) return null;
 
   const iconFor = (kind) => {
-    if (kind === 'Exam') return GraduationCap;
+    if (kind === 'Exam kit') return GraduationCap;
     if (kind === 'Guide') return BookOpen;
-    if (kind === 'Page') return FileText;
+    if (kind === 'Page' || kind === 'Collection') return FileText;
     return Wrench;
   };
 
@@ -52,6 +53,17 @@ export function GlobalSearchModal({ isOpen, onClose }) {
       role="dialog"
       aria-modal="true"
       onKeyDown={(event) => {
+        if (event.nativeEvent.isComposing) return;
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          const list = Array.from(event.currentTarget.querySelectorAll('li button'));
+          if (!list.length) return;
+          event.preventDefault();
+          const index = list.indexOf(event.target);
+          const next = event.key === 'ArrowDown' ? index + 1 : index < 0 ? list.length - 1 : index - 1;
+          if (next < 0 || next === list.length) inputRef.current.focus();
+          else list[next].focus();
+          return;
+        }
         if (event.key !== 'Tab') return;
         const buttons = event.currentTarget.querySelectorAll('button');
         const last = buttons[buttons.length - 1];
@@ -82,23 +94,24 @@ export function GlobalSearchModal({ isOpen, onClose }) {
               }
             }}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search TNPSC, UPSC, GATE, Signature Cleaner, PDF Merger..."
+            placeholder={language === 'ta' ? 'கருவி அல்லது பணியைத் தேடுங்கள்' : language === 'hi' ? 'टूल या काम खोजें' : 'Try “Resize image to 50 KB”'}
             aria-label="Search exams, tools, or guides"
-            className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-white"
+            className="w-full bg-transparent text-base text-slate-900 placeholder:text-slate-500 focus:outline-none dark:text-white"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close search"
-            className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
+        <p role="status" className="sr-only">{items.length} results. Use up and down arrows to navigate.</p>
         <div className="max-h-[min(62vh,calc(100dvh-11rem))] overflow-y-auto p-2">
           {items.length === 0 ? (
-            <p className="p-6 text-center text-sm text-slate-500 dark:text-slate-400">
+            <p className="p-6 text-center text-sm text-slate-600 dark:text-slate-300">
               No matching exam, tool, or guide found for &ldquo;{query}&rdquo;.
             </p>
           ) : (
@@ -123,13 +136,13 @@ export function GlobalSearchModal({ isOpen, onClose }) {
                           <span className="block truncate text-sm font-semibold text-slate-900 dark:text-white">
                             {item.title}
                           </span>
-                          <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
+                          <span className="block truncate text-xs text-slate-600 dark:text-slate-300">
                             {item.subtitle}
                           </span>
                         </span>
                       </span>
                       <span className="flex shrink-0 items-center gap-2">
-                        <span className="hidden sm:inline rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                        <span className="inline rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                           {item.kind}
                         </span>
                         <ArrowRight className="h-4 w-4 text-slate-400" aria-hidden="true" />

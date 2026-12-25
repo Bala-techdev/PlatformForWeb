@@ -25,7 +25,7 @@ export const SEO_PAGE_MAP = [
     title: 'Formzilo — Free PDF, Image, Resume & Exam Tools (Offline)',
     description:
       'Free 100% browser-local PDF compressor (50/100/200 KB), ATS resume maker, OCR, Word/Excel converters, image resizer, and exam photo tools. Zero uploads.',
-    h1: 'Free PDF, Image, Resume & Document Tools — 100% Private in Your Browser',
+    h1: 'Fix your files. Finish your application.',
     uniqueContentFields: ['tool directory', 'privacy explanation', 'popular tools', 'FAQ'],
   },
   {

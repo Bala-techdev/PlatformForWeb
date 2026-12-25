@@ -14,10 +14,14 @@ import {
   segmentGraphemes,
 } from '../utils/typingEngine.js';
 import { triggerBlobDownload } from '../utils/download.js';
-import { readCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
+import { useSavedList } from '../hooks/useSavedList.js';
 
-const HISTORY_KEY = 'formzilo.typing.history.v1';
-const LEGACY_HISTORY_KEY = 'examsnap.typing.history.v1';
+const TYPING_HISTORY = {
+  key: 'formzilo.typing.history.v1',
+  legacy: 'examsnap.typing.history.v1',
+  initial: [],
+  valid: item => Number.isFinite(item?.netWpm) && Number.isFinite(item.accuracy),
+};
 
 export function TypingTestTool({ defaultLang = 'en', examMode = false, onTestRunningChange }) {
   const [lang, setLang] = useState(defaultLang);
@@ -34,15 +38,7 @@ export function TypingTestTool({ defaultLang = 'en', examMode = false, onTestRun
   const [finished, setFinished] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState((examMode ? 10 : 1) * 60);
 
-  const [history, setHistory] = useState(() => {
-    if (typeof window === 'undefined') return [];
-    try {
-      const raw = readCompatStorage(HISTORY_KEY, LEGACY_HISTORY_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [history, setHistory] = useSavedList(TYPING_HISTORY);
 
   const timerRef = useRef(null);
 
@@ -81,33 +77,19 @@ export function TypingTestTool({ defaultLang = 'en', examMode = false, onTestRun
       accuracy: finalStats.accuracy,
       date: new Date().toLocaleDateString(),
     };
-    setHistory((prev) => {
-      const next = [entry, ...prev].slice(0, 12);
-      writeCompatStorage(HISTORY_KEY, JSON.stringify(next), LEGACY_HISTORY_KEY);
-      return next;
-    });
+    setHistory(prev => [entry, ...prev].slice(0, 12));
   };
 
   useEffect(() => {
-    if (!running) return undefined;
-    timerRef.current = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          finishSession(
-            evaluateTypingSession({
-              targetText,
-              typedText,
-              elapsedSeconds: totalDurationSec,
-            })
-          );
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+    if (!running) return;
+    timerRef.current = setInterval(() => setSecondsLeft(prev => Math.max(0, prev - 1)), 1000);
     return () => clearInterval(timerRef.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running]);
+
+  // Save the final keystrokes, not the text captured by the first timer tick.
+  useEffect(() => {
+    if (running && secondsLeft === 0) finishSession(stats);
+  }, [running, secondsLeft, stats]);
 
   const resetTest = (newDurationMin = durationMin) => {
     clearInterval(timerRef.current);

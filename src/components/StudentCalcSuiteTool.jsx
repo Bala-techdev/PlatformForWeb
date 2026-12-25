@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { CalendarClock, Download, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { DocumentPrivacyBanner, DocumentToolErrorBoundary } from './DocumentToolShell.jsx';
 import {
@@ -11,10 +11,14 @@ import {
 } from '../utils/studentCalculators.js';
 import { convertPlainTextToPdf } from '../utils/wordToPdf.js';
 import { triggerBlobDownload } from '../utils/download.js';
-import { readCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
+import { useSavedList } from '../hooks/useSavedList.js';
 
-const COUNTDOWN_KEY = 'formzilo.countdowns.v1';
-const LEGACY_COUNTDOWN_KEY = 'examsnap.countdowns.v1';
+const COUNTDOWNS = {
+  key: 'formzilo.countdowns.v1',
+  legacy: 'examsnap.countdowns.v1',
+  initial: [{ id: '1', title: 'Target Exam', date: '2027-05-15' }],
+  valid: item => typeof item?.title === 'string' && typeof item.date === 'string' && !!calculateExamCountdown(item.date),
+};
 
 export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
   // Percentage
@@ -51,25 +55,9 @@ export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
   const [includeEnd, setIncludeEnd] = useState(false);
 
   // Countdown
-  const [countdowns, setCountdowns] = useState(() => {
-    if (typeof window === 'undefined') return [{ id: '1', title: 'Target Exam', date: '2027-05-15' }];
-    try {
-      const raw = readCompatStorage(COUNTDOWN_KEY, LEGACY_COUNTDOWN_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {
-      // Ignore
-    }
-    return [{ id: '1', title: 'Target Exam', date: '2027-05-15' }];
-  });
+  const [countdowns, setCountdowns, restored] = useSavedList(COUNTDOWNS, calcType === 'countdown');
   const [newExamTitle, setNewExamTitle] = useState('');
   const [newExamDate, setNewExamDate] = useState('2027-06-01');
-
-  useEffect(() => {
-    writeCompatStorage(COUNTDOWN_KEY, JSON.stringify(countdowns), LEGACY_COUNTDOWN_KEY);
-  }, [countdowns]);
 
   const pctResult = useMemo(() => calculatePercentage({ mode: pctMode, a: pctA, b: pctB }), [pctMode, pctA, pctB]);
   const avgResult = useMemo(() => calculateAverageMarks(subjects), [subjects]);
@@ -341,7 +329,7 @@ export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
 
             <div className="grid gap-3 sm:grid-cols-2">
               {countdowns.map((item) => {
-                const cd = calculateExamCountdown(item.date);
+                const cd = restored ? calculateExamCountdown(item.date) : null;
                 return (
                   <div
                     key={item.id}
@@ -353,7 +341,7 @@ export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
                         <span>{item.title} ({item.date})</span>
                       </div>
                       <div className="mt-1 text-2xl font-bold text-indigo-700 dark:text-indigo-300">
-                        {cd?.isPast
+                        {!cd ? '…' : cd.isPast
                           ? `${Math.abs(cd.daysLeft)} days ago`
                           : cd?.isToday
                             ? 'Exam Day Today!'

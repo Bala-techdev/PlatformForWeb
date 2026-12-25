@@ -346,7 +346,7 @@ export const DOCUMENT_TOOLS = [
     id: 'unlock-pdf',
     path: '/unlock-pdf',
     category: 'pdf',
-    name: 'Unlock PDF (Owner Password)',
+    name: 'Unlock PDF (Known Password)',
     h1: 'Unlock Your Own Password PDF Locally',
     seoTitle: 'Unlock PDF Password Locally | Formzilo',
     seoDescription:

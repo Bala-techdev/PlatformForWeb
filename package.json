@@ -18,6 +18,7 @@
     "check:placeholders": "node scripts/check-placeholders.mjs",
     "check:duplicates": "node --expose-gc scripts/check-duplicates.mjs",
     "check:schema": "node --expose-gc scripts/check-schema.mjs",
+    "check:parity": "node scripts/check-parity.mjs",
     "check:links": "node --expose-gc scripts/check-links.mjs",
     "check:sitemap": "node scripts/check-sitemap.mjs",
     "qa": "node scripts/qa.mjs",

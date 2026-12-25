@@ -2,7 +2,18 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig(({ isSsrBuild }) => ({
-  plugins: [react()],
+  plugins: [react(), {
+    name: 'preview-prerendered-routes',
+    configurePreviewServer(server) {
+      // Match directory indexes on direct visits and same-tab handoff refreshes.
+      server.middlewares.use((req, _res, next) => {
+        if (req.headers.accept?.includes('text/html')) {
+          req.url = req.url.replace(/^(\/[a-z0-9-]+(?:\/[a-z0-9-]+)*)(?=\?|$)/, '$1/');
+        }
+        next();
+      });
+    },
+  }],
   ssr: {
     noExternal: ['react-helmet-async', 'react-easy-crop', 'lucide-react'],
   },

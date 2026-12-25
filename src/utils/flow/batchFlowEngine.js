@@ -1,4 +1,6 @@
-import { sanitizeFilename } from '../download.js';
+import { buildOutputZip } from '../batchExport.js';
+import { runLocalTask } from '../localTask.js';
+export { deduplicateFilename } from '../batchExport.js';
 
 /**
  * Concurrency-limited batch queue + ZIP packager for Formzilo Flow.
@@ -27,29 +29,22 @@ export async function runFlowBatchQueue(
         continue;
       }
 
-      onItemUpdate?.(item.id, { status: 'processing', progress: 20, error: '' });
-      try {
-        const output = await processItemFn(item);
-        if (item.controller?.signal?.aborted || signal?.aborted) {
-          onItemUpdate?.(item.id, { status: 'cancelled', progress: 0, error: 'Cancelled by user.' });
-          results[idx] = { ...item, status: 'cancelled' };
-        } else {
-          onItemUpdate?.(item.id, {
-            status: 'done',
-            progress: 100,
-            error: '',
-            output,
-          });
-          results[idx] = { ...item, status: 'done', output };
+      const itemSignal = item.controller?.signal || signal;
+      const cancelItem = () => item.controller?.abort();
+      signal?.addEventListener('abort', cancelItem, { once: true });
+      const patch = await runLocalTask(
+        (context) => {
+          context.onProgress(20);
+          return processItemFn(item, context);
+        },
+        {
+          signal: itemSignal,
+          onProgress: progress => onItemUpdate?.(item.id, { status: 'processing', progress, error: '' }),
         }
-      } catch (err) {
-        const cancelled = item.controller?.signal?.aborted || /cancel/i.test(err?.message || '');
-        const patch = cancelled
-          ? { status: 'cancelled', progress: 0, error: 'Cancelled by user.' }
-          : { status: 'error', progress: 0, error: err?.message || 'Processing failed.' };
-        onItemUpdate?.(item.id, patch);
-        results[idx] = { ...item, ...patch };
-      }
+      );
+      signal?.removeEventListener('abort', cancelItem);
+      onItemUpdate?.(item.id, patch);
+      results[idx] = { ...item, ...patch };
     }
   }
 
@@ -58,39 +53,9 @@ export async function runFlowBatchQueue(
   return results;
 }
 
-export function deduplicateFilename(filename, usedNames) {
-  const safe = sanitizeFilename(filename, 'output-file');
-  if (!usedNames.has(safe.toLowerCase())) {
-    usedNames.add(safe.toLowerCase());
-    return safe;
-  }
-  const dot = safe.lastIndexOf('.');
-  const stem = dot > 0 ? safe.slice(0, dot) : safe;
-  const ext = dot > 0 ? safe.slice(dot) : '';
-  let counter = 2;
-  let candidate = `${stem}-${counter}${ext}`;
-  while (usedNames.has(candidate.toLowerCase())) {
-    counter += 1;
-    candidate = `${stem}-${counter}${ext}`;
-  }
-  usedNames.add(candidate.toLowerCase());
-  return candidate;
-}
-
-export async function buildFlowZip(completedItems) {
-  const valid = (completedItems || []).filter((item) => item?.output?.blob instanceof Blob);
-  if (valid.length === 0) {
-    throw new Error('No completed output files available to package into ZIP.');
-  }
-  const { default: JSZip } = await import('jszip');
-  const zip = new JSZip();
-  const usedNames = new Set();
-
-  for (const item of valid) {
-    const uniqueName = deduplicateFilename(item.output.filename || item.file?.name || 'file', usedNames);
-    const buf = await item.output.blob.arrayBuffer();
-    zip.file(uniqueName, buf);
-  }
-
-  return zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+export function buildFlowZip(completedItems = []) {
+  return buildOutputZip(completedItems.map(item => ({
+    blob: item?.output?.blob,
+    filename: item?.output?.filename || item?.file?.name,
+  })));
 }

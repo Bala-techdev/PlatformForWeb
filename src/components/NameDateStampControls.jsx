@@ -62,6 +62,7 @@ export function NameDateStampControls({
               className="block text-xs font-medium text-slate-700"
             >
               Candidate Name (Auto-Uppercase)
+              <span id="stamp-fit-hint" className="block text-xs">The full line scales to fit. Increase dimensions if the lettering becomes too small.</span>
             </label>
             <input
               id="stamp-candidate-name"
@@ -71,7 +72,7 @@ export function NameDateStampControls({
                 onChange({ ...stamp, candidateName: e.target.value.toUpperCase() })
               }
               placeholder="E.G. ARJUN KUMAR S"
-              maxLength={48}
+              aria-describedby="stamp-fit-hint"
               className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm uppercase text-slate-900 placeholder:normal-case placeholder:text-slate-400 focus:border-indigo-500"
             />
           </div>

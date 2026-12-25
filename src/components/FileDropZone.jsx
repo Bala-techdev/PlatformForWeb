@@ -93,6 +93,8 @@ export function FileDropZone({
         ref={inputRef}
         id={inputId}
         type="file"
+        aria-labelledby={inputId + '-label'}
+        aria-describedby={inputId + '-hint'}
         accept={accept}
         multiple={multiple}
         onChange={(e) => {
@@ -110,8 +112,8 @@ export function FileDropZone({
         className="flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-2"
       >
         <UploadArt />
-        <span className="text-sm font-semibold text-slate-900 dark:text-white">{label}</span>
-        <span className="flex items-center justify-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+        <span id={inputId + '-label'} className="text-sm font-semibold text-slate-900 dark:text-white">{label}</span>
+        <span id={inputId + '-hint'} className="flex items-center justify-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
           {enablePaste && <ClipboardPaste className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
           <span>{hint}</span>
         </span>

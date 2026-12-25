@@ -86,3 +86,23 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Workspace controls and reading surfaces */
+:root {
+  --es-teal: #08756c;
+  --es-teal-soft: #e7f8f5;
+  --es-focus: #4338ca;
+  --es-control-line: #78869e;
+  --es-well: #f4f6ff;
+  --es-target: 2.75rem;
+  --es-gap: clamp(.75rem, 1.5vw, 1.25rem);
+  --es-title: clamp(1.625rem, 1.15rem + 1.85vw, 2.5rem);
+  --es-label: clamp(.8125rem, .75rem + .2vw, .9375rem);
+}
+.dark {
+  --es-teal: #5eead4;
+  --es-teal-soft: #103637;
+  --es-focus: #a5b4fc;
+  --es-control-line: #8493b0;
+  --es-well: #171f39;
+}

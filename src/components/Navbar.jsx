@@ -78,6 +78,32 @@ export function Navbar() {
   const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const toolsMenuRef = useRef(null);
+  const mobileTrigger = useRef(null);
+  const startAtEnd = useRef(false);
+
+  useEffect(() => {
+    if (!toolsMenuOpen) return;
+    const items = toolsMenuRef.current.querySelectorAll('[role="menuitem"]');
+    items[startAtEnd.current ? items.length - 1 : 0]?.focus();
+    startAtEnd.current = false;
+  }, [toolsMenuOpen]);
+
+  function moveMenuFocus(event) {
+    const items = Array.from(event.currentTarget.querySelectorAll('[role="menuitem"]'));
+    const index = items.indexOf(event.target);
+    let next;
+    switch (event.key) {
+      case 'Tab': setToolsMenuOpen(false); return;
+      case 'ArrowDown': next = (index + 1) % items.length; break;
+      case 'ArrowUp': next = (index + items.length - 1) % items.length; break;
+      case 'Home': next = 0; break;
+      case 'End': next = items.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    items[next]?.focus();
+  }
+
 
   useEffect(() => {
     const handleOutsideClick = (event) => {
@@ -87,6 +113,8 @@ export function Navbar() {
     };
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
+        if (toolsMenuRef.current?.contains(event.target)) toolsMenuRef.current.querySelector('button')?.focus();
+        if (event.target.closest?.('#mobile-navigation')) mobileTrigger.current?.focus();
         setToolsMenuOpen(false);
         setMobileMenuOpen(false);
       }
@@ -121,13 +149,13 @@ export function Navbar() {
     setLanguage(nextLang);
     // If user is on a localized route prefix (/ta/... or /hi/...), keep URL aligned
     if (extractLangFromPathname(location.pathname)) {
-      navigate(withLangPrefix(location.pathname, nextLang));
+      navigate(withLangPrefix(location.pathname, nextLang) + location.search + location.hash);
     }
   };
 
   const navLinkClass = ({ isActive }) =>
     [
-      'rounded-lg px-2.5 py-2 text-sm font-medium transition-colors whitespace-nowrap',
+      'inline-flex items-center rounded-lg px-2.5 py-2 text-sm font-medium transition-colors whitespace-nowrap',
       isActive
         ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300'
         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white',
@@ -145,7 +173,7 @@ export function Navbar() {
 
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-3">
           <Link
-            to="/"
+            to={withLangPrefix("/", language)}
             className="flex min-h-[44px] items-center gap-2 rounded-lg text-slate-900 focus-visible:outline-indigo-600 dark:text-white"
             onClick={() => {
               setMobileMenuOpen(false);
@@ -166,6 +194,12 @@ export function Navbar() {
                 type="button"
                 aria-expanded={toolsMenuOpen}
                 aria-haspopup="menu"
+                onKeyDown={event => {
+                  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+                  event.preventDefault();
+                  startAtEnd.current = event.key === 'ArrowUp';
+                  setToolsMenuOpen(true);
+                }}
                 onClick={() => setToolsMenuOpen((prev) => !prev)}
                 className="inline-flex min-h-[40px] items-center gap-1 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
               >
@@ -179,6 +213,11 @@ export function Navbar() {
               {toolsMenuOpen ? (
                 <div
                   role="menu"
+                  aria-label="Tools"
+                  onKeyDown={moveMenuFocus}
+                  onBlur={event => {
+                    if (!toolsMenuRef.current?.contains(event.relatedTarget)) setToolsMenuOpen(false);
+                  }}
                   className="absolute left-0 mt-2 w-[640px] max-w-[92vw] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-800 dark:bg-slate-900"
                 >
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5 dark:border-slate-800">
@@ -187,16 +226,16 @@ export function Navbar() {
                         Workspaces &amp; Tools
                       </span>
                       <NavLink
-                        to="/flow"
-                        role="menuitem"
+                        to={withLangPrefix("/flow", language)}
+                        role="menuitem" tabIndex={-1}
                         onClick={() => setToolsMenuOpen(false)}
                         className="rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:text-indigo-300"
                       >
                         Formzilo Flow
                       </NavLink>
                       <NavLink
-                        to="/datalab"
-                        role="menuitem"
+                        to={withLangPrefix("/datalab", language)}
+                        role="menuitem" tabIndex={-1}
                         onClick={() => setToolsMenuOpen(false)}
                         className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
                       >
@@ -204,8 +243,8 @@ export function Navbar() {
                       </NavLink>
                     </div>
                     <NavLink
-                      to="/all-tools"
-                      role="menuitem"
+                      to={withLangPrefix("/all-tools", language)}
+                      role="menuitem" tabIndex={-1}
                       onClick={() => setToolsMenuOpen(false)}
                       className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
                     >
@@ -220,8 +259,8 @@ export function Navbar() {
                           {cat.items.map((item) => (
                             <NavLink
                               key={item.route + item.title}
-                              to={item.route}
-                              role="menuitem"
+                              to={withLangPrefix(item.route, language)}
+                              role="menuitem" tabIndex={-1}
                               onClick={() => setToolsMenuOpen(false)}
                               className="block truncate rounded-md px-1.5 py-0.5 text-xs text-slate-600 hover:bg-white hover:text-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-indigo-400"
                             >
@@ -237,7 +276,7 @@ export function Navbar() {
             </div>
 
             {DESKTOP_NAV_ITEMS.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
+              <NavLink key={item.to} to={withLangPrefix(item.to, language)} end={item.end} className={navLinkClass}>
                 {t.nav[item.key] || (item.key === 'contact' ? 'Contact' : item.key)}
               </NavLink>
             ))}
@@ -297,6 +336,7 @@ export function Navbar() {
               type="button"
               className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 xl:hidden"
               aria-expanded={mobileMenuOpen}
+              ref={mobileTrigger}
               aria-controls="mobile-navigation"
               aria-label={mobileMenuOpen ? t.nav.menuClose : t.nav.menuOpen}
               onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -316,7 +356,7 @@ export function Navbar() {
               {MOBILE_PRIMARY_NAV_ITEMS.map((item) => (
                 <li key={item.to}>
                   <NavLink
-                    to={item.to}
+                    to={withLangPrefix(item.to, language)}
                     end={item.end}
                     className={({ isActive }) =>
                       [
@@ -371,7 +411,7 @@ export function Navbar() {
                 {MORE_TOOLS.map((tool) => (
                   <li key={tool.to}>
                     <NavLink
-                      to={tool.to}
+                      to={withLangPrefix(tool.to, language)}
                       className={({ isActive }) =>
                         [
                           'flex min-h-[44px] items-center rounded-lg px-3 py-2 text-xs font-medium',
@@ -394,7 +434,7 @@ export function Navbar() {
 
       {searchOpen ? (
         <Suspense fallback={null}>
-          <GlobalSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+          <GlobalSearchModal language={language} isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
         </Suspense>
       ) : null}
     </>

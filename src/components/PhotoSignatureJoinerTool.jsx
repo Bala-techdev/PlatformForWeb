@@ -1,3 +1,6 @@
+import {useLocation} from 'react-router-dom';
+import {takeFile} from '../utils/smartFix/handoff.js';
+import { verifyImage } from '../utils/imageReview.js';
 import { UploadArt, BrowseAction } from './ToolWorkspace.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import {
@@ -14,6 +17,7 @@ import { triggerBlobDownload } from '../utils/download.js';
  * adjustable spacing/margins, custom background color, and custom output dimensions.
  */
 export function PhotoSignatureJoinerTool() {
+  const transfer = useLocation().state?.transfer;
   const photoInputId = useId();
   const sigInputId = useId();
 
@@ -31,6 +35,11 @@ export function PhotoSignatureJoinerTool() {
   const [error, setError] = useState('');
 
   const cleanupRef = useRef({});
+  useEffect(()=>{
+    const old = cleanupRef.current.result;
+    if (old?.previewUrl) URL.revokeObjectURL(old.previewUrl);
+    setResult(null);
+  },[layout,spacingPx,marginPx,backgroundColor,useCustomSize,customWidthPx,customHeightPx]);
   useEffect(() => {
     cleanupRef.current = { photo, signature, result };
   }, [photo, signature, result]);
@@ -44,6 +53,23 @@ export function PhotoSignatureJoinerTool() {
       }
     };
   }, []);
+
+  useEffect(()=>{
+    if (!transfer) return;
+    let active=true;
+    const timer=setTimeout(async()=>{
+      const file=takeFile(transfer,'photo-signature-joiner');
+      if (!file) return;
+      try {
+        const decoded=await decodeImageToSource(file);
+        if (active && !cleanupRef.current.signature) setSignature({...decoded,fileName:file.name});
+        else decoded.revoke?.();
+      } catch {
+        if (active) setError('Could not decode the cleaned signature. Choose a PNG or JPEG.');
+      }
+    },0);
+    return ()=>{active=false; clearTimeout(timer);};
+  },[transfer]);
 
   const handleSelectImage = (setter, current) => async (event) => {
     const file = event.target.files?.[0];
@@ -90,6 +116,7 @@ export function PhotoSignatureJoinerTool() {
       });
 
       if (result?.previewUrl) URL.revokeObjectURL(result.previewUrl);
+      await verifyImage(joined.blob,'jpeg',joined.width,joined.height);
       const previewUrl = URL.createObjectURL(joined.blob);
       setResult({ ...joined, previewUrl });
     } catch (err) {
@@ -343,7 +370,7 @@ export function PhotoSignatureJoinerTool() {
               Combined Image Ready
             </span>
             <span className="font-mono">
-              {result.width} &times; {result.height} px &bull; {result.actualKB} KB JPG
+              {result.width} &times; {result.height} px &bull; {result.actualKB} KB JPG · {result.blob.size} bytes
             </span>
           </div>
 

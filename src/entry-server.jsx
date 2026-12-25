@@ -1,3 +1,4 @@
+import PdfHealthPage from './pages/PdfHealthPage.jsx';
 import { Suspense } from 'react';
 import { renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom/server';
@@ -13,6 +14,7 @@ import { EXAMS, TOP_LEVEL_EXAM_ROUTES } from './data/exams.js';
 export { EXAMS, TOP_LEVEL_EXAM_ROUTES };
 
 import HomePage from './pages/HomePage.jsx';
+import SmartFixPage from './pages/SmartFixPage.jsx';
 import FlowPage from './pages/FlowPage.jsx';
 import DataLabPage from './pages/DataLabPage.jsx';
 import AllToolsPage from './pages/AllToolsPage.jsx';
@@ -63,6 +65,8 @@ import NotFoundPage from './pages/NotFoundPage.jsx';
 
 const SYNC_PAGES = {
   HomePage,
+  PdfHealthPage,
+  SmartFixPage,
   FlowPage,
   DataLabPage,
   AllToolsPage,

@@ -65,17 +65,17 @@
     ]
   },
   "pdfTools": {
-    "whatItDoes": "Formzilo PDF Tools combines local PDF size optimization (from scanned certificate images or individual page compression), PDF page splitting/extraction, 90-degree page rotation, unwanted page removal, and owner-lock cleanup inside one client-side workspace powered by pdf-lib.",
+    "whatItDoes": "Formzilo PDF Tools combines local PDF size optimization (from scanned certificate images or individual page compression), PDF page splitting/extraction, 90-degree page rotation, and unwanted page removal inside one client-side workspace powered by pdf-lib.",
     "howToTitle": "How to Compress, Split, Rotate & Clean Exam PDFs Locally",
     "steps": [
-      "Choose either Target KB PDF Compressor (for scanned certificate JPG/PNG sheets) or PDF Organizer (Split, Rotate, Delete Pages & Unlock Owner Restrictions) on an existing PDF.",
+      "Choose either Target KB PDF Compressor (for scanned certificate JPG/PNG sheets) or PDF Organizer (Split, Rotate, Delete Pages) on an existing PDF.",
       "Preview every page number clearly, enter page ranges to extract or click rotate/delete buttons per page.",
       "Generate and verify the final PDF byte count and page count before saving cleanly to your device."
     ],
     "guidanceTitle": "Tips & Privacy Guarantee",
     "guidancePoints": [
       "Always inspect rotated certificates upright before merging or submitting on PAN NSDL, UPSC DAF, or state counselling portals.",
-      "Portals occasionally distribute e-certificates with owner edit restrictions (without an open password); reloading and re-saving through pdf-lib produces a clean unlocked copy locally.",
+      "For restricted e-certificates, request permission and a suitable document from the issuer before editing.",
       "100% Browser-Local Privacy: mark sheets, bank proofs, and personal certificates stay strictly inside browser RAM with zero server upload.",
       "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
       "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
@@ -88,7 +88,7 @@
       },
       {
         "question": "Can I remove a user open-password from a locked PDF?",
-        "answer": "Standard pdf-lib can clear owner print/copy flags on PDFs without open passwords, whereas PDFs protected with an explicit user open-password require exporting once from your PDF viewer first."
+        "answer": "Use the authorized opening tool with the correct password only when you have permission to copy the document. It cannot remove restricted permissions."
       },
       {
         "question": "Are pages kept crisp after rotation or extraction?",

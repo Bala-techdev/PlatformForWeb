@@ -1,9 +1,18 @@
+// Accessing the getter itself can throw in a restricted browser context.
+function browserStorage() {
+  try {
+    return typeof window === 'undefined' ? null : window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Backward-compatible localStorage helpers for migrating legacy `examsnap.*` keys
  * to `formzilo.*` without losing existing users' saved data, preferences, or drafts.
  */
 
-export function readCompatStorage(primaryKey, legacyKey, storage = typeof window !== 'undefined' ? window.localStorage : null) {
+export function readCompatStorage(primaryKey, legacyKey, storage = browserStorage()) {
   if (!storage) return null;
   try {
     const current = storage.getItem(primaryKey);
@@ -25,7 +34,7 @@ export function readCompatStorage(primaryKey, legacyKey, storage = typeof window
   return null;
 }
 
-export function writeCompatStorage(primaryKey, value, legacyKey, storage = typeof window !== 'undefined' ? window.localStorage : null) {
+export function writeCompatStorage(primaryKey, value, legacyKey, storage = browserStorage()) {
   if (!storage) return;
   try {
     storage.setItem(primaryKey, value);
@@ -37,7 +46,7 @@ export function writeCompatStorage(primaryKey, value, legacyKey, storage = typeo
   }
 }
 
-export function removeCompatStorage(primaryKey, legacyKey, storage = typeof window !== 'undefined' ? window.localStorage : null) {
+export function removeCompatStorage(primaryKey, legacyKey, storage = browserStorage()) {
   if (!storage) return;
   try {
     storage.removeItem(primaryKey);

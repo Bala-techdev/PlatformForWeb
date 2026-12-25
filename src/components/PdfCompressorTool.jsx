@@ -1,9 +1,11 @@
+import {PdfReview} from './PdfReview.jsx';
+import {useLocation} from 'react-router-dom';
+import { DiscoveryLink } from './DiscoveryLink.jsx';
+import { DownloadButton } from './ui/ToolControls.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
-  Archive,
-  Download,
   FileText,
   Layers,
   RotateCw,
@@ -26,7 +28,8 @@ import {
   renderPdfThumbnails,
 } from '../utils/pdfCompressorEngine.js';
 import { verifyPdfOutputIntegrity } from '../utils/pdfProcessor.js';
-import { triggerBlobDownload } from '../utils/download.js';
+import { createOutputZip } from '../utils/batchExport.js';
+import { detectFormatFromBytes, readBinaryBytes } from '../utils/validation.js';
 
 const TARGET_PRESETS_KB = [
   { label: '50 KB', kb: 50 },
@@ -38,6 +41,9 @@ const TARGET_PRESETS_KB = [
 ];
 
 export function PdfCompressorTool({ defaultTargetKb = 200 }) {
+  const {pathname}=useLocation();
+  const marksheet=pathname.includes('marksheet');
+  const sensitive=/compress-(aadhaar|pan-card)-pdf/.test(pathname);
   const [files, setFiles] = useState([]); // [{ file, bytes, sizeBytes }]
   const [mode, setMode] = useState('strong'); // 'light' | 'strong'
   const [targetKb, setTargetKb] = useState(defaultTargetKb);
@@ -53,59 +59,83 @@ export function PdfCompressorTool({ defaultTargetKb = 200 }) {
 
   const abortRef = useRef(null);
 
+  useEffect(() => () => abortRef.current?.abort(), []);
+
   useEffect(() => {
+    abortRef.current?.abort();
+    setProcessing(false);
+    setLoadingThumbs(false);
+    setError('');
     setTargetKb(defaultTargetKb);
+    setResult(null);
   }, [defaultTargetKb]);
 
-  const handleFilesSelected = async (incoming) => {
-    setError('');
-    setResult(null);
-    const pdfs = incoming.filter(
-      (f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
-    );
-    if (pdfs.length === 0) {
-      setError('Please select one or more valid .pdf files.');
-      return;
-    }
-
-    const loaded = [];
-    for (const file of pdfs) {
-      const buf = await file.arrayBuffer();
-      loaded.push({ file, bytes: new Uint8Array(buf), sizeBytes: file.size });
-    }
-    setFiles(loaded);
+  const resetAll = () => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setFiles([]);
     setThumbnails([]);
     setPageOps([]);
+    setResult(null);
+    setLoadingThumbs(false);
+    setProcessing(false);
+    setError('');
+    setProgress(0);
+  };
 
-    if (loaded.length === 1) {
-      setLoadingThumbs(true);
-      try {
+  const handleFilesSelected = async (incoming) => {
+    if (!incoming.length) return;
+    resetAll();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const { signal } = controller;
+    try {
+      const loaded = [];
+      for (const file of incoming) {
+        const bytes = await readBinaryBytes(file);
+        if (signal.aborted) return;
+        if (detectFormatFromBytes(bytes) !== 'pdf') {
+          throw new Error('Please select only valid PDF files.');
+        }
+        loaded.push({ file, bytes, sizeBytes: file.size });
+      }
+      setFiles(loaded);
+      if (loaded.length === 1) {
+        setLoadingThumbs(true);
         const { thumbnails: thumbs, pageCount } = await renderPdfThumbnails(loaded[0].bytes, {
-          maxThumbWidth: 160,
+          maxThumbWidth: 160, signal,
         });
+        if (signal.aborted) return;
         setThumbnails(thumbs);
-        setPageOps(
-          Array.from({ length: pageCount }, (_, i) => ({
-            pageNumber: i + 1,
-            rotate: 0,
-            deleted: false,
-          }))
-        );
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Unable to preview PDF pages.');
-      } finally {
+        setPageOps(Array.from({ length: pageCount }, (_, i) => ({
+          pageNumber: i + 1, rotate: 0, deleted: false,
+        })));
+      }
+    } catch (err) {
+      if (!signal.aborted) setError(err.message || 'Unable to read PDF files.');
+    } finally {
+      if (abortRef.current === controller) {
         setLoadingThumbs(false);
+        abortRef.current = null;
       }
     }
   };
 
+  const changeSettings = (update) => {
+    if (processing) abortRef.current?.abort();
+    setResult(null);
+    update();
+  };
+
   const togglePageDelete = (pageNumber) => {
+    setResult(null);
     setPageOps((prev) =>
       prev.map((op) => (op.pageNumber === pageNumber ? { ...op, deleted: !op.deleted } : op))
     );
   };
 
   const rotatePage = (pageNumber) => {
+    setResult(null);
     setPageOps((prev) =>
       prev.map((op) =>
         op.pageNumber === pageNumber ? { ...op, rotate: (op.rotate + 90) % 360 } : op
@@ -118,120 +148,82 @@ export function PdfCompressorTool({ defaultTargetKb = 200 }) {
   };
 
   const handleCompress = async () => {
-    if (files.length === 0) return;
+    if (!files.length || processing || loadingThumbs) return;
     setError('');
     setResult(null);
+    if (mode === 'strong' && (!Number.isInteger(targetKb) || targetKb < 20 || targetKb > 10240)) {
+      setError('Enter a whole-number target between 20 and 10240 KB.');
+      return;
+    }
+
     setProcessing(true);
     setProgress(5);
     setStatusText('Starting local compression...');
-
     const controller = new AbortController();
     abortRef.current = controller;
-
+    const { signal } = controller;
+    const batch = files.length > 1;
     try {
-      if (files.length === 1) {
-        const item = files[0];
-        const res =
-          mode === 'light'
-            ? await compressPdfLight(item.bytes, {
-                pageOps,
-                signal: controller.signal,
-                onProgress: (p, txt) => {
-                  setProgress(p);
-                  if (txt) setStatusText(txt);
-                },
-              })
-            : await compressPdfStrong(item.bytes, {
-                targetKb: Math.max(15, Number(targetKb) || 200),
-                pageOps,
-                signal: controller.signal,
-                onProgress: (p, txt) => {
-                  setProgress(p);
-                  if (txt) setStatusText(txt);
-                },
-              });
+      const zip = batch ? await createOutputZip() : null;
+      const overTarget = [];
+      for (const [index, item] of files.entries()) {
+        if (signal.aborted) return;
+        if (batch) {
+          setStatusText(`Compressing ${item.file.name} (${index + 1}/${files.length})...`);
+          setProgress(Math.round((index / files.length) * 90));
+        }
+        const options = {
+          signal,
+          pageOps: batch ? null : pageOps,
+          onProgress: batch ? undefined : (percent, message) => {
+            if (signal.aborted || percent >= 100) return;
+            setProgress(percent);
+            if (message) setStatusText(message);
+          },
+        };
+        const res = mode === 'light'
+          ? await compressPdfLight(item.bytes, options)
+          : await compressPdfStrong(item.bytes, { ...options, targetKb });
+        if (signal.aborted) return;
 
-        const blob = new Blob([res.bytes], { type: 'application/pdf' });
-        const verification = await verifyPdfOutputIntegrity(blob, {
+        const verification = await verifyPdfOutputIntegrity(res.bytes, {
           expectedPageCount: res.pageCount,
         });
-        if (!verification.valid) {
-          throw new Error(verification.error || 'Compressed PDF failed integrity verification.');
-        }
-        const baseName = item.file.name.replace(/\.pdf$/i, '');
-        setResult({
-          blob,
-          filename: `${baseName}-compressed.pdf`,
-          originalBytes: item.sizeBytes,
-          resultBytes: res.bytes.byteLength,
-          isZip: false,
-          reachable: res.reachable,
-          quality: res.quality,
-          scale: res.scale,
-          mode: res.mode,
-          pageCount: res.pageCount,
-          verification,
-        });
-      } else {
-        const JSZip = (await import('jszip')).default;
-        const zip = new JSZip();
-        let totalOrig = 0;
-        let totalOut = 0;
-        let allReachable = true;
-
-        for (let i = 0; i < files.length; i += 1) {
-          if (controller.signal.aborted) throw new DOMException('Cancelled', 'AbortError');
-          const item = files[i];
-          totalOrig += item.sizeBytes;
-          setStatusText(`Compressing ${item.file.name} (${i + 1}/${files.length})...`);
-          setProgress(Math.round((i / files.length) * 90));
-
-          const res =
-            mode === 'light'
-              ? await compressPdfLight(item.bytes, { signal: controller.signal })
-              : await compressPdfStrong(item.bytes, {
-                  targetKb: Math.max(15, Number(targetKb) || 200),
-                  signal: controller.signal,
-                });
-
-          if (!res.reachable) allReachable = false;
-          totalOut += res.bytes.byteLength;
-          const baseName = item.file.name.replace(/\.pdf$/i, '');
-          zip.file(`${baseName}-compressed.pdf`, res.bytes);
+        if (signal.aborted) return;
+        if (!verification.valid) throw new Error(verification.error || 'Compressed PDF failed verification.');
+        const filename = item.file.name.replace(/\.pdf$/i, '') + '-compressed.pdf';
+        const outputName = batch ? zip.add(filename, res.bytes) : filename;
+        if (mode === 'strong' && res.bytes.byteLength > targetKb * 1024) {
+          overTarget.push(outputName);
         }
 
-        const zipBlob = await zip.generateAsync({ type: 'blob' });
-        setProgress(100);
+        if (!batch) {
+          setResult({
+            blob: new Blob([res.bytes], { type: 'application/pdf' }),
+            filename, originalBytes: item.sizeBytes, resultBytes: res.bytes.byteLength,
+            overTarget, quality: res.quality, scale: res.scale, mode, pageCount: res.pageCount, verification,
+          });
+        }
+      }
+      if (batch) {
+        setStatusText('Packaging verified PDFs...');
+        const blob = await zip.finish();
+        if (signal.aborted) return;
         setResult({
-          blob: zipBlob,
-          filename: `formzilo-compressed-pdfs.zip`,
-          originalBytes: totalOrig,
-          resultBytes: totalOut,
-          isZip: true,
-          reachable: allReachable,
-          mode,
-          pageCount: files.length,
+          blob, filename: 'formzilo-compressed-pdfs.zip',
+          originalBytes: files.reduce((sum, item) => sum + item.sizeBytes, 0),
+          resultBytes: blob.size, isZip: true, overTarget, mode, pageCount: files.length,
         });
       }
     } catch (err) {
-      if (err?.name === 'AbortError') {
-        setError('Compression cancelled.');
-      } else {
-        setError(err instanceof Error ? err.message : 'PDF compression failed.');
-      }
+      if (!signal.aborted) setError(err.message || 'PDF compression failed.');
     } finally {
-      setProcessing(false);
-      abortRef.current = null;
+      if (abortRef.current === controller) {
+        if (signal.aborted) setError('Compression cancelled.');
+        setProcessing(false);
+        abortRef.current = null;
+      }
     }
-  };
-
-  const resetAll = () => {
-    setFiles([]);
-    setThumbnails([]);
-    setPageOps([]);
-    setResult(null);
-    setError('');
-    setProgress(0);
   };
 
   const maxFileBytes = files.reduce((m, f) => Math.max(m, f.sizeBytes), 0);
@@ -251,6 +243,9 @@ export function PdfCompressorTool({ defaultTargetKb = 200 }) {
         />
 
         <DocumentPrivacyBanner />
+        {sensitive && <p role="note">Identity document privacy · Keep your Aadhaar or PAN number, QR code and password private. Share only with an authorized recipient. Compression does not redact personal details.</p>}
+        <PdfReview files={files.map(item=>item.file)} marksheet={marksheet}/>
+        <DiscoveryLink className="smart-fix-entry" to="/smart-fix">Check PDF size and page limits in Smart Fix</DiscoveryLink>
         <LargeFileWarning fileSizeBytes={maxFileBytes} />
 
         {files.length > 0 ? (
@@ -294,7 +289,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200 }) {
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
                         <span className="inline-flex items-center gap-1.5">
                           <Layers className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
-                          Page Preview ({activePagesCount} of {thumbnails.length} kept)
+                          Page Preview ({activePagesCount} of {pageOps.length} kept)
                         </span>
                         <span className="text-slate-500 dark:text-slate-400">
                           Rotate or remove unnecessary pages before compressing
@@ -332,6 +327,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200 }) {
                                   <button
                                     type="button"
                                     aria-label={`Rotate page ${thumb.pageNumber}`}
+                                    disabled={processing}
                                     onClick={() => rotatePage(thumb.pageNumber)}
                                     className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
                                   >
@@ -344,6 +340,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200 }) {
                                         ? `Restore page ${thumb.pageNumber}`
                                         : `Remove page ${thumb.pageNumber}`
                                     }
+                                    disabled={processing}
                                     onClick={() => togglePageDelete(thumb.pageNumber)}
                                     className={`flex h-9 w-9 items-center justify-center rounded-lg border ${
                                       op.deleted
@@ -369,7 +366,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200 }) {
                   <button
                     type="button"
                     aria-pressed={mode === 'strong'}
-                    onClick={() => setMode('strong')}
+                    onClick={() => changeSettings(() => setMode('strong'))}
                     className={`min-h-[44px] rounded-xl border p-3.5 text-left transition-colors ${
                       mode === 'strong'
                         ? 'border-indigo-600 bg-indigo-50/70 dark:border-indigo-500 dark:bg-indigo-950/40'
@@ -387,7 +384,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200 }) {
                   <button
                     type="button"
                     aria-pressed={mode === 'light'}
-                    onClick={() => setMode('light')}
+                    onClick={() => changeSettings(() => setMode('light'))}
                     className={`min-h-[44px] rounded-xl border p-3.5 text-left transition-colors ${
                       mode === 'light'
                         ? 'border-indigo-600 bg-indigo-50/70 dark:border-indigo-500 dark:bg-indigo-950/40'
@@ -419,7 +416,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200 }) {
                           min={20}
                           max={10240}
                           value={targetKb}
-                          onChange={(e) => setTargetKb(Number(e.target.value) || 200)}
+                          onChange={(e) => changeSettings(() => setTargetKb(e.target.value === '' ? '' : Number(e.target.value)))}
                           className="min-h-[40px] w-24 rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                         />
                       </div>
@@ -433,7 +430,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200 }) {
                           type="button"
                           onClick={() => {
                             triggerHaptic(12);
-                            setTargetKb(p.kb);
+                            changeSettings(() => setTargetKb(p.kb));
                           }}
                           className={`min-h-[44px] rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
                             targetKb === p.kb
@@ -458,6 +455,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200 }) {
                 {!processing ? (
                   <button
                     type="button"
+                    disabled={loadingThumbs}
                     onClick={handleCompress}
                     className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
                   >
@@ -489,27 +487,29 @@ export function PdfCompressorTool({ defaultTargetKb = 200 }) {
 
         {result ? (
           <div className="space-y-3">
-            {!result.reachable ? (
+            {result.overTarget.length > 0 ? (
               <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
-                <span>
-                  Target of {targetKb} KB could not be reached without making text unreadable. Lowest readable output ({formatBytesCompact(result.resultBytes)}) is ready below—consider removing pages or picking a higher KB target.
+                <span role="alert" className="break-all">
+                  {result.isZip
+                    ? `Above the ${targetKb} KB target: ${result.overTarget.join(', ')}. These files are included in the ZIP.`
+                    : `Output exceeds the ${targetKb} KB target (${result.resultBytes} bytes). Try removing pages or increasing the target.`}
                 </span>
               </div>
-            ) : null}
+            ) : (
+              <BeforeAfterSizeBar
+                originalBytes={result.originalBytes}
+                resultBytes={result.resultBytes}
+                extraLabel={
+                  result.mode === 'strong' && result.quality
+                    ? `JPEG ${result.quality}% • ${result.scale}x • ${result.pageCount} page(s)`
+                    : `${result.pageCount} ${result.isZip ? 'file(s)' : 'page(s)'}`
+                }
+                onReset={resetAll}
+              />
+            )}
 
-            <BeforeAfterSizeBar
-              originalBytes={result.originalBytes}
-              resultBytes={result.resultBytes}
-              extraLabel={
-                result.mode === 'strong' && result.quality
-                  ? `JPEG ${result.quality}% • ${result.scale}x • ${result.pageCount} page(s)`
-                  : `${result.pageCount} ${result.isZip ? 'file(s)' : 'page(s)'}`
-              }
-              onReset={resetAll}
-            />
-
-            {result.verification?.valid && result.verification.firstPageDimensions ? (
+            {result.overTarget.length === 0 && result.verification?.valid && result.verification.firstPageDimensions ? (
               <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">
                 Integrity verified: {result.verification.pageCount} page(s) &bull;{' '}
                 {result.verification.firstPageDimensions.widthPt}&times;
@@ -518,18 +518,15 @@ export function PdfCompressorTool({ defaultTargetKb = 200 }) {
               </p>
             ) : null}
 
-            <button
-              type="button"
-              onClick={() => triggerBlobDownload(result.blob, result.filename)}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
-            >
-              {result.isZip ? (
-                <Archive className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Download className="h-4 w-4" aria-hidden="true" />
-              )}
+            {result.mode==='strong' && !result.isZip && <p className="text-sm" role="note">
+              Target {targetKb} KB · Actual {result.resultBytes} bytes · Render density about {Math.round(result.scale*72)} DPI.
+              {result.scale<1 || result.quality<45 ? ' Fine print may be degraded. Compare the enlarged copy with the original.' : ' Verify the smallest characters before submitting.'}
+              {' '}Pages are images. Selectable text and interactive fields are lost.
+            </p>}
+            {!result.isZip && <PdfReview files={[result.blob]} output marksheet={marksheet}/>}
+            <DownloadButton blob={result.blob} filename={result.filename} archive={result.isZip}>
               Download {result.isZip ? 'Batch ZIP' : 'Compressed PDF'}
-            </button>
+            </DownloadButton>
           </div>
         ) : null}
       </div>

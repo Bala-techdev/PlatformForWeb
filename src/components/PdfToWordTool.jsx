@@ -1,3 +1,4 @@
+import {PdfReview} from './PdfReview.jsx';
 import { useRef, useState } from 'react';
 import { AlertTriangle, Download, FileText, ScanText } from 'lucide-react';
 import { FileDropZone } from './FileDropZone.jsx';
@@ -162,6 +163,7 @@ export function PdfToWordTool() {
     <DocumentToolErrorBoundary>
       <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
         <DocumentPrivacyBanner />
+        <PdfReview files={file?[file]:[]}/>
 
         <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
@@ -300,6 +302,8 @@ export function PdfToWordTool() {
                   >
                     Page {p.pageNumber}
                   </label>
+                  {(!p.editedText.trim() || p.ocr || extracted.isScanned || /[�□]|\S{40}/u.test(p.editedText)) &&
+                    <p><mark>Review page {p.pageNumber} · {p.ocr && Number.isFinite(p.confidence) && 'OCR confidence '+Math.round(p.confidence)+'%. '}{p.editedText.trim()?'Possible recognition or spacing errors. Compare names and numbers.':'No readable text. Check the scan.'}</mark></p>}
                   <textarea
                     id={`pdf-word-page-${p.pageNumber}`}
                     rows={6}

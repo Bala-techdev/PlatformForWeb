@@ -134,8 +134,10 @@ export function clusterTextItemsIntoBlocks(items, pageNumber = 1) {
 export async function extractPdfStructure(pdfBytes, { signal, onProgress } = {}) {
   const pdfjs = await loadPdfJs();
   const loadingTask = pdfjs.getDocument({ data: pdfBytes.slice() });
-  const pdfDoc = await loadingTask.promise;
+  let pdfDoc;
   try {
+    pdfDoc = await loadingTask.promise;
+    if (await pdfDoc.getPermissions()) throw new Error('Open a permitted copy with the current password first.');
     const pageCount = pdfDoc.numPages;
     const pages = [];
     let totalChars = 0;
@@ -194,8 +196,10 @@ export async function runPdfOcr(
 
   try {
     const loadingTask = pdfjs.getDocument({ data: pdfBytes.slice() });
-    const pdfDoc = await loadingTask.promise;
+    let pdfDoc;
     try {
+      pdfDoc = await loadingTask.promise;
+      if (await pdfDoc.getPermissions()) throw new Error('Open a permitted copy with the current password first.');
       const pageCount = pdfDoc.numPages;
       const scale = accuracyMode === 'accurate' ? 2.2 : 1.5;
       const pages = [];
@@ -219,7 +223,7 @@ export async function runPdfOcr(
           await page.render({ canvasContext: ctx, viewport: vp }).promise;
 
           const {
-            data: { text },
+            data: { text, confidence },
           } = await worker.recognize(canvas);
 
           const cleanText = String(text || '').trim();
@@ -232,7 +236,7 @@ export async function runPdfOcr(
           pages.push({
             pageNumber: p,
             blocks,
-            plainText: cleanText,
+            plainText: cleanText, ocr: true, confidence,
             charCount: cleanText.length,
           });
         } finally {

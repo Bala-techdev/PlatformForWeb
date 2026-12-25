@@ -1,3 +1,4 @@
+import { createOutputZip } from '../utils/batchExport.js';
 import { useMemo, useRef, useState } from 'react';
 import {
   Archive,
@@ -245,21 +246,24 @@ export function SpreadsheetCleanerTool({ defaultTab = 'paste' }) {
 
   const handleSplitAndDownloadZip = async () => {
     if (rows.length === 0) return;
-    const groups = groupRowsByColumn(rows, groupSplitColIdx, hasHeader);
-    const JSZip = (await import('jszip')).default;
-    const zip = new JSZip();
-
-    for (const [key, groupRows] of groups.entries()) {
-      const safeName = key.replace(/[^a-z0-9_-]+/gi, '_').slice(0, 40) || 'group';
-      if (groupSplitFormat === 'csv') {
-        zip.file(`${safeName}.csv`, exportToCsvString(groupRows));
-      } else {
-        const bytes = await exportToXlsxBytes(groupRows, { sheetName: safeName });
-        zip.file(`${safeName}.xlsx`, bytes);
+    setError('');
+    try {
+      const groups = groupRowsByColumn(rows, groupSplitColIdx, hasHeader);
+      if (!groups.size) throw new Error('There are no data rows to split.');
+      const zip = await createOutputZip();
+      for (const [key, groupRows] of groups) {
+        const stem = key.replace(/[^a-z0-9_-]+/gi, '_').slice(0, 40) || 'group';
+        if (groupSplitFormat === 'csv') {
+          zip.add(`${stem}.csv`, exportToCsvString(groupRows));
+        } else {
+          const bytes = await exportToXlsxBytes(groupRows, { sheetName: stem });
+          zip.add(`${stem}.xlsx`, bytes);
+        }
       }
+      triggerBlobDownload(await zip.finish(), 'formzilo-split-sheets.zip');
+    } catch (err) {
+      setError(err.message || 'Unable to export split sheets.');
     }
-    const zipBlob = await zip.generateAsync({ type: 'blob' });
-    triggerBlobDownload(zipBlob, 'formzilo-split-sheets.zip');
   };
 
   const colTypes = useMemo(() => detectColumnTypes(rows, hasHeader), [rows, hasHeader]);
@@ -290,6 +294,9 @@ export function SpreadsheetCleanerTool({ defaultTab = 'paste' }) {
     <DocumentToolErrorBoundary>
       <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
         <DocumentPrivacyBanner />
+        {inputMode==='pdf' && rows.length>0 && <p role="status" className="text-sm">
+          Review {rows.length} extracted rows before exporting. {rows.filter(row=>row.length!==rows[0].length || row.some(cell=>!String(cell??'').trim())).length} rows have empty cells or inconsistent column counts. Compare totals, decimal points and wrapped labels with the PDF. Adjust column splits or edit cells below.
+        </p>}
 
         {/* Input Mode Tabs */}
         <div className="flex flex-wrap gap-2">

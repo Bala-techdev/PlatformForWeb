@@ -87,6 +87,8 @@ function injectPreRenderedPage(routePath) {
 
 const staticToolAndLegalRoutes = [
   '/',
+  '/pdf-health-checker',
+  '/smart-fix',
   '/flow',
   '/flow/image-workspace',
   '/flow/pdf-workspace',

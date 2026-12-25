@@ -1,6 +1,14 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Info, Upload, XCircle } from 'lucide-react';
+import {liveOnly} from '../utils/imageReview.js';
+import { ValidationResult } from './ui/ToolControls.jsx';
+import { useEffect, useState } from 'react';
+import { createLocalWorkspace } from '../utils/localTask.js';
+import { detectFormatFromBytes, readLeadingBytes } from '../utils/validation.js';
+import { useNavigate } from 'react-router-dom';
+import { useLanguage } from '../hooks/useLanguage.js';
+import { withLangPrefix } from '../context/LanguageContext.jsx';
+import { offerFile } from '../utils/smartFix/handoff.js';
+import { DiscoveryLink as Link } from './DiscoveryLink.jsx';
+import { ArrowRight, Info, Upload } from 'lucide-react';
 import { EXAMS } from '../data/exams.js';
 import {
   computeBackgroundUniformity,
@@ -11,25 +19,33 @@ import {
 } from '../utils/photoChecker.js';
 
 export function PhotoCheckerTool({ defaultExamSlug = 'tnpsc' }) {
+  const navigate = useNavigate();
+  const { language } = useLanguage();
   const [selectedSlug, setSelectedSlug] = useState(defaultExamSlug);
-  const [previewUrl, setPreviewUrl] = useState('');
-  const [report, setReport] = useState(null);
+  const [workspace] = useState(createLocalWorkspace);
+  const [analysis, setAnalysis] = useState(null);
+  useEffect(() => workspace.reset, [workspace]);
   const [analyzing, setAnalyzing] = useState(false);
   const [error, setError] = useState('');
 
   const selectedExam = EXAMS.find((e) => e.slug === selectedSlug) || EXAMS[0];
 
+  const report = analysis && evaluatePhotoAgainstExam(analysis.metrics, selectedExam);
+
   const handleFile = async (file) => {
     if (!file) return;
+    workspace.reset();
+    const { signal } = workspace;
+    setAnalysis(null);
     setError('');
     setAnalyzing(true);
     try {
-      const url = URL.createObjectURL(file);
-      setPreviewUrl((prev) => {
-        if (prev) URL.revokeObjectURL(prev);
-        return url;
-      });
-
+      const format = detectFormatFromBytes(await readLeadingBytes(file));
+      if (signal.aborted) return;
+      if (!['jpeg', 'png', 'webp'].includes(format)) {
+        throw new Error('Select a JPEG, PNG or WebP photo.');
+      }
+      const url = workspace.preview(file);
       const img = new Image();
       img.decoding = 'async';
       await new Promise((resolve, reject) => {
@@ -38,6 +54,7 @@ export function PhotoCheckerTool({ defaultExamSlug = 'tnpsc' }) {
         img.src = url;
       });
 
+      if (signal.aborted) return;
       const maxSample = 240;
       const scale = Math.min(1, maxSample / Math.max(img.naturalWidth, img.naturalHeight));
       const w = Math.max(16, Math.round(img.naturalWidth * scale));
@@ -50,6 +67,7 @@ export function PhotoCheckerTool({ defaultExamSlug = 'tnpsc' }) {
       ctx.drawImage(img, 0, 0, w, h);
       const { data } = ctx.getImageData(0, 0, w, h);
 
+      canvas.width = canvas.height = 0;
       const gray = new Float32Array(w * h);
       for (let i = 0; i < w * h; i += 1) {
         const p = i * 4;
@@ -82,11 +100,11 @@ export function PhotoCheckerTool({ defaultExamSlug = 'tnpsc' }) {
       }
 
       const metrics = {
-        sizeKB: Math.round((file.size / 1024) * 10) / 10,
+        sizeKB: file.size / 1024,
         width: img.naturalWidth,
         height: img.naturalHeight,
-        mimeType: file.type,
-        isJpeg: /image\/jpe?g/i.test(file.type) || /\.jpe?g$/i.test(file.name),
+        mimeType: `image/${format}`,
+        isJpeg: format === 'jpeg',
         laplacianVariance,
         meanBrightness,
         contrastStdDev,
@@ -95,12 +113,16 @@ export function PhotoCheckerTool({ defaultExamSlug = 'tnpsc' }) {
         centerOffsetRatio: subject.centerOffsetRatio,
       };
 
-      setReport(evaluatePhotoAgainstExam(metrics, selectedExam));
+      if (signal.aborted) return;
+      setAnalysis({ metrics, url, file });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to analyze this image.');
-    } finally {
+      if (signal.aborted) return;
+      workspace.reset();
       setAnalyzing(false);
+      setError(err instanceof Error ? err.message : 'Unable to analyze this image.');
+      return;
     }
+    setAnalyzing(false);
   };
 
   return (
@@ -139,21 +161,27 @@ export function PhotoCheckerTool({ defaultExamSlug = 'tnpsc' }) {
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
-                onChange={(e) => handleFile(e.target.files?.[0])}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  handleFile(file);
+                }}
                 className="sr-only"
               />
             </label>
           </div>
         </div>
 
-        {error ? <p className="text-xs font-medium text-rose-600">{error}</p> : null}
+        {error ? <p role="alert" className="text-xs font-medium text-rose-600">{error}</p> : null}
 
+        {liveOnly(selectedSlug) && <p role="note">Use the official portal for live capture. These image checks are for reference only.</p>}
+        {report && <p className="text-sm">{analysis.file.size} bytes · {analysis.metrics.width} × {analysis.metrics.height} px. Preset settings are unverified. Keep the full subject inside the crop and check current portal instructions.</p>}
         {report ? (
           <div className="grid gap-6 border-t border-slate-100 pt-5 dark:border-slate-800 md:grid-cols-[180px_1fr]">
             <div className="space-y-3">
-              {previewUrl ? (
+              {analysis.url ? (
                 <img
-                  src={previewUrl}
+                  src={analysis.url}
                   alt="Uploaded exam photograph preview"
                   className="w-full rounded-xl border border-slate-200 object-contain dark:border-slate-700"
                 />
@@ -168,36 +196,28 @@ export function PhotoCheckerTool({ defaultExamSlug = 'tnpsc' }) {
                 to={selectedExam.canonicalPath}
                 className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-center text-xs font-semibold text-white hover:bg-indigo-700"
               >
-                <span>Fix &amp; Resize</span>
+                <span>{liveOnly(selectedSlug) ? 'Other documents' : 'Fix & Resize'}</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
 
+            <div className="flex flex-wrap gap-3">
+              <button type="button" className="smart-fix-entry" onClick={() => {
+                navigate(withLangPrefix('/smart-fix', language), {
+                  state: { transfer: offerFile(analysis.file, 'smart-fix') },
+                });
+              }}>Use this file in Smart Fix</button>
+              {!liveOnly(selectedSlug) && selectedExam.slots[0]?.documentType === 'photo' && (
+                <button type="button" className="smart-fix-entry" onClick={() => {
+                  navigate(withLangPrefix(selectedExam.canonicalPath, language), {
+                    state: { transfer: offerFile(analysis.file, selectedExam.slug) },
+                  });
+                }}>Open this photo in {selectedExam.name} editor</button>
+              )}
+            </div>
             <div className="space-y-2.5">
               {report.checks.map((chk) => (
-                <div
-                  key={chk.id}
-                  className={`flex items-start gap-2.5 rounded-xl border p-3 text-xs ${
-                    chk.pass
-                      ? 'border-emerald-200 bg-emerald-50/50 dark:border-emerald-900 dark:bg-emerald-950/30'
-                      : 'border-amber-200 bg-amber-50/60 dark:border-amber-900 dark:bg-amber-950/30'
-                  }`}
-                >
-                  {chk.pass ? (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-                  ) : (
-                    <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
-                  )}
-                  <div>
-                    <p className="font-semibold text-slate-900 dark:text-white">{chk.label}</p>
-                    <p className="text-slate-600 dark:text-slate-300">{chk.detail}</p>
-                    {!chk.pass ? (
-                      <p className="mt-0.5 font-medium text-amber-800 dark:text-amber-200">
-                        Fix: {chk.fix}
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
+                <ValidationResult key={chk.id} check={chk} />
               ))}
             </div>
           </div>

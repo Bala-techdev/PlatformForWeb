@@ -1,5 +1,6 @@
+import { searchRegistry } from '../data/featureRegistry.js';
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { DiscoveryLink as Link } from '../components/DiscoveryLink.jsx';
 import { ArrowRight, GraduationCap, Search, ShieldCheck } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
 import { AdSlot } from '../components/AdSlot.jsx';
@@ -49,17 +50,9 @@ export default function StudentToolsPage() {
   const [query, setQuery] = useState('');
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return STUDENT_TOOLS.filter((tool) => {
-      const catOk = category === 'all' || tool.category === category;
-      if (!catOk) return false;
-      if (!q) return true;
-      return (
-        tool.name.toLowerCase().includes(q) ||
-        tool.subtitle.toLowerCase().includes(q) ||
-        (tool.keywords || []).some((k) => k.includes(q))
-      );
-    });
+    const matches = query.trim() ? searchRegistry(query) : STUDENT_TOOLS.map(tool => ({ route: tool.path }));
+    return matches.map(item => STUDENT_TOOLS.find(tool => tool.path === item.route))
+      .filter(tool => tool && (category === 'all' || tool.category === category));
   }, [category, query]);
 
   const popularTools = STUDENT_TOOLS.filter((t) => POPULAR_PATHS.includes(t.path));
@@ -142,7 +135,7 @@ export default function StudentToolsPage() {
               <button
                 key={cat.id}
                 type="button"
-                onClick={() => setCategory(cat.id)}
+                aria-pressed={category === cat.id} onClick={() => setCategory(cat.id)}
                 className={`min-h-[44px] rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
                   category === cat.id
                     ? 'border-indigo-600 bg-indigo-600 text-white'
@@ -159,7 +152,7 @@ export default function StudentToolsPage() {
         {!query && category === 'all' ? (
           <section aria-labelledby="popular-student-tools" className="space-y-3">
             <h2 id="popular-student-tools" className="text-lg font-bold text-slate-900 dark:text-white">
-              Popular Student Tools
+              Featured Student Tools
             </h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {popularTools.map((tool) => (

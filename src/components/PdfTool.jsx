@@ -1,3 +1,4 @@
+import {PdfReview} from './PdfReview.jsx';
 import { UploadArt, BrowseAction } from './ToolWorkspace.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -11,7 +12,7 @@ import {
   RotateCw,
   Scissors,
   Trash2,
-  Unlock,
+  Save,
 } from 'lucide-react';
 import {
   buildCompressedCertificatePdf,
@@ -33,7 +34,7 @@ const PRESET_PDF_TARGETS = [100, 200, 500];
 /**
  * Unified Client-Side PDF Utility powered by lazy-loaded pdf-lib:
  * 1) Image-to-PDF Converter & Adaptive Target KB Compressor (with Page Size & Margin options)
- * 2) Existing PDF Organizer: Split / Extract pages, Rotate, Delete pages & Strip Owner Restrictions
+ * 2) Existing PDF Organizer: Split / Extract pages, Rotate, Delete pages
  */
 export function PdfTool({ initialTab = 'imageToPdf' }) {
   const inputId = useId();
@@ -186,7 +187,7 @@ export function PdfTool({ initialTab = 'imageToPdf' }) {
     setOrgError('');
     setOrgResult(null);
     try {
-      const detail = await inspectPdfDetail(file, { allowIgnoreEncryption: true });
+      const detail = await inspectPdfDetail(file);
       setOrgFile({ file, name: file.name, sizeBytes: detail.sizeBytes, pageCount: detail.pageCount });
       setOrgPages(
         detail.pages.map((p) => ({
@@ -222,7 +223,7 @@ export function PdfTool({ initialTab = 'imageToPdf' }) {
     setOrgBusy(true);
     setOrgError('');
     try {
-      const res = await transformPdfPages(orgFile.file, orgPages, { stripRestrictions: true });
+      const res = await transformPdfPages(orgFile.file, orgPages);
       setOrgResult({ ...res, mode: 'organized' });
     } catch (err) {
       setOrgError(err instanceof Error ? err.message : 'Failed to update PDF pages.');
@@ -236,7 +237,7 @@ export function PdfTool({ initialTab = 'imageToPdf' }) {
     setOrgBusy(true);
     setOrgError('');
     try {
-      const res = await extractPdfPages(orgFile.file, splitRange, { stripRestrictions: true });
+      const res = await extractPdfPages(orgFile.file, splitRange);
       setOrgResult({ ...res, mode: 'split' });
     } catch (err) {
       setOrgError(err instanceof Error ? err.message : 'Failed to extract pages.');
@@ -555,6 +556,7 @@ export function PdfTool({ initialTab = 'imageToPdf' }) {
                   </span>
                 </button>
 
+                {pdfResult && <PdfReview output files={[pdfResult.blob]}/>}
                 {pdfResult ? (
                   <div className="space-y-3">
                     <div
@@ -603,10 +605,10 @@ export function PdfTool({ initialTab = 'imageToPdf' }) {
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6 space-y-5">
           <div>
             <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-              Split, Rotate, Delete Pages &amp; Remove Owner Locks
+              Split, Rotate, Delete Pages
             </h2>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-              Load any existing local PDF to split page ranges, fix sideways scans, remove unwanted pages, or save a copy without owner edit/print restrictions.
+              Load any existing local PDF to split page ranges, fix sideways scans, or remove unwanted pages. Originals stay unchanged.
             </p>
           </div>
 
@@ -636,6 +638,7 @@ export function PdfTool({ initialTab = 'imageToPdf' }) {
             </div>
           ) : null}
 
+          <PdfReview files={orgFile?[orgFile.file]:[]}/>
           {!orgFile ? (
             <label
               htmlFor={orgInputId}
@@ -746,10 +749,11 @@ export function PdfTool({ initialTab = 'imageToPdf' }) {
                 onClick={handleApplyOrganizer}
                 className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700"
               >
-                <Unlock className="h-4 w-4" aria-hidden="true" />
+                <Save className="h-4 w-4" aria-hidden="true" />
                 Save Rotated / Cleaned PDF
               </button>
 
+              {orgResult && <PdfReview output files={[orgResult.blob]}/>}
               {orgResult ? (
                 <div className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900">
                   <p className="font-semibold">

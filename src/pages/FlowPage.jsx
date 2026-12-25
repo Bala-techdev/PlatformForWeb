@@ -1,3 +1,4 @@
+import { DiscoveryLink } from '../components/DiscoveryLink.jsx';
 import { Link } from 'react-router-dom';
 import { SeoHead } from '../components/SeoHead.jsx';
 import { AdSlot } from '../components/AdSlot.jsx';
@@ -110,6 +111,7 @@ export default function FlowPage({ initialTab = 'image', canonicalPath = '/flow'
           <p className="max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
             Process images and PDFs in a single unified workspace without uploading personal files to remote servers. Formzilo Flow inspects magic-byte signatures, recommends supported workflows automatically, and runs transformations directly on your device.
           </p>
+          <DiscoveryLink to="/smart-fix" className="smart-fix-entry">Check portal requirements with Smart Fix</DiscoveryLink>
         </header>
 
         <div className="my-5 py-2">

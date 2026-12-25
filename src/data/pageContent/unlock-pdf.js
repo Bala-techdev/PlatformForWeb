@@ -4,7 +4,7 @@ export default {
     'Save an unrestricted copy of a password-protected PDF that you own (such as your e-Aadhaar, e-PAN, or bank statement) locally in your browser using your known password. Formzilo never cracks unknown passwords and never uploads your private files.',
   steps: [
     'Select your password-protected PDF file from your device (for example, e-Aadhaar or e-PAN).',
-    'Enter the known open password (or leave blank if the file only has owner print/copy restrictions).',
+    'Enter the known open password for a document you are authorized to copy.',
     'Decrypt and rebuild a clean unlocked PDF locally inside your browser.',
     'Inspect every page in a PDF viewer and proceed to Compress or Watermark PDF if needed.',
   ],
@@ -51,7 +51,7 @@ export default {
     ],
     laptop: [
       'For user-password PDFs, Formzilo renders pages cleanly at high DPI locally—check fine print at 100% zoom before saving.',
-      'For owner-restriction-only PDFs, vector text remains directly selectable.',
+      'For restricted files, obtain an authorized copy from the issuer.',
     ],
   },
   workedExample: {
@@ -66,7 +66,7 @@ export default {
     title: 'How Local PDF Unlocking Works (Zero Uploads)',
     subtitle: 'Unlock your own e-Aadhaar, e-PAN, or bank statement locally, then compress or watermark it.',
     notes: [
-      'Owner-Restriction PDFs: Removes print/edit locks while preserving vector text.',
+      'Print, copy and modification permissions must allow a new copy.',
       'User-Password PDFs: Requires your known password and rebuilds clean printable pages locally.',
     ],
   },
@@ -103,7 +103,7 @@ export default {
     {
       question: 'Does unlocking reduce PDF quality?',
       answer:
-        'For owner-restriction PDFs, quality is unchanged. For user-open-password PDFs, pages are rendered at high resolution locally—always inspect fine text and QR codes before uploading.',
+        'The copy contains page images. Check small text and QR codes, and keep the original for selectable text and digital signatures.',
     },
     {
       question: 'Can I unlock an e-Aadhaar or e-PAN PDF here?',

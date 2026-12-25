@@ -1,3 +1,4 @@
+import {printEstimate} from '../utils/imageReview.js';
 import { UploadArt, BrowseAction } from './ToolWorkspace.jsx';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
@@ -65,6 +66,15 @@ export function PhotoSheetMakerTool() {
     [paperSize, orientation, marginMm, gapMm, selectedSize]
   );
 
+  const [price,setPrice] = useState(10);
+  const [setup,setSetup] = useState(0);
+  const other = orientation === 'portrait' ? 'landscape' : 'portrait';
+  const alternative = calculatePhotoSheetLayout({
+    paperSize, orientation:other, marginMm, gapMm,
+    photoWidthMm:selectedSize.widthMm, photoHeightMm:selectedSize.heightMm,
+  });
+  const cost = printEstimate(copies,sheetPreview.perSheetCapacity,price,setup);
+  useEffect(()=>setResult(null),[orientation,paperSize,copies,marginMm,gapMm,sizePresetId,dpi,cutGuides]);
   const handleFileChange = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = '';
@@ -186,6 +196,16 @@ export function PhotoSheetMakerTool() {
           {/* Live Grid Capacity Preview */}
           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs text-slate-700 space-y-1.5">
             <p className="font-semibold text-slate-900">Sheet Layout Summary</p>
+            {alternative.perSheetCapacity>sheetPreview.perSheetCapacity ?
+              <button type="button" className="min-h-11 underline" onClick={()=>setOrientation(other)}>Fit {alternative.perSheetCapacity} per sheet using {other}</button>
+              : <p>Best grid capacity of both orientations with these margins.</p>}
+            <p>Print at 100% scale. Check one copy with a ruler. The image fits inside the slot and may leave margins.</p>
+            <fieldset className="space-y-2">
+              <legend>Estimated print cost · editable example rates</legend>
+              <label className="block">₹ per sheet <input className="w-20 rounded border bg-transparent p-2" type="number" min="0" step="0.01" value={price} onChange={e=>setPrice(Number(e.target.value))}/></label>
+              <label className="block">₹ setup fee <input className="w-20 rounded border bg-transparent p-2" type="number" min="0" step="0.01" value={setup} onChange={e=>setSetup(Number(e.target.value))}/></label>
+              <output>{cost ? '₹'+cost.total.toFixed(2)+' total · ₹'+(cost.total/copies).toFixed(2)+' per copy' : 'Check the grid and rates.'}</output>
+            </fieldset>
             <p>
               Grid: <span className="font-semibold">{sheetPreview.cols} cols &times; {sheetPreview.rows} rows</span>{' '}
               ({sheetPreview.perSheetCapacity} photos per {paperSize.toUpperCase()} page)

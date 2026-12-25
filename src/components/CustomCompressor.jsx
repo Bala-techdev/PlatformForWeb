@@ -1,3 +1,5 @@
+import { lazy,Suspense } from 'react';
+const ExamPhotoExport = lazy(()=>import('./ExamPhotoExport.jsx'));
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Check, Copy } from 'lucide-react';
@@ -44,6 +46,7 @@ export function CustomCompressor({
   const [maxKB, setMaxKB] = useState(initialFromUrl.maxKB);
   const [dpi, setDpi] = useState(initialFromUrl.dpi);
   const [outputFormat, setOutputFormat] = useState(initialFromUrl.outputFormat);
+  const [manualLink,setManualLink] = useState('');
   const [copiedLink, setCopiedLink] = useState(false);
   const [dimensionMode, setDimensionMode] = useState('exact-pixel');
   const [matchOriginalSize, setMatchOriginalSize] = useState(false);
@@ -135,8 +138,8 @@ export function CustomCompressor({
                 type="button"
                 onClick={async () => {
                   const qs = buildCustomPresetQuery({
-                    widthPx,
-                    heightPx,
+                    widthPx:effectiveDimensions.width,
+                    heightPx:effectiveDimensions.height,
                     minKB,
                     maxKB,
                     dpi,
@@ -147,11 +150,12 @@ export function CustomCompressor({
                       ? `${window.location.origin}/custom-kb-resizer${qs}`
                       : `/custom-kb-resizer${qs}`;
                   try {
-                    await navigator.clipboard?.writeText(shareUrl);
+                    await navigator.clipboard.writeText(shareUrl);
+                    setManualLink('');
                     setCopiedLink(true);
                     window.setTimeout(() => setCopiedLink(false), 2000);
                   } catch {
-                    // Ignore clipboard restriction
+                    setManualLink(shareUrl);
                   }
                 }}
                 className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
@@ -162,6 +166,7 @@ export function CustomCompressor({
             </div>
           </div>
 
+          {manualLink && <input className="w-full" aria-label="Copy preset link" readOnly onFocus={e=>e.target.select()} value={manualLink}/>}
           <div className="flex flex-wrap gap-2">
             {QUICK_MODES.map((item) => (
               <button
@@ -303,6 +308,10 @@ export function CustomCompressor({
           onStateChange={updateEditorState}
           onDimensionsDetected={handleDimensionsDetected}
         />
+        {editorState.source && !['thumb','signature'].includes(mode) &&
+          <Suspense fallback={<p>Loading presets…</p>}>
+            <ExamPhotoExport key={editorState.source.previewUrl} source={editorState.source}/>
+          </Suspense>}
       </section>
     </div>
   );

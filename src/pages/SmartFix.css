@@ -1,0 +1,27 @@
+.sf .workspace-panel, .sf fieldset, .sf-help { display: grid; gap: 1rem; min-width: 0; grid-template-columns: minmax(0,1fr); }
+.sf .workspace-panel { background: var(--es-surface); }
+.sf h2, .sf-help h2 { font-size: 1.2rem; font-weight: 750; }
+.sf :is(fieldset label,h3,figcaption) { font-size: .9rem; font-weight: 650; }
+.sf p, .sf li, .sf-help p { color: var(--es-ink-muted); font-size: .9rem; line-height: 1.6; }
+.sf-fields { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); }
+.sf-fields :is(input,select), .sf textarea { width: 100%; display: block; margin-top: .35rem; padding: .625rem; border: 1px solid var(--es-control-line); font-size: 1rem; font-weight: 450; }
+.workspace-body .sf :is(input,select,textarea):not(:disabled) { border-color: var(--es-control-line); }
+.sf .sf-check { display: flex; align-items: center; gap: .8rem; min-height: 44px; cursor: pointer; }
+.sf-check input { width: 1.25rem; height: 1.25rem; flex: none; }
+.sf figure { background: var(--es-well); border-radius: var(--es-radius-md); padding: 1rem; display: grid; align-content: center; gap: .75rem; text-align: center; }
+.sf figure img { width: 100%; height: 12rem; object-fit: contain; }
+.sf .fz-table table { min-width: 45rem; text-align: left; }
+.sf .fz-table td { min-width: 7rem; }
+.sf .fz-table td:last-child { min-width: 11rem; }
+.sf [data-status] { text-transform: capitalize; }
+.sf [data-status="pass"], .sf-help a { color: var(--es-teal); }
+.sf [data-status="fail"] { color: #be123c; }
+.dark .sf [data-status="fail"] { color: #fda4af; }
+.sf .sf-warn { padding: .8rem; border-radius: .75rem; background: var(--es-warning-bg); color: var(--es-warning-fg); }
+.sf .sf-warn li { color: inherit; }
+.sf-help a { font-weight: 650; text-decoration: underline; padding-block: .65rem; }
+
+.sf-summary { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; font-size: .9rem; }
+.sf-summary a { color: var(--es-focus); font-weight: 700; min-height: var(--es-target); display: inline-flex; align-items: center; }
+.sf .workspace-panel > button, .sf fieldset > button { justify-self: start; }
+.sf .fz-table [data-status="warning"] { color: var(--es-warning-fg); }

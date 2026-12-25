@@ -1,3 +1,4 @@
+import {PdfReview} from './PdfReview.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Archive, Download, FileImage } from 'lucide-react';
 import { FileDropZone } from './FileDropZone.jsx';
@@ -32,6 +33,7 @@ export function PdfToImagesTool() {
 
   useEffect(() => {
     return () => {
+      abortRef.current?.abort();
       imagesRef.current.forEach((img) => URL.revokeObjectURL(img.url));
     };
   }, []);
@@ -107,6 +109,7 @@ export function PdfToImagesTool() {
     <DocumentToolErrorBoundary>
       <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
         <DocumentPrivacyBanner />
+        <PdfReview files={file?[file]:[]}/>
 
         <FileDropZone
           accept=".pdf,application/pdf"
@@ -139,7 +142,7 @@ export function PdfToImagesTool() {
                 <select
                   id="p2j-format"
                   value={format}
-                  onChange={(e) => setFormat(e.target.value)}
+                  onChange={(e) => {clearImages();setFormat(e.target.value);}}
                   className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900"
                 >
                   <option value="jpeg">JPG (Compact)</option>
@@ -153,7 +156,7 @@ export function PdfToImagesTool() {
                 <select
                   id="p2j-scale"
                   value={scale}
-                  onChange={(e) => setScale(Number(e.target.value))}
+                  onChange={(e) => {clearImages();setScale(Number(e.target.value));}}
                   className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900"
                 >
                   <option value={1}>1.0x (Standard)</option>
@@ -169,7 +172,7 @@ export function PdfToImagesTool() {
                   id="p2j-range"
                   type="text"
                   value={pageRange}
-                  onChange={(e) => setPageRange(e.target.value)}
+                  onChange={(e) => {clearImages();setPageRange(e.target.value);}}
                   placeholder="e.g. 1-3, 5 (blank = all)"
                   className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900"
                 />

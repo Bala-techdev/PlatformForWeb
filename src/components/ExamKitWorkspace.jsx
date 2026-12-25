@@ -1,5 +1,6 @@
+import { liveOnly } from '../utils/imageReview.js';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Archive, Camera, CheckCircle2, ExternalLink, Fingerprint, PenTool } from 'lucide-react';
 import { ImageEditorPanel, createInitialSlotState } from './ImageEditorPanel.jsx';
 import { createBatchZipBlob } from '../utils/batchProcessor.js';
@@ -17,6 +18,7 @@ const MODE_ICONS = {
  * backed by a single unified image processing engine.
  */
 export function ExamKitWorkspace({ preset }) {
+  const { state: navigation } = useLocation();
   const [activeSlotId, setActiveSlotId] = useState(preset.slots[0]?.id || 'photo');
   const [zipBusy, setZipBusy] = useState(false);
   const [slotStates, setSlotStates] = useState(() => {
@@ -83,7 +85,7 @@ export function ExamKitWorkspace({ preset }) {
   const readyOutputs = preset.slots
     .map((slot) => {
       const out = slotStates[slot.id]?.output;
-      if (!out?.blob) return null;
+      if (!out?.blob || !out.inRange) return null;
       const ext = out.formatLabel === 'PNG' ? 'png' : 'jpg';
       return {
         output: {
@@ -176,7 +178,11 @@ export function ExamKitWorkspace({ preset }) {
         </div>
       </div>
 
+      {activeSlot.documentType === 'photo' && liveOnly(preset.slug) ?
+        <p role="note">Use live capture inside the official portal when required. A saved photo cannot replace it. Other document slots remain available.</p> :
       <ImageEditorPanel
+        transfer={navigation?.transfer}
+        examSlug={preset.slug}
         title={activeSlot.label}
         documentType={activeSlot.documentType}
         targetWidthPx={activeSlot.widthPx}
@@ -190,7 +196,7 @@ export function ExamKitWorkspace({ preset }) {
         filePrefix={`${preset.slug}-${activeSlot.documentType}`}
         state={activeState}
         onStateChange={updateActiveSlotState}
-      />
+      />}
     </section>
   );
 }

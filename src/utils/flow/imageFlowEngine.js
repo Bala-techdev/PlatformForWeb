@@ -1,4 +1,7 @@
+import { computeTargetDimensions } from '../fileMetrics.js';
 import { sanitizeFilename } from '../download.js';
+
+export { computeTargetDimensions };
 
 /**
  * Formzilo Flow Image Engine:
@@ -53,39 +56,6 @@ function loadDecodedImage(blob) {
   });
 }
 
-export function computeTargetDimensions({
-  naturalWidth,
-  naturalHeight,
-  targetWidth = 0,
-  targetHeight = 0,
-  lockAspectRatio = true,
-}) {
-  const nw = Math.max(1, Math.round(naturalWidth));
-  const nh = Math.max(1, Math.round(naturalHeight));
-  const tw = Math.max(0, Math.round(Number(targetWidth) || 0));
-  const th = Math.max(0, Math.round(Number(targetHeight) || 0));
-
-  if (tw === 0 && th === 0) return { width: nw, height: nh };
-  if (!lockAspectRatio) {
-    return {
-      width: tw > 0 ? tw : nw,
-      height: th > 0 ? th : nh,
-    };
-  }
-  if (tw > 0 && th === 0) {
-    return { width: tw, height: Math.max(1, Math.round((tw / nw) * nh)) };
-  }
-  if (th > 0 && tw === 0) {
-    return { width: Math.max(1, Math.round((th / nh) * nw)), height: th };
-  }
-  // Both provided with lockAspectRatio: fit inside box without distortion
-  const scale = Math.min(tw / nw, th / nh);
-  return {
-    width: Math.max(1, Math.round(nw * scale)),
-    height: Math.max(1, Math.round(nh * scale)),
-  };
-}
-
 export async function processFlowImage(file, options = {}) {
   const {
     detectedFormat = '',
@@ -116,6 +86,7 @@ export async function processFlowImage(file, options = {}) {
   if (signal?.aborted) throw new Error('Operation cancelled.');
 
   const img = await loadDecodedImage(sourceBlob);
+  if (signal?.aborted) throw new DOMException('Operation cancelled.', 'AbortError');
   const nw = img.naturalWidth || img.width;
   const nh = img.naturalHeight || img.height;
 
@@ -166,16 +137,18 @@ export async function processFlowImage(file, options = {}) {
   const mime = mimeMap[targetFormat] || 'image/webp';
   const clampedQuality = Math.max(0.1, Math.min(1, Number(quality) || 0.85));
 
-  const outBlob = await new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (b) => (b ? resolve(b) : reject(new Error(`Browser could not encode ${targetFormat.toUpperCase()}.`))),
-      mime,
-      targetFormat === 'png' ? undefined : clampedQuality
-    );
-  });
-
-  canvas.width = 0;
-  canvas.height = 0;
+  let outBlob;
+  try {
+    outBlob = options.encodeCanvas ? await options.encodeCanvas(canvas, mime) : await new Promise((resolve, reject) => {
+      canvas.toBlob(
+        (b) => (b ? resolve(b) : reject(new Error(`Browser could not encode ${targetFormat.toUpperCase()}.`))),
+        mime,
+        targetFormat === 'png' ? undefined : clampedQuality
+      );
+    });
+  } finally {
+    canvas.width = canvas.height = 0;
+  }
 
   if (signal?.aborted) throw new Error('Operation cancelled.');
 

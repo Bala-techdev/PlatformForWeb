@@ -1,3 +1,4 @@
+import { verifyImage } from '../utils/imageReview.js';
 /**
  * Shared client-side Image Converter Engine (Tool 2):
  * Supports HEIC/HEIF (lazy-loaded heic2any), WebP, PNG, JPG, and BMP -> JPG / PNG / WebP.
@@ -59,6 +60,8 @@ export async function convertImageFile(
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, width);
   canvas.height = Math.max(1, height);
+  width = canvas.width;
+  height = canvas.height;
   const ctx = canvas.getContext('2d');
 
   if (targetFormat === 'jpeg') {
@@ -74,17 +77,19 @@ export async function convertImageFile(
         ? 'image/webp'
         : 'image/jpeg';
 
-  const outBlob = await new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (b) => (b ? resolve(b) : reject(new Error('Canvas failed to encode target format.'))),
-      mimeType,
-      targetFormat === 'png' ? undefined : Math.max(0.1, Math.min(1, quality))
+  let outBlob;
+  try {
+    outBlob = await new Promise(resolve =>
+      canvas.toBlob(resolve, mimeType, targetFormat === 'png' ? undefined : Math.max(0.1, Math.min(1, quality)))
     );
-  });
+    if (!outBlob?.size || outBlob.type !== mimeType) {
+      throw new Error('Browser could not encode the selected image format.');
+    }
+  } finally {
+    canvas.width = canvas.height = 0;
+  }
 
-  canvas.width = 0;
-  canvas.height = 0;
-
+  await verifyImage(outBlob,targetFormat,width,height);
   const ext = targetFormat === 'jpeg' ? 'jpg' : targetFormat;
   const baseName = file.name.replace(/\.[^.]+$/, '');
   return {

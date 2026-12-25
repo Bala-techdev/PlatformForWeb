@@ -1454,20 +1454,20 @@ export const DOCUMENT_TOOL_CONTENT = {
     howToTitle: 'How to Unlock a PDF You Own Locally',
     steps: [
       'Select your password-protected PDF file.',
-      'Enter the PDF’s current password (if it has an open password) or leave blank if it only has owner print/edit restrictions.',
+      'Enter the PDF’s current password with authorization to make a copy.',
       'Click Unlock PDF—Formzilo decrypts the pages strictly in your browser memory.',
       'Download the unlocked PDF.',
     ],
     limitationsTitle: 'Important Security & Quality Notes',
     limitations: [
       'This tool does NOT crack or bypass unknown passwords—you must know and enter the valid password for a PDF you own.',
-      'For PDFs encrypted with a user open-password, pages are rendered locally via pdf.js and rebuilt into a clean PDF, which rasterizes text into high-clarity images. PDFs with only owner-restriction flags are unlocked losslessly via pdf-lib.',
+      'For PDFs encrypted with a user open-password, pages are rendered locally via pdf.js and rebuilt into a clean PDF, which rasterizes text into high-clarity images. Print and copy restrictions are not removed.',
     ],
     modeComparison: [
       {
-        mode: 'Owner-Lock Removal (pdf-lib)',
-        bestFor: 'PDFs that open without a password but block printing/copying.',
-        tradeoff: '100% lossless vector preservation.',
+        mode: 'Original PDF',
+        bestFor: 'Documents with restricted permissions or signatures.',
+        tradeoff: 'Request an authorized copy from the issuer.',
       },
       {
         mode: 'User Password Unlock (pdf.js + pdf-lib)',
@@ -1500,7 +1500,7 @@ export const DOCUMENT_TOOL_CONTENT = {
       {
         question: 'What if my PDF has no open password, only print restrictions?',
         answer:
-          'Leave the password box blank and click Unlock PDF—pdf-lib strips owner restrictions losslessly.',
+          'This tool cannot lift those restrictions. Request an authorized copy from the issuer.',
       },
       {
         question: 'Does this work offline?',

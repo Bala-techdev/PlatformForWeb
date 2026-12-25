@@ -1,16 +1,12 @@
+import { ProgressBar, progressPercent } from './ui/index.jsx';
+import { SuccessMessage } from './ui/ToolControls.jsx';
 import { Link } from 'react-router-dom';
-import { AlertCircle, AlertTriangle, CheckCircle2, Lock, RefreshCw, X } from 'lucide-react';
+import { AlertCircle, AlertTriangle, Lock, RefreshCw, X } from 'lucide-react';
 import { ErrorBoundary } from './ErrorBoundary.jsx';
+import { formatBytesCompact } from '../utils/fileMetrics.js';
 
+export { formatBytesCompact };
 export const MOBILE_SIZE_WARN_BYTES = 50 * 1024 * 1024;
-
-export function formatBytesCompact(bytes) {
-  const n = Number(bytes) || 0;
-  if (n < 1024) return `${n} B`;
-  const kb = n / 1024;
-  if (kb < 1024) return `${kb.toFixed(1)} KB`;
-  return `${(kb / 1024).toFixed(2)} MB`;
-}
 
 export function DocumentPrivacyBanner() {
   return (
@@ -48,7 +44,7 @@ export function ProcessingProgressBar({ progress, statusText, onCancel }) {
     >
       <div className="flex items-center justify-between gap-3">
         <span className="text-xs font-semibold text-indigo-900 dark:text-indigo-200">
-          {statusText || 'Processing locally...'} ({Math.round(progress)}%)
+          {statusText || 'Processing locally...'} ({progressPercent(progress)}%)
         </span>
         {onCancel ? (
           <button
@@ -61,12 +57,7 @@ export function ProcessingProgressBar({ progress, statusText, onCancel }) {
           </button>
         ) : null}
       </div>
-      <div role="progressbar" aria-label="File processing" aria-valuenow={Math.round(progress)} className="h-2.5 w-full overflow-hidden rounded-full bg-indigo-100 dark:bg-slate-800">
-        <div
-          className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 transition-[width] duration-200"
-          style={{ width: `${Math.max(4, Math.min(100, progress))}%` }}
-        />
-      </div>
+      <ProgressBar value={progress} />
     </div>
   );
 }
@@ -76,7 +67,7 @@ export function ToolErrorAlert({ error }) {
   return (
     <div
       role="alert"
-      className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-900 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-200"
+      className="fz-error flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-900 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-200"
     >
       <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
       <span>{error}</span>
@@ -92,8 +83,7 @@ export function BeforeAfterSizeBar({ originalBytes, resultBytes, extraLabel, onR
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 dark:border-emerald-900/60 dark:bg-emerald-950/30">
-      <div role="status" className="flex flex-wrap items-center gap-2 text-sm font-medium text-emerald-950 dark:text-emerald-200">
-        <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+      <SuccessMessage>
         {originalBytes ? (
           <span>
             Before: <strong>{formatBytesCompact(originalBytes)}</strong>
@@ -110,7 +100,7 @@ export function BeforeAfterSizeBar({ originalBytes, resultBytes, extraLabel, onR
           </span>
         ) : null}
         {extraLabel ? <span className="text-emerald-800 dark:text-emerald-300">• {extraLabel}</span> : null}
-      </div>
+      </SuccessMessage>
 
       {onReset ? (
         <button
