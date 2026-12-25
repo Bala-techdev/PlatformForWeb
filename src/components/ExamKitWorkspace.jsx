@@ -6,6 +6,8 @@ import { ImageEditorPanel, createInitialSlotState } from './ImageEditorPanel.jsx
 import { createBatchZipBlob } from '../utils/batchProcessor.js';
 import { triggerBlobDownload } from '../utils/download.js';
 import { buildCustomPresetQuery } from '../utils/customPresetQuery.js';
+import { TAMIL_INSTRUCTIONS_BY_SLUG, buildExamRequirementRecord, buildKitManifestText } from '../utils/examRequirementSchema.js';
+import { markExamChecklistSlotReady } from '../utils/examTracker.js';
 
 const MODE_ICONS = {
   photo: Camera,
@@ -64,6 +66,13 @@ export function ExamKitWorkspace({ preset }) {
   const activeState = slotStates[activeSlot.id] || createInitialSlotState(activeSlot);
 
   const updateActiveSlotState = (patch) => {
+    if (patch?.output?.inRange && patch.output.width === activeSlot.widthPx && patch.output.height === activeSlot.heightPx) {
+      markExamChecklistSlotReady(preset.slug, activeSlot.documentType, {
+        width: patch.output.width,
+        height: patch.output.height,
+        bytes: patch.output.blob?.size || patch.output.actualBytes || null,
+      });
+    }
     setSlotStates((prev) => ({
       ...prev,
       [activeSlot.id]: {
@@ -100,7 +109,15 @@ export function ExamKitWorkspace({ preset }) {
     if (readyOutputs.length === 0) return;
     setZipBusy(true);
     try {
-      const zipRes = await createBatchZipBlob(readyOutputs);
+      const record = buildExamRequirementRecord(preset);
+      const manifestText = buildKitManifestText(record, readyOutputs);
+      const manifestEntry = {
+        output: {
+          blob: new Blob([manifestText], { type: 'text/plain;charset=utf-8' }),
+          outputFileName: `${preset.slug}-checklist.txt`,
+        },
+      };
+      const zipRes = await createBatchZipBlob([...readyOutputs, manifestEntry]);
       triggerBlobDownload(zipRes.blob, `${preset.slug}-exam-kit.zip`);
     } finally {
       setZipBusy(false);
@@ -177,6 +194,12 @@ export function ExamKitWorkspace({ preset }) {
           ) : null}
         </div>
       </div>
+
+      {TAMIL_INSTRUCTIONS_BY_SLUG[preset.slug] ? (
+        <p lang="ta" className="mb-4 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2.5 text-xs leading-relaxed text-indigo-900 dark:border-indigo-900/70 dark:bg-indigo-950/40 dark:text-indigo-200">
+          {TAMIL_INSTRUCTIONS_BY_SLUG[preset.slug]}
+        </p>
+      ) : null}
 
       {activeSlot.documentType === 'photo' && liveOnly(preset.slug) ?
         <p role="note">Use live capture inside the official portal when required. A saved photo cannot replace it. Other document slots remain available.</p> :

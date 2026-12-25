@@ -16,10 +16,14 @@ import { EXAMS } from '../data/exams.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
 import {
   APPLICATION_STATUSES,
+  clearAllApplicationData,
+  computeApplicationReadiness,
+  exportApplicationDataJson,
   generateNotificationIcs,
   isValidIsoDate,
   loadLocalProfile,
   loadSavedExams,
+  parseImportedApplicationData,
   saveLocalProfile,
   saveSavedExams,
 } from '../utils/examTracker.js';
@@ -37,6 +41,29 @@ export default function MyExamsPage() {
   const [customLastDate, setCustomLastDate] = useState('');
   const [customUrl, setCustomUrl] = useState('');
   const [importError, setImportError] = useState('');
+  const [storageError, setStorageError] = useState('');
+  const [notifStatus, setNotifStatus] = useState('default');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'Notification' in window) {
+      setNotifStatus(window.Notification.permission || 'default');
+    } else {
+      setNotifStatus('unsupported');
+    }
+  }, []);
+
+  const handleRequestNotifications = async () => {
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+      setNotifStatus('unsupported');
+      return;
+    }
+    try {
+      const result = await window.Notification.requestPermission();
+      setNotifStatus(result);
+    } catch {
+      setNotifStatus('denied');
+    }
+  };
 
   useEffect(() => {
     setSavedExams(loadSavedExams());
@@ -45,7 +72,8 @@ export default function MyExamsPage() {
 
   const persistExams = (next) => {
     setSavedExams(next);
-    saveSavedExams(next);
+    const res = saveSavedExams(next);
+    setStorageError(res && res.ok === false ? res.error || 'Storage save failed.' : '');
   };
 
   const handleAddCustomExam = (e) => {
@@ -97,7 +125,7 @@ export default function MyExamsPage() {
   };
 
   const handleExportJson = () => {
-    const payload = JSON.stringify({ exportedAt: new Date().toISOString(), savedExams, profile }, null, 2);
+    const payload = exportApplicationDataJson(savedExams, profile);
     const blob = new Blob([payload], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -115,17 +143,37 @@ export default function MyExamsPage() {
     setImportError('');
     try {
       const text = await file.text();
-      const parsed = JSON.parse(text);
-      if (Array.isArray(parsed?.savedExams)) {
-        persistExams(parsed.savedExams);
+      const result = parseImportedApplicationData(text);
+      if (!result.ok) {
+        setImportError(result.error || 'Invalid JSON backup file. Please select a backup exported from Formzilo.');
+        return;
       }
-      if (parsed?.profile) {
-        setProfile(parsed.profile);
-        saveLocalProfile(parsed.profile);
+      persistExams(result.savedExams);
+      setProfile(result.profile);
+      const profileRes = saveLocalProfile(result.profile);
+      if (profileRes && profileRes.ok === false) {
+        setStorageError(profileRes.error || 'Storage save failed.');
       }
     } catch {
       setImportError('Invalid JSON backup file. Please select a backup exported from Formzilo.');
+    } finally {
+      event.target.value = '';
     }
+  };
+
+  const handleClearAll = () => {
+    const res = clearAllApplicationData();
+    if (res && res.ok === false) {
+      setStorageError(res.error || 'Unable to clear browser storage.');
+      return;
+    }
+    setStorageError('');
+    setSavedExams([]);
+    setProfile({
+      candidateName: '',
+      preferredExamIds: [],
+      defaultPhotoPreset: 'tnpsc',
+    });
   };
 
   const downloadIcs = (item) => {
@@ -198,7 +246,7 @@ export default function MyExamsPage() {
             {savedExams.length > 0 ? (
               <button
                 type="button"
-                onClick={() => persistExams([])}
+                onClick={handleClearAll}
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -263,6 +311,7 @@ export default function MyExamsPage() {
           <div className="space-y-4">
             {savedExams.map((item) => {
               const hasExportableDate = isValidIsoDate(item.lastDate) || isValidIsoDate(item.examDate);
+              const readiness = computeApplicationReadiness(item);
               return (
               <article
                 key={item.id}
@@ -357,13 +406,68 @@ export default function MyExamsPage() {
                   </div>
                 </div>
 
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2 text-[11px] dark:border-slate-800 dark:bg-slate-800/40">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold text-slate-800 dark:text-slate-100">
+                      Readiness: {readiness.completed}/{readiness.total} ({readiness.percent}%)
+                    </span>
+                    <div
+                      className="h-2 w-24 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"
+                      role="progressbar"
+                      aria-valuenow={readiness.percent}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-label={`Readiness progress for ${item.exam}`}
+                    >
+                      <div
+                        className="h-full rounded-full bg-emerald-500 transition-all"
+                        style={{ width: `${readiness.percent}%` }}
+                      />
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {readiness.dateSource !== 'unset' ? (
+                      <span
+                        className={`rounded-full px-2 py-0.5 font-medium ${
+                          readiness.dateSource === 'verified'
+                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200'
+                            : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-200'
+                        }`}
+                      >
+                        {readiness.dateSource === 'verified' ? 'Verified date' : 'User-entered date'}
+                      </span>
+                    ) : null}
+                    {readiness.deadlineState === 'overdue' ? (
+                      <span className="rounded-full bg-rose-100 px-2 py-0.5 font-semibold text-rose-800 dark:bg-rose-950/60 dark:text-rose-200">
+                        Deadline passed
+                      </span>
+                    ) : readiness.deadlineState === 'today' ? (
+                      <span className="rounded-full bg-rose-100 px-2 py-0.5 font-semibold text-rose-800 dark:bg-rose-950/60 dark:text-rose-200">
+                        Due today
+                      </span>
+                    ) : readiness.deadlineState === 'urgent' ? (
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-200">
+                        Due in {readiness.deadlineDaysLeft}d
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+
+                {readiness.missingItems.length > 0 ? (
+                  <p className="text-[11px] text-amber-700 dark:text-amber-300">
+                    Missing: {readiness.missingItems.join(', ')}
+                  </p>
+                ) : null}
+
                 <div className="flex flex-wrap gap-4 border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
                   {[
                     { key: 'photoReady', label: 'Photo Ready' },
                     { key: 'signatureReady', label: 'Signature Ready' },
                     { key: 'idReady', label: 'ID / Certificates PDF Ready' },
                     { key: 'feePaid', label: 'Fee Paid' },
-                  ].map((chk) => (
+                  ].map((chk) => {
+                    const summary = item.validationSummaries?.[chk.key];
+                    return (
                     <label key={chk.key} className="inline-flex cursor-pointer items-center gap-1.5 text-slate-700 dark:text-slate-200">
                       <input
                         type="checkbox"
@@ -371,9 +475,17 @@ export default function MyExamsPage() {
                         onChange={() => toggleChecklist(item.id, chk.key)}
                         className="h-4 w-4 rounded border-slate-300 text-indigo-600"
                       />
-                      <span>{chk.label}</span>
+                      <span>
+                        {chk.label}
+                        {summary?.width && summary?.height ? (
+                          <span className="ml-1 text-[10px] text-slate-500 dark:text-slate-400">
+                            ({summary.width}&times;{summary.height}px{summary.bytes ? `, ${(summary.bytes / 1024).toFixed(1)} KB` : ''})
+                          </span>
+                        ) : null}
+                      </span>
                     </label>
-                  ))}
+                    );
+                  })}
                 </div>
               </article>
               );
@@ -439,8 +551,25 @@ export default function MyExamsPage() {
             <h2>Browser Push Reminders ({WEB_PUSH_ENABLED ? 'Enabled' : 'Disabled by Default'})</h2>
           </div>
           <p>
-            Optional Web Push reminders are turned off by default because iOS Safari requires adding the PWA to the Home Screen (iOS 16.4+) and browser push tokens require background push relays. Instead, Formzilo recommends downloading the local <code>.ics</code> file or using Google Calendar reminders above, which work reliably on Android, iOS, and desktop without server subscriptions.
+            Optional Web Push reminders are turned off by default because iOS Safari requires adding the PWA to the Home Screen (iOS 16.4+) and browser push tokens require background push relays. Browser notifications require explicit permission, only run when allowed by the device OS/browser, and cannot guarantee delivery after storage is cleared. Formzilo recommends downloading the local <code>.ics</code> file or using Google Calendar reminders above.
           </p>
+          <p className="font-medium text-slate-700 dark:text-slate-200">
+            Important: Completing a local checklist does NOT submit your application, does NOT verify official eligibility, and does NOT store your identity document files in browser storage.
+          </p>
+          {storageError ? (
+            <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">{storageError}</p>
+          ) : null}
+          <div className="pt-1 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleRequestNotifications}
+              disabled={notifStatus === 'unsupported' || notifStatus === 'granted'}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            >
+              <Bell className="h-3.5 w-3.5" aria-hidden="true" />
+              {notifStatus === 'granted' ? 'Browser Notifications Allowed' : notifStatus === 'denied' ? 'Notifications Blocked in Browser' : notifStatus === 'unsupported' ? 'Notifications Unsupported' : 'Request Notification Permission'}
+            </button>
+          </div>
         </section>
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
