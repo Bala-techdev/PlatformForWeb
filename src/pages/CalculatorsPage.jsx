@@ -1,4 +1,5 @@
 import { DiscoveryLink as Link } from '../components/DiscoveryLink.jsx';
+import { AcademicSuitePanel } from '../components/AcademicSuitePanel.jsx';
 import { StudentCalculatorsHub } from '../components/StudentCalculator.jsx';
 import { STUDENT_TOOLS } from '../data/studentTools.js';
 
@@ -8,6 +9,8 @@ export default function CalculatorsPage() {
   return (
     <div className="space-y-8">
       <StudentCalculatorsHub />
+
+      <AcademicSuitePanel />
 
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4">
         <h2 className="text-lg font-bold text-slate-900 dark:text-white">

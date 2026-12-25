@@ -11,6 +11,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
+import { CareerWorkspacePanel } from './CareerWorkspacePanel.jsx';
 import { DocumentPrivacyBanner, DocumentToolErrorBoundary, ToolErrorAlert } from './DocumentToolShell.jsx';
 import {
   COVER_LETTER_TEMPLATES,
@@ -808,6 +809,8 @@ export function ResumeMakerTool({ defaultPreset = 'campus' }) {
           </div>
         )}
       </div>
+
+      <CareerWorkspacePanel resume={resume} onLoadVersion={(next) => next && setResume(next)} />
     </DocumentToolErrorBoundary>
   );
 }

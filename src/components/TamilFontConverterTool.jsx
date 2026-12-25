@@ -3,12 +3,16 @@ import { AlertTriangle, ArrowLeftRight, Copy, Download, FileText, RotateCcw } fr
 import { DocumentPrivacyBanner, DocumentToolErrorBoundary } from './DocumentToolShell.jsx';
 import {
   TAMIL99_KEYS,
-  baminiToUnicode,
-  tamToUnicode,
   transliteratePhoneticTamil,
   unicodeToBamini,
   unicodeToTam,
 } from '../utils/tamilFontConverter.js';
+import {
+  analyzeTamilConversionQuality,
+  convertTamilPreservingEnglish,
+  recoverTamilDocument,
+  suggestTamilEncoding,
+} from '../utils/languageProductivity.js';
 import { TAMIL_CONVERSION_TEST_SAMPLES } from '../data/tamilFonts/index.js';
 import { generateFormattedDocxFromText } from '../utils/docxFormatter.js';
 import { triggerBlobDownload } from '../utils/download.js';
@@ -32,20 +36,28 @@ export function TamilFontConverterTool({ defaultMode = 'bamini-to-unicode' }) {
         : 'வணக்கம் தமிழ்'
   );
   const [tamil99Buffer, setTamil99Buffer] = useState('');
+  const [preserveEnglish, setPreserveEnglish] = useState(true);
+  const [recoveryNote, setRecoveryNote] = useState('');
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     setMode(defaultMode);
   }, [defaultMode]);
 
+  const suggestion = useMemo(() => suggestTamilEncoding(inputText), [inputText]);
+
   const outputText = useMemo(() => {
-    if (mode === 'bamini-to-unicode') return baminiToUnicode(inputText);
-    if (mode === 'unicode-to-bamini') return unicodeToBamini(inputText);
-    if (mode === 'tam-to-unicode') return tamToUnicode(inputText);
-    if (mode === 'unicode-to-tam') return unicodeToTam(inputText);
+    if (mode === 'bamini-to-unicode' || mode === 'unicode-to-bamini' || mode === 'tam-to-unicode' || mode === 'unicode-to-tam') {
+      return convertTamilPreservingEnglish(inputText, mode, preserveEnglish);
+    }
     if (mode === 'phonetic-typing') return transliteratePhoneticTamil(inputText);
     return tamil99Buffer;
-  }, [mode, inputText, tamil99Buffer]);
+  }, [mode, inputText, tamil99Buffer, preserveEnglish]);
+
+  const quality = useMemo(
+    () => analyzeTamilConversionQuality(inputText, outputText, mode),
+    [inputText, outputText, mode]
+  );
 
   const handleCopy = async () => {
     if (!outputText) return;
@@ -71,7 +83,7 @@ export function TamilFontConverterTool({ defaultMode = 'bamini-to-unicode' }) {
         </div>
 
         {/* Mode Selector */}
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {CONVERSION_MODES.map((m) => (
             <button
               key={m.id}
@@ -86,6 +98,46 @@ export function TamilFontConverterTool({ defaultMode = 'bamini-to-unicode' }) {
               {m.label}
             </button>
           ))}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs dark:border-slate-800 dark:bg-slate-800/40">
+          <div className="space-y-0.5">
+            <p className="text-slate-700 dark:text-slate-200">
+              <strong>Detected:</strong> {suggestion.encoding} — {suggestion.reason}
+            </p>
+            {quality.warnings.map((w, idx) => (
+              <p key={idx} className="text-amber-700 dark:text-amber-300">Warning: {w}</p>
+            ))}
+            {recoveryNote ? (
+              <p className="text-emerald-700 dark:text-emerald-300">{recoveryNote}</p>
+            ) : null}
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-slate-700 dark:text-slate-200">
+              <input
+                type="checkbox"
+                checked={preserveEnglish}
+                onChange={(e) => setPreserveEnglish(e.target.checked)}
+                className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600"
+              />
+              Preserve URLs, emails &amp; numbers
+            </label>
+            <button
+              type="button"
+              onClick={() => {
+                const rec = recoverTamilDocument(inputText, { preservePatterns: preserveEnglish });
+                if (rec.appliedMode === 'bamini-to-unicode' || rec.appliedMode === 'tam-to-unicode') {
+                  setMode(rec.appliedMode);
+                }
+                setRecoveryNote(
+                  `Document Recovery ran (${rec.detectedEncoding}): ${rec.metrics.graphemes} graphemes, ${rec.metrics.utf8Bytes} UTF-8 bytes.`
+                );
+              }}
+              className="rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-slate-800 dark:bg-indigo-600"
+            >
+              Recover Tamil Document
+            </button>
+          </div>
         </div>
 
         {mode === 'tamil99-typing' ? (

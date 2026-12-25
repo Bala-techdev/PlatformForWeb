@@ -361,6 +361,7 @@ export function analyzeJdKeywords(resume, jdText) {
   }
 
   const resumeCorpus = [
+    resume?.objective,
     resume?.summary,
     resume?.skills,
     ...(resume?.education || []),
