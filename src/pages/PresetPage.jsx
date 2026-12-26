@@ -5,7 +5,7 @@ import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { ExamKitWorkspace } from '../components/ExamKitWorkspace.jsx';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
 import verifiedRulesData from '../data/verifiedRules.json';
-import { formatSafeSlotSummary, safeExamGuide, sanitizeUnverifiedExamText } from '../utils/examSafeMode.js';
+import { formatSafeSlotSummary, safeExamGuide } from '../utils/examSafeMode.js';
 import { getExamRuleSummary } from '../utils/ruleVerification.js';
 import { getExamPublicContent } from '../utils/examPublicContent.js';
 import { PAGE_CONTENT_BY_PATH } from '../data/pageContent/index.js';
@@ -27,16 +27,10 @@ export default function PresetPage({ forcedSlug = null }) {
   const examData = getExamStructuredData(exam.slug);
   const examContentComplete = isExamContentComplete(examData);
   const guide = safeExamGuide(examData, rulesVerified);
-  const visibleFaqs = (
-    Array.isArray(pageContent?.faqs) && pageContent.faqs.length > 0
-      ? pageContent.faqs
-      : examContentComplete && guide?.faqs?.length
-        ? guide.faqs
-        : publicContent.FAQs
-  ).map((faq) => ({
-    question: sanitizeUnverifiedExamText(faq.question, rulesVerified),
-    answer: sanitizeUnverifiedExamText(faq.answer, rulesVerified),
-  }));
+  // Match the visible editorial FAQ, filtered rich guide or manual fallback.
+  const visibleFaqs = pageContent
+    ? pageContent.faqs || []
+    : guide?.faqs?.length ? guide.faqs : publicContent.FAQs;
 
   const relatedExams = exam.relatedExamSlugs
     .map((s) => EXAMS.find((item) => item.slug === s))

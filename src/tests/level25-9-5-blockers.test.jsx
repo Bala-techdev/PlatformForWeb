@@ -3,6 +3,8 @@ import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
+import { PageContentSections } from '../components/PageContentSections.jsx';
+import { PAGE_CONTENT_BY_PATH } from '../data/pageContent/index.js';
 import { EXAMS } from '../data/exams.js';
 import { EXAM_DATA_BY_SLUG } from '../data/exams/index.js';
 import { STUDENT_TOOLS_BY_PATH } from '../data/studentTools.js';
@@ -201,6 +203,21 @@ describe('Level 25.9.5 — Active-work protection & TNPSC/Exam safe-mode suppres
     expect(manualHtml).toContain('data-pass="manual"');
     expect(manualHtml).toContain('Manual review');
     expect(manualHtml).toContain('Next step:');
+  });
+
+  it('keeps unsupported diagram verdicts and dimensions out of manual kits', () => {
+    for (const exam of EXAMS) {
+      for (const slot of exam.slots) expect(slot.label).not.toMatch(/\d\s*[x×]\s*\d/i);
+      const content = PAGE_CONTENT_BY_PATH[exam.canonicalPath];
+      if (!content) continue;
+      const html = renderToString(
+        <MemoryRouter>
+          <PageContentSections content={content} showRuleStatus rulesVerified={false} />
+        </MemoryRouter>
+      );
+      expect(html).not.toMatch(/80% face|4×6 inch|Accepted:|Rejected:|20 KB passport/i);
+      for (const faq of content.faqs || []) expect(html).toContain(faq.question.replaceAll("'", '&#x27;'));
+    }
   });
 
   it('withholds entire unsupported instructions and FAQ pairs including mixed units', () => {
