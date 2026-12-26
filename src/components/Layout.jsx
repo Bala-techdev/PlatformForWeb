@@ -1,4 +1,6 @@
-import { lazy, useEffect } from 'react';
+import { trackTool } from '../utils/analytics.js';
+import { activeCustomer, changeCustomer, inCustomerMode } from '../utils/customerSession.js';
+import { lazy, useEffect, useState } from 'react';
 import { ClientSuspense } from './ClientSuspense.jsx';
 import { flushSync } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -8,7 +10,7 @@ import { ConsentBanner } from './ConsentBanner.jsx';
 import { PwaStatusBar } from './PwaStatusBar.jsx';
 import { DeadlineBanner } from './DeadlineBanner.jsx';
 import { MobileBottomNav } from './MobileBottomNav.jsx';
-// feature usage tracking is lazy-loaded to keep the initial bundle small.
+import { useConsent } from '../context/ConsentContext.jsx';
 
 const FormziloAssistant = lazy(() =>
   import('./FormziloAssistant.jsx').then((m) => ({ default: m.FormziloAssistant }))
@@ -16,7 +18,13 @@ const FormziloAssistant = lazy(() =>
 
 export function Layout({ children }) {
   const { pathname, search } = useLocation();
+  const { consent } = useConsent();
+  useEffect(() => {
+    if (consent.analytics) trackTool('tool_view', pathname);
+  }, [pathname, consent.analytics]);
   const navigate = useNavigate();
+  const [shared, setShared] = useState(false);
+  useEffect(() => setShared(inCustomerMode()), []);
 
   useEffect(() => {
     if (typeof document === 'undefined' || typeof document.startViewTransition !== 'function') {
@@ -77,15 +85,27 @@ export function Layout({ children }) {
 
   useEffect(() => {
     let cancelled = false;
-    import('../data/featureRegistry.js')
-      .then((m) => {
-        if (!cancelled) m.recordFeatureUsage(pathname);
-      })
-      .catch(() => {
-        // Non-blocking: usage tracking must never break navigation/rendering.
-      });
+    const schedule = (fn) => {
+      if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+        const id = window.requestIdleCallback(fn, { timeout: 1500 });
+        return () => window.cancelIdleCallback(id);
+      }
+      const id = window.setTimeout(fn, 0);
+      return () => window.clearTimeout(id);
+    };
+    const cancelScheduled = schedule(() => {
+      if (cancelled) return;
+      import('../data/featureRegistry.js')
+        .then((m) => {
+          if (!cancelled) m.recordFeatureUsage(pathname);
+        })
+        .catch(() => {
+          // Non-blocking: usage tracking must never break navigation/rendering.
+        });
+    });
     return () => {
       cancelled = true;
+      cancelScheduled();
     };
   }, [pathname]);
 
@@ -98,6 +118,12 @@ export function Layout({ children }) {
         Skip to main content
       </a>
       <Navbar />
+      {shared && (
+        <aside className="flex flex-wrap items-center justify-center gap-3 bg-indigo-900 px-3 text-sm text-white">
+          <span>{activeCustomer() ? 'Customer session · Temporary drafts only' : 'Shared device · Personal drafts hidden'}</span>
+          <button className="min-h-11 font-semibold underline" onClick={() => changeCustomer(false)}>End Session</button>
+        </aside>
+      )}
       <DeadlineBanner />
       <main id="main-content" className="mx-auto w-full max-w-7xl min-w-0 flex-1 px-4 py-5 pb-12 sm:px-6 sm:py-8">
         <PwaStatusBar />

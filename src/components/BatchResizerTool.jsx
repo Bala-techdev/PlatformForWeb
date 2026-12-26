@@ -11,31 +11,17 @@ import {
 import { createBatchZipBlob, runBatchResize } from '../utils/batchProcessor.js';
 import { triggerBlobDownload } from '../utils/download.js';
 import { formatBytesToKb } from '../utils/validation.js';
-import { readCompatStorage, removeCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
+import { numericPreferences, useNumericPreferences } from '../hooks/useNumericPreferences.js';
 
 const BATCH_SETTINGS_KEY = 'formzilo.batch.settings.v1';
 const LEGACY_BATCH_SETTINGS_KEY = 'examsnap.batch.settings.v1';
 
-function loadSavedBatchSettings() {
-  if (typeof window === 'undefined') {
-    return { widthPx: 413, heightPx: 531, minKB: 10, maxKB: 50 };
-  }
-  try {
-    const raw = readCompatStorage(BATCH_SETTINGS_KEY, LEGACY_BATCH_SETTINGS_KEY);
-    if (raw) {
-      const p = JSON.parse(raw);
-      return {
-        widthPx: Number(p.widthPx) > 0 ? Number(p.widthPx) : 413,
-        heightPx: Number(p.heightPx) > 0 ? Number(p.heightPx) : 531,
-        minKB: Number(p.minKB) >= 0 ? Number(p.minKB) : 10,
-        maxKB: Number(p.maxKB) > 0 ? Number(p.maxKB) : 50,
-      };
-    }
-  } catch {
-    // Ignore storage issues
-  }
-  return { widthPx: 413, heightPx: 531, minKB: 10, maxKB: 50 };
-}
+const BATCH_SETTINGS = {
+  widthPx: { initial: 413, min: 1 },
+  heightPx: { initial: 531, min: 1 },
+  minKB: { initial: 10, min: 0 },
+  maxKB: { initial: 50, min: 1 },
+};
 
 /**
  * Batch Image Resizer UI.
@@ -61,22 +47,18 @@ export function BatchResizerTool() {
       });
     };
   }, []);
-  const savedCfg = loadSavedBatchSettings();
-  const [widthPx, setWidthPx] = useState(savedCfg.widthPx);
-  const [heightPx, setHeightPx] = useState(savedCfg.heightPx);
-  const [minKB, setMinKB] = useState(savedCfg.minKB);
-  const [maxKB, setMaxKB] = useState(savedCfg.maxKB);
+  const [{ widthPx, heightPx, minKB, maxKB }, setSettings] = useNumericPreferences(
+    BATCH_SETTINGS, BATCH_SETTINGS_KEY, LEGACY_BATCH_SETTINGS_KEY
+  );
+  const updateSetting = (key, value) => {
+    if (running || zipBusy) return;
+    items.forEach(item=>{if(item.output?.previewUrl) URL.revokeObjectURL(item.output.previewUrl);});
+    setItems(prev=>prev.map(item=>({...item,output:null,error:'',status:'pending'})));
+    setSettings(prev => ({ ...prev, [key]: value }));
+  };
   const [running, setRunning] = useState(false);
   const [zipBusy, setZipBusy] = useState(false);
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    writeCompatStorage(
-      BATCH_SETTINGS_KEY,
-      JSON.stringify({ widthPx, heightPx, minKB, maxKB }),
-      LEGACY_BATCH_SETTINGS_KEY
-    );
-  }, [widthPx, heightPx, minKB, maxKB]);
 
   const queueFiles = (selected) => {
     if (!selected || selected.length === 0) return;
@@ -101,13 +83,15 @@ export function BatchResizerTool() {
   };
 
   const updateItem = (id, patch) => {
+    if (patch.override && (running || zipBusy)) return;
+    if (patch.override || patch.status === 'processing') patch={...patch,output:null};
     setItems((prev) =>
       prev.map((entry) => {
         if (entry.id !== id) return entry;
-        if (patch.output?.previewUrl && entry.output?.previewUrl) {
+        if ('output' in patch && entry.output?.previewUrl) {
           URL.revokeObjectURL(entry.output.previewUrl);
         }
-        return { ...entry, ...patch };
+        return { ...entry, ...patch, ...(patch.override?{status:'pending',error:''}:{}) };
       })
     );
   };
@@ -168,7 +152,7 @@ export function BatchResizerTool() {
     setZipBusy(true);
     setError('');
     try {
-      const zipRes = await createBatchZipBlob(items);
+      const zipRes = await createBatchZipBlob(items.filter(item=>item.status==='done' && item.output?.inRange));
       triggerBlobDownload(zipRes.blob, `formzilo-batch-${widthPx}x${heightPx}.zip`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create ZIP archive.');
@@ -195,17 +179,13 @@ export function BatchResizerTool() {
               Batch Dimensions &amp; KB Settings
             </h2>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-              Applies common pixel size and KB target limits locally. Expand any queued file below for per-file overrides.
+              Applies common pixel size and KB target limits locally. Match the source aspect ratio to avoid stretching, or crop first in Custom KB Resizer. Expand any queued file below for per-file overrides.
             </p>
             <button
               type="button"
               disabled={running}
               onClick={() => {
-                setWidthPx(413);
-                setHeightPx(531);
-                setMinKB(10);
-                setMaxKB(50);
-                removeCompatStorage(BATCH_SETTINGS_KEY, LEGACY_BATCH_SETTINGS_KEY);
+                setSettings(numericPreferences(BATCH_SETTINGS));
               }}
               className="mt-2 min-h-[32px] rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
             >
@@ -236,7 +216,7 @@ export function BatchResizerTool() {
               min={10}
               max={6000}
               value={widthPx}
-              onChange={(e) => setWidthPx(Math.max(1, Number(e.target.value) || 1))}
+              onChange={(e) => updateSetting('widthPx', Math.max(1, Number(e.target.value) || 1))}
               className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
             />
           </div>
@@ -250,7 +230,7 @@ export function BatchResizerTool() {
               min={10}
               max={6000}
               value={heightPx}
-              onChange={(e) => setHeightPx(Math.max(1, Number(e.target.value) || 1))}
+              onChange={(e) => updateSetting('heightPx', Math.max(1, Number(e.target.value) || 1))}
               className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
             />
           </div>
@@ -264,7 +244,7 @@ export function BatchResizerTool() {
               min={0}
               max={5000}
               value={minKB}
-              onChange={(e) => setMinKB(Math.max(0, Number(e.target.value) || 0))}
+              onChange={(e) => updateSetting('minKB', Math.max(0, Number(e.target.value) || 0))}
               className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
             />
           </div>
@@ -278,7 +258,7 @@ export function BatchResizerTool() {
               min={1}
               max={10000}
               value={maxKB}
-              onChange={(e) => setMaxKB(Math.max(1, Number(e.target.value) || 1))}
+              onChange={(e) => updateSetting('maxKB', Math.max(1, Number(e.target.value) || 1))}
               className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
             />
           </div>
@@ -424,7 +404,7 @@ export function BatchResizerTool() {
                             ) : (
                               <AlertTriangle className="h-3 w-3" aria-hidden="true" />
                             )}
-                            {item.output.actualKB} KB ({item.output.width}&times;{item.output.height})
+                            {item.output.actualKB} KB · {item.output.blob.size} bytes ({item.output.width}&times;{item.output.height})
                           </p>
                           {!item.output.inRange ? (
                             <p className="text-amber-700">{item.output.message}</p>

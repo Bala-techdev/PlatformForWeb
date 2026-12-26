@@ -1,3 +1,6 @@
+import { useActiveWork } from '../hooks/useActiveWork.js';
+import {PdfReview} from './PdfReview.jsx';
+import {assertPdfCopy} from '../utils/pdfProcessor.js';
 import { useRef, useState } from 'react';
 import { AlertTriangle, Download, FileText } from 'lucide-react';
 import { FileDropZone } from './FileDropZone.jsx';
@@ -25,6 +28,7 @@ export function WordToPdfTool() {
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null); // { blob, filename, originalBytes, resultBytes, htmlPreview, warnings, blockCount }
+  useActiveWork('word-to-pdf', Boolean(file || processing || result), processing ? 'processing' : result ? 'retained-result' : 'selected-file');
 
   const cancelledRef = useRef(false);
 
@@ -67,9 +71,11 @@ export function WordToPdfTool() {
         onProgress: (p) => {
           if (!cancelledRef.current) setProgress(p);
         },
+        shouldCancel: () => cancelledRef.current,
       });
       if (cancelledRef.current) return;
 
+      await assertPdfCopy(out.pdfBytes);
       const blob = new Blob([out.pdfBytes], { type: 'application/pdf' });
       const base = file.name.replace(/\.docx$/i, '');
       setResult({
@@ -80,8 +86,15 @@ export function WordToPdfTool() {
         htmlPreview: out.htmlPreview,
         warnings: out.warnings,
         blockCount: out.blockCount,
+        renderMode: out.renderMode,
+        selectableText: out.selectableText,
+        detectedScripts: out.detectedScripts || [],
+        limitations: out.limitations || '',
       });
     } catch (err) {
+      if (err?.code === 'CONVERSION_CANCELLED' || cancelledRef.current) {
+        return;
+      }
       setError(err instanceof Error ? err.message : 'Unable to convert .docx to PDF.');
     } finally {
       setProcessing(false);
@@ -99,6 +112,8 @@ export function WordToPdfTool() {
     <DocumentToolErrorBoundary>
       <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
         <DocumentPrivacyBanner />
+        <p role="note">Review page breaks, fonts, complex tables, headers and floating images before sharing. DOCX layout can shift or elements can be omitted.</p>
+        {result && <PdfReview output files={[result.blob]}/>}
 
         <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
@@ -113,7 +128,7 @@ export function WordToPdfTool() {
           enablePaste={false}
           onFiles={handleFilesSelected}
           label="Drop a Word (.docx) file here or tap to select"
-          hint="Supports modern .docx documents • Produces selectable vector text PDF"
+          hint="Supports modern .docx documents • English exports as selectable PDF; Tamil/Hindi export with visual layout preservation"
         />
 
         <LargeFileWarning fileSizeBytes={file?.size} />
@@ -223,7 +238,7 @@ export function WordToPdfTool() {
             ) : (
               <ProcessingProgressBar
                 progress={progress}
-                statusText="Converting DOCX to selectable PDF..."
+                statusText="Converting DOCX to PDF..."
                 onCancel={() => {
                   cancelledRef.current = true;
                   setProcessing(false);
@@ -240,9 +255,32 @@ export function WordToPdfTool() {
             <BeforeAfterSizeBar
               originalBytes={result.originalBytes}
               resultBytes={result.resultBytes}
-              extraLabel={`${result.blockCount} content blocks • Selectable text`}
+              extraLabel={
+                result.renderMode === 'visual-fallback'
+                  ? `${result.blockCount} content blocks • Visual pages (non-selectable)`
+                  : `${result.blockCount} content blocks • Selectable text`
+              }
               onReset={resetAll}
             />
+
+            {result.renderMode === 'visual-fallback' ? (
+              <div
+                role="note"
+                className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+              >
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                <div className="space-y-1">
+                  <p className="font-semibold">
+                    Visual fidelity export used
+                    {result.detectedScripts.length > 0 ? ` (${result.detectedScripts.join(', ')})` : ''}
+                  </p>
+                  <p>
+                    {result.limitations ||
+                      'Pages were rendered locally as high-resolution images using bundled SIL OFL Noto Sans fonts to keep Indic vowel signs and conjuncts intact. Text in these pages cannot be selected, copied, searched (Ctrl+F), or read directly by screen readers without OCR.'}
+                  </p>
+                </div>
+              </div>
+            ) : null}
 
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
               <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">

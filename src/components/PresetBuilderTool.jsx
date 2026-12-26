@@ -230,6 +230,7 @@ export function PresetBuilderTool() {
           <div>
             <label htmlFor="pb-name" className="block text-xs font-medium text-slate-700">
               Preset Name
+              <span className="block text-xs">Shared links include this label and the settings. Leave out personal details. Photos and stamp text stay out of the link.</span>
             </label>
             <input
               id="pb-name"

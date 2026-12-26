@@ -1,3 +1,4 @@
+import { useActiveWork } from '../hooks/useActiveWork.js';
 import { useEffect, useState } from 'react';
 import { Download, FileText, Save, Sparkles } from 'lucide-react';
 import { FileDropZone } from './FileDropZone.jsx';
@@ -14,9 +15,14 @@ import {
   formatDocxInPlace,
   generateFormattedDocxFromText,
 } from '../utils/docxFormatter.js';
-import { convertDocxToPdf, convertPlainTextToPdf, loadMammoth } from '../utils/wordToPdf.js';
+import { analyzeTextScripts, convertDocxToPdf, convertPlainTextToPdf, INDIC_VISUAL_FALLBACK_LIMITATION, loadMammoth } from '../utils/wordToPdf.js';
 import { triggerBlobDownload } from '../utils/download.js';
 import { readCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
+import {
+  analyzeWordFormattingLossWarnings,
+  buildDocumentBeforeAfterPreview,
+  detectParagraphsAndHeadings,
+} from '../utils/documentProductivity.js';
 
 const LOCAL_PRESETS_KEY = 'formzilo-word-presets-v1';
 const LEGACY_LOCAL_PRESETS_KEY = 'examsnap-word-presets-v1';
@@ -62,6 +68,12 @@ export function WordFormatterTool({ defaultPresetId = 'assignment-thesis' }) {
   const [customPresetName, setCustomPresetName] = useState('');
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState('');
+  const [pdfNotice, setPdfNotice] = useState('');
+  useActiveWork(
+    'word-formatter',
+    Boolean(processing || file || rawText.trim() || resultBlob),
+    processing ? 'processing' : 'retained-result'
+  );
 
   useEffect(() => {
     const match = savedPresets.find((p) => p.id === defaultPresetId);
@@ -175,29 +187,40 @@ export function WordFormatterTool({ defaultPresetId = 'assignment-thesis' }) {
 
   const handleDownloadPdf = async () => {
     setError('');
+    setPdfNotice('');
     try {
       const opts = getCurrentOptions();
       const mappedFont =
         fontFamily.includes('Times') || fontFamily.includes('Georgia') ? 'times' : 'helvetica';
-      const pdfBytes = resultBlob
-        ? (
-            await convertDocxToPdf(await resultBlob.arrayBuffer(), {
-              pageSize: 'a4',
-              marginPt: Math.round(opts.marginIn * 72),
-              fontFamily: mappedFont,
-              fontSizePt: opts.fontSizePt,
-              lineHeightRatio: opts.lineSpacing,
-              alignment: opts.alignment,
-            })
-          ).pdfBytes
-        : await convertPlainTextToPdf(afterText || rawText, {
-            pageSize: 'a4',
-            marginPt: Math.round(opts.marginIn * 72),
-            fontFamily: mappedFont,
-            fontSizePt: opts.fontSizePt,
-            lineHeightRatio: opts.lineSpacing,
-            alignment: opts.alignment,
-          });
+      let pdfBytes;
+      if (resultBlob) {
+        const out = await convertDocxToPdf(await resultBlob.arrayBuffer(), {
+          pageSize: 'a4',
+          marginPt: Math.round(opts.marginIn * 72),
+          fontFamily: mappedFont,
+          fontSizePt: opts.fontSizePt,
+          lineHeightRatio: opts.lineSpacing,
+          alignment: opts.alignment,
+        });
+        pdfBytes = out.pdfBytes;
+        if (out.renderMode === 'visual-fallback') {
+          setPdfNotice(out.limitations || INDIC_VISUAL_FALLBACK_LIMITATION);
+        }
+      } else {
+        const sourceText = afterText || rawText;
+        const scriptInfo = analyzeTextScripts(sourceText);
+        pdfBytes = await convertPlainTextToPdf(sourceText, {
+          pageSize: 'a4',
+          marginPt: Math.round(opts.marginIn * 72),
+          fontFamily: mappedFont,
+          fontSizePt: opts.fontSizePt,
+          lineHeightRatio: opts.lineSpacing,
+          alignment: opts.alignment,
+        });
+        if (scriptInfo.needsVisualIndicRendering) {
+          setPdfNotice(INDIC_VISUAL_FALLBACK_LIMITATION);
+        }
+      }
       const base = file ? file.name.replace(/\.docx$/i, '') : 'formatted-document';
       triggerBlobDownload(new Blob([pdfBytes], { type: 'application/pdf' }), `${base}.pdf`);
     } catch (err) {
@@ -214,6 +237,7 @@ export function WordFormatterTool({ defaultPresetId = 'assignment-thesis' }) {
     setResultBlob(null);
     setStats(null);
     setError('');
+    setPdfNotice('');
   };
 
   return (
@@ -488,6 +512,32 @@ export function WordFormatterTool({ defaultPresetId = 'assignment-thesis' }) {
               </div>
             </div>
 
+            {(() => {
+              const docSummary = buildDocumentBeforeAfterPreview(beforeText, afterText);
+              const { headings } = detectParagraphsAndHeadings(afterText);
+              const lossWarnings = analyzeWordFormattingLossWarnings({
+                fromPlainText: !docxBuffer,
+                fontFamily,
+              });
+              return (
+                <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs space-y-1 dark:border-slate-800 dark:bg-slate-800/40">
+                  <p className="text-slate-700 dark:text-slate-200">
+                    <strong>Summary:</strong> {docSummary.wordsBefore} → {docSummary.wordsAfter} words &middot; {docSummary.paragraphsAfter} paragraph(s) &middot; {headings.length} heading(s) detected
+                  </p>
+                  {headings.length > 0 ? (
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                      Outline: {headings.slice(0, 6).map((h) => h.title).join(' · ')}
+                    </p>
+                  ) : null}
+                  {lossWarnings.map((w, idx) => (
+                    <p key={idx} className="text-[11px] text-amber-700 dark:text-amber-300">
+                      Note: {w}
+                    </p>
+                  ))}
+                </div>
+              );
+            })()}
+
             <div className="flex flex-wrap gap-3">
               <button
                 type="button"
@@ -509,6 +559,14 @@ export function WordFormatterTool({ defaultPresetId = 'assignment-thesis' }) {
                 Download as PDF
               </button>
             </div>
+            {pdfNotice ? (
+              <p
+                role="note"
+                className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+              >
+                {pdfNotice}
+              </p>
+            ) : null}
           </div>
         ) : null}
       </div>

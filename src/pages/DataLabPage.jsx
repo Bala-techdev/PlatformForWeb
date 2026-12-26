@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import { SeoHead } from '../components/SeoHead.jsx';
-import { AdSlot } from '../components/AdSlot.jsx';
 import { Breadcrumbs } from '../components/ui/index.jsx';
 import { DataLabWorkspace } from '../components/datalab/DataLabWorkspace.jsx';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
@@ -87,7 +86,6 @@ export default function DataLabPage() {
 
         <DataLabWorkspace />
 
-        <AdSlot label="Advertisement" />
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4 dark:border-slate-800 dark:bg-slate-900">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">

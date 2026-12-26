@@ -26,6 +26,7 @@ import {
   mergeTwoColumns,
   parseDelimitedText,
   splitColumnBySeparator,
+  extractPdfTableRows,
 } from '../utils/dataCleaner.js';
 import {
   analyzeTextStats,
@@ -47,7 +48,6 @@ import {
 import { formatDocxInPlace, generateFormattedDocxFromText } from '../utils/docxFormatter.js';
 import { loadPdfLib } from '../utils/pdfProcessor.js';
 import * as pdfProcessor from '../utils/pdfProcessor.js';
-import * as pdfCompressorEngine from '../utils/pdfCompressorEngine.js';
 import * as pdfJsLoader from '../utils/pdfJsLoader.js';
 import { destroyPdfJsDocument, parsePageRangeString } from '../utils/pdfJsLoader.js';
 
@@ -293,7 +293,9 @@ describe('Document Tools Suite: SEO, Core Engines & Route Rendering', () => {
     const pageCleanup = vi.fn();
     const mockPdfDoc = {
       numPages: 1,
+      getPermissions: vi.fn().mockResolvedValue(null),
       getPage: vi.fn().mockResolvedValue({
+        getViewport: () => ({width: 595}),
         getTextContent: vi.fn().mockResolvedValue({
           items: [
             {
@@ -316,6 +318,14 @@ describe('Document Tools Suite: SEO, Core Engines & Route Rendering', () => {
     expect(result.pages[0].plainText).toContain('PDF text extraction smoke test');
     expect(pageCleanup).toHaveBeenCalledOnce();
     expect(cleanup).toHaveBeenCalledOnce();
+    const bytes = new Uint8Array([1, 2, 3]);
+    expect(await extractPdfTableRows(bytes)).toMatchObject({
+      pageCount: 1, rows: [['PDF text extraction smoke test']],
+    });
+    mockPdfDoc.getPermissions.mockResolvedValue(new Set());
+    await expect(extractPdfTableRows(bytes)).rejects.toThrow(/permitted copy/);
+    await expect(extractPdfStructure(bytes)).rejects.toThrow(/permitted copy/);
+    expect(cleanup).toHaveBeenCalledTimes(4);
   });
 
   it('shows a numbered PDF preview before offering download and revokes its preview URL', async () => {
@@ -331,9 +341,10 @@ describe('Document Tools Suite: SEO, Core Engines & Route Rendering', () => {
       configurable: true,
       value: revokeObjectURL,
     });
-    vi.spyOn(pdfCompressorEngine, 'addPageNumbersToPdf').mockResolvedValue(
-      new Uint8Array([37, 80, 68, 70])
-    );
+    const { PDFDocument } = await loadPdfLib();
+    const doc = await PDFDocument.create();
+    doc.addPage([300,400]);
+    const fixture = await doc.save();
 
     rootContainer = document.createElement('div');
     document.body.appendChild(rootContainer);
@@ -348,10 +359,10 @@ describe('Document Tools Suite: SEO, Core Engines & Route Rendering', () => {
         );
       });
 
-      const file = new File([new Uint8Array([37, 80, 68, 70])], 'sample.pdf', {
+      const file = new File([fixture], 'sample.pdf', {
         type: 'application/pdf',
       });
-      file.arrayBuffer = async () => new Uint8Array([37, 80, 68, 70]).buffer;
+      file.arrayBuffer = async () => fixture.slice().buffer;
       const fileInput = rootContainer.querySelector('input[type="file"]');
       Object.defineProperty(fileInput, 'files', { configurable: true, value: [file] });
       await act(async () => {
@@ -407,9 +418,10 @@ describe('Document Tools Suite: SEO, Core Engines & Route Rendering', () => {
       configurable: true,
       value: revokeObjectURL,
     });
-    vi.spyOn(pdfCompressorEngine, 'addWatermarkToPdf').mockResolvedValue(
-      new Uint8Array([37, 80, 68, 70])
-    );
+    const { PDFDocument } = await loadPdfLib();
+    const doc = await PDFDocument.create();
+    doc.addPage([300,400]);
+    const fixture = await doc.save();
 
     rootContainer = document.createElement('div');
     document.body.appendChild(rootContainer);
@@ -424,10 +436,10 @@ describe('Document Tools Suite: SEO, Core Engines & Route Rendering', () => {
         );
       });
 
-      const file = new File([new Uint8Array([37, 80, 68, 70])], 'sample.pdf', {
+      const file = new File([fixture], 'sample.pdf', {
         type: 'application/pdf',
       });
-      file.arrayBuffer = async () => new Uint8Array([37, 80, 68, 70]).buffer;
+      file.arrayBuffer = async () => fixture.slice().buffer;
       const fileInput = rootContainer.querySelector('input[type="file"]');
       Object.defineProperty(fileInput, 'files', { configurable: true, value: [file] });
       await act(async () => {

@@ -1,4 +1,6 @@
-import { useRef, useState } from 'react';
+import {assertPdfCopy} from '../utils/pdfProcessor.js';
+import {SignatureNotice} from './PdfReview.jsx';
+import { useEffect, useRef, useState } from 'react';
 import { Download, KeyRound } from 'lucide-react';
 import { FileDropZone } from './FileDropZone.jsx';
 import {
@@ -24,6 +26,7 @@ export function PdfUnlockTool() {
 
   const abortRef = useRef(null);
 
+  useEffect(()=>()=>abortRef.current?.abort(),[]);
   const handleFilesSelected = (incoming) => {
     setError('');
     setResult(null);
@@ -33,11 +36,15 @@ export function PdfUnlockTool() {
       setError('Please select a valid .pdf file.');
       return;
     }
+    setPassword('');
+    abortRef.current?.abort();
     setFile(chosen);
   };
 
   const handleUnlock = async () => {
     if (!file) return;
+    if (!password) {setError('Enter the current PDF password.');return;}
+    if (file.size>32*1024*1024) {setError('Choose a PDF under 32 MB.');return;}
     setError('');
     setResult(null);
     setProcessing(true);
@@ -56,6 +63,8 @@ export function PdfUnlockTool() {
           if (txt) setStatusText(txt);
         },
       });
+      await assertPdfCopy(out.bytes,out.pageCount);
+      if(controller.signal.aborted) return;
       setResult({
         blob: new Blob([out.bytes], { type: 'application/pdf' }),
         method: out.method,
@@ -65,12 +74,14 @@ export function PdfUnlockTool() {
       if (err?.name === 'AbortError') setError('Unlock cancelled.');
       else setError(err instanceof Error ? err.message : 'Unable to unlock PDF.');
     } finally {
+      setPassword('');
       setProcessing(false);
       abortRef.current = null;
     }
   };
 
   const resetAll = () => {
+    abortRef.current?.abort();
     setFile(null);
     setPassword('');
     setResult(null);
@@ -82,6 +93,8 @@ export function PdfUnlockTool() {
     <DocumentToolErrorBoundary>
       <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
         <DocumentPrivacyBanner />
+        <SignatureNotice/>
+        <p>Only open files you are authorized to copy. The new PDF contains page images. Selectable text, links, forms and signature validity are lost. Restricted permissions are respected.</p>
 
         <FileDropZone
           accept=".pdf,application/pdf"
@@ -108,11 +121,11 @@ export function PdfUnlockTool() {
 
             <div>
               <label htmlFor="unlock-pass" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                PDF Password (leave blank if only print/copy restrictions exist)
+                Current PDF password (required)
               </label>
               <input
                 id="unlock-pass"
-                type="password"
+                type="password" autoComplete="off"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your document password..."

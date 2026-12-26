@@ -1,3 +1,5 @@
+import { clearRecentHistory } from '../utils/historyStore.js';
+import { indexFeature, matchScore, normalizeSearch, taskTarget } from './taskSearch.js';
 import { EXAMS_META } from './examsMeta.js';
 import { DOCUMENT_TOOLS, getDocumentToolHref } from './documentTools.js';
 import { STUDENT_TOOLS } from './studentTools.js';
@@ -59,7 +61,34 @@ export const REGISTRY_CATEGORIES = [
 
 const STANDALONE_TOOLS = [
   {
+    id: 'pdf-health-checker',
+    title: 'PDF Health Checker',
+    route: '/pdf-health-checker',
+    popularity: 0,
+    capabilities: { inputs: ['pdf'], batch: false, processing: 'browser' },
+    category: 'Document Tools',
+    tags: ['free','new'],
+    searchKeywords: ['check pdf', 'blank pages', 'duplicate pages', 'unreadable PDF','PDF health','PDF signature check'],
+    shortDescription: 'Review PDF readability, page orientation, possible duplicates and compression options.',
+    icon: 'FileCheck',
+    status: 'new',
+  },
+  {
+    id: 'smart-fix',
+    popularity: 0,
+    title: 'Formzilo Smart Fix',
+    route: '/smart-fix',
+    capabilities: { inputs: ['image', 'pdf'], batch: false, processing: 'browser' },
+    category: 'Document Tools',
+    tags: ['free', 'new'],
+    searchKeywords: ['smart fix', 'portal requirements', 'file rejected', 'check file size', 'file validation'],
+    shortDescription: 'Check a file against editable requirements and preview local corrections.',
+    icon: 'FileCheck',
+    status: 'new',
+  },
+  {
     id: 'formzilo-flow',
+    capabilities: { inputs: ['image', 'pdf'], batch: true, processing: 'browser' },
     title: 'Formzilo Flow — File Workspace',
     route: '/flow',
     category: 'Image Tools',
@@ -569,6 +598,8 @@ export const FEATURE_REGISTRY = [
 
 export const TOOL_COUNT = FEATURE_REGISTRY.filter((item) => item.category !== 'Learn').length;
 
+// IDs remain stable across title, locale and URL changes. Missing capabilities are unknown.
+export const FEATURE_BY_ID = new Map(FEATURE_REGISTRY.map((item) => [item.id, item]));
 export const FEATURE_BY_ROUTE = new Map(FEATURE_REGISTRY.map((item) => [item.route, item]));
 
 export function getSiblingFeatures(route, limit = 10) {
@@ -588,26 +619,33 @@ export function pdfPresetForQuery(query) {
 }
 
 export function searchRegistry(query = '', { category = 'all', tag = 'all', sort = 'popular' } = {}) {
-  const q = query.trim().toLowerCase();
-  const preset = pdfPresetForQuery(q);
-  const filtered = FEATURE_REGISTRY.filter((item) => {
-    if (category !== 'all' && item.category !== category) return false;
-    if (tag !== 'all' && !(item.tags || []).includes(tag)) return false;
-    if (!q || item === preset) return true;
-    return (
-      item.title.toLowerCase().includes(q) ||
-      item.shortDescription.toLowerCase().includes(q) ||
-      item.route.toLowerCase().includes(q) ||
-      (item.searchKeywords || []).some((kw) => kw.toLowerCase().includes(q))
-    );
-  });
-
-  if (sort === 'az') {
-    return [...filtered].sort((a, b) => a.title.localeCompare(b.title));
+  const q = normalizeSearch(query);
+  if (query.trim() && !q) return [];
+  const [route, preset] = taskTarget(q);
+  const tokens = q.split(' ').filter(t => !['to', 'a', 'the', 'my', 'please', 'convert', 'below', 'under', 'how'].includes(t));
+  const matches = [];
+  for (const item of FEATURE_REGISTRY) {
+    if (category !== 'all' && item.category !== category) continue;
+    if (tag !== 'all' && !item.tags?.includes(tag)) continue;
+    const score = !q ? 1 : item.route === route ? 100 : matchScore(searchIndex.get(item), q, tokens);
+    if (!score) continue;
+    const result = item.route === route && preset ? { ...item, href: route + preset } : item;
+    matches.push({ result, score });
   }
-  return filtered.sort((a, b) =>
-    Number(b === preset) - Number(a === preset) || (b.popularity || 0) - (a.popularity || 0)
-  );
+  return matches.sort((a, b) => sort === 'az'
+    ? a.result.title.localeCompare(b.result.title)
+    : b.score - a.score || (b.result.popularity || 0) - (a.result.popularity || 0)
+  ).map(match => match.result);
+}
+
+const searchIndex = new Map(FEATURE_REGISTRY.map(item => [item, indexFeature(item)]));
+const collections = new Set(['/all-tools', '/document-tools', '/pdf-tools', '/student-tools', '/exam-kits', '/calculators', '/blog']);
+
+export function featureKind(item) {
+  if (collections.has(item.route)) return 'Collection';
+  if (item.route.startsWith('/blog/')) return 'Guide';
+  if (item.id.startsWith('exam-') && item.category === 'Exam Kits & Notifications' && item.route !== '/exam-notifications') return 'Exam kit';
+  return item.category === 'Learn' ? 'Page' : 'Tool';
 }
 
 const USAGE_KEY = 'formzilo.featureUsage.v1';
@@ -620,14 +658,14 @@ const LEGACY_RECENT_KEY = 'examsnap.featureRecents.v1';
 export function recordFeatureUsage(route) {
   if (typeof window === 'undefined' || !route) return;
   try {
-    const clean = route.replace(/^\/(ta|hi)(?=\/|$)/, '') || '/';
-    if (!FEATURE_BY_ROUTE.has(clean)) return;
+    const clean = route.split(/[?#]/)[0].replace(/^\/(ta|hi)(?=\/|$)/, '').replace(/\/$/, '') || '/';
+    if (!FEATURE_BY_ROUTE.has(clean) || FEATURE_BY_ROUTE.get(clean).category === 'Learn') return;
 
     const usage = JSON.parse(readCompatStorage(USAGE_KEY, LEGACY_USAGE_KEY) || '{}');
     usage[clean] = (usage[clean] || 0) + 1;
     writeCompatStorage(USAGE_KEY, JSON.stringify(usage), LEGACY_USAGE_KEY);
 
-    const recents = JSON.parse(readCompatStorage(RECENT_KEY, LEGACY_RECENT_KEY) || '[]');
+    const recents = getRecentRoutes();
     const nextRecents = [clean, ...recents.filter((r) => r !== clean)].slice(0, 12);
     writeCompatStorage(RECENT_KEY, JSON.stringify(nextRecents), LEGACY_RECENT_KEY);
   } catch {
@@ -635,7 +673,7 @@ export function recordFeatureUsage(route) {
   }
 }
 
-export function getPopularThisWeek(limit = 6) {
+export function getSuggestedTools(limit = 6) {
   if (typeof window === 'undefined') {
     return FEATURE_REGISTRY.filter((f) => f.category !== 'Learn').slice(0, limit);
   }
@@ -654,7 +692,7 @@ export function getFavouriteRoutes() {
   if (typeof window === 'undefined') return [];
   try {
     const favs = JSON.parse(readCompatStorage(FAV_KEY, LEGACY_FAV_KEY) || '[]');
-    return Array.isArray(favs) ? favs : [];
+    return Array.isArray(favs) ? favs.filter(path => FEATURE_BY_ROUTE.has(path)) : [];
   } catch {
     return [];
   }
@@ -672,15 +710,21 @@ export function getRecentRoutes() {
   if (typeof window === 'undefined') return [];
   try {
     const recents = JSON.parse(readCompatStorage(RECENT_KEY, LEGACY_RECENT_KEY) || '[]');
-    return Array.isArray(recents) ? recents : [];
+    return Array.isArray(recents) ? recents.filter(path => FEATURE_BY_ROUTE.has(path)) : [];
   } catch {
     return [];
   }
 }
 
-export function clearFeatureActivity() {
+export function clearToolHistory() {
   if (typeof window === 'undefined') return;
   removeCompatStorage(USAGE_KEY, LEGACY_USAGE_KEY);
-  removeCompatStorage(FAV_KEY, LEGACY_FAV_KEY);
   removeCompatStorage(RECENT_KEY, LEGACY_RECENT_KEY);
+  clearRecentHistory();
+}
+
+export function clearFeatureActivity() {
+  clearToolHistory();
+  removeCompatStorage(FAV_KEY, LEGACY_FAV_KEY);
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('formzilo:activity-cleared'));
 }

@@ -11,6 +11,8 @@ import { triggerHaptic } from './haptics.js';
  * @param {string} [fallback]
  * @returns {string}
  */
+const WINDOWS_RESERVED_RE = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?$/i;
+
 export function sanitizeFilename(filename, fallback = 'formzilo-output') {
   if (typeof filename !== 'string') {
     return fallback;
@@ -18,12 +20,18 @@ export function sanitizeFilename(filename, fallback = 'formzilo-output') {
 
   const cleaned = filename
     .trim()
-    .replace(/[<>:"/\\|?*\x00-\x1F]/g, '-')
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '')
+    .replace(/[<>:"/\\|?*\x00-\x1F\x7F]/g, '-')
+    .replace(/\.{2,}/g, '-')
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '');
+    .replace(/^[.-]+|[.-]+$/g, '');
 
-  return cleaned.length > 0 ? cleaned : fallback;
+  if (cleaned.length === 0) {
+    return fallback;
+  }
+
+  return WINDOWS_RESERVED_RE.test(cleaned) ? `file-${cleaned}` : cleaned;
 }
 
 /**

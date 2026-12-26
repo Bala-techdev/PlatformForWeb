@@ -1,3 +1,4 @@
+import { verifyImage } from '../utils/imageReview.js';
 import { UploadArt, BrowseAction } from './ToolWorkspace.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import {
@@ -227,6 +228,7 @@ export function PhotoBackgroundTool() {
       const mime = format === 'png' || isTransparent ? 'image/png' : 'image/jpeg';
       const ext = mime === 'image/png' ? 'png' : 'jpg';
       const blob = await imageDataToBlob(finalData, mime, 0.94);
+      await verifyImage(blob,ext === 'jpg' ? 'jpeg' : 'png',finalData.width,finalData.height);
       triggerBlobDownload(blob, `formzilo-background.${ext}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to export image.');

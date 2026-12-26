@@ -1,23 +1,20 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { DiscoveryLink as Link } from '../components/DiscoveryLink.jsx';
 import {
   ArrowRight,
   BookOpen,
   ChevronDown,
-  History,
   Lock,
   Search,
   ShieldCheck,
   Smartphone,
-  Trash2,
 } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
-import { AdSlot } from '../components/AdSlot.jsx';
 import { TopToolsGrid } from '../components/TopToolsGrid.jsx';
 import { HomeToolsDirectory } from '../components/HomeToolsDirectory.jsx';
 import { FEATURE_BY_ROUTE } from '../data/featureRegistry.js';
 import { FEATURED_HOME_GUIDES, TOTAL_GUIDES_COUNT } from '../data/featuredGuidesMeta.js';
-import { clearRecentHistory, loadRecentHistory } from '../utils/historyStore.js';
+import { HomeTasks, HomeActivity } from '../components/HomeTasks.jsx';
 import { useLanguage } from '../hooks/useLanguage.js';
 import { CONTACT_EMAIL, SITE_ORIGIN } from '../config/siteConfig.js';
 
@@ -51,14 +48,8 @@ const FEATURED_GUIDES = FEATURED_HOME_GUIDES;
 export default function HomePage() {
   const { t, language } = useLanguage();
   const page = t.pages.home;
-  const [headline, privacyLine] = page.heroTitle.split(' — ');
+  const [headline, nextLine] = page.heroTitle.split(/(?<=\.) /);
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
-  const [recentItems, setRecentItems] = useState([]);
-
-  useEffect(() => {
-    setRecentItems(loadRecentHistory());
-  }, []);
-
 
   const structuredData = [
     {
@@ -124,19 +115,20 @@ export default function HomePage() {
               {language === 'en' ? 'Files stay on your device' : t.privacy.badge}
             </span>
             <h1>
-              {headline}{privacyLine && <em> — {privacyLine}</em>}
+              {headline}{nextLine && <> <em>{nextLine}</em></>}
             </h1>
             <p>{language === 'en'
-              ? 'Compress PDFs, resize photos and prepare exam documents without uploading your files.'
+              ? 'Compress PDFs, resize photos and signatures, or build a résumé. Your files stay in your browser.'
               : page.heroSubtitle}</p>
             <button type="button" className="tool-search" aria-haspopup="dialog"
               onClick={() => document.dispatchEvent(new Event('formzilo:search'))}>
               <Search size={22} aria-hidden="true" />
-              <span>{language === 'en' ? 'Search tools and exams…' : t.nav.searchButton.replace(" (Ctrl+K)", "")}</span>
+              <span>{language === 'en' ? 'Search tasks or tools…' : t.nav.searchButton.replace(" (Ctrl+K)", "")}</span>
               <kbd aria-hidden="true">Ctrl K</kbd>
               <ArrowRight aria-hidden="true" />
             </button>
             <div className="quick-links">
+              <Link to="/smart-fix" className="smart-fix-entry">Smart Fix</Link>
               {['/compress-pdf-to-50kb', '/compress-pdf-to-100kb', '/image-to-pdf'].map((route, i) => (
                 <Link key={route} to={FEATURE_BY_ROUTE.get(route).route}>
                   {i === 2 ? t.nav.imageToPdf : i === 0 ? 'PDF → 50 KB' : 'PDF → 100 KB'}
@@ -150,54 +142,18 @@ export default function HomePage() {
           </picture>
         </section>
 
-        {/* Recent Local Activity (only if user has processed items) */}
-        {recentItems.length > 0 ? (
-          <section
-            aria-labelledby="recent-history-heading"
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <h2
-                id="recent-history-heading"
-                className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white"
-              >
-                <History className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-                <span>Recently Used Settings (Local Only)</span>
-              </h2>
-              <button
-                type="button"
-                onClick={() => setRecentItems(clearRecentHistory())}
-                className="inline-flex min-h-[34px] items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:text-rose-400"
-              >
-                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Clear History
-              </button>
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {recentItems.map((item) => (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                >
-                  <span className="font-semibold">{item.label}</span>
-                  {item.meta ? <span className="text-slate-500">({item.meta})</span> : null}
-                </Link>
-              ))}
-            </div>
-          </section>
-        ) : null}
+        <HomeActivity />
+        <HomeTasks />
 
         {/* Top 15 Quick Access */}
         <TopToolsGrid />
 
-        <AdSlot label="Advertisement" />
 
         {/* Full Searchable Tools & Exams Directory */}
         <HomeToolsDirectory />
 
         {/* Featured Blog Guides */}
-        <section aria-labelledby="featured-guides-heading" className="space-y-4">
+        <section aria-labelledby="featured-guides-heading" className="cv-auto space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <h2
@@ -248,7 +204,7 @@ export default function HomePage() {
         {/* Privacy Band */}
         <section
           aria-labelledby="privacy-band-heading"
-          className="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-6 dark:border-indigo-900 dark:bg-indigo-950/40 sm:p-8"
+          className="cv-auto rounded-2xl border border-indigo-100 bg-indigo-50/50 p-6 dark:border-indigo-900 dark:bg-indigo-950/40 sm:p-8"
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-indigo-200 bg-white text-indigo-600 shadow-xs dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-300">
@@ -274,7 +230,7 @@ export default function HomePage() {
         </section>
 
         {/* Home FAQ */}
-        <section aria-labelledby="home-faq-heading" className="mx-auto max-w-3xl space-y-4">
+        <section aria-labelledby="home-faq-heading" className="cv-auto mx-auto max-w-3xl space-y-4">
           <h2
             id="home-faq-heading"
             className="text-center text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl"

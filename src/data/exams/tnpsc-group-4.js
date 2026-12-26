@@ -40,7 +40,7 @@ export default {
   },
   overview: [
     'TNPSC Combined Civil Services Examination Group IV & VAO is one of Tamil Nadu’s largest direct recruitments, selecting candidates through a single-stage 200-question OMR test for Junior Assistant, Village Administrative Officer (VAO), Bill Collector, Typist, and Steno-Typist cadres across state departments. Post-result rank holders attend on-screen/physical Certificate Verification and departmental counseling.',
-    'Because TNPSC OTR mandates strict 200 DPI metadata, 3.5 × 4.5 cm portrait proportions with an optional or notified Name & Date strip, and a clean 6.0 × 2.0 cm running signature under tight 10–20 KB bounds, verifying files locally protects both OTR linkage and hall-ticket download.',
+    'Because TNPSC OTR upload specifications vary across recruitment cycles and conflicting historical summaries exist online, always confirm exact portrait dimensions, DPI, Name & Date strip rules, and signature bounds in the active official notification PDF before preparing your files locally.',
   ],
   eligibility: {
     age: {
@@ -69,15 +69,15 @@ export default {
       usesTool: null,
     },
     {
-      title: 'Format 3.5×4.5 cm Portrait with Optional Name & Date',
-      text: 'Resize a clear studio portrait to 276 × 354 px at 200 DPI (20–50 KB) and enable the Name & Date strip if specified by the active Group 4 notification.',
-      tip: 'Type candidate name cleanly in uppercase with capture date in DD-MM-YYYY format.',
+      title: 'Format Portrait with Optional Name & Date (Enter Notice Specs)',
+      text: 'Check the active Group 4 notification PDF for required portrait dimensions, DPI, KB range, and whether a Name & Date strip is requested, then enter those values manually in the workspace above.',
+      tip: 'If the active notice requires a strip, enter your candidate name cleanly in uppercase with the capture date format specified by the notice.',
       usesTool: 'photo',
     },
     {
-      title: 'Prepare 6×2 cm Running Signature (10–20 KB)',
-      text: 'Sign naturally in running handwriting (blue or black ink) on crisp white paper, lift camera shadows via Signature Cleaner, and fit inside 10–20 KB at 200 DPI.',
-      tip: 'Writing entirely in capital letters fails TNPSC signature guidelines.',
+      title: 'Prepare Running Signature (Enter Notice Specs)',
+      text: 'Sign naturally in running handwriting on plain white paper, lift camera shadows via Signature Cleaner if needed, and enter the exact signature dimensions, DPI, and KB range from the active notice.',
+      tip: 'Check the active notification for ink color and block-capital restrictions before scanning.',
       usesTool: 'signature',
     },
     {
@@ -130,8 +130,8 @@ export default {
       fix: 'Inspect the active Group 4 notification and stamp a neat white bottom band containing uppercase name and photo date.',
     },
     {
-      reason: 'Signature below 10 KB or written in block capital letters',
-      fix: 'Use normal connected handwriting on bright unruled paper and verify output sits safely between 12 and 18 KB.',
+      reason: 'Signature below the active portal minimum KB or illegible',
+      fix: 'Use normal connected handwriting on bright unruled paper and enter the active notification’s exact KB range manually.',
     },
     {
       reason: 'Incorrectly claiming Typist / Steno posts without valid Govt Technical certificates',
@@ -154,9 +154,9 @@ export default {
         'Generally candidates hold Senior Grade in Tamil & English (or Senior in one and Junior in the other per preference priority) awarded by DoTE—confirm exact eligibility rules inside the official Group 4 notification.',
     },
     {
-      question: 'Why does TNPSC reject signatures under 10 KB?',
+      question: 'Why does TNPSC reject undersized or heavily compressed signatures?',
       answer:
-        'Over-compressed files pixelate ink loops on admit cards. Formzilo automatically tunes JPEG quality so crisp 230×75 px signatures land cleanly inside 10–20 KB.',
+        'Over-compressed files pixelate ink loops on admit cards. Check the exact signature dimensions, DPI, and KB range in your active TNPSC Group 4 notification and enter them manually in Formzilo.',
     },
     {
       question: 'Can I update my TNPSC Group 4 OTR photo without paying extra?',

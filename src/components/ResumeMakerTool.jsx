@@ -1,3 +1,4 @@
+import { useActiveWork } from '../hooks/useActiveWork.js';
 import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -11,6 +12,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
+import { CareerWorkspacePanel } from './CareerWorkspacePanel.jsx';
 import { DocumentPrivacyBanner, DocumentToolErrorBoundary, ToolErrorAlert } from './DocumentToolShell.jsx';
 import {
   COVER_LETTER_TEMPLATES,
@@ -80,6 +82,12 @@ export function ResumeMakerTool({ defaultPreset = 'campus' }) {
   const [clCompany, setClCompany] = useState('Acme Technologies');
   const [clDegree, setClDegree] = useState('B.E. Computer Science');
   const [clBodyOverride, setClBodyOverride] = useState('');
+  const [dirtyResume, setDirtyResume] = useState(false);
+  useActiveWork(
+    'resume-maker',
+    Boolean(dirtyResume || atsTesting || atsReport || photoDataUrl || jdText.trim() || clBodyOverride.trim()),
+    atsTesting ? 'processing' : 'resume-draft'
+  );
 
   useEffect(() => {
     if (!restored) return;
@@ -87,6 +95,7 @@ export function ResumeMakerTool({ defaultPreset = 'campus' }) {
   }, [savedList, restored]);
 
   const updateResume = (patch) => {
+    setDirtyResume(true);
     setSavedList((prev) =>
       prev.map((entry) =>
         entry.id === activeId ? { ...entry, data: { ...entry.data, ...patch } } : entry
@@ -578,7 +587,7 @@ export function ResumeMakerTool({ defaultPreset = 'campus' }) {
                   <div className="rounded-xl border border-slate-200 bg-white p-6 text-slate-900 shadow-sm">
                     <div className="flex items-start justify-between gap-4 border-b pb-3" style={{ borderColor: accentHex }}>
                       <div>
-                        <h3 className="text-lg font-bold">{resume.name || 'Your Name'}</h3>
+                        <h2 className="text-lg font-bold">{resume.name || 'Your Name'}</h2>
                         {resume.title ? (
                           <p className="text-xs font-semibold" style={{ color: accentHex }}>
                             {resume.title}
@@ -606,9 +615,9 @@ export function ResumeMakerTool({ defaultPreset = 'campus' }) {
                         if (items.length === 0) return null;
                         return (
                           <div key={key}>
-                            <h4 className="border-b border-slate-200 pb-0.5 text-[11px] font-bold uppercase" style={{ color: accentHex }}>
+                            <h3 className="border-b border-slate-200 pb-0.5 text-[11px] font-bold uppercase" style={{ color: accentHex }}>
                               {key}
-                            </h4>
+                            </h3>
                             <ul className="mt-1 space-y-1 text-[11px] text-slate-700">
                               {items.map((item, idx) => (
                                 <li key={idx}>{Array.isArray(val) ? `• ${item}` : item}</li>
@@ -808,6 +817,8 @@ export function ResumeMakerTool({ defaultPreset = 'campus' }) {
           </div>
         )}
       </div>
+
+      <CareerWorkspacePanel resume={resume} onLoadVersion={(next) => next && setResume(next)} />
     </DocumentToolErrorBoundary>
   );
 }

@@ -1,3 +1,5 @@
+import { byteRange, qualityCopies } from './imageReview.js';
+import { patchPngDpi } from './pngDpi.js';
 /**
  * Reusable browser-only image processing engine.
  * Handles decoding (JPEG, PNG, WebP, HEIC/HEIF), rotation, cropping,
@@ -6,6 +8,7 @@
  */
 
 import {
+  isValidDdMmYyyy,
   formatDateToDdMmYyyy,
   readBinaryBytes,
   validateImageFileWithContent,
@@ -203,6 +206,7 @@ export function applyNameAndDateStamp(ctx, outputWidth, outputHeight, stamp) {
   const name = typeof stamp.candidateName === 'string' ? stamp.candidateName.trim().toUpperCase() : '';
   const rawDate = typeof stamp.dateText === 'string' ? stamp.dateText.trim() : '';
   const date = formatDateToDdMmYyyy(rawDate);
+  if (date && !isValidDdMmYyyy(date)) throw new Error('Enter a valid date in DD-MM-YYYY format.');
   const lines = [name, date].filter(Boolean);
   if (lines.length === 0) {
     return;
@@ -244,6 +248,10 @@ export function applyNameAndDateStamp(ctx, outputWidth, outputHeight, stamp) {
   });
 
   ctx.font = `700 ${fontSize}px Arial, Helvetica, sans-serif`;
+  if (maxLineHeight < 7 || outputWidth < 24 || lines.some(line => ctx.measureText(line).width > maxTextWidth)) {
+    ctx.restore();
+    throw new Error('The full name and date cannot fit legibly. Increase the output dimensions or adjust the strip. No text was truncated.');
+  }
   const usableTop = stripTop + borderThickness;
   const usableHeight = stripHeight - borderThickness;
 
@@ -443,8 +451,7 @@ export async function compressCanvasToTargetKb(canvas, options) {
     throw new RangeError(`Invalid target KB range (${minKB} KB – ${maxKB} KB).`);
   }
 
-  const minBytes = Math.round(minKB * 1024);
-  const maxBytes = Math.round(maxKB * 1024);
+  const [minBytes,maxBytes] = byteRange(minKB,maxKB);
 
   let iterations = 0;
 
@@ -589,6 +596,7 @@ export async function processImageToTargetJpg({
   stamp = { enabled: false },
   brightnessPct = 100,
   contrastPct = 100,
+  alternatives = false,
   manualQuality = null,
   encoder = null,
 }) {
@@ -624,8 +632,7 @@ export async function processImageToTargetJpg({
       ? await (async () => {
           const blob = await dpiAwareEncoder(canvas, 'image/jpeg', manualQuality);
           const actualKB = Number((blob.size / 1024).toFixed(2));
-          const minBytes = Math.max(0, minKB) * 1024;
-          const maxBytes = maxKB * 1024;
+          const [minBytes,maxBytes] = byteRange(minKB,maxKB);
           const inRange = blob.size >= minBytes && blob.size <= maxBytes;
           return {
             blob,
@@ -648,7 +655,10 @@ export async function processImageToTargetJpg({
           encoder: dpiAwareEncoder,
         });
 
+  const copies = alternatives && compression.inRange && manualQuality == null
+    ? await qualityCopies(canvas,dpiAwareEncoder,compression,minKB,maxKB) : [];
   return {
+    alternatives: copies,
     ...compression,
     width: canvas.width,
     height: canvas.height,
@@ -670,6 +680,7 @@ export async function processImageToPng({
   targetHeightPx,
   minKB = 0,
   maxKB = 10000,
+  brightnessPct = 100, contrastPct = 100, dpi = null,
   stamp = { enabled: false },
 }) {
   const canvas = await renderProcessedCanvas({
@@ -678,13 +689,14 @@ export async function processImageToPng({
     rotationDeg,
     targetWidthPx,
     targetHeightPx,
-    stamp,
+    stamp, brightnessPct, contrastPct,
   });
 
-  const blob = await canvasToBlob(canvas, 'image/png', 1);
+  let blob = await canvasToBlob(canvas, 'image/png', 1);
+  const validDpi = Number.isInteger(dpi) && dpi >= 72 && dpi <= 1200;
+  if (validDpi) blob = new Blob([patchPngDpi(await readBinaryBytes(blob),dpi)],{type:'image/png'});
   const actualKB = Number((blob.size / 1024).toFixed(2));
-  const minBytes = Math.round(minKB * 1024);
-  const maxBytes = Math.round(maxKB * 1024);
+  const [minBytes,maxBytes] = byteRange(minKB,maxKB);
   const inRange = blob.size >= minBytes && blob.size <= maxBytes;
 
   let status = 'in_range';
@@ -707,7 +719,7 @@ export async function processImageToPng({
     message,
     width: canvas.width,
     height: canvas.height,
-    dpi: null,
+    dpi: validDpi ? dpi : null,
     format: 'image/png',
     canvas,
   };

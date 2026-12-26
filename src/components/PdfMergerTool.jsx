@@ -1,3 +1,4 @@
+import {PdfReview} from './PdfReview.jsx';
 import { UploadArt, BrowseAction } from './ToolWorkspace.jsx';
 import { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -219,6 +220,7 @@ export function PdfMergerTool() {
         <BrowseAction multiple />
       </label>
 
+      <PdfReview files={files.map(entry=>entry.file)}/>
       {files.length > 0 ? (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-700">

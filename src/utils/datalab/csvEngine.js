@@ -199,7 +199,7 @@ export function splitCsvByColumn(rows, colIdx, { hasHeader = true } = {}) {
   if (!rows?.length) return {};
   const header = hasHeader ? rows[0] : null;
   const body = hasHeader ? rows.slice(1) : rows;
-  const groups = {};
+  const groups = Object.create(null);
   for (const r of body) {
     const key = String(r[colIdx] ?? '').trim() || '(empty)';
     if (!groups[key]) groups[key] = header ? [header] : [];

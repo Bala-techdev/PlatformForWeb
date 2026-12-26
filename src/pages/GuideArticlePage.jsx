@@ -1,7 +1,6 @@
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, BookOpen, Calendar, CheckCircle2, Clock, ShieldCheck, UserCheck } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
-import { AdSlot } from '../components/AdSlot.jsx';
 import { RelatedToolsBar } from '../components/RelatedToolsBar.jsx';
 import { ToolFeedbackAndShare } from '../components/ToolFeedbackAndShare.jsx';
 import { useLanguage } from '../hooks/useLanguage.js';
@@ -272,7 +271,6 @@ export default function GuideArticlePage() {
           </section>
         ) : null}
 
-        <AdSlot label="Advertisement" />
 
         <div className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
           {guide.sections.map((section, sectionIdx) => (
@@ -345,7 +343,6 @@ export default function GuideArticlePage() {
           </div>
         </div>
 
-        <AdSlot label="Advertisement" />
 
         <ToolFeedbackAndShare
           toolId={`blog-${guide.slug}`}

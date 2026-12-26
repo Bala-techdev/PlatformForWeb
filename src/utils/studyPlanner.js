@@ -38,10 +38,8 @@ export function generateStudyTimetable({
     throw new Error('Please add at least one subject.');
   }
 
-  const totalDays = Math.min(
-    365,
-    Math.max(1, Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)))
-  );
+  const totalDays = Math.round((end.getTime() - start.getTime()) / 86400000);
+  if (totalDays > 365) throw new Error('Choose a study period of up to 365 days.');
   const revDays = Math.max(0, Math.min(Math.floor(totalDays * 0.5), Number(revisionDays) || 0));
   const revStartIdx = totalDays - revDays;
 
@@ -53,7 +51,8 @@ export function generateStudyTimetable({
     }
   }
 
-  const hrsPerDay = Math.max(1, Math.min(16, Number(dailyHours) || 4));
+  const hrsPerDay = Number(dailyHours);
+  if (!Number.isFinite(hrsPerDay) || hrsPerDay < 1 || hrsPerDay > 16) throw new Error("Enter 1 to 16 study hours per day.");
   const slotsPerDay = hrsPerDay >= 4 ? 2 : 1;
   const slotHours = Math.round((hrsPerDay / slotsPerDay) * 10) / 10;
 
@@ -121,6 +120,7 @@ export function generateStudyTimetable({
  * Export generated timetable as a valid .ics iCalendar file.
  */
 export function exportTimetableIcs(plan, titlePrefix = 'Formzilo Study') {
+  const escape = text => String(text).replace(/([\\;,])/g, '\\$1').replace(/\r\n?|\n/g, '\\n');
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -131,12 +131,12 @@ export function exportTimetableIcs(plan, titlePrefix = 'Formzilo Study') {
     if (day.type === 'rest') continue;
     const ymd = day.date.replace(/-/g, '');
     const summary = day.tasks.map((t) => `${t.subject} (${t.hours}h)`).join(' + ');
-    const desc = day.tasks.map((t) => `${t.subject}: ${t.mode} - ${t.hours} hrs`).join('\\n');
+    const desc = day.tasks.map((t) => `${escape(t.subject)}: ${t.mode} - ${t.hours} hrs`).join('\\n');
 
     lines.push('BEGIN:VEVENT');
     lines.push(`UID:${ymd}-${day.dayIndex}@formzilo.local`);
     lines.push(`DTSTART;VALUE=DATE:${ymd}`);
-    lines.push(`SUMMARY:${titlePrefix}: ${summary}`);
+    lines.push(`SUMMARY:${escape(titlePrefix)}: ${escape(summary)}`);
     lines.push(`DESCRIPTION:${desc}`);
     lines.push('END:VEVENT');
   }

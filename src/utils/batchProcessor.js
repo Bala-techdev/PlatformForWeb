@@ -1,3 +1,4 @@
+import {verifyImage} from './imageReview.js';
 /**
  * Browser-only Batch Image Resizer engine.
  * Reuses decodeImageToSource and processImageToTargetJpg from imageProcessor.js
@@ -65,6 +66,14 @@ export async function runBatchResize(items, config, onItemUpdate, deps = {}) {
       }
 
       const base = sanitizeFilename(item.name.replace(/\.[^.]+$/, ''), 'image');
+      if (processImg === processImageToTargetJpg) {
+        await verifyImage(result.blob,'jpeg',targetWidthPx,targetHeightPx);
+        if (signal?.aborted) {
+          onItemUpdate(item.id,{status:'cancelled',error:'Batch cancelled.'});
+          break;
+        }
+        if (!result.inRange) throw new Error(result.message);
+      }
       let outName = `${base}-${result.width}x${result.height}.jpg`;
       let suffix = 2;
       while (usedNames.has(outName)) {

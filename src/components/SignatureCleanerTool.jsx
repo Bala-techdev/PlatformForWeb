@@ -1,3 +1,9 @@
+import { useActiveWork } from '../hooks/useActiveWork.js';
+import {useSendFile} from './flow/SendFile.jsx';
+import {inkLossRisk} from '../utils/imageReview.js';
+import { verifyImage } from '../utils/imageReview.js';
+import { Tabs } from './ui/index.jsx';
+import { BeforeAfterPreview } from './ui/ToolControls.jsx';
 import { UploadArt, BrowseAction } from './ToolWorkspace.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -37,6 +43,7 @@ const DEFAULT_SETTINGS = {
  */
 export function SignatureCleanerTool() {
   const location = useLocation();
+  const send = useSendFile();
   const inputId = useId();
   const fileInputRef = useRef(null);
   const afterCanvasRef = useRef(null);
@@ -61,6 +68,7 @@ export function SignatureCleanerTool() {
   useEffect(() => {
     return () => {
       sourceRef.current?.revoke?.();
+      sourceRef.current = null;
       if (afterCanvasRef.current) {
         afterCanvasRef.current.width = 0;
         afterCanvasRef.current.height = 0;
@@ -69,10 +77,16 @@ export function SignatureCleanerTool() {
   }, []);
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const [undoStack, setUndoStack] = useState([]);
+  const previewId = useId();
   const [viewMode, setViewMode] = useState('split'); // 'split' | 'after' | 'before'
   const [outputStats, setOutputStats] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  useActiveWork(
+    'signature-cleaner',
+    Boolean(source || outputStats || busy),
+    busy ? 'processing' : 'image-editor'
+  );
 
   const applySettingChange = (patch) => {
     setUndoStack((prev) => [...prev.slice(-19), settings]);
@@ -183,10 +197,10 @@ export function SignatureCleanerTool() {
     if (ctx) {
       ctx.putImageData(finalData, 0, 0);
     }
-    setOutputStats({ width: finalData.width, height: finalData.height });
+    setOutputStats({ width: finalData.width, height: finalData.height, loss: inkLossRisk(source.sourceImageData,finalData) });
   }, [source, settings]);
 
-  const handleDownload = async (format) => {
+  const handleDownload = async (format, join = false) => {
     if (!source?.sourceImageData) return;
     setBusy(true);
     setError('');
@@ -210,6 +224,15 @@ export function SignatureCleanerTool() {
           }
         }
         blob = best;
+      }
+      await verifyImage(blob,format,finalData.width,finalData.height);
+      if (format === 'jpeg' && targetKb > 0 && blob.size > targetKb * 1024) {
+        throw new Error('The JPEG exceeds the requested maximum. Increase the limit or reduce dimensions.');
+      }
+      if (sourceRef.current !== source) return;
+      if (join) {
+        send(new File([blob],'cleaned-signature.png',{type:mime}),'photo-signature-joiner');
+        return;
       }
       const ext = format === 'png' ? 'png' : 'jpg';
       triggerBlobDownload(blob, `cleaned-signature${targetKb > 0 && format === 'jpeg' ? `-${targetKb}kb` : ''}.${ext}`);
@@ -257,6 +280,7 @@ export function SignatureCleanerTool() {
       <input
         ref={fileInputRef}
         id={inputId}
+        aria-label={source ? "Replace signature image" : undefined}
         type="file"
         accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif"
         onChange={handleFileSelected}
@@ -297,37 +321,20 @@ export function SignatureCleanerTool() {
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex gap-1.5" role="tablist" aria-label="Preview mode">
-                {[
+              <Tabs label="Preview mode" activeId={viewMode} onChange={setViewMode} panelId={previewId}
+                tabs={[
                   { id: 'split', label: 'Before / After' },
                   { id: 'after', label: 'Cleaned Only' },
                   { id: 'before', label: 'Original Only' },
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={viewMode === tab.id}
-                    onClick={() => setViewMode(tab.id)}
-                    className={`min-h-[34px] rounded-lg border px-3 text-xs font-medium ${
-                      viewMode === tab.id
-                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
+                ]} />
 
-              <span className="text-[11px] text-slate-500">
+              <span className="text-xs text-slate-600 dark:text-slate-300">
                 {outputStats?.width || source.width}&times;{outputStats?.height || source.height} px
                 &bull; {formatBytesToKb(source.fileSize)}
               </span>
             </div>
 
-            <div className={`grid gap-3 ${viewMode === 'split' ? 'sm:grid-cols-2' : 'grid-cols-1'}`}>
-              {viewMode !== 'after' ? (
+            <BeforeAfterPreview id={previewId} label="Signature preview" mode={viewMode} original={
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
                   <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                     Before (Original)
@@ -338,13 +345,8 @@ export function SignatureCleanerTool() {
                     className="max-h-60 w-full rounded border border-slate-200 bg-white object-contain"
                   />
                 </div>
-              ) : null}
-
-              <div
-                className={`rounded-xl border border-emerald-200 bg-emerald-50/30 p-3 ${
-                  viewMode === 'before' ? 'hidden' : ''
-                }`}
-              >
+            }>
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/30 p-3">
                 <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-emerald-700">
                   After ({settings.transparent ? 'Transparent PNG' : 'Pure White Background'})
                 </p>
@@ -368,12 +370,12 @@ export function SignatureCleanerTool() {
                   />
                 </div>
               </div>
-            </div>
+            </BeforeAfterPreview>
           </div>
 
-          <div className="flex flex-col justify-between gap-5 rounded-xl border border-slate-200 bg-slate-50/70 p-4 lg:col-span-5">
+          <div className="flex flex-col justify-between gap-5 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:bg-slate-800 dark:border-slate-700 lg:col-span-5">
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900">
                   <Sparkles className="h-4 w-4 text-indigo-600" aria-hidden="true" />
                   Cleaning Controls
@@ -400,7 +402,7 @@ export function SignatureCleanerTool() {
               </div>
 
               <div>
-                <div className="flex justify-between text-xs text-slate-700">
+                <div className="flex justify-between text-xs text-slate-700 dark:text-slate-200">
                   <label htmlFor="sig-strength" className="font-medium">
                     Background Cleaning Strength
                   </label>
@@ -413,12 +415,12 @@ export function SignatureCleanerTool() {
                   max={100}
                   value={settings.strength}
                   onChange={(e) => applySettingChange({ strength: Number(e.target.value) })}
-                  className="mt-1.5 w-full accent-indigo-600"
+                  className="mt-1.5 min-h-[32px] w-full accent-indigo-600"
                 />
               </div>
 
               <div>
-                <div className="flex justify-between text-xs text-slate-700">
+                <div className="flex justify-between text-xs text-slate-700 dark:text-slate-200">
                   <label htmlFor="sig-contrast" className="font-medium">
                     Ink Contrast
                   </label>
@@ -432,12 +434,12 @@ export function SignatureCleanerTool() {
                   step={0.05}
                   value={settings.contrast}
                   onChange={(e) => applySettingChange({ contrast: Number(e.target.value) })}
-                  className="mt-1.5 w-full accent-indigo-600"
+                  className="mt-1.5 min-h-[32px] w-full accent-indigo-600"
                 />
               </div>
 
               <div>
-                <div className="flex justify-between text-xs text-slate-700">
+                <div className="flex justify-between text-xs text-slate-700 dark:text-slate-200">
                   <label htmlFor="sig-ink" className="font-medium">
                     Thin Stroke Preservation
                   </label>
@@ -452,12 +454,12 @@ export function SignatureCleanerTool() {
                   onChange={(e) =>
                     applySettingChange({ inkPreservation: Number(e.target.value) })
                   }
-                  className="mt-1.5 w-full accent-indigo-600"
+                  className="mt-1.5 min-h-[32px] w-full accent-indigo-600"
                 />
               </div>
 
-              <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-3">
-                <label className="flex cursor-pointer items-center justify-between text-xs font-medium text-slate-800">
+              <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-3 dark:bg-slate-900 dark:border-slate-700">
+                <label className="flex cursor-pointer items-center justify-between min-h-[44px] text-xs font-medium text-slate-800 dark:text-slate-200">
                   <span>Manual Threshold Cutoff</span>
                   <input
                     type="checkbox"
@@ -470,7 +472,7 @@ export function SignatureCleanerTool() {
                 </label>
                 {settings.useCustomThreshold ? (
                   <div>
-                    <div className="flex justify-between text-[11px] text-slate-600">
+                    <div className="flex justify-between text-xs text-slate-600 dark:text-slate-300">
                       <label htmlFor="sig-threshold">Luminance Cutoff</label>
                       <span className="font-mono">{settings.threshold}</span>
                     </div>
@@ -488,7 +490,7 @@ export function SignatureCleanerTool() {
                   </div>
                 ) : null}
 
-                <label className="flex cursor-pointer items-center justify-between pt-1 text-xs font-medium text-slate-800">
+                <label className="flex cursor-pointer items-center justify-between min-h-[44px] text-xs font-medium text-slate-800 dark:text-slate-200">
                   <span>Auto-Crop Empty Paper Margins</span>
                   <input
                     type="checkbox"
@@ -499,7 +501,7 @@ export function SignatureCleanerTool() {
                 </label>
                 {settings.autoCrop ? (
                   <div>
-                    <div className="flex justify-between text-[11px] text-slate-600">
+                    <div className="flex justify-between text-xs text-slate-600 dark:text-slate-300">
                       <label htmlFor="sig-crop-pad">Crop Margin Padding (px)</label>
                       <span className="font-mono">{settings.cropPadding ?? 14} px</span>
                     </div>
@@ -517,8 +519,8 @@ export function SignatureCleanerTool() {
                   </div>
                 ) : null}
 
-                {(settings.strength >= 70 || (settings.useCustomThreshold && settings.threshold >= 210)) &&
-                settings.inkPreservation <= 55 ? (
+                {outputStats?.loss || settings.strength >= 70 || (settings.useCustomThreshold && settings.threshold >= 210) ||
+                settings.inkPreservation <= 55 || settings.contrast > 1.6 ? (
                   <div
                     role="note"
                     className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-[11px] text-amber-900"
@@ -530,7 +532,7 @@ export function SignatureCleanerTool() {
                   </div>
                 ) : null}
 
-                <label className="flex cursor-pointer items-center justify-between pt-1 text-xs font-medium text-slate-800">
+                <label className="flex cursor-pointer items-center justify-between min-h-[44px] text-xs font-medium text-slate-800 dark:text-slate-200">
                   <span>Transparent Paper Output (PNG)</span>
                   <input
                     type="checkbox"
@@ -557,10 +559,11 @@ export function SignatureCleanerTool() {
                     <button
                       key={opt.kb}
                       type="button"
+                      aria-pressed={targetKb === opt.kb}
                       onClick={() => setTargetKb(opt.kb)}
                       className={`min-h-[34px] rounded-lg border px-2 text-xs font-semibold ${
                         targetKb === opt.kb
-                          ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                          ? 'border-indigo-600 bg-indigo-600 text-white'
                           : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                       }`}
                     >
@@ -586,6 +589,9 @@ export function SignatureCleanerTool() {
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 Download Cleaned PNG
+              </button>
+              <button type="button" disabled={busy} className="min-h-11 underline" onClick={()=>handleDownload('png',true)}>
+                Send cleaned PNG to signature slot in Joiner (leaves cleaner)
               </button>
             </div>
           </div>

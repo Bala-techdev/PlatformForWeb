@@ -1,11 +1,4 @@
-import { findExamBySlug } from '../exams.js';
-import { formatExamSlotsSummary, formatSlotDimensions, formatSlotKbRange } from '../../utils/examPresetTemplates.js';
-
-// TODO(verify): https://www.tnpsc.gov.in/ (confirm TNPSC OTR signature 230x75 px vs 140x60 px in latest notice)
-const tnpscExam = findExamBySlug('tnpsc');
-const tnpscPhotoSlot = tnpscExam?.slots?.find((s) => s.documentType === 'photo');
-const tnpscSigSlot = tnpscExam?.slots?.find((s) => s.documentType === 'signature');
-const tnpscSummary = formatExamSlotsSummary(tnpscExam);
+// TODO(verify): https://www.tnpsc.gov.in/ (confirm active TNPSC OTR photo and signature specifications in official notice)
 
 export default {
   path: '/tnpsc-photo-resizer',
@@ -89,13 +82,13 @@ export default {
   },
   faqs: [
     {
-      question: 'What are the standard TNPSC OTR photo and signature dimensions and KB limits?',
-      answer: `${tnpscSummary}. Always confirm with your active recruitment notification.`,
+      question: 'What are the TNPSC OTR photo and signature dimensions and KB limits?',
+      answer: 'Formzilo does not claim authoritatively verified TNPSC OTR dimensions or KB limits because conflicting historical values exist across guides. Open the active notification PDF on tnpsc.gov.in and enter those exact values manually above.',
     },
     {
-      question: 'What if my TNPSC photo is 51 KB instead of 50 KB?',
+      question: 'What if my TNPSC photo is slightly above the portal maximum KB?',
       answer:
-        'Even 1 KB above the 50 KB ceiling triggers an immediate upload error on the TNPSC OTR portal. Set the maximum KB to 48 KB in Formzilo so the exported JPG lands safely inside 20–50 KB without losing facial sharpness.',
+        'Even 1 KB above an active portal ceiling can trigger an upload error. Set your manual Max KB slightly below the ceiling stated in your active TNPSC notification so the exported JPG lands cleanly inside the allowed range.',
     },
     {
       question: 'Can I use a phone selfie for my TNPSC OTR application?',
@@ -105,7 +98,7 @@ export default {
     {
       question: 'Does TNPSC accept iPhone HEIC photos?',
       answer:
-        'No. TNPSC portals expect standard .jpg/.jpeg images. Formzilo automatically decodes iPhone HEIC/HEIF photos locally in your browser and exports a verified JFIF .jpg file.',
+        'Confirm accepted file extensions in your active TNPSC notification; most Indian portals expect standard .jpg/.jpeg images. Formzilo decodes iPhone HEIC/HEIF photos locally in your browser and exports a genuine JFIF .jpg file.',
     },
     {
       question: 'Are my selected files uploaded to Formzilo?',
@@ -115,7 +108,7 @@ export default {
     {
       question: 'Can this tool check whether a TNPSC application will be accepted?',
       answer:
-        'No. It helps prepare an image but does not connect to or validate against the TNPSC application portal.',
+        'No. It performs technical checks against the values you enter, but does not connect to or validate against the TNPSC application portal.',
     },
   ],
   visualGuide: {
@@ -123,8 +116,8 @@ export default {
     title: 'TNPSC Accepted vs. Rejected Photo Examples',
     subtitle: 'Compare proper OTR framing and bottom name/date strip placement against common rejection triggers.',
     notes: [
-      'Accepted: Plain light background, centred face, and crisp uppercase name + DD-MM-YYYY date below the collar.',
-      'Rejected: Side shadows, missing name/date strip, or text overlapping the chin.',
+      'Accepted: Plain light background, centred face, and crisp uppercase name + DD-MM-YYYY date below the collar when required by the notice.',
+      'Rejected: Side shadows, missing name/date strip when requested, or text overlapping the chin.',
     ],
   },
   deepDiveSections: [
@@ -135,7 +128,7 @@ export default {
       bullets: [
         'Name & Date Strip Placement: Place the white band cleanly at the bottom edge below your shoulders—never float text across your shirt or chin.',
         'Light Background Rules: Avoid patterned curtains, tiles, or warm yellow tube-light casts; stand facing a bright window against a plain white wall.',
-        `${formatSlotKbRange(tnpscSigSlot)} Signature Trap: Signing with a dry ballpoint pen on ruled paper leaves broken strokes at ${formatSlotDimensions(tnpscSigSlot)}. Use dark black or blue gel ink on plain white paper.`,
+        'Signature Legibility Trap: Signing with a dry ballpoint pen on ruled paper leaves broken strokes after resizing. Use clear dark ink on plain unruled white paper and match the active notice dimensions.',
       ],
     },
   ],

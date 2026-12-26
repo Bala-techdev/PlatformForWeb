@@ -3,6 +3,7 @@ import { ChevronDown, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SeoHead } from '../components/SeoHead.jsx';
 import { PortalDirectory } from '../components/PortalDirectory.jsx';
+import { ExamRequirementComparison } from '../components/ExamRequirementComparison.jsx';
 import { useLanguage } from '../hooks/useLanguage.js';
 import { EXAMS } from '../data/exams.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
@@ -102,6 +103,8 @@ export default function ExamKitsPage() {
         </header>
 
         <PortalDirectory />
+
+        <ExamRequirementComparison />
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5 dark:border-slate-800 dark:bg-slate-900">
           <div className="space-y-2">

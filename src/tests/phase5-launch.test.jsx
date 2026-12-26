@@ -1,3 +1,4 @@
+import PdfHealthPage from '../pages/PdfHealthPage.jsx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -25,6 +26,7 @@ import { extractPdfPages, loadPdfLib } from '../utils/pdfProcessor.js';
 import { autoCropSignatureImageData } from '../utils/signatureCleaner.js';
 
 import HomePage from '../pages/HomePage.jsx';
+import SmartFixPage from '../pages/SmartFixPage.jsx';
 import FlowPage from '../pages/FlowPage.jsx';
 import DataLabPage from '../pages/DataLabPage.jsx';
 import AllToolsPage from '../pages/AllToolsPage.jsx';
@@ -74,6 +76,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const PAGES = {
   HomePage,
+  SmartFixPage, PdfHealthPage,
   FlowPage,
   DataLabPage,
   AllToolsPage,
@@ -123,6 +126,7 @@ const PAGES = {
 const ALL_LAUNCH_ROUTES = [
   '/',
   '/all-tools',
+  '/smart-fix', '/pdf-health-checker',
   '/exam-kits',
   ...Object.keys(TOP_LEVEL_EXAM_ROUTES),
   '/exam-kits/ssc-chsl',
@@ -486,7 +490,7 @@ describe('Phase 5+ Launch Audit: Routes, SEO (<60 title / <160 desc), Blog Words
       });
       expect(container.querySelector('[role="menu"]')).not.toBeNull();
       expect(container.textContent).toContain('Signature Background Cleaner');
-      expect(container.textContent).toContain('Quick Access — Most Popular Tools');
+      expect(container.textContent).toContain('Quick Access — Editor’s picks');
       expect(container.textContent).toContain('All Tools & Exam Presets Directory');
       expect(container.textContent).toContain('Your Documents Stay Yours.');
       expect(container.textContent).toContain('Frequently Asked Questions');

@@ -18,6 +18,10 @@ import { TamilFontConverterTool } from '../components/TamilFontConverterTool.jsx
 import { WordCounterTool } from '../components/WordCounterTool.jsx';
 import { StudentCalcSuiteTool } from '../components/StudentCalcSuiteTool.jsx';
 import { StudyTimetableTool } from '../components/StudyTimetableTool.jsx';
+import { ExamKitWorkspace } from '../components/ExamKitWorkspace.jsx';
+import { findExamBySlug } from '../data/exams.js';
+import verifiedRulesData from '../data/verifiedRules.json';
+import { getSlotSafeMode } from '../utils/examSafeMode.js';
 
 const EXAM_LINKS_LOOKUP = {
   '/tnpsc-photo-resizer': {
@@ -179,6 +183,14 @@ export default function StudentToolRoutePage({ toolPath }) {
       return <PdfCompressorTool defaultTargetKb={targetKb} />;
     }
     if (tool.docKind === 'image-kb') {
+      if (tool.examSlug && tool.slotType) {
+        const exam = findExamBySlug(tool.examSlug);
+        const slot = exam?.slots?.find((s) => s.documentType === tool.slotType);
+        if (exam && slot) {
+          const singleSlotPreset = { ...exam, slots: [slot] };
+          return <ExamKitWorkspace preset={singleSlotPreset} />;
+        }
+      }
       return (
         <CustomCompressor
           defaultWidthPx={tool.defaultWidth}
@@ -218,6 +230,17 @@ export default function StudentToolRoutePage({ toolPath }) {
     return null;
   };
 
+  const examSlotSafety =
+    tool.examSlug && tool.slotType
+      ? getSlotSafeMode(
+          tool.examSlug,
+          { id: tool.slotType, documentType: tool.slotType },
+          verifiedRulesData
+        )
+      : null;
+  const effectiveLastVerified =
+    tool.examSlug && !examSlotSafety?.allowAutoPrefill ? null : tool.lastVerified;
+
   return (
     <>
       <SeoHead
@@ -234,7 +257,7 @@ export default function StudentToolRoutePage({ toolPath }) {
         badgeCategory={tool.badge}
         title={tool.h1}
         subtitle={tool.subtitle}
-        lastVerified={tool.lastVerified}
+        lastVerified={effectiveLastVerified}
         toolEditorial={editorial}
         pageContent={pageContent}
         relatedToolLinks={relatedLinks}

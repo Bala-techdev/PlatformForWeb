@@ -1,3 +1,5 @@
+import {PdfReview} from './PdfReview.jsx';
+import {assertPdfCopy} from '../utils/pdfProcessor.js';
 import { useEffect, useState } from 'react';
 import { Download, Hash } from 'lucide-react';
 import { FileDropZone } from './FileDropZone.jsx';
@@ -18,11 +20,13 @@ export function PdfPageNumbersTool() {
   const [formatStyle, setFormatStyle] = useState('page-of-total');
   const [startNumber, setStartNumber] = useState(1);
   const [fontSize, setFontSize] = useState(11);
+  const [exclude,setExclude]=useState('');
   const [skipFirstPage, setSkipFirstPage] = useState(false);
 
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState('');
   const [resultBlob, setResultBlob] = useState(null);
+  useEffect(()=>setResultBlob(null),[position,formatStyle,startNumber,fontSize,skipFirstPage,exclude]);
   const [resultPreviewUrl, setResultPreviewUrl] = useState('');
 
   useEffect(() => {
@@ -45,6 +49,7 @@ export function PdfPageNumbersTool() {
       setError('Please select a valid .pdf file.');
       return;
     }
+    setExclude('');
     setFile(chosen);
   };
 
@@ -59,9 +64,10 @@ export function PdfPageNumbersTool() {
         position,
         formatStyle,
         startNumber: Number(startNumber) || 1,
-        skipFirstPage,
+        skipFirstPage, exclude,
         fontSize: Number(fontSize) || 11,
       });
+      await assertPdfCopy(outBytes);
       setResultBlob(new Blob([outBytes], { type: 'application/pdf' }));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to add page numbers.');
@@ -80,6 +86,7 @@ export function PdfPageNumbersTool() {
     <DocumentToolErrorBoundary>
       <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
         <DocumentPrivacyBanner />
+        <PdfReview files={file?[file]:[]}/>
 
         <FileDropZone
           accept=".pdf,application/pdf"
@@ -173,6 +180,9 @@ export function PdfPageNumbersTool() {
                 onChange={(e) => setSkipFirstPage(e.target.checked)}
               />
               <span>Skip cover page (start numbering on page 2)</span>
+            </label>
+            <label className="block text-sm">Exclude original pages (remaining numbers run consecutively)
+              <input value={exclude} onChange={e=>setExclude(e.target.value)} placeholder="2, 4-6" className="block min-h-11 max-w-full rounded-lg border bg-transparent px-3"/>
             </label>
 
             <div>

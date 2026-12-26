@@ -20,7 +20,7 @@ import { sanitizeFilename } from '../download.js';
 
 export async function inspectFlowPdf(file) {
   try {
-    const info = await inspectPdfDetail(file, { allowIgnoreEncryption: false });
+    const info = await inspectPdfDetail(file);
     return {
       ok: true,
       pageCount: info.pageCount,
@@ -53,23 +53,26 @@ export async function loadFlowPdfThumbnails(file, { maxPages = 12, maxThumbWidth
   const total = doc.numPages;
   const limit = Math.min(total, maxPages);
   const thumbs = [];
-  for (let i = 1; i <= limit; i += 1) {
-    if (signal?.aborted) break;
-    const page = await doc.getPage(i);
-    const vp = page.getViewport({ scale: 1 });
-    const scale = Math.min(1, maxThumbWidth / Math.max(1, vp.width));
-    const scaled = page.getViewport({ scale });
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(scaled.width));
-    canvas.height = Math.max(1, Math.round(scaled.height));
-    const ctx = canvas.getContext('2d');
-    await page.render({ canvasContext: ctx, viewport: scaled }).promise;
-    thumbs.push({ pageNumber: i, dataUrl: canvas.toDataURL('image/jpeg', 0.72) });
-    canvas.width = 0;
-    canvas.height = 0;
-    page.cleanup?.();
+  try {
+    for (let i = 1; i <= limit && !signal?.aborted; i += 1) {
+      const page = await doc.getPage(i);
+      const canvas = document.createElement('canvas');
+      try {
+        const vp = page.getViewport({ scale: 1 });
+        const scale = Math.min(1, maxThumbWidth / Math.max(1, vp.width));
+        const scaled = page.getViewport({ scale });
+        canvas.width = Math.max(1, Math.round(scaled.width));
+        canvas.height = Math.max(1, Math.round(scaled.height));
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport: scaled }).promise;
+        thumbs.push({ pageNumber: i, dataUrl: canvas.toDataURL('image/jpeg', 0.72) });
+      } finally {
+        canvas.width = canvas.height = 0;
+        page.cleanup?.();
+      }
+    }
+  } finally {
+    await doc.destroy?.();
   }
-  await doc.destroy?.();
   return { totalPages: total, thumbs, truncated: total > limit };
 }
 
@@ -80,6 +83,7 @@ export async function runFlowPdfOperation(files, options = {}) {
     pageOps = [], // [{ index, rotate }]
     targetKB = 200,
     signal,
+    onProgress,
   } = options;
 
   if (!Array.isArray(files) || files.length === 0) {
@@ -140,7 +144,7 @@ export async function runFlowPdfOperation(files, options = {}) {
 
   const rawBytes = new Uint8Array(await primary.arrayBuffer());
   if (operation === 'compress-light') {
-    const res = await compressPdfLight(rawBytes, { signal });
+    const res = await compressPdfLight(rawBytes, { signal, onProgress });
     const blob = new Blob([res.bytes], { type: 'application/pdf' });
     return {
       blob,
@@ -157,6 +161,7 @@ export async function runFlowPdfOperation(files, options = {}) {
     const res = await compressPdfStrong(rawBytes, {
       targetKb,
       signal,
+      onProgress,
     });
     const blob = new Blob([res.bytes], { type: 'application/pdf' });
     return {

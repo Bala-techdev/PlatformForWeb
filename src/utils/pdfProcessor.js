@@ -839,9 +839,9 @@ export async function buildChecklistPdf(preset, checklistItems) {
 
 /**
  * Inspect detailed per-page dimensions and encryption status of a local PDF File.
- * Uses ignoreEncryption when owner restrictions exist without a user open password.
+ * Encrypted documents must be opened through the authorized password workflow.
  */
-export async function inspectPdfDetail(file, { allowIgnoreEncryption = false } = {}) {
+export async function inspectPdfDetail(file) {
   const check = validatePdfFile(file);
   if (!check.valid) {
     throw new Error(check.error || 'Invalid PDF file.');
@@ -851,7 +851,7 @@ export async function inspectPdfDetail(file, { allowIgnoreEncryption = false } =
     throw new Error(`"${file.name}" does not have a valid %PDF file header.`);
   }
   const { PDFDocument } = await loadPdfLib();
-  const doc = await PDFDocument.load(bytes, { ignoreEncryption: allowIgnoreEncryption });
+  const doc = await PDFDocument.load(bytes, { ignoreEncryption: false });
   const pages = doc.getPages().map((p, index) => {
     const { width, height } = p.getSize();
     return {
@@ -910,7 +910,7 @@ export function parsePageRangeSpec(spec, totalPages) {
 /**
  * Extract / Split selected page indices or range spec from a PDF into a clean PDF Blob.
  */
-export async function extractPdfPages(file, rangeSpecOrIndices, { stripRestrictions = true } = {}) {
+export async function extractPdfPages(file, rangeSpecOrIndices) {
   const check = validatePdfFile(file);
   if (!check.valid) throw new Error(check.error || 'Invalid PDF file.');
   const bytes = await readBinaryBytes(file);
@@ -918,7 +918,7 @@ export async function extractPdfPages(file, rangeSpecOrIndices, { stripRestricti
     throw new Error(`"${file.name}" is not a valid PDF file.`);
   }
   const { PDFDocument } = await loadPdfLib();
-  const srcDoc = await PDFDocument.load(bytes, { ignoreEncryption: stripRestrictions });
+  const srcDoc = await PDFDocument.load(bytes, { ignoreEncryption: false });
   const totalPages = srcDoc.getPageCount();
   const indices = Array.isArray(rangeSpecOrIndices)
     ? rangeSpecOrIndices
@@ -933,6 +933,7 @@ export async function extractPdfPages(file, rangeSpecOrIndices, { stripRestricti
   copied.forEach((p) => outDoc.addPage(p));
 
   const outBytes = await outDoc.save({ useObjectStreams: true });
+  await assertPdfCopy(outBytes,outDoc.getPageCount());
   const blob = new Blob([outBytes], { type: 'application/pdf' });
   return {
     blob,
@@ -944,11 +945,11 @@ export async function extractPdfPages(file, rangeSpecOrIndices, { stripRestricti
 }
 
 /**
- * Rotate or delete individual pages of a PDF and optionally strip owner restrictions cleanly.
+ * Rotate or delete individual pages of a PDF.
  * @param {File} file
  * @param {Array<{ index: number, rotateDeg?: number, deleted?: boolean }>} pageOps
  */
-export async function transformPdfPages(file, pageOps, { stripRestrictions = true } = {}) {
+export async function transformPdfPages(file, pageOps) {
   const check = validatePdfFile(file);
   if (!check.valid) throw new Error(check.error || 'Invalid PDF file.');
   const bytes = await readBinaryBytes(file);
@@ -957,7 +958,7 @@ export async function transformPdfPages(file, pageOps, { stripRestrictions = tru
   }
 
   const { PDFDocument, degrees } = await loadPdfLib();
-  const srcDoc = await PDFDocument.load(bytes, { ignoreEncryption: stripRestrictions });
+  const srcDoc = await PDFDocument.load(bytes, { ignoreEncryption: false });
   const totalPages = srcDoc.getPageCount();
 
   const keptOps = (pageOps || [])
@@ -982,6 +983,7 @@ export async function transformPdfPages(file, pageOps, { stripRestrictions = tru
   });
 
   const outBytes = await outDoc.save({ useObjectStreams: true });
+  await assertPdfCopy(outBytes,outDoc.getPageCount());
   const blob = new Blob([outBytes], { type: 'application/pdf' });
   return {
     blob,
@@ -1040,4 +1042,10 @@ export async function verifyPdfOutputIntegrity(blobOrBytes, { expectedPageCount 
       error: err instanceof Error ? err.message : 'PDF integrity check failed.',
     };
   }
+}
+
+export async function assertPdfCopy(bytes,expectedPageCount) {
+  const check=await verifyPdfOutputIntegrity(bytes,{expectedPageCount});
+  if(!check.valid) throw new Error(check.error || 'Cannot reopen the exported PDF.');
+  return check;
 }

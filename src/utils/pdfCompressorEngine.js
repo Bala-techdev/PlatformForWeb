@@ -1,5 +1,19 @@
+import {drawPage} from './pdfHealth.js';
+import {verifyImage} from './imageReview.js';
 import { loadPdfLib } from './pdfProcessor.js';
 import { destroyPdfJsDocument, loadPdfJs, parsePageRangeString } from './pdfJsLoader.js';
+
+export function strictPages(raw,total) {
+  if (raw.trim()) {
+    for (const token of raw.split(',')) {
+      if (!/^\s*\d+\s*(-\s*\d+\s*)?$/.test(token) ||
+        token.split('-').some(n=>Number(n)<1 || Number(n)>total)) {
+        throw new Error('Use page numbers from 1 to '+total+', for example 1, 3-5.');
+      }
+    }
+  }
+  return parsePageRangeString(raw,total);
+}
 
 function checkAborted(signal) {
   if (signal?.aborted) {
@@ -8,6 +22,9 @@ function checkAborted(signal) {
 }
 
 function createCanvas(width, height) {
+  if (!Number.isFinite(width*height) || width*height>12000000 || Math.max(width,height)>8192) {
+    throw new Error('Page exceeds the safe rendering limit. Reduce the scale or split the PDF.');
+  }
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(width));
   canvas.height = Math.max(1, Math.round(height));
@@ -58,6 +75,7 @@ export async function renderPdfThumbnails(
     const pdfjs = await loadPdfJs();
     loadingTask = pdfjs.getDocument({ data: pdfBytes.slice() });
     pdfDoc = await loadingTask.promise;
+    if (await pdfDoc.getPermissions()) throw new Error('Open an authorized copy using the current password first.');
     const total = pdfDoc.numPages;
     const limit = Math.min(total, Math.max(1, maxThumbPages));
     const thumbnails = [];
@@ -73,7 +91,7 @@ export async function renderPdfThumbnails(
         const ctx = canvas.getContext('2d');
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+        await drawPage(page,canvas,vp,signal);
         thumbnails.push({
           pageNumber: p,
           dataUrl: canvas.toDataURL('image/jpeg', 0.72),
@@ -161,21 +179,23 @@ export async function compressPdfLight(pdfBytes, { pageOps = null, signal, onPro
 async function renderPagesAsCanvases(pdfBytes, activeOps, scale, signal, onProgress, startPct, endPct) {
   const pdfjs = await loadPdfJs();
   const loadingTask = pdfjs.getDocument({ data: pdfBytes.slice() });
-  const srcPdf = await loadingTask.promise;
+  let srcPdf;
   const rendered = [];
+  let pixels = 0;
 
   try {
+    srcPdf=await loadingTask.promise;
     for (let i = 0; i < activeOps.length; i += 1) {
       checkAborted(signal);
       const op = activeOps[i];
       const page = await srcPdf.getPage(op.pageNumber);
       try {
         const vp = page.getViewport({ scale, rotation: (page.rotate + (op.rotate || 0)) % 360 });
+        pixels += Math.ceil(vp.width)*Math.ceil(vp.height);
+        if (pixels>24000000) throw new Error('Compression would use too much memory. Split this PDF or use light mode.');
         const canvas = createCanvas(vp.width, vp.height);
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+        try { await drawPage(page,canvas,vp,signal); }
+        catch(error) {canvas.width=canvas.height=0; throw error;}
         rendered.push({
           canvas,
           widthPt: vp.width / scale,
@@ -229,9 +249,12 @@ export async function compressPdfStrong(
     checkAborted(signal);
     const pdfjs = await loadPdfJs();
     const probeTask = pdfjs.getDocument({ data: pdfBytes.slice() });
-    const probeDoc = await probeTask.promise;
-    const total = probeDoc.numPages;
-    await destroyPdfJsDocument(probeDoc, probeTask);
+    let total;
+    try {
+      const probeDoc=await probeTask.promise;
+      total=probeDoc.numPages;
+      if(await probeDoc.getPermissions()) throw new Error('Open a permitted copy with the current password first.');
+    } finally { await destroyPdfJsDocument(null,probeTask); }
 
     const activeOps =
       Array.isArray(pageOps) && pageOps.length > 0
@@ -255,7 +278,9 @@ export async function compressPdfStrong(
         Math.round(10 + sIdx * 16),
         `Testing scale ${scale}x for ${targetKb} KB target...`
       );
-      const rendered = await renderPagesAsCanvases(
+      let rendered;
+      try {
+        rendered=await renderPagesAsCanvases(
         pdfBytes,
         activeOps,
         scale,
@@ -263,7 +288,11 @@ export async function compressPdfStrong(
         onProgress,
         10 + sIdx * 16,
         22 + sIdx * 16
-      );
+        );
+      } catch (err) {
+        if (sIdx+1<scales.length && /too much memory|safe rendering limit/.test(err.message)) continue;
+        throw err;
+      }
 
       try {
         // Test minimum quality at this scale first
@@ -327,33 +356,36 @@ export async function pdfToImages(
 ) {
   let pdfDoc = null;
   let loadingTask = null;
+  const results = [];
   try {
     const pdfjs = await loadPdfJs();
     loadingTask = pdfjs.getDocument({ data: pdfBytes.slice() });
     pdfDoc = await loadingTask.promise;
     const total = pdfDoc.numPages;
-    const pages = parsePageRangeString(pageRange, total);
+    if (await pdfDoc.getPermissions()) throw new Error('Open a permitted copy with the current password first.');
+    const pages = strictPages(pageRange,total);
     if (pages.length === 0) {
       throw new Error(`No valid pages found in range "${pageRange}".`);
     }
 
     const mimeType = format === 'png' ? 'image/png' : 'image/jpeg';
     const ext = format === 'png' ? 'png' : 'jpg';
-    const results = [];
-
+    let outputBytes=0;
     for (let i = 0; i < pages.length; i += 1) {
       checkAborted(signal);
       const p = pages[i];
       const page = await pdfDoc.getPage(p);
       const vp = page.getViewport({ scale });
       const canvas = createCanvas(vp.width, vp.height);
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      try {
+        await drawPage(page,canvas,vp,signal);
 
       const bytes = await canvasToUint8Array(canvas, mimeType, quality);
       const blob = new Blob([bytes], { type: mimeType });
+      outputBytes+=blob.size;
+      if (outputBytes>64*1024*1024) throw new Error('Select fewer pages to keep the image export within 64 MB.');
+      await verifyImage(blob,ext==='jpg'?'jpeg':'png',canvas.width,canvas.height);
+      checkAborted(signal);
       results.push({
         pageNumber: p,
         filename: `page-${String(p).padStart(3, '0')}.${ext}`,
@@ -364,13 +396,14 @@ export async function pdfToImages(
         sizeKb: Math.round((bytes.byteLength / 1024) * 10) / 10,
       });
 
-      canvas.width = 0;
-      canvas.height = 0;
+      } finally { canvas.width=canvas.height=0; page.cleanup(); }
       onProgress?.(Math.round(((i + 1) / pages.length) * 100), `Rendered page ${p}`);
     }
 
+    checkAborted(signal);
     return results;
   } catch (err) {
+    results.forEach(item=>URL.revokeObjectURL(item.url));
     throw mapPdfError(err);
   } finally {
     await destroyPdfJsDocument(pdfDoc, loadingTask);
@@ -387,28 +420,35 @@ export async function addPageNumbersToPdf(
     formatStyle = 'page-of-total', // 'number' | 'page-x' | 'page-of-total'
     startNumber = 1,
     skipFirstPage = false,
+    exclude = '',
     fontSize = 11,
     marginPt = 28,
   } = {}
 ) {
   try {
-    const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
+    const { PDFDocument, StandardFonts, rgb, degrees } = await loadPdfLib();
     const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: false });
     const font = await doc.embedFont(StandardFonts.Helvetica);
     const pages = doc.getPages();
     const total = pages.length;
 
+    const skipped=new Set(exclude.trim()?strictPages(exclude,total):[]);
+    if(skipFirstPage) skipped.add(1);
+    if(skipped.size>=total) throw new Error('Leave at least one page to number.');
+    let next=startNumber;
     pages.forEach((page, index) => {
-      if (skipFirstPage && index === 0) return;
-      const effectiveIndex = skipFirstPage ? index - 1 : index;
-      const displayNum = startNumber + effectiveIndex;
-      const displayTotal = skipFirstPage ? startNumber + total - 2 : startNumber + total - 1;
+      if(skipped.has(index+1)) return;
+      const displayNum = next++;
+      const displayTotal = startNumber+total-skipped.size-1;
 
       let label = String(displayNum);
       if (formatStyle === 'page-x') label = `Page ${displayNum}`;
       else if (formatStyle === 'page-of-total') label = `Page ${displayNum} of ${displayTotal}`;
 
-      const { width, height } = page.getSize();
+      const box=page.getCropBox();
+      const angle=(page.getRotation().angle%360+360)%360;
+      const width=angle%180?box.height:box.width;
+      const height=angle%180?box.width:box.height;
       const textWidth = font.widthOfTextAtSize(label, fontSize);
 
       let x = (width - textWidth) / 2;
@@ -417,9 +457,10 @@ export async function addPageNumbersToPdf(
 
       const y = position.startsWith('top') ? Math.max(marginPt, height - marginPt) : marginPt;
 
+      if (width<textWidth+2*marginPt || height<2*marginPt+fontSize) throw new Error('Page too small for this label and margin.');
+      const [px,py]=angle===90?[box.width-y,x]:angle===180?[box.width-x,box.height-y]:angle===270?[y,box.height-x]:[x,y];
       page.drawText(label, {
-        x,
-        y,
+        x:box.x+px, y:box.y+py, rotate:degrees(angle),
         size: fontSize,
         font,
         color: rgb(0.2, 0.25, 0.33),
@@ -461,7 +502,8 @@ export async function addWatermarkToPdf(
     for (const page of doc.getPages()) {
       const { width, height } = page.getSize();
       if (placement === 'footer') {
-        const size = Math.min(14, fontSize);
+        const size = Math.min(14, fontSize,(width-48)/font.widthOfTextAtSize(cleanText,1));
+        if(size<5) throw new Error('Shorten the watermark for small pages.');
         const tw = font.widthOfTextAtSize(cleanText, size);
         page.drawText(cleanText, {
           x: Math.max(24, (width - tw) / 2),
@@ -472,11 +514,13 @@ export async function addWatermarkToPdf(
           opacity: clampedOpacity,
         });
       } else {
-        const tw = font.widthOfTextAtSize(cleanText, fontSize);
+        const size=Math.min(fontSize,Math.min(width,height)*.8/font.widthOfTextAtSize(cleanText,1));
+        if(size<5) throw new Error('Shorten the watermark for small pages.');
+        const tw = font.widthOfTextAtSize(cleanText, size);
         page.drawText(cleanText, {
-          x: Math.max(30, width / 2 - tw * 0.35),
-          y: height / 2 - fontSize * 0.4,
-          size: fontSize,
+          x: width/2-tw*.41+size*.28,
+          y: height/2-tw*.287-size*.41,
+          size,
           font,
           color: rgb(r, g, b),
           opacity: clampedOpacity,
@@ -491,32 +535,24 @@ export async function addWatermarkToPdf(
   }
 }
 
-/**
- * Unlock a PDF the user owns locally:
- * - If only owner restrictions exist (no open password), pdf-lib strips restrictions losslessly.
- * - If an open password is required, pdf.js decrypts with the user-supplied password and rebuilds an unlocked PDF.
- */
+// PDF.js performs normal password authentication. No permission removal.
 export async function unlockPdfDocument(pdfBytes, { password = '', signal, onProgress } = {}) {
+  if (pdfBytes.length>32*1024*1024) throw new Error('Choose a PDF under 32 MB.');
+  if (!password) throw new Error('Enter the current document password.');
   const { PDFDocument } = await loadPdfLib();
-
-  // First try lossless owner-lock removal if no password was provided
-  if (!password) {
-    try {
-      const doc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
-      const out = await doc.save({ useObjectStreams: true });
-      onProgress?.(100, 'Owner restrictions cleared losslessly');
-      return { bytes: out, method: 'lossless', pageCount: doc.getPageCount() };
-    } catch {
-      // Fall through to pdf.js
-    }
-  }
-
+  let pdfDoc,loadingTask;
   try {
+    checkAborted(signal);
     const pdfjs = await loadPdfJs();
-    const loadingTask = pdfjs.getDocument({ data: pdfBytes.slice(), password });
-    const pdfDoc = await loadingTask.promise;
+    loadingTask = pdfjs.getDocument({data:pdfBytes.slice(),password,isEvalSupported:false});
+    pdfDoc = await loadingTask.promise;
+    const permissions = await pdfDoc.getPermissions();
+    if (!permissions || ![pdfjs.PermissionFlag.COPY,pdfjs.PermissionFlag.PRINT,pdfjs.PermissionFlag.MODIFY_CONTENTS]
+      .every(flag=>permissions.has(flag))) {
+      throw new Error('No eligible encrypted document or insufficient permissions. Request an authorized copy.');
+    }
     const total = pdfDoc.numPages;
-
+    if (total>60) throw new Error('Use a document of up to 60 pages.');
     const outDoc = await PDFDocument.create();
     for (let p = 1; p <= total; p += 1) {
       checkAborted(signal);
@@ -524,22 +560,19 @@ export async function unlockPdfDocument(pdfBytes, { password = '', signal, onPro
       const scale = 2;
       const vp = page.getViewport({ scale });
       const canvas = createCanvas(vp.width, vp.height);
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      try {
+        await drawPage(page,canvas,vp,signal);
 
       const jpgBytes = await canvasToUint8Array(canvas, 'image/jpeg', 0.9);
       const img = await outDoc.embedJpg(jpgBytes);
       const outPage = outDoc.addPage([vp.width / scale, vp.height / scale]);
       outPage.drawImage(img, { x: 0, y: 0, width: vp.width / scale, height: vp.height / scale });
 
-      canvas.width = 0;
-      canvas.height = 0;
+      } finally { canvas.width=canvas.height=0; page.cleanup(); }
       onProgress?.(Math.round((p / total) * 100), `Decrypted page ${p} of ${total}`);
     }
 
-    await destroyPdfJsDocument(pdfDoc, loadingTask);
+    checkAborted(signal);
     const out = await outDoc.save({ useObjectStreams: true });
     return { bytes: out, method: 'decrypted', pageCount: total };
   } catch (err) {
@@ -551,5 +584,7 @@ export async function unlockPdfDocument(pdfBytes, { password = '', signal, onPro
       throw new Error('This PDF requires an open password. Please enter the password above.');
     }
     throw mapPdfError(err);
+  } finally {
+    await destroyPdfJsDocument(pdfDoc,loadingTask);
   }
 }

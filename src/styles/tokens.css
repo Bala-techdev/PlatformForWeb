@@ -61,6 +61,23 @@
   --es-font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Noto Sans Tamil', 'Noto Sans Devanagari', sans-serif;
 }
 
+/* Generous line height and safe wrapping for Tamil and Devanagari scripts on mobile */
+:lang(ta),
+:lang(hi) {
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+:lang(ta) p,
+:lang(hi) p,
+:lang(ta) li,
+:lang(hi) li,
+:lang(ta) label,
+:lang(hi) label {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
 .dark {
   --es-bg: #080d1c;
   --es-surface: #111827;
@@ -85,4 +102,24 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Workspace controls and reading surfaces */
+:root {
+  --es-teal: #08756c;
+  --es-teal-soft: #e7f8f5;
+  --es-focus: #4338ca;
+  --es-control-line: #78869e;
+  --es-well: #f4f6ff;
+  --es-target: 2.75rem;
+  --es-gap: clamp(.75rem, 1.5vw, 1.25rem);
+  --es-title: clamp(1.625rem, 1.15rem + 1.85vw, 2.5rem);
+  --es-label: clamp(.8125rem, .75rem + .2vw, .9375rem);
+}
+.dark {
+  --es-teal: #5eead4;
+  --es-teal-soft: #103637;
+  --es-focus: #a5b4fc;
+  --es-control-line: #8493b0;
+  --es-well: #171f39;
 }

@@ -1,4 +1,8 @@
-import { useMemo, useRef, useState } from 'react';
+import { useActiveWork } from '../hooks/useActiveWork.js';
+import { createOutputZip } from '../utils/batchExport.js';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLanguage } from '../hooks/useLanguage.js';
+import { getLocaleMessages } from '../utils/i18nHelpers.js';
 import {
   Archive,
   CheckCircle2,
@@ -34,14 +38,73 @@ import {
   splitColumnBySeparator,
 } from '../utils/dataCleaner.js';
 import { triggerBlobDownload } from '../utils/download.js';
+import {
+  DATA_CLEANING_RECIPES,
+  loadCleaningRecipes,
+  saveCleaningRecipe,
+  detectAmbiguousDates,
+  findPossibleDuplicatesAndConflicts,
+  flagPdfTableUncertainty,
+  inspectIdentifierAndFormatColumns,
+  parseWhatsappOrCopiedTable,
+} from '../utils/documentProductivity.js';
 
 const ROW_HEIGHT_PX = 36;
 const VISIBLE_WINDOW = 18;
 
+const SPREADSHEET_MODE_META = {
+  paste: {
+    inputMode: 'text-file',
+    label: 'Text / Delimited to Excel',
+    guidance: 'Paste WhatsApp, tab, pipe, or comma-separated text and click Parse into Grid.',
+  },
+  pdf: {
+    inputMode: 'pdf',
+    label: 'PDF Table to Excel',
+    guidance: 'Drop a text-based PDF to extract tabular rows and adjust column split boundaries.',
+  },
+  clean: {
+    inputMode: 'text-file',
+    label: 'CSV & Spreadsheet Cleaner',
+    guidance: 'Upload or paste CSV/XLSX data, pick a cleaning recipe, and export a clean file.',
+  },
+  dedupe: {
+    inputMode: 'text-file',
+    label: 'Duplicate Row Remover',
+    guidance: 'Load your CSV/XLSX file, select the key columns to deduplicate, and run Apply Cleanup & Deduplicate.',
+  },
+  merge: {
+    inputMode: 'merge',
+    label: 'Merge Multiple Spreadsheets',
+    guidance: 'Drop two or more CSV/XLSX files together to combine them into a single table.',
+  },
+  'convert-xlsx': {
+    inputMode: 'text-file',
+    label: 'CSV to Excel (.xlsx) Converter',
+    guidance: 'Upload a CSV or paste delimited text, verify leading zeros and UTF-8 text, then export as .xlsx.',
+  },
+  'convert-csv': {
+    inputMode: 'text-file',
+    label: 'Excel (.xlsx) to CSV Converter',
+    guidance: 'Upload an Excel workbook, select the sheet you want, then export as UTF-8 .csv.',
+  },
+  split: {
+    inputMode: 'text-file',
+    label: 'Split Sheet by Column',
+    guidance: 'Upload a CSV/XLSX file, pick the grouping column, and download one file per group in a ZIP archive.',
+  },
+};
+
 export function SpreadsheetCleanerTool({ defaultTab = 'paste' }) {
-  const [inputMode, setInputMode] = useState(
-    defaultTab === 'pdf' ? 'pdf' : defaultTab === 'merge' ? 'merge' : 'text-file'
-  );
+  const { language } = useLanguage();
+  const localeMsg = getLocaleMessages(language);
+  const modeMeta = SPREADSHEET_MODE_META[defaultTab] || SPREADSHEET_MODE_META.paste;
+  const [inputMode, setInputMode] = useState(modeMeta.inputMode);
+
+  useEffect(() => {
+    const nextMeta = SPREADSHEET_MODE_META[defaultTab] || SPREADSHEET_MODE_META.paste;
+    setInputMode(nextMeta.inputMode);
+  }, [defaultTab]);
   const [rawText, setRawText] = useState('');
   const [delimiter, setDelimiter] = useState('auto');
   const [hasHeader, setHasHeader] = useState(true);
@@ -69,6 +132,25 @@ export function SpreadsheetCleanerTool({ defaultTab = 'paste' }) {
   const [caseMode, setCaseMode] = useState('none');
   const [findText, setFindText] = useState('');
   const [replaceText, setReplaceText] = useState('');
+  const [recipes, setRecipes] = useState(DATA_CLEANING_RECIPES);
+  const [recipeName, setRecipeName] = useState('');
+  const [recipeStatus, setRecipeStatus] = useState('');
+  useEffect(() => {
+    setRecipes(loadCleaningRecipes().filter(recipe => recipe?.options && typeof recipe.name === 'string'));
+  }, []);
+
+  function saveOptions() {
+    const saved = saveCleaningRecipe({
+      name: recipeName.trim(),
+      options: { trimSpaces, removeBlankRows, fixNumbers, fixDates },
+    });
+    if (!saved.ok) return setRecipeStatus('Could not save settings. Check browser storage.');
+    setRecipes(previous => [...previous.slice(0, DATA_CLEANING_RECIPES.length),
+      ...previous.slice(DATA_CLEANING_RECIPES.length).slice(-11), saved.entry]);
+    setRecipeName('');
+    setRecipeStatus('Cleaning settings saved.');
+  }
+
   const [dedupeCols, setDedupeCols] = useState([]);
 
   // Split/Merge columns & Split sheet by column
@@ -87,6 +169,11 @@ export function SpreadsheetCleanerTool({ defaultTab = 'paste' }) {
   const [statusText, setStatusText] = useState('');
   const [error, setError] = useState('');
   const abortRef = useRef(null);
+  useActiveWork(
+    'spreadsheet-cleaner',
+    Boolean(processing || rows.length > 0 || pdfBytes || findText.trim() || replaceText.trim()),
+    processing ? 'processing' : 'spreadsheet-edit'
+  );
 
   const pushRows = (nextRows, report = null) => {
     setHistory((prev) => [...prev.slice(-15), rows]);
@@ -118,8 +205,10 @@ export function SpreadsheetCleanerTool({ defaultTab = 'paste' }) {
       setError('Paste some messy text or upload a file first.');
       return;
     }
-    const detected = delimiter === 'auto' ? detectDelimiter(source) : delimiter;
-    const parsed = parseDelimitedText(source, detected);
+    const parsed =
+      delimiter === 'auto'
+        ? parseWhatsappOrCopiedTable(source).rows
+        : parseDelimitedText(source, delimiter);
     setHasHeader(detectHeaderRow(parsed));
     setCleanReport(null);
     pushRows(parsed);
@@ -245,21 +334,24 @@ export function SpreadsheetCleanerTool({ defaultTab = 'paste' }) {
 
   const handleSplitAndDownloadZip = async () => {
     if (rows.length === 0) return;
-    const groups = groupRowsByColumn(rows, groupSplitColIdx, hasHeader);
-    const JSZip = (await import('jszip')).default;
-    const zip = new JSZip();
-
-    for (const [key, groupRows] of groups.entries()) {
-      const safeName = key.replace(/[^a-z0-9_-]+/gi, '_').slice(0, 40) || 'group';
-      if (groupSplitFormat === 'csv') {
-        zip.file(`${safeName}.csv`, exportToCsvString(groupRows));
-      } else {
-        const bytes = await exportToXlsxBytes(groupRows, { sheetName: safeName });
-        zip.file(`${safeName}.xlsx`, bytes);
+    setError('');
+    try {
+      const groups = groupRowsByColumn(rows, groupSplitColIdx, hasHeader);
+      if (!groups.size) throw new Error('There are no data rows to split.');
+      const zip = await createOutputZip();
+      for (const [key, groupRows] of groups) {
+        const stem = key.replace(/[^a-z0-9_-]+/gi, '_').slice(0, 40) || 'group';
+        if (groupSplitFormat === 'csv') {
+          zip.add(`${stem}.csv`, exportToCsvString(groupRows));
+        } else {
+          const bytes = await exportToXlsxBytes(groupRows, { sheetName: stem });
+          zip.add(`${stem}.xlsx`, bytes);
+        }
       }
+      triggerBlobDownload(await zip.finish(), 'formzilo-split-sheets.zip');
+    } catch (err) {
+      setError(err.message || 'Unable to export split sheets.');
     }
-    const zipBlob = await zip.generateAsync({ type: 'blob' });
-    triggerBlobDownload(zipBlob, 'formzilo-split-sheets.zip');
   };
 
   const colTypes = useMemo(() => detectColumnTypes(rows, hasHeader), [rows, hasHeader]);
@@ -290,6 +382,20 @@ export function SpreadsheetCleanerTool({ defaultTab = 'paste' }) {
     <DocumentToolErrorBoundary>
       <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
         <DocumentPrivacyBanner />
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2.5 text-xs text-indigo-900 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-200"
+        >
+          <span>
+            <strong>Active mode: {modeMeta.label}</strong> — {modeMeta.guidance}
+          </span>
+          <span className="text-[11px] font-medium text-indigo-700 dark:text-indigo-300">
+            {localeMsg.selectFileLabel}
+          </span>
+        </div>
+        {inputMode==='pdf' && rows.length>0 && <p role="status" className="text-sm">
+          Review {rows.length} extracted rows before exporting. {rows.filter(row=>row.length!==rows[0].length || row.some(cell=>!String(cell??'').trim())).length} rows have empty cells or inconsistent column counts. Compare totals, decimal points and wrapped labels with the PDF. Adjust column splits or edit cells below.
+        </p>}
 
         {/* Input Mode Tabs */}
         <div className="flex flex-wrap gap-2">
@@ -543,7 +649,13 @@ export function SpreadsheetCleanerTool({ defaultTab = 'paste' }) {
               </div>
 
               {/* Deduplicate by column */}
-              <div className="space-y-1.5">
+              <div
+                className={`space-y-1.5 rounded-xl p-2 ${
+                  defaultTab === 'dedupe'
+                    ? 'border border-indigo-300 bg-indigo-50/60 dark:border-indigo-700 dark:bg-indigo-950/30'
+                    : ''
+                }`}
+              >
                 <span className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Remove Duplicates by Column(s):
                 </span>
@@ -580,7 +692,54 @@ export function SpreadsheetCleanerTool({ defaultTab = 'paste' }) {
                 >
                   Apply Cleanup &amp; Deduplicate
                 </button>
+                <label>Recipe name
+                  <input className="block min-h-11 rounded border dark:bg-slate-900" maxLength={60} value={recipeName} onChange={event => setRecipeName(event.target.value)} />
+                </label>
+                <button type="button" disabled={!recipeName.trim()} className="min-h-11 underline" onClick={saveOptions}>Save cleaning settings</button>
+                <p className="w-full text-xs">Saves the name and trim, blank-row, number and date options locally. Leave personal data out of the name. The latest 12 recipes are retained in personal mode.</p>
+                <p role="status">{recipeStatus}</p>
+                {recipes.map((recipe) => (
+                  <button
+                    key={recipe.id}
+                    type="button"
+                    onClick={() => {
+                      setRecipeStatus('Loaded ' + recipe.name + '. Review settings before applying.');
+                      setTrimSpaces(Boolean(recipe.options.trimSpaces));
+                      setRemoveBlankRows(Boolean(recipe.options.removeBlankRows));
+                      setFixNumbers(Boolean(recipe.options.fixNumbers));
+                      setFixDates(Boolean(recipe.options.fixDates));
+                    }}
+                    title={recipe.description}
+                    className="inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-3 text-[11px] font-semibold text-slate-700 hover:border-indigo-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                  >
+                    {recipe.name}
+                  </button>
+                ))}
               </div>
+
+              {rows.length > 0 ? (() => {
+                const ambiguousDates = detectAmbiguousDates(rows, hasHeader);
+                const idCols = inspectIdentifierAndFormatColumns(rows, hasHeader);
+                const dupReview = findPossibleDuplicatesAndConflicts(rows, 0, hasHeader);
+                const pdfFlags = inputMode === 'pdf' ? flagPdfTableUncertainty(rows) : { uncertainCount: 0 };
+                return (
+                  <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-[11px] text-amber-900 space-y-1 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
+                    <p><strong>Safety Review:</strong> CSV exports protect against formula injection (<code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>). Ambiguous dates and leading-zero IDs are never modified silently.</p>
+                    {ambiguousDates.length > 0 ? (
+                      <p>Ambiguous dates found: <strong>{ambiguousDates.length}</strong> (e.g. {ambiguousDates[0].value} — confirm DD/MM vs MM/DD).</p>
+                    ) : null}
+                    {idCols.length > 0 ? (
+                      <p>Leading-zero / phone columns detected: <strong>{idCols.map((c) => c.header).join(', ')}</strong> (preserve as text).</p>
+                    ) : null}
+                    {dupReview.totalFlagged > 0 ? (
+                      <p>Possible duplicates flagged (Col 1): <strong>{dupReview.exactDuplicates.length}</strong> exact, <strong>{dupReview.conflictingDuplicates.length}</strong> conflicting.</p>
+                    ) : null}
+                    {pdfFlags.uncertainCount > 0 ? (
+                      <p>PDF table alignment warnings: <strong>{pdfFlags.uncertainCount}</strong> row(s) may need column split tuning.</p>
+                    ) : null}
+                  </div>
+                );
+              })() : null}
 
               {/* Column Split / Merge */}
               {colHeaders.length >= 1 ? (

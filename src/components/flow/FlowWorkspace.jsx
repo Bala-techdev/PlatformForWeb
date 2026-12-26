@@ -1,5 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { FlowPipeline } from './FlowPipeline.jsx';
+import { BrowsingCentrePanel } from './BrowsingCentrePanel.jsx';
+import { takeFile } from '../../utils/smartFix/handoff.js';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useLocation, Link } from 'react-router-dom';
 import {
   Archive,
   CheckCircle2,
@@ -31,19 +34,19 @@ import {
 } from '../../utils/flow/pdfFlowEngine.js';
 import { buildFlowZip, runFlowBatchQueue } from '../../utils/flow/batchFlowEngine.js';
 import { triggerBlobDownload } from '../../utils/download.js';
-
-function formatSize(bytes) {
-  const n = Number(bytes) || 0;
-  if (n < 1024) return `${n} B`;
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
-  return `${(n / (1024 * 1024)).toFixed(2)} MB`;
-}
+import { navigateTabs } from '../../utils/tabNavigation.js';
+import { formatBytesCompact as formatSize } from '../../utils/fileMetrics.js';
+import { createLocalWorkspace, runLocalTask } from '../../utils/localTask.js';
 
 export function FlowWorkspace({ initialTab = 'image' }) {
+  const tabId = useId();
   const fileInputRef = useRef(null);
-  const objectUrlsRef = useRef(new Set());
+  const [workspace] = useState(createLocalWorkspace);
 
   const [activeTab, setActiveTab] = useState(initialTab);
+  const {hash,state} = useLocation();
+  const shared = hash.startsWith('#recipe=') ? hash.slice(8) : '';
+  const [transferKind,setTransferKind] = useState(null);
   const [queue, setQueue] = useState([]);
   const [dragOver, setDragOver] = useState(false);
   const [globalError, setGlobalError] = useState('');
@@ -70,33 +73,18 @@ export function FlowWorkspace({ initialTab = 'image' }) {
   const [pdfTargetKB, setPdfTargetKB] = useState(200);
   const [pdfPages, setPdfPages] = useState([]); // [{ index, pageNumber, rotate, dataUrl }]
   const [pdfInfo, setPdfInfo] = useState(null);
-  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfProgress, setPdfProgress] = useState(null);
+  const pdfBusy = pdfProgress !== null;
   const [pdfResult, setPdfResult] = useState(null);
 
   useEffect(() => {
-    setActiveTab(initialTab);
-  }, [initialTab]);
+    setActiveTab(hash === '#centre' ? 'centre' : initialTab);
+  }, [initialTab, hash]);
 
   useEffect(() => {
     supportsAvifEncoding().then(setAvifSupported).catch(() => setAvifSupported(false));
-    return () => {
-      objectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
-      objectUrlsRef.current.clear();
-    };
-  }, []);
-
-  const registerUrl = (blob) => {
-    const url = URL.createObjectURL(blob);
-    objectUrlsRef.current.add(url);
-    return url;
-  };
-
-  const revokeUrl = (url) => {
-    if (url && objectUrlsRef.current.has(url)) {
-      URL.revokeObjectURL(url);
-      objectUrlsRef.current.delete(url);
-    }
-  };
+    return workspace.reset;
+  }, [workspace]);
 
   const imageItems = useMemo(() => queue.filter((q) => q.kind === 'image' && q.valid), [queue]);
   const pdfItems = useMemo(() => queue.filter((q) => q.kind === 'pdf' && q.valid), [queue]);
@@ -105,23 +93,22 @@ export function FlowWorkspace({ initialTab = 'image' }) {
     [imageItems]
   );
 
+  const primaryPdf = pdfItems[0];
   // Load primary PDF metadata & thumbnails lazily
   useEffect(() => {
-    let cancelled = false;
-    const primaryPdf = pdfItems[0];
-    if (!primaryPdf) {
-      setPdfInfo(null);
-      setPdfPages([]);
-      return undefined;
-    }
+    const controller = new AbortController();
+    const { signal } = controller;
+    setPdfInfo(null);
+    setPdfPages([]);
+    if (!primaryPdf) return;
     (async () => {
       const info = await inspectFlowPdf(primaryPdf.file);
-      if (cancelled) return;
+      if (signal.aborted) return;
       setPdfInfo(info);
       if (info.ok) {
         try {
-          const { thumbs } = await loadFlowPdfThumbnails(primaryPdf.file, { maxPages: 12 });
-          if (cancelled) return;
+          const { thumbs } = await loadFlowPdfThumbnails(primaryPdf.file, { maxPages: 12, signal });
+          if (signal.aborted) return;
           const total = info.pageCount;
           const pages = Array.from({ length: total }, (_, idx) => ({
             index: idx,
@@ -131,6 +118,7 @@ export function FlowWorkspace({ initialTab = 'image' }) {
           }));
           setPdfPages(pages);
         } catch {
+          if (signal.aborted) return;
           setPdfPages(
             Array.from({ length: info.pageCount }, (_, idx) => ({
               index: idx,
@@ -142,14 +130,13 @@ export function FlowWorkspace({ initialTab = 'image' }) {
         }
       }
     })();
-    return () => {
-      cancelled = true;
-    };
-  }, [pdfItems]);
+    return () => controller.abort();
+  }, [primaryPdf]);
 
-  const handleFilesAdded = async (fileList) => {
+  const handleFilesAdded = async (fileList, incomingTransfer = false) => {
     setGlobalError('');
     setConfirmClearAll(false);
+    const { signal } = workspace;
     const incoming = Array.from(fileList || []);
     if (!incoming.length) return;
 
@@ -163,9 +150,10 @@ export function FlowWorkspace({ initialTab = 'image' }) {
       }
       existingKeys.add(key);
       const inspected = await inspectFlowFile(file);
+      if (signal.aborted) return;
       const previewUrl =
         inspected.valid && inspected.kind === 'image' && inspected.detectedFormat !== 'heic'
-          ? registerUrl(file)
+          ? workspace.preview(file)
           : '';
       newEntries.push({
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -180,8 +168,6 @@ export function FlowWorkspace({ initialTab = 'image' }) {
         progress: 0,
         previewUrl,
         output: null,
-        outputUrl: '',
-        controller: null,
       });
     }
 
@@ -193,48 +179,60 @@ export function FlowWorkspace({ initialTab = 'image' }) {
     setQueue((prev) => [...prev, ...newEntries]);
     const hasImg = newEntries.some((e) => e.kind === 'image' && e.valid);
     const hasPdf = newEntries.some((e) => e.kind === 'pdf' && e.valid);
+    if (hasPdf) {
+      workspace.cancel('pdf');
+      setPdfResult(null);
+    }
+    if (incomingTransfer || activeTab === 'pipeline') return;
     if (hasPdf && !hasImg) setActiveTab('pdf');
     else if (hasImg && newEntries.length > 1) setActiveTab('batch');
     else if (hasImg) setActiveTab('image');
+    else setActiveTab('batch');
   };
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const file = takeFile(state?.transfer,'flow');
+      if (shared || file) setActiveTab('pipeline');
+      if (file) {
+        setTransferKind(file.type === 'application/pdf' ? 'pdf' : 'image');
+        handleFilesAdded([file], true);
+      }
+    },0);
+    return () => clearTimeout(timer);
+    // Consume each navigation once, independent of subsequent queue edits.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[state?.transfer,shared]);
+
   const removeItem = (id) => {
-    setQueue((prev) =>
-      prev.filter((item) => {
-        if (item.id === id) {
-          item.controller?.abort();
-          revokeUrl(item.previewUrl);
-          revokeUrl(item.outputUrl);
-          return false;
-        }
-        return true;
-      })
-    );
+    const item = queue.find(entry => entry.id === id);
+    if (!item) return;
+    if (item.kind === 'pdf') {
+      workspace.cancel('pdf');
+      setPdfResult(null);
+    }
+    workspace.cancel(id);
+    workspace.release(item.previewUrl);
+    workspace.release(item.output?.outputUrl);
+    setQueue(prev => prev.filter(entry => entry.id !== id));
   };
 
   const clearAll = () => {
-    queue.forEach((item) => {
-      item.controller?.abort();
-      revokeUrl(item.previewUrl);
-      revokeUrl(item.outputUrl);
-    });
+    workspace.reset();
     setQueue([]);
+    setIsRunningBatch(false);
+    setPdfProgress(null);
     setPdfResult(null);
     setGlobalError('');
     setConfirmClearAll(false);
   };
 
   const clearCompleted = () => {
-    setQueue((prev) =>
-      prev.filter((item) => {
-        if (item.status === 'done') {
-          revokeUrl(item.previewUrl);
-          revokeUrl(item.outputUrl);
-          return false;
-        }
-        return true;
-      })
-    );
+    for (const item of completedImages) {
+      workspace.release(item.previewUrl);
+      workspace.release(item.output?.outputUrl);
+    }
+    setQueue(prev => prev.filter(item => item.status !== 'done'));
   };
 
   const handlePresetChange = (presetId) => {
@@ -261,9 +259,8 @@ export function FlowWorkspace({ initialTab = 'image' }) {
   };
 
   const processSingleOrBatchImages = async (targetIds = null) => {
-    const targets = imageItems.filter((item) =>
-      targetIds ? targetIds.includes(item.id) : item.status !== 'done' || true
-    );
+    if (isRunningBatch) return;
+    const targets = targetIds ? imageItems.filter(item => targetIds.includes(item.id)) : imageItems;
     if (targets.length === 0) {
       setGlobalError('Add at least one valid image file first.');
       return;
@@ -271,28 +268,22 @@ export function FlowWorkspace({ initialTab = 'image' }) {
     setGlobalError('');
     setIsRunningBatch(true);
 
-    // Attach fresh AbortControllers and reset statuses for selected items
-    const controllers = new Map();
-    setQueue((prev) =>
-      prev.map((q) => {
-        if (!targets.some((t) => t.id === q.id)) return q;
-        revokeUrl(q.outputUrl);
-        const ctrl = new AbortController();
-        controllers.set(q.id, ctrl);
-        return { ...q, status: 'queued', progress: 0, error: '', output: null, outputUrl: '', controller: ctrl };
-      })
-    );
+    // Allocate before scheduling React state. Queued work can be cancelled immediately.
+    const { signal } = workspace;
+    const ids = new Set(targets.map(item => item.id));
+    const prepared = targets.map(item => {
+      workspace.release(item.output?.outputUrl);
+      return { ...item, output: null, status: 'queued', controller: workspace.begin(item.id) };
+    });
+    setQueue(prev => prev.map(item => ids.has(item.id)
+      ? { ...item, status: 'queued', progress: 0, error: '', output: null }
+      : item));
 
-    const prepared = targets.map((t) => ({
-      ...t,
-      status: 'queued',
-      controller: controllers.get(t.id),
-    }));
-
-    await runFlowBatchQueue(
-      prepared,
-      async (item) => {
-        const res = await processFlowImage(item.file, {
+    try {
+      await runFlowBatchQueue(
+        prepared,
+        (item, context) => processFlowImage(item.file, {
+          ...context,
           detectedFormat: item.detectedFormat,
           targetWidth: imgWidth,
           targetHeight: imgHeight,
@@ -303,67 +294,60 @@ export function FlowWorkspace({ initialTab = 'image' }) {
           flipV: imgFlipV,
           targetFormat: imgFormat,
           quality: imgQuality / 100,
-          signal: item.controller?.signal,
-        });
-        const outputUrl = registerUrl(res.blob);
-        return { ...res, outputUrl };
-      },
-      {
-        concurrency: 2,
-        onItemUpdate: (id, patch) => {
-          setQueue((prev) =>
-            prev.map((q) =>
-              q.id === id
-                ? {
-                    ...q,
-                    ...patch,
-                    outputUrl: patch.output?.outputUrl || q.outputUrl,
-                  }
-                : q
-            )
-          );
-        },
-      }
-    );
-
-    setIsRunningBatch(false);
-  };
-
-  const cancelItem = (id) => {
-    const found = queue.find((q) => q.id === id);
-    found?.controller?.abort();
+        }),
+        {
+          signal,
+          concurrency: 2,
+          onItemUpdate: (id, patch) => {
+            if (signal.aborted) return;
+            const update = patch.output
+              ? { ...patch, output: { ...patch.output, outputUrl: workspace.preview(patch.output.blob) } }
+              : patch;
+            setQueue(prev => prev.map(item => item.id === id ? { ...item, ...update } : item));
+          },
+        }
+      );
+    } finally {
+      for (const item of prepared) workspace.finish(item.id, item.controller);
+      if (!signal.aborted) setIsRunningBatch(false);
+    }
   };
 
   const handleDownloadAllZip = async () => {
+    const { signal } = workspace;
     try {
       const zipBlob = await buildFlowZip(completedImages);
+      if (signal.aborted) return;
       triggerBlobDownload(zipBlob, 'formzilo-flow-batch.zip');
     } catch (err) {
-      setGlobalError(err?.message || 'Unable to build ZIP archive.');
+      if (!signal.aborted) setGlobalError(err?.message || 'Unable to build ZIP archive.');
     }
   };
 
   const handleRunPdf = async () => {
     setGlobalError('');
-    setPdfBusy(true);
+    setPdfProgress(0);
     setPdfResult(null);
-    try {
-      const files = pdfItems.map((p) => p.file);
-      const res = await runFlowPdfOperation(files, {
+    const lifetime = workspace.signal;
+    const controller = workspace.begin('pdf');
+    const result = await runLocalTask(
+      context => runFlowPdfOperation(pdfItems.map(item => item.file), {
+        ...context,
         operation: pdfOp,
         rangeSpec: pdfRange,
-        pageOps: pdfPages.map((p) => ({ index: p.index, rotate: p.rotate })),
+        pageOps: pdfPages.map(p => ({ index: p.index, rotate: p.rotate })),
         targetKB: pdfTargetKB,
-      });
-      setPdfResult(res);
-    } catch (err) {
-      setGlobalError(err?.message || 'PDF operation failed.');
-    } finally {
-      setPdfBusy(false);
-    }
+      }),
+      { signal: controller.signal, onProgress: setPdfProgress, fallback: 'PDF operation failed.' }
+    );
+    workspace.finish('pdf', controller);
+    if (lifetime.aborted) return;
+    setPdfProgress(null);
+    if (result.status === 'done' && !controller.signal.aborted) setPdfResult(result.output);
+    if (result.status !== 'done') setGlobalError(result.error);
   };
 
-  const smartRecommendations = useMemo(() => {
+  function getRecommendations() {
     const recs = [];
     if (imageItems.length > 0) {
       recs.push({ label: 'Compress & Convert to WebP', action: () => { setImgFormat('webp'); setImgQuality(80); setActiveTab('image'); } });
@@ -380,12 +364,17 @@ export function FlowWorkspace({ initialTab = 'image' }) {
       recs.push({ label: 'Compress PDF (Light)', action: () => { setPdfOp('compress-light'); setActiveTab('pdf'); } });
     }
     return recs;
-  }, [imageItems.length, pdfItems.length]);
+  }
+  const smartRecommendations = getRecommendations();
 
   const primaryImage = imageItems[0] || null;
 
   return (
     <div className="space-y-6">
+      <span className="sr-only" role="status">
+        {pdfBusy ? (pdfProgress ? `Processing PDF: ${pdfProgress}%` : 'Processing PDF...') :
+          isRunningBatch ? 'Processing images...' : pdfResult?.note || primaryImage?.status}
+      </span>
       {/* Upload Dropzone */}
       <div
         onDragOver={(e) => {
@@ -410,6 +399,7 @@ export function FlowWorkspace({ initialTab = 'image' }) {
           multiple
           accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/heic,image/heif,image/avif,application/pdf,.jpg,.jpeg,.png,.webp,.gif,.bmp,.heic,.heif,.avif,.pdf"
           className="sr-only"
+          tabIndex={-1}
           aria-label="Select image or PDF files for Formzilo Flow"
           onChange={(e) => {
             handleFilesAdded(e.target.files);
@@ -504,16 +494,21 @@ export function FlowWorkspace({ initialTab = 'image' }) {
       ) : null}
 
       {/* Workspace Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3 dark:border-slate-800" role="tablist" aria-label="Formzilo Flow Workspaces">
+      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3 dark:border-slate-800" role="tablist" onKeyDown={navigateTabs} aria-label="Formzilo Flow Workspaces">
         {[
           { id: 'image', label: `Image Workspace (${imageItems.length})`, Icon: ImageIcon },
           { id: 'pdf', label: `PDF Workspace (${pdfItems.length})`, Icon: FileText },
+          { id: 'pipeline', label: 'Pipelines', Icon: Sparkles },
           { id: 'batch', label: `Batch Queue (${queue.length})`, Icon: Layers },
+          { id: 'centre', label: 'Browsing Centre', Icon: ShieldCheck },
         ].map(({ id, label, Icon }) => (
           <button
             key={id}
             type="button"
             role="tab"
+            id={`${tabId}-${id}`}
+            aria-controls={activeTab === id ? `${tabId}-panel` : undefined}
+            tabIndex={activeTab === id ? 0 : -1}
             aria-selected={activeTab === id}
             onClick={() => setActiveTab(id)}
             className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
@@ -528,9 +523,13 @@ export function FlowWorkspace({ initialTab = 'image' }) {
         ))}
       </div>
 
+      <div hidden={activeTab !== 'pipeline'} role={activeTab === 'pipeline' ? 'tabpanel' : undefined} id={activeTab === 'pipeline' ? tabId+'-panel' : undefined} aria-labelledby={tabId+'-pipeline'}>
+        <FlowPipeline key={transferKind} pdfInput={transferKind === 'pdf'} queue={queue} shared={shared} visible={activeTab === 'pipeline'} />
+      </div>
+
       {/* IMAGE WORKSPACE */}
       {activeTab === 'image' ? (
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div role="tabpanel" id={`${tabId}-panel`} aria-labelledby={`${tabId}-${activeTab}`} className="grid gap-6 lg:grid-cols-12">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4 dark:border-slate-800 dark:bg-slate-900 lg:col-span-5">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Image Controls</h3>
@@ -717,6 +716,7 @@ export function FlowWorkspace({ initialTab = 'image' }) {
 
           {/* Preview & Output Comparison */}
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-7">
+            {primaryImage?.error && <p role="alert">{primaryImage.error}</p>}
             {primaryImage ? (
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -788,7 +788,7 @@ export function FlowWorkspace({ initialTab = 'image' }) {
 
       {/* PDF WORKSPACE */}
       {activeTab === 'pdf' ? (
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div role="tabpanel" id={`${tabId}-panel`} aria-labelledby={`${tabId}-${activeTab}`} className="grid gap-6 lg:grid-cols-12">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4 dark:border-slate-800 dark:bg-slate-900 lg:col-span-5">
             <h3 className="text-base font-bold text-slate-900 dark:text-white">PDF Operations</h3>
             <div>
@@ -843,11 +843,11 @@ export function FlowWorkspace({ initialTab = 'image' }) {
 
             <button
               type="button"
-              disabled={pdfItems.length === 0 || pdfBusy || (pdfInfo && !pdfInfo.ok)}
-              onClick={handleRunPdf}
+              disabled={!pdfBusy && (pdfItems.length === 0 || (pdfInfo && !pdfInfo.ok))}
+              onClick={pdfBusy ? () => workspace.cancel('pdf') : handleRunPdf}
               className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
             >
-              {pdfBusy ? 'Processing PDF...' : 'Run PDF Operation'}
+              {pdfBusy ? 'Cancel PDF Processing' : 'Run PDF Operation'}
             </button>
 
             {pdfResult ? (
@@ -941,9 +941,18 @@ export function FlowWorkspace({ initialTab = 'image' }) {
         </div>
       ) : null}
 
+      {activeTab === 'centre' ? (
+        <div role="tabpanel" id={`${tabId}-panel`} aria-labelledby={`${tabId}-centre`}>
+          <BrowsingCentrePanel
+            queue={queue}
+            onSwitchTab={(t) => setActiveTab(t)}
+          />
+        </div>
+      ) : null}
+
       {/* BATCH QUEUE */}
       {activeTab === 'batch' ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4 dark:border-slate-800 dark:bg-slate-900">
+        <div role="tabpanel" id={`${tabId}-panel`} aria-labelledby={`${tabId}-${activeTab}`} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Batch Processing Queue</h3>
@@ -996,13 +1005,13 @@ export function FlowWorkspace({ initialTab = 'image' }) {
                       {item.detectedFormat.toUpperCase()} &bull; {formatSize(item.file.size)} &bull; Status: <strong>{item.status}</strong>
                       {item.output ? ` → ${formatSize(item.output.outputBytes)}` : ''}
                     </p>
-                    {item.error ? <p className="mt-0.5 text-rose-600 dark:text-rose-400">{item.error}</p> : null}
+                    {item.error ? <p role="alert" className="mt-0.5 text-rose-600 dark:text-rose-400">{item.error}</p> : null}
                   </div>
                   <div className="flex items-center gap-2">
-                    {item.status === 'processing' ? (
+                    {item.status === 'processing' || item.status === 'queued' ? (
                       <button
                         type="button"
-                        onClick={() => cancelItem(item.id)}
+                        onClick={() => workspace.cancel(item.id)}
                         className="rounded-lg border border-amber-300 px-2.5 py-1.5 font-semibold text-amber-800 dark:border-amber-800 dark:text-amber-300"
                       >
                         Cancel
@@ -1011,6 +1020,7 @@ export function FlowWorkspace({ initialTab = 'image' }) {
                     {(item.status === 'error' || item.status === 'cancelled') && item.valid && item.kind === 'image' ? (
                       <button
                         type="button"
+                        disabled={isRunningBatch}
                         onClick={() => processSingleOrBatchImages([item.id])}
                         className="rounded-lg border border-indigo-300 px-2.5 py-1.5 font-semibold text-indigo-700 dark:border-indigo-700 dark:text-indigo-300"
                       >

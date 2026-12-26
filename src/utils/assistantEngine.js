@@ -3,6 +3,8 @@ import { FEATURE_REGISTRY, searchRegistry } from '../data/featureRegistry.js';
 import verifiedRulesData from '../data/verifiedRules.json';
 import guidesData from '../data/guides.json';
 import { getExamRuleSummary } from './ruleVerification.js';
+import { liveOnly } from './imageReview.js';
+import { getSlotSafeMode } from './examSafeMode.js';
 import { readCompatStorage, writeCompatStorage } from './localStorageCompat.js';
 
 export const ASSISTANT_FEEDBACK_KEY = 'formzilo.assistantFeedback.v1';
@@ -182,13 +184,21 @@ export function runGuidedAssistant(query) {
   if (matchedExam) {
     const summary = getExamRuleSummary(matchedExam.slug, verifiedRulesData);
     const isVerified = summary.overallStatus === 'verified';
-    const slotPreview = (matchedExam.slots || [])
-      .map((s) => `${s.label}: starter preset ${s.widthPx}×${s.heightPx} px (${s.minKB}–${s.maxKB} KB)`)
-      .join('; ');
+    const hasLivePhoto = liveOnly(matchedExam.slug);
+    const slotPreview = isVerified
+      ? (matchedExam.slots || [])
+          .map((s) => `${s.label}: ${s.widthPx}×${s.heightPx} px (${s.minKB}–${s.maxKB} KB)`)
+          .join('; ')
+      : (matchedExam.slots || [])
+          .map((s) => {
+            const safety = getSlotSafeMode(matchedExam.slug, s, verifiedRulesData);
+            return `${s.label}: ${safety.badgeLabel}`;
+          })
+          .join('; ');
 
     const reply = isVerified
       ? `${matchedExam.fullName} rules are verified from the official notice (${summary.rulesLastVerified}): ${slotPreview}.`
-      : `${matchedExam.fullName} rules are currently NOT YET CONFIRMED against an active official PDF. Starter preset values (${slotPreview}) are provided for convenience—always confirm exact rules on the official portal before submitting.`;
+      : `${matchedExam.fullName} rules are currently NOT YET CONFIRMED against an active official PDF. ${hasLivePhoto ? 'Note: This authority uses live photograph capture on its portal, so static photo upload presets are suppressed. ' : ''}Unverified, outdated, and conflicting specifications are withheld from automatic defaults (${slotPreview}). Confirm exact requirements on the official portal and enter them manually in Formzilo.`;
 
     return {
       mode: 'guided',
@@ -227,6 +237,12 @@ export function runGuidedAssistant(query) {
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score || (b.item.popularity || 0) - (a.item.popularity || 0));
 
+  const matches = searchRegistry(raw);
+  if (matches.length) {
+    const routes = new Set(matches.map(item => item.route));
+    const remaining = scored.filter(entry => !routes.has(entry.item.route));
+    scored.splice(0, scored.length, ...matches.map(item => ({ item, score: 5 })), ...remaining);
+  }
   if (scored.length > 0 && scored[0].score >= 4) {
     const topTools = scored
       .filter((s) => s.item.category !== 'Learn')
@@ -241,7 +257,7 @@ export function runGuidedAssistant(query) {
     return {
       mode: 'guided',
       title: primary.title,
-      reply: `${primary.shortDescription} Runs 100% locally in your browser.`,
+      reply: primary.shortDescription,
       actions: topTools.length > 0 ? topTools : [{ to: primary.route, label: `Open ${primary.title}` }],
       guides: topGuides,
       verification: null,

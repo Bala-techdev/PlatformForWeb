@@ -1,11 +1,10 @@
 import { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   ensureGoogleConsentDefaults,
-  loadAdSenseScriptIfConsented,
   updateGoogleConsentMode,
 } from '../utils/adScriptLoader.js';
-import { initPrivacyAnalyticsIfConsented } from '../utils/analytics.js';
-import { readCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
+import { setAnalyticsConsent } from '../utils/analytics.js';
+import { CUSTOMER_KEY, inCustomerMode } from '../utils/customerSession.js';
 
 const CONSENT_STORAGE_KEY = 'formzilo.consent.v1';
 const LEGACY_CONSENT_STORAGE_KEY = 'examsnap.consent.v1';
@@ -31,14 +30,14 @@ export const ConsentContext = createContext({
 function readStoredConsent() {
   if (typeof window === 'undefined') return DEFAULT_PREFS;
   try {
-    const raw = readCompatStorage(CONSENT_STORAGE_KEY, LEGACY_CONSENT_STORAGE_KEY);
+    const raw = window.localStorage.getItem(CONSENT_STORAGE_KEY);
     if (!raw) return DEFAULT_PREFS;
     const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed === 'object' && typeof parsed.decided === 'boolean') {
+    if (parsed?.decided === true) {
       return {
-        decided: Boolean(parsed.decided),
-        ads: Boolean(parsed.ads),
-        analytics: Boolean(parsed.analytics),
+        decided: true,
+        ads: parsed.ads === true,
+        analytics: parsed.analytics === true,
         updatedAt: parsed.updatedAt || null,
       };
     }
@@ -52,24 +51,64 @@ export function ConsentProvider({ children }) {
   const [consent, setConsent] = useState(DEFAULT_PREFS);
   const [isManageOpen, setIsManageOpen] = useState(false);
 
+  const [storageError, setStorageError] = useState(false);
+
   useEffect(() => {
-    const stored = readStoredConsent();
-    if (stored.decided) {
+    ensureGoogleConsentDefaults();
+    const restore = () => {
+      const stored = readStoredConsent();
+      setAnalyticsConsent(stored.decided && stored.analytics);
+      updateGoogleConsentMode(); // No approved Google integration.
       startTransition(() => setConsent(stored));
-    }
+    };
+    const sync = ({ key }) => {
+      if (!key || key === CONSENT_STORAGE_KEY || key === CUSTOMER_KEY) restore();
+    };
+    const suspend = () => setAnalyticsConsent(false);
+    restore();
+    window.addEventListener('storage', sync);
+    window.addEventListener('formzilo:consent-cleared', restore);
+    window.addEventListener('pagehide', suspend);
+    window.addEventListener('pageshow', restore);
+    return () => {
+      suspend();
+      window.removeEventListener('storage', sync);
+      window.removeEventListener('formzilo:consent-cleared', restore);
+      window.removeEventListener('pagehide', suspend);
+      window.removeEventListener('pageshow', restore);
+    };
   }, []);
 
   const persistConsent = useCallback((nextPrefs) => {
-    const record = {
+    if (nextPrefs.analytics !== true) setAnalyticsConsent(false);
+    updateGoogleConsentMode();
+    let record = {
       decided: true,
-      ads: Boolean(nextPrefs.ads),
-      analytics: Boolean(nextPrefs.analytics),
+      ads: nextPrefs.ads === true && !inCustomerMode(),
+      analytics: nextPrefs.analytics === true && !inCustomerMode(),
       updatedAt: new Date().toISOString(),
     };
-    setConsent(record);
+    try {
+      if (!inCustomerMode()) {
+        const serialized = JSON.stringify(record);
+        localStorage.removeItem(CONSENT_STORAGE_KEY);
+        localStorage.removeItem(LEGACY_CONSENT_STORAGE_KEY);
+        localStorage.setItem(CONSENT_STORAGE_KEY, serialized);
+        if (localStorage.getItem(CONSENT_STORAGE_KEY) !== serialized) throw new Error();
+        setAnalyticsConsent(record.analytics);
+      }
+      setStorageError(false);
+    } catch {
+      setAnalyticsConsent(false);
+      record = { ...DEFAULT_PREFS, decided: true };
+      setStorageError(true);
+    }
+    // A first choice can arrive while the lazy OCR route is still hydrating.
+    // Keep changes to an existing decision (including revocation) urgent.
+    if (consent.decided) setConsent(record);
+    else startTransition(() => setConsent(record));
     setIsManageOpen(false);
-    writeCompatStorage(CONSENT_STORAGE_KEY, JSON.stringify(record), LEGACY_CONSENT_STORAGE_KEY);
-  }, []);
+  }, [consent.decided]);
 
   const acceptAll = useCallback(() => {
     persistConsent({ ads: true, analytics: true });
@@ -81,26 +120,10 @@ export function ConsentProvider({ children }) {
 
   const saveCustomConsent = useCallback(
     ({ ads, analytics }) => {
-      persistConsent({ ads: Boolean(ads), analytics: Boolean(analytics) });
+      persistConsent({ ads, analytics });
     },
     [persistConsent]
   );
-
-  useEffect(() => {
-    ensureGoogleConsentDefaults();
-  }, []);
-
-  // Strictly gate third-party ad scripts & analytics scripts behind explicit user consent
-  useEffect(() => {
-    if (!consent.decided) return;
-    updateGoogleConsentMode({ ads: consent.ads, analytics: consent.analytics });
-    if (consent.ads) {
-      loadAdSenseScriptIfConsented(true);
-    }
-    if (consent.analytics) {
-      initPrivacyAnalyticsIfConsented(true);
-    }
-  }, [consent.decided, consent.ads, consent.analytics]);
 
   const value = useMemo(
     () => ({
@@ -116,7 +139,12 @@ export function ConsentProvider({ children }) {
     [consent, isManageOpen, acceptAll, acceptEssentialOnly, saveCustomConsent]
   );
 
-  return <ConsentContext.Provider value={value}>{children}</ConsentContext.Provider>;
+  return (
+    <ConsentContext.Provider value={value}>
+      {storageError && <p role="alert">Preferences could not be saved. Optional services are off for this page. Clear site data before reloading.</p>}
+      {children}
+    </ConsentContext.Provider>
+  );
 }
 
 export function useConsent() {

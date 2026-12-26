@@ -49,7 +49,7 @@ export default function GuidesPage() {
           </div>
         </header>
 
-        <AdSlot label="Advertisement" />
+        <AdSlot placement="guide-index" />
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {guides.map((guide) => (

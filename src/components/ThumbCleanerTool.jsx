@@ -1,3 +1,5 @@
+import {inkLossRisk} from '../utils/imageReview.js';
+import { verifyImage } from '../utils/imageReview.js';
 import { UploadArt, BrowseAction } from './ToolWorkspace.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import {
@@ -19,12 +21,13 @@ import {
   imageDataToBlob,
 } from '../utils/signatureCleaner.js';
 import { triggerBlobDownload } from '../utils/download.js';
+import { useActiveWork } from '../hooks/useActiveWork.js';
 import { formatBytesToKb } from '../utils/validation.js';
 
 const THUMB_PRESETS = [
-  { id: 'ibps', label: 'IBPS / SBI / LIC (240×240 px, 20–50 KB)', widthPx: 240, heightPx: 240, minKB: 20, maxKB: 50, dpi: 200 },
-  { id: 'neet', label: 'NEET UG Fingers/Thumb (10–200 KB)', widthPx: 400, heightPx: 300, minKB: 10, maxKB: 200, dpi: 200 },
-  { id: 'custom', label: 'Custom 300×300 (15–80 KB)', widthPx: 300, heightPx: 300, minKB: 15, maxKB: 80, dpi: 200 },
+  { id: 'square-240', label: 'Square 1:1 (240×240 px)', widthPx: 240, heightPx: 240, minKB: 20, maxKB: 50, dpi: 200 },
+  { id: 'landscape-400', label: 'Landscape 4:3 (400×300 px)', widthPx: 400, heightPx: 300, minKB: 10, maxKB: 200, dpi: 200 },
+  { id: 'custom', label: 'Square 1:1 (300×300 px)', widthPx: 300, heightPx: 300, minKB: 15, maxKB: 80, dpi: 200 },
 ];
 
 /**
@@ -38,7 +41,7 @@ export function ThumbCleanerTool() {
   const cleanedCanvasRef = useRef(null);
   const sourceRef = useRef(null);
 
-  const [presetId, setPresetId] = useState('ibps');
+  const [presetId, setPresetId] = useState('square-240');
   const [widthPx, setWidthPx] = useState(240);
   const [heightPx, setHeightPx] = useState(240);
   const [minKB, setMinKB] = useState(20);
@@ -51,9 +54,11 @@ export function ThumbCleanerTool() {
   const [cleanPaper, setCleanPaper] = useState(true);
 
   const [source, setSource] = useState(null);
+  const [loss,setLoss] = useState(false);
   const [output, setOutput] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  useActiveWork('thumb-cleaner', Boolean(source || output || busy), busy ? 'processing' : 'image-editor');
 
   useEffect(() => {
     sourceRef.current = source;
@@ -62,9 +67,10 @@ export function ThumbCleanerTool() {
   useEffect(() => {
     return () => {
       sourceRef.current?.revoke?.();
-      if (output?.previewUrl) URL.revokeObjectURL(output.previewUrl);
     };
-  }, [output?.previewUrl]);
+  }, []);
+  useEffect(()=>()=>{ if(output?.previewUrl) URL.revokeObjectURL(output.previewUrl); },[output]);
+  useEffect(()=>setOutput(null),[widthPx,heightPx,minKB,maxKB,dpi,cleanPaper,strength,contrast,ridgePreserve]);
 
   const loadFile = async (file) => {
     if (!file) return;
@@ -123,6 +129,7 @@ export function ThumbCleanerTool() {
           inkPreservation: ridgePreserve,
         })
       : source.sourceImageData;
+    setLoss(inkLossRisk(source.sourceImageData,dataToDraw));
     const canvas = cleanedCanvasRef.current;
     canvas.width = dataToDraw.width;
     canvas.height = dataToDraw.height;
@@ -172,6 +179,7 @@ export function ThumbCleanerTool() {
           res.canvas.height = 0;
         }
         if (output?.previewUrl) URL.revokeObjectURL(output.previewUrl);
+        await verifyImage(res.blob,'jpeg',widthPx,heightPx);
         const previewUrl = URL.createObjectURL(res.blob);
         setOutput({ ...res, previewUrl });
       } finally {
@@ -405,6 +413,7 @@ export function ThumbCleanerTool() {
                   </button>
                 </div>
 
+                {cleanPaper && <p role="note">{loss || strength>=60 || ridgePreserve<60 || contrast>1.4 ? 'High risk of ridge loss. Reduce cleaning strength. ' : ''}Compare faint ridges with the original. Retake an unclear impression. Missing ridges cannot be restored.</p>}
                 {cleanPaper ? (
                   <div className="space-y-3 pt-1">
                     <div>
@@ -467,7 +476,7 @@ export function ThumbCleanerTool() {
                     <p className="flex items-center gap-1.5 font-semibold">
                       <CheckCircle2 className="h-4 w-4 shrink-0" />
                       <span>
-                        {output.actualKB} KB • {output.width}&times;{output.height} px • {dpi} DPI
+                        {output.actualKB} KB • {output.width}&times;{output.height} px • {output.dpi} DPI
                       </span>
                     </p>
                     <p className="mt-1">{output.message}</p>
@@ -491,7 +500,7 @@ export function ThumbCleanerTool() {
                     className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-indigo-600 bg-white px-4 py-2.5 text-sm font-semibold text-indigo-700 hover:bg-indigo-50"
                   >
                     <Download className="h-4 w-4" aria-hidden="true" />
-                    Download Verified JPG ({output.actualKB} KB)
+                    Download {output.inRange ? 'Verified' : 'Outside Target'} JPG ({output.blob.size} bytes)
                   </button>
                 ) : null}
               </div>

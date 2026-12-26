@@ -1,7 +1,10 @@
+import {triggerBlobDownload} from '../utils/download.js';
+import {assertPdfCopy} from '../utils/pdfProcessor.js';
+import {SignatureNotice} from './PdfReview.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Download, Eraser, PenTool, RotateCw, Trash2, Upload } from 'lucide-react';
-import { loadPdfJs } from '../utils/pdfJsLoader.js';
-import { readCompatStorage, removeCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
+import { destroyPdfJsDocument, loadPdfJs } from '../utils/pdfJsLoader.js';
+import { customerStorage } from '../utils/customerSession.js';
 
 const SAVED_SIG_KEY = 'formzilo.savedSignature.v1';
 const LEGACY_SAVED_SIG_KEY = 'examsnap.savedSignature.v1';
@@ -14,7 +17,8 @@ export function SignPdfTool() {
   const [pagePreviewUrl, setPagePreviewUrl] = useState('');
 
   const [sigMode, setSigMode] = useState('draw'); // draw | type | upload
-  const [typedName, setTypedName] = useState('A. Kumar');
+  const [typedName, setTypedName] = useState('');
+  const [hasSaved,setHasSaved]=useState(false);
   const [sigDataUrl, setSigDataUrl] = useState('');
   const [dateStamp, setDateStamp] = useState(new Date().toISOString().slice(0, 10));
   const [includeDate, setIncludeDate] = useState(false);
@@ -30,27 +34,53 @@ export function SignPdfTool() {
   const drawCanvasRef = useRef(null);
   const isDrawingRef = useRef(false);
 
-  useEffect(() => {
+  // Reading a legacy mark must never create a second persistent copy.
+  const [storageError, setStorageError] = useState('');
+  function readSavedSignature() {
     try {
-      const saved = readCompatStorage(SAVED_SIG_KEY, LEGACY_SAVED_SIG_KEY);
-      if (saved) setSigDataUrl(saved);
+      const storage = customerStorage(SAVED_SIG_KEY);
+      return storage.getItem(SAVED_SIG_KEY) || storage.getItem(LEGACY_SAVED_SIG_KEY);
     } catch {
-      // ignore
+      setStorageError('Cannot check saved signatures. Check browser storage permissions.');
+      return '';
     }
+  }
+
+  useEffect(() => {
+    setHasSaved(Boolean(readSavedSignature()));
   }, []);
+
+  function deleteSavedSignature() {
+    clearDraw();
+    try {
+      const storage = customerStorage(SAVED_SIG_KEY);
+      storage.removeItem(SAVED_SIG_KEY);
+      storage.removeItem(LEGACY_SAVED_SIG_KEY);
+      if (storage.getItem(SAVED_SIG_KEY) !== null || storage.getItem(LEGACY_SAVED_SIG_KEY) !== null) throw new Error();
+      setHasSaved(false);
+      setStorageError('');
+    } catch {
+      setStorageError('Could not delete the saved signature. Retry or clear site data in your browser.');
+    }
+  }
 
   const renderPagePreview = async (bytes, pageNum) => {
     const pdfjs = await loadPdfJs();
-    const doc = await pdfjs.getDocument({ data: bytes.slice(0) }).promise;
+    const task=pdfjs.getDocument({data:bytes.slice(0)});
+    try {
+    const doc=await task.promise;
     setPageCount(doc.numPages);
     const page = await doc.getPage(pageNum);
     const viewport = page.getViewport({ scale: 1.2 });
     const canvas = document.createElement('canvas');
+    if(viewport.width*viewport.height>12000000) throw new Error('Preview exceeds memory limit.');
     canvas.width = viewport.width;
     canvas.height = viewport.height;
     const ctx = canvas.getContext('2d');
     await page.render({ canvasContext: ctx, viewport }).promise;
     setPagePreviewUrl(canvas.toDataURL('image/png'));
+    canvas.width=canvas.height=0;
+    } finally { await destroyPdfJsDocument(null,task); }
   };
 
   const handlePdfUpload = async (file) => {
@@ -58,10 +88,10 @@ export function SignPdfTool() {
     setError('');
     try {
       const buf = new Uint8Array(await file.arrayBuffer());
+      await renderPagePreview(buf, 1);
       setPdfBytes(buf);
       setPdfName(file.name);
       setCurrentPage(1);
-      await renderPagePreview(buf, 1);
     } catch {
       setError('Could not open this PDF. Make sure it is not password-locked or corrupted.');
     }
@@ -113,7 +143,7 @@ export function SignPdfTool() {
     if (canvas) {
       const url = canvas.toDataURL('image/png');
       setSigDataUrl(url);
-      writeCompatStorage(SAVED_SIG_KEY, url, LEGACY_SAVED_SIG_KEY);
+
     }
   };
 
@@ -127,6 +157,7 @@ export function SignPdfTool() {
 
   const generateTypedSignature = (text) => {
     setTypedName(text);
+    if (!text.trim()) {setSigDataUrl('');return;}
     const canvas = document.createElement('canvas');
     canvas.width = 420;
     canvas.height = 120;
@@ -170,24 +201,34 @@ export function SignPdfTool() {
 
       for (const idx of targetIndices) {
         const page = pages[idx];
-        const { width, height } = page.getSize();
+        const box=page.getCropBox();
+        const angle=(page.getRotation().angle%360+360)%360;
+        const width=angle%180?box.height:box.width;
+        const height=angle%180?box.width:box.height;
         const drawW = (sigWidthPct / 100) * width;
         const drawH = (embeddedSig.height / embeddedSig.width) * drawW;
-        const x = (posX / 100) * width - drawW / 2;
-        const y = height - (posY / 100) * height - drawH / 2;
+        const cx=posX*width/100,cy=height*(1-posY/100);
+        const r=rotationDeg*Math.PI/180;
+        const dx=(Math.abs(Math.cos(r))*drawW+Math.abs(Math.sin(r))*drawH)/2;
+        const dy=(Math.abs(Math.sin(r))*drawW+Math.abs(Math.cos(r))*drawH)/2;
+        if(cx<dx || cx+dx>width || cy<dy || cy+dy>height) throw new Error('Move the signature inside the page or reduce its size.');
+        const [u,v]=angle===90?[box.width-cy,cx]:angle===180?[box.width-cx,box.height-cy]:angle===270?[cy,box.height-cx]:[cx,cy];
+        const theta=(angle-rotationDeg)*Math.PI/180;
+        const x=box.x+u-(drawW*Math.cos(theta)-drawH*Math.sin(theta))/2;
+        const y=box.y+v-(drawW*Math.sin(theta)+drawH*Math.cos(theta))/2;
 
         page.drawImage(embeddedSig, {
           x,
           y,
           width: drawW,
           height: drawH,
-          rotate: degrees(-rotationDeg),
+          rotate: degrees(angle-rotationDeg),
         });
 
         if (includeDate && dateStamp) {
           page.drawText(dateStamp, {
-            x,
-            y: Math.max(8, y - 14),
+            x:x+14*Math.sin(theta),
+            y: y - 14*Math.cos(theta), rotate:degrees(angle-rotationDeg),
             size: 10,
             font,
             color: rgb(0.1, 0.1, 0.1),
@@ -197,14 +238,8 @@ export function SignPdfTool() {
 
       const outBytes = await pdfDoc.save();
       const blob = new Blob([outBytes], { type: 'application/pdf' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = pdfName ? pdfName.replace(/\.pdf$/i, '-signed.pdf') : 'signed-document.pdf';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      await assertPdfCopy(outBytes,pages.length);
+      triggerBlobDownload(blob,pdfName ? pdfName.replace(/\.pdf$/i, '-signed.pdf') : 'signed-document.pdf');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to embed signature into PDF.');
     } finally {
@@ -214,6 +249,13 @@ export function SignPdfTool() {
 
   return (
     <div className="space-y-6">
+      <SignatureNotice bytes={pdfBytes}/>
+      {storageError && <p role="alert">{storageError}</p>}
+      {hasSaved && <div className="flex flex-wrap gap-4">
+        <button type="button" className="min-h-11 underline" onClick={()=>setSigDataUrl(readSavedSignature()||'')}>Use previously saved signature</button>
+        <button type="button" className="min-h-11 underline" onClick={deleteSavedSignature}>Delete saved signature</button>
+      </div>}
+      <p className="text-sm">A visible signature image does not provide certificate-based digital signing.</p>
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">
@@ -436,13 +478,14 @@ export function SignPdfTool() {
                 <button
                   type="button"
                   onClick={() => {
-                    removeCompatStorage(SAVED_SIG_KEY, LEGACY_SAVED_SIG_KEY);
+
+                    setTypedName('');
                     clearDraw();
                   }}
                   className="flex items-center gap-1 text-rose-600 hover:underline"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  Clear Saved Local Signature
+                  Clear current signature
                 </button>
               ) : null}
             </div>

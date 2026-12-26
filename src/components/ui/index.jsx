@@ -1,3 +1,7 @@
+import { cloneElement, useEffect, useId, useRef, useState } from 'react';
+import { navigateTabs } from '../../utils/tabNavigation.js';
+import { FileDropZone } from '../FileDropZone.jsx';
+import { DiscoveryLink } from '../DiscoveryLink.jsx';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Star, X } from 'lucide-react';
 import { EmptyIllustration } from './Illustrations.jsx';
@@ -24,7 +28,7 @@ export function Button({
   return (
     <button
       type="button"
-      className={`inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors disabled:opacity-50 ${variants[variant] || variants.primary} ${sizes[size] || sizes.md} ${className}`}
+      className={`fz-button inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors disabled:opacity-50 ${variants[variant] || variants.primary} ${sizes[size] || sizes.md} ${className}`}
       {...props}
     >
       {children}
@@ -61,7 +65,8 @@ export function Chip({ active = false, className = '', children, ...props }) {
   return (
     <button
       type="button"
-      className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+      aria-pressed={active}
+      className={`fz-filter inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
         active
           ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:border-indigo-500 dark:bg-indigo-950/70 dark:text-indigo-200'
           : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
@@ -89,7 +94,7 @@ export function Badge({ tone = 'neutral', className = '', children }) {
 
 export function ToolCard({ item, isFavourite = false, onToggleFavourite = null }) {
   return (
-    <Card className="group flex flex-col justify-between transition-colors hover:border-indigo-300 dark:hover:border-indigo-700">
+    <Card className="fz-tool group flex flex-col justify-between transition-colors hover:border-indigo-300 dark:hover:border-indigo-700">
       <div className="space-y-2">
         <div className="flex items-start justify-between gap-2">
           <Badge tone={item.status === 'new' ? 'success' : 'brand'}>
@@ -103,7 +108,8 @@ export function ToolCard({ item, isFavourite = false, onToggleFavourite = null }
                 onToggleFavourite(item.route);
               }}
               aria-label={isFavourite ? `Remove ${item.title} from favourites` : `Add ${item.title} to favourites`}
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
+              aria-pressed={isFavourite}
+              className={`inline-flex h-11 w-11 items-center justify-center rounded-lg transition-colors ${
                 isFavourite ? 'text-amber-500' : 'text-slate-400 hover:text-amber-500'
               }`}
             >
@@ -111,20 +117,20 @@ export function ToolCard({ item, isFavourite = false, onToggleFavourite = null }
             </button>
           ) : null}
         </div>
-        <Link to={item.href || item.route} className="block space-y-1">
+        <DiscoveryLink to={item.href || item.route} className="block space-y-1">
           <h3 className="text-sm font-bold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
             {item.title}
           </h3>
           <p className="line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
             {item.shortDescription}
           </p>
-        </Link>
+        </DiscoveryLink>
       </div>
       <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-semibold text-indigo-600 dark:border-slate-800 dark:text-indigo-400">
-        <Link to={item.href || item.route} className="inline-flex items-center gap-1 hover:underline">
+        <DiscoveryLink to={item.href || item.route} aria-label={`Open Tool: ${item.title}`} className="inline-flex items-center gap-1 hover:underline">
           <span>Open Tool</span>
           <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </Link>
+        </DiscoveryLink>
       </div>
     </Card>
   );
@@ -134,7 +140,7 @@ export function ExamCard({ exam }) {
   return (
     <Link
       to={exam.canonicalPath}
-      className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-700"
+      className="fz-tool group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-700"
     >
       <div className="space-y-1.5">
         <span className="inline-block rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
@@ -171,16 +177,16 @@ export function SectionHeader({ title, subtitle = '', action = null }) {
 export function Breadcrumbs({ items = [] }) {
   if (!items.length) return null;
   return (
-    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+    <nav aria-label="Breadcrumb" className="fz-crumbs flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
       {items.map((item, idx) => (
         <span key={item.label} className="inline-flex items-center gap-1.5">
           {idx > 0 ? <ChevronRight className="h-3 w-3" aria-hidden="true" /> : null}
           {item.to ? (
-            <Link to={item.to} className="font-medium hover:text-indigo-600 dark:hover:text-indigo-400">
+            <DiscoveryLink to={item.to} className="font-medium hover:text-indigo-600 dark:hover:text-indigo-400">
               {item.label}
-            </Link>
+            </DiscoveryLink>
           ) : (
-            <span className="font-semibold text-slate-800 dark:text-slate-200">{item.label}</span>
+            <span aria-current={idx === items.length - 1 ? 'page' : undefined} className="font-semibold text-slate-800 dark:text-slate-200">{item.label}</span>
           )}
         </span>
       ))}
@@ -188,17 +194,19 @@ export function Breadcrumbs({ items = [] }) {
   );
 }
 
-export function Tabs({ tabs = [], activeId, onChange }) {
+export function Tabs({ tabs = [], activeId, onChange, label, panelId }) {
   return (
-    <div role="tablist" className="flex flex-wrap gap-2 border-b border-slate-200 pb-2 dark:border-slate-800">
+    <div role="tablist" aria-label={label} onKeyDown={navigateTabs} className="flex flex-wrap gap-2 border-b border-slate-200 pb-2 dark:border-slate-800">
       {tabs.map((tab) => (
         <button
           key={tab.id}
           type="button"
           role="tab"
+          tabIndex={activeId === tab.id ? 0 : -1}
+          aria-controls={panelId}
           aria-selected={activeId === tab.id}
           onClick={() => onChange(tab.id)}
-          className={`min-h-[40px] rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+          className={`min-h-[44px] rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
             activeId === tab.id
               ? 'bg-indigo-600 text-white'
               : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
@@ -239,67 +247,58 @@ export function Accordion({ items = [], openIndex = 0, onToggle }) {
   );
 }
 
-export function Modal({ isOpen, onClose, title, children }) {
+export function Modal({ isOpen, onClose, title, children, sheet = false }) {
+  const ref = useRef(null);
+  const heading = useId();
+  useEffect(() => {
+    if (!isOpen) return;
+    const dialog = ref.current;
+    const opener = document.activeElement;
+    dialog.showModal();
+    return () => {
+      dialog.close();
+      opener?.focus({ preventScroll: true });
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+    <dialog ref={ref} aria-labelledby={heading} className="fz-dialog" data-sheet={sheet}
+      onCancel={event => { event.preventDefault(); onClose(); }}
+      onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
+      <div className="p-5">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-base font-bold text-slate-900 dark:text-white">{title}</h2>
-          <IconButton label="Close dialog" onClick={onClose}>
+          <h2 id={heading} className="text-base font-bold">{title}</h2>
+          <IconButton label={sheet ? 'Close sheet' : 'Close dialog'} onClick={onClose}>
             <X className="h-4 w-4" aria-hidden="true" />
           </IconButton>
         </div>
         {children}
       </div>
-    </div>
+    </dialog>
   );
 }
 
-export function BottomSheet({ isOpen, onClose, title, children }) {
-  if (!isOpen) return null;
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/60 backdrop-blur-sm md:items-center md:p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="max-h-[85vh] w-full overflow-y-auto rounded-t-3xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900 md:max-w-lg md:rounded-2xl">
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-700 md:hidden" />
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-base font-bold text-slate-900 dark:text-white">{title}</h2>
-          <IconButton label="Close sheet" onClick={onClose}>
-            <X className="h-4 w-4" aria-hidden="true" />
-          </IconButton>
-        </div>
-        {children}
-      </div>
-    </div>
-  );
+export function BottomSheet(props) {
+  return <Modal {...props} sheet />;
 }
 
 export function Tooltip({ text, children }) {
+  const id = useId();
+  const [dismissed, setDismissed] = useState(false);
   return (
-    <span className="group relative inline-flex items-center">
-      {children}
-      <span
-        role="tooltip"
-        className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-1.5 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-white shadow-md group-hover:block dark:bg-slate-700"
-      >
-        {text}
-      </span>
+    <span className="fz-tip" onFocus={() => setDismissed(false)}
+      onMouseEnter={() => setDismissed(false)}
+      onKeyDown={event => {
+        if (event.key === 'Escape' && !dismissed) {
+          event.stopPropagation();
+          setDismissed(true);
+        }
+      }}>
+      {cloneElement(children, {
+        'aria-describedby': [children.props['aria-describedby'], id].filter(Boolean).join(' '),
+      })}
+      <span id={id} role="tooltip" hidden={dismissed}>{text}</span>
     </span>
   );
 }
@@ -314,11 +313,11 @@ export function Toast({ message, tone = 'info', onDismiss }) {
   return (
     <div
       role="status"
-      className={`fixed bottom-20 right-4 z-[70] flex items-center gap-3 rounded-xl px-4 py-2.5 text-xs font-semibold shadow-lg md:bottom-6 ${tones[tone] || tones.info}`}
+      className={`fz-toast fixed bottom-20 right-4 z-[70] flex items-center gap-3 rounded-xl px-4 py-2.5 text-xs font-semibold shadow-lg md:bottom-6 ${tones[tone] || tones.info}`}
     >
       <span>{message}</span>
       {onDismiss ? (
-        <button type="button" onClick={onDismiss} aria-label="Dismiss notification" className="opacity-80 hover:opacity-100">
+        <button type="button" onClick={onDismiss} aria-label="Dismiss notification" className="grid h-11 w-11 shrink-0 place-items-center">
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       ) : null}
@@ -341,34 +340,38 @@ export function Skeleton({ className = 'h-6 w-full' }) {
   return <div className={`animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800 ${className}`} />;
 }
 
-export function DropZone({ label, accept, multiple = false, onFiles }) {
+export { FileDropZone as DropZone };
+
+export function ProgressBar({ value = 0, label = '', name = 'File processing' }) {
+  const pct = progressPercent(value);
   return (
-    <label className="flex min-h-[112px] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/40 p-5 text-center text-xs font-semibold text-indigo-800 transition-colors hover:bg-indigo-50 dark:border-indigo-700 dark:bg-indigo-950/30 dark:text-indigo-200">
-      <span>{label}</span>
-      <input
-        type="file"
-        accept={accept}
-        multiple={multiple}
-        onChange={(e) => onFiles?.(e.target.files)}
-        className="sr-only"
-      />
-    </label>
+    <div className="space-y-1">
+      {label && <div className="flex justify-between text-xs"><span>{label}</span><span>{pct}%</span></div>}
+      <div role="progressbar" aria-label={label || name} aria-valuenow={pct} className="fz-track">
+        <div style={{ width: pct + '%' }} />
+      </div>
+    </div>
   );
 }
 
-export function ProgressBar({ value = 0, label = '' }) {
-  const pct = Math.min(100, Math.max(0, Math.round(value)));
+export function progressPercent(value) {
+  return Number.isFinite(value) ? Math.min(100, Math.max(0, Math.round(value))) : 0;
+}
+
+export function Input({ className = '', ...props }) {
+  return <input className={`fz-input ${className}`} {...props} />;
+}
+
+export function FilterGroup({ label, children }) {
+  return <div role="group" aria-label={label} className="flex flex-wrap gap-2">{children}</div>;
+}
+
+export function DataTable({ label, children }) {
   return (
-    <div className="space-y-1">
-      {label ? (
-        <div className="flex justify-between text-xs text-slate-600 dark:text-slate-300">
-          <span>{label}</span>
-          <span>{pct}%</span>
-        </div>
-      ) : null}
-      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-        <div className="h-full rounded-full bg-indigo-600 transition-all" style={{ width: `${pct}%` }} />
-      </div>
+    <div className="fz-table overflow-x-auto" tabIndex={0} role="region" aria-label={label}>
+      <table aria-label={label} className="min-w-full divide-y divide-slate-200 text-xs dark:divide-slate-800">
+        {children}
+      </table>
     </div>
   );
 }

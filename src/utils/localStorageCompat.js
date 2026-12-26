@@ -1,9 +1,10 @@
+import { customerStorage } from './customerSession.js';
 /**
  * Backward-compatible localStorage helpers for migrating legacy `examsnap.*` keys
  * to `formzilo.*` without losing existing users' saved data, preferences, or drafts.
  */
 
-export function readCompatStorage(primaryKey, legacyKey, storage = typeof window !== 'undefined' ? window.localStorage : null) {
+export function readCompatStorage(primaryKey, legacyKey, storage = customerStorage(primaryKey)) {
   if (!storage) return null;
   try {
     const current = storage.getItem(primaryKey);
@@ -25,7 +26,7 @@ export function readCompatStorage(primaryKey, legacyKey, storage = typeof window
   return null;
 }
 
-export function writeCompatStorage(primaryKey, value, legacyKey, storage = typeof window !== 'undefined' ? window.localStorage : null) {
+export function writeCompatStorage(primaryKey, value, legacyKey, storage = customerStorage(primaryKey)) {
   if (!storage) return;
   try {
     storage.setItem(primaryKey, value);
@@ -37,7 +38,7 @@ export function writeCompatStorage(primaryKey, value, legacyKey, storage = typeo
   }
 }
 
-export function removeCompatStorage(primaryKey, legacyKey, storage = typeof window !== 'undefined' ? window.localStorage : null) {
+export function removeCompatStorage(primaryKey, legacyKey, storage = customerStorage(primaryKey)) {
   if (!storage) return;
   try {
     storage.removeItem(primaryKey);

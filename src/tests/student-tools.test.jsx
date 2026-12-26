@@ -92,7 +92,11 @@ describe('Student & Everyday Tools Suite', () => {
     for (const tool of STUDENT_TOOLS) {
       expect(tool.seoTitle.length).toBeLessThanOrEqual(60);
       expect(tool.seoDescription.length).toBeLessThanOrEqual(160);
-      expect(tool.lastVerified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      if (tool.examSlug) {
+        expect(tool.lastVerified === null || /^\d{4}-\d{2}-\d{2}$/.test(tool.lastVerified)).toBe(true);
+      } else {
+        expect(tool.lastVerified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      }
       expect(titles.has(tool.seoTitle)).toBe(false);
       expect(paths.has(tool.path)).toBe(false);
       titles.add(tool.seoTitle);

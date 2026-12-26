@@ -1,15 +1,16 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Award, Home, LayoutGrid, Menu, Moon, Sparkles, Sun, Trash2 } from 'lucide-react';
 import { BottomSheet } from './ui/index.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
 import { useLanguage } from '../hooks/useLanguage.js';
-import { withLangPrefix } from '../context/LanguageContext.jsx';
+import { withLangPrefix, extractLangFromPathname } from '../context/LanguageContext.jsx';
 // clearFeatureActivity lazy-imported on demand to avoid pulling full feature registry into initial shell.
 
 export function MobileBottomNav() {
   const [moreOpen, setMoreOpen] = useState(false);
-  const { pathname } = useLocation();
+  const { pathname, search, hash } = useLocation();
+  const navigate = useNavigate();
   const { isDark, toggleTheme } = useTheme();
   const { language, setLanguage } = useLanguage();
 
@@ -20,7 +21,7 @@ export function MobileBottomNav() {
   ];
 
   const isActive = (to) => {
-    if (to === '/') return pathname === '/' || pathname === '/ta' || pathname === '/hi';
+    if (to === '/') return /^\/(?:ta|hi)?\/?$/.test(pathname);
     return pathname.includes(to);
   };
 
@@ -57,6 +58,8 @@ export function MobileBottomNav() {
           </button>
           <button
             type="button"
+            aria-haspopup="dialog"
+            aria-expanded={moreOpen}
             onClick={() => setMoreOpen(true)}
             className="flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300"
           >
@@ -107,7 +110,13 @@ export function MobileBottomNav() {
                 <button
                   key={code}
                   type="button"
-                  onClick={() => setLanguage(code)}
+                  aria-pressed={language === code}
+                  onClick={() => {
+                    setLanguage(code);
+                    if (extractLangFromPathname(pathname)) {
+                      navigate(withLangPrefix(pathname, code) + search + hash);
+                    }
+                  }}
                   className={`min-h-[40px] rounded-lg px-3 text-xs font-semibold uppercase ${
                     language === code
                       ? 'bg-indigo-600 text-white'

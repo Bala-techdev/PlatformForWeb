@@ -18,7 +18,6 @@ import { getExamRuleSummary } from '../utils/ruleVerification.js';
 import { getSiblingFeatures } from '../data/featureRegistry.js';
 import { RuleVerificationBadge } from './RuleVerificationBadge.jsx';
 import { Breadcrumbs } from './ui/index.jsx';
-import { AdSlot } from './AdSlot.jsx';
 import { RelatedToolsBar } from './RelatedToolsBar.jsx';
 import { ToolEditorialSection } from './ToolEditorialSection.jsx';
 import { ToolFeedbackAndShare } from './ToolFeedbackAndShare.jsx';
@@ -27,6 +26,7 @@ import { ExamKitRichSections } from './ExamKitRichSections.jsx';
 import { HomePhotoSvgGuide } from './HomePhotoSvgGuide.jsx';
 import { getExamStructuredData } from '../data/exams/index.js';
 import { useLanguage } from '../hooks/useLanguage.js';
+import { getSlotSafeMode, safeExamGuide, sanitizeUnverifiedExamText } from '../utils/examSafeMode.js';
 import {
   getExamPublicContent,
   getVerifiedSlotRules,
@@ -35,7 +35,7 @@ import {
 
 /**
  * Unified SEO & AdSense-compliant wrapper for every exam kit and standalone tool page.
- * Renders header, trust badges, optional top/mid/sidebar AdSlot (gated by VITE_ADSENSE_CLIENT),
+ * Renders header, trust badges,
  * rich editorial guidance (400-700 words on exams, 300+ on tools), FAQs accordion,
  * internal cross-links, and Share / Rating controls.
  */
@@ -57,7 +57,6 @@ export function ToolPageLayout({
   toolEditorial = null,
   pageContent = null,
   relatedToolLinks = [],
-  showAds = true,
 }) {
   const { t } = useLanguage();
   const ui = t.examUi || {};
@@ -68,7 +67,7 @@ export function ToolPageLayout({
   const [reportSourceUrl, setReportSourceUrl] = useState('');
   const ruleSummary = exam ? getExamRuleSummary(exam.slug, verifiedRulesData) : null;
   const rulesVerified = ruleSummary?.overallStatus === 'verified';
-  const examData = exam ? getExamStructuredData(exam.slug) : null;
+  const examData = exam ? safeExamGuide(getExamStructuredData(exam.slug), rulesVerified) : null;
   const isPhotoOrSigTool = Boolean(
     exam ||
       /photo|signature|thumb|resizer|background|dpi|joiner|sheet/i.test(canonicalPath || toolId || '')
@@ -283,23 +282,20 @@ export function ToolPageLayout({
         ) : null}
       </header>
 
-      {/* Main Interactive Tool Area (padded for clear separation from future ad slots) */}
       <ToolWorkspace category={category}>{children}</ToolWorkspace>
 
-      {/* Keep the primary tool close to the H1 before any ad slot. */}
-      {showAds ? <AdSlot label="Advertisement" /> : null}
 
       {/* Neutral Rule Status Bar (placed below the tool widget) */}
       {(exam && ruleSummary) || verificationStatus ? (
         exam ? (
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
-              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+              <Info className="h-3.5 w-3.5" aria-hidden="true" />
               {exam.slug === 'tnpsc' || exam.slug === 'tnpsc-group-4'
-                ? 'Standard OTR Format — Verify with active notice'
+                ? 'Unverified OTR preset — manual safe mode'
                 : exam.category === 'International'
-                  ? 'Standard ICAO / Portal Format — Verify with active notice'
-                  : 'Standard Portal Format — Verify with active notice'}
+                  ? 'Unverified portal preset — manual safe mode'
+                  : 'Unverified preparation preset — manual safe mode'}
             </span>
             <a
               href={officialSourceUrl || exam.officialSourceUrl || 'https://formzilo.in/official-portals'}
@@ -316,7 +312,7 @@ export function ToolPageLayout({
           <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
             {rulesVerified
               ? 'Requirements have current verification evidence. Always confirm the active notification before submitting.'
-              : 'Standard baseline specifications — always confirm exact values in the active official notification.'}
+              : 'Unverified preparation suggestions — always confirm exact values in the active official notification.'}
           </p>
           <RuleVerificationBadge
             status={verificationStatus === 'verified' ? 'verified' : 'unverified'}
@@ -364,51 +360,54 @@ export function ToolPageLayout({
                   {exam.slots.map((slot) => (
                     <tr key={slot.id}>
                       {(() => {
-                        const isTnpscBaseline = exam.slug === 'tnpsc';
                         const rules = getVerifiedSlotRules(ruleSummary, slot);
-                        const rowVerified = Boolean(rules.dimensions && rules.fileSize && rules.dpiFormat);
-                        const dimensionText = rules.dimensions
+                        const slotSafety = getSlotSafeMode(exam.slug, slot, verifiedRulesData);
+                        const rowVerified = Boolean(
+                          slotSafety.allowAutoPrefill && rules.dimensions && rules.fileSize && rules.dpiFormat
+                        );
+                        const dimensionText = rowVerified
                           ? `${rules.dimensions.value} ${rules.dimensions.unit || ''}`.trim()
-                          : isTnpscBaseline
-                            ? slot.documentType === 'signature'
-                              ? '140 × 60 px (3.5 × 1.5 cm)'
-                              : '276 × 354 px (3.5 × 4.5 cm)'
-                            : `${slot.widthPx} × ${slot.heightPx} px`;
-                        const sizeText = rules.fileSize
+                          : slotSafety.mode === 'live-capture-only'
+                            ? 'Live capture on portal'
+                            : slotSafety.auditStatus === 'CONFLICTING'
+                              ? 'Conflicting — check active notice'
+                              : 'Enter from active notice';
+                        const sizeText = rowVerified
                           ? `${rules.fileSize.value} ${rules.fileSize.unit || ''}`.trim()
-                          : isTnpscBaseline
-                            ? slot.documentType === 'signature'
-                              ? '10 KB – 20 KB'
-                              : '20 KB – 50 KB'
-                            : `${slot.minKB} KB – ${slot.maxKB} KB`;
-                        const dpiFormatText = rules.dpiFormat
+                          : slotSafety.mode === 'live-capture-only'
+                            ? 'Not applicable (live capture)'
+                            : slotSafety.auditStatus === 'CONFLICTING'
+                              ? 'Conflicting — check active notice'
+                              : 'Enter from active notice';
+                        const dpiFormatText = rowVerified
                           ? `${rules.dpiFormat.value} ${rules.dpiFormat.unit || ''}`.trim()
-                          : isTnpscBaseline
-                            ? '200 DPI / JPG'
-                            : `${slot.dpi} DPI / ${slot.outputFormat || 'JPG'}`;
-                        const nameDateText = isTnpscBaseline
-                          ? slot.documentType === 'signature'
-                            ? 'Not required (Running hand in black/blue ink)'
-                            : 'Required (Candidate name & date printed at bottom)'
-                          : slot.requiresNameDate
-                            ? 'Required (Candidate name & date printed at bottom)'
-                            : slot.documentType === 'signature'
-                              ? 'Not required (Running hand in black/blue ink)'
-                              : 'Not required (Plain light background)';
-                        const badgeLabel =
-                          exam.slug === 'tnpsc' || exam.slug === 'tnpsc-group-4'
-                            ? 'Standard OTR Format'
-                            : exam.category === 'International'
-                              ? 'Standard ICAO Format'
-                              : 'Standard Portal Format';
+                          : slotSafety.mode === 'live-capture-only'
+                            ? 'Captured on portal'
+                            : 'Confirm in active notice';
+                        const nameDateText = rowVerified
+                          ? slot.requiresNameDate
+                            ? 'Required (per verified notice)'
+                            : 'See verified notice'
+                          : slot.documentType === 'signature'
+                            ? 'Confirm ink & format in notice'
+                            : 'Confirm in active notice';
+                        const badgeLabel = rowVerified
+                          ? 'Verified Official Rule'
+                          : slotSafety.badgeLabel;
+                        const rowNote = rowVerified ? slot.notes : slotSafety.reason;
+                        const badgeTone = rowVerified
+                          ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200'
+                          : slotSafety.auditStatus === 'OUTDATED' || slotSafety.auditStatus === 'CONFLICTING'
+                            ? 'border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200'
+                            : 'border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200';
 
                         return (
                           <>
                       <td className="px-3 py-3 font-medium text-slate-900 dark:text-white">
                         {slot.label}
-                        {slot.notes ? (
+                        {rowNote ? (
                           <p className="mt-0.5 text-[11px] font-normal text-slate-500 dark:text-slate-400">
-                            {slot.notes}
+                            {rowNote}
                           </p>
                         ) : null}
                       </td>
@@ -417,8 +416,8 @@ export function ToolPageLayout({
                       <td className="px-3 py-3">{dpiFormatText}</td>
                       <td className="px-3 py-3">{nameDateText}</td>
                       <td className="px-3 py-3">
-                        <span className="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
-                          {rowVerified ? 'Verified Official Rule' : badgeLabel}
+                        <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badgeTone}`}>
+                          {badgeLabel}
                         </span>
                       </td>
                           </>
@@ -430,21 +429,21 @@ export function ToolPageLayout({
               </table>
             </div>
             <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-              Standard baseline specifications shown above. Always confirm final values in your active official notification or portal instructions before submitting.
+              In conservative safe mode, unverified, outdated, and conflicting specifications are suppressed from automatic defaults. Always confirm final values in your active official notification or portal instructions before submitting.
             </p>
           </section>
 
-          {showAds ? <AdSlot label="Advertisement" /> : null}
 
           {examData ? (
             <ExamKitRichSections
               exam={exam}
               examData={examData}
               hasPageContent={Boolean(pageContent)}
+              rulesVerified={rulesVerified}
             />
           ) : null}
 
-          {/* Overview + Desktop Sidebar with Guide Summary / Sidebar AdSlot */}
+          {/* Overview + Desktop Sidebar with Guide Summary */}
           {!pageContent ? (
           <div className="grid gap-6 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-8">
@@ -455,11 +454,11 @@ export function ToolPageLayout({
                 <div className="mt-3 space-y-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
                   {(Array.isArray(examData?.overview) && examData.overview.length > 0
                     ? examData.overview
-                    : Array.isArray(exam.overview) && exam.overview.length > 0
+                    : rulesVerified && Array.isArray(exam.overview) && exam.overview.length > 0
                       ? exam.overview
                       : examContent.overview
                   ).map((p, idx) => (
-                    <p key={idx}>{p}</p>
+                    <p key={idx}>{sanitizeUnverifiedExamText(p, rulesVerified)}</p>
                   ))}
                 </div>
 
@@ -590,7 +589,6 @@ export function ToolPageLayout({
                 </section>
               ) : null}
 
-              {showAds ? <AdSlot variant="sidebar" label="Advertisement" className="my-0" /> : null}
             </div>
           </div>
           ) : null}
@@ -617,7 +615,6 @@ export function ToolPageLayout({
 
       {toolEditorial && !pageContent ? (
         <>
-          <AdSlot label="Advertisement" />
           <ToolEditorialSection content={toolEditorial} />
           {isPhotoOrSigTool ? <HomePhotoSvgGuide /> : null}
           {nextStepTools.length > 0 ? (

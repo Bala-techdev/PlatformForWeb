@@ -1,0 +1,95 @@
+/**
+ * Formzilo V3 Level 18 — Structured Synthetic Editorial Evidence & Demonstrations.
+ * Every demonstration uses reproducible synthetic inputs verified by automated tests.
+ * Never fabricates benchmark timings, external acceptance guarantees, or testimonials.
+ */
+export const EDITORIAL_EVIDENCE_PROCESS = [
+  '1. Build or select a synthetic, non-sensitive fixture (generated raster canvas, synthetic PDF, or deterministic CSV/text string).',
+  '2. Run the actual Formzilo browser-local utility function or test harness against that fixture.',
+  '3. Inspect rendered output bytes, text extraction, rounding rules, and failure warnings without manual padding.',
+  '4. Document explicit limitations (e.g. rasterized PDF text loss, cold offline OCR pack download, unverified institutional circulars).',
+  '5. Link the explanation directly to the working tool route and update verification logs only after checks pass.',
+];
+
+export const PRIORITY_DEMONSTRATIONS = [
+  {
+    id: 'pdf-compression',
+    title: 'PDF Compression & Readability Trade-off',
+    toolPath: '/pdf-compressor',
+    toolLabel: 'PDF Compressor',
+    problem: 'Aggressive byte reduction flattens selectable text into JPEG bitmaps and can blur small digits on marksheets or QR codes.',
+    syntheticInput: 'Synthetic multi-page PDF (/samples/formzilo-compression-sample.pdf) tested with Light structural mode vs Strong rasterized mode.',
+    expectedOutput: 'Light mode keeps selectable text intact; Strong mode binary-searches scale/quality for lower bytes and warns when targets remain unreachable.',
+    limitation: 'No compressor can hit arbitrarily tiny byte caps (such as 20 KB on noisy 4-page scans) without severe legibility loss.',
+  },
+  {
+    id: 'passport-photo',
+    title: 'Passport Photo Resizing & Byte Bounds',
+    toolPath: '/custom-kb-resizer',
+    toolLabel: 'Custom KB Resizer',
+    problem: 'Portals enforce both minimum and maximum KB caps plus exact pixel dimensions, rejecting under-sized as well as over-sized JPEGs.',
+    syntheticInput: 'Synthetic RGBA portrait canvas encoded to exact pixel box with ceiling(minKB × 1024) and floor(maxKB × 1024) targets.',
+    expectedOutput: 'Verified byte count, decoded pixel dimensions, JFIF DPI metadata, and honest error labeling if the interval cannot be met.',
+    limitation: 'Local sizing does not confirm portal lighting, spectacles, or biometric background rules.',
+  },
+  {
+    id: 'signature-cleaner',
+    title: 'Signature Background Cleaning & Faint-Stroke Protection',
+    toolPath: '/signature-cleaner',
+    toolLabel: 'Signature Cleaner',
+    problem: 'High-threshold background whitening can erase light blue-ink strokes and leave broken signatures on dark phone photos.',
+    syntheticInput: 'Synthetic signature canvas compared before/after dark-pixel count retention.',
+    expectedOutput: 'Pure white (#FFFFFF) RGB output without alpha channel plus an automatic warning when dark strokes drop by more than 20%.',
+    limitation: 'The cleaner never synthesizes or redraws missing pen strokes; retake under brighter daylight if ink drops out.',
+  },
+  {
+    id: 'tamil-ocr',
+    title: 'Tamil OCR & Legacy Encoding Recovery',
+    toolPath: '/tamil-ocr',
+    toolLabel: 'Tamil OCR',
+    problem: 'Scanned Tamil circulars and legacy Bamini files suffer from broken ASCII ligatures, skew, and unverified OCR substitutions.',
+    syntheticInput: 'Bamini-encoded sample mixed with URL/year (tzf;fk; 2026) processed through local Tamil Document Recovery and confidence bucketing.',
+    expectedOutput: 'Detects Bamini encoding, converts to Tamil Unicode (வணக்கம் 2026) preserving URLs/numbers, and highlights words under 75% OCR confidence.',
+    limitation: 'First-time language packs require a network fetch from this site; OCR accuracy is never 100% and requires manual proofreading.',
+  },
+  {
+    id: 'attendance-recovery',
+    title: 'Attendance Recovery Calculation',
+    toolPath: '/attendance-calculator',
+    toolLabel: 'Attendance Calculator',
+    problem: 'Students often underestimate recovery classes because attending adds +1 to both numerator and denominator.',
+    syntheticInput: '42 attended out of 60 classes (70.00%) targeting 75% at 5 classes/week.',
+    expectedOutput: 'Must attend 12 consecutive classes (54 / 72 = 75.00%), requiring approximately 3 calendar weeks.',
+    limitation: 'Condonation, medical leave, and subject-wise cutoffs depend strictly on your institutional handbook.',
+  },
+  {
+    id: 'cgpa-planning',
+    title: 'Credit-Weighted CGPA Target Planning',
+    toolPath: '/cgpa-to-percentage-calculator',
+    toolLabel: 'CGPA Converter',
+    problem: 'Candidates confuse cumulative credit weighting with simple averages and treat editable university rules as universal constants.',
+    syntheticInput: 'Current 7.50 CGPA across 100 completed credits targeting 8.00 CGPA over 50 remaining credits.',
+    expectedOutput: 'Requires 9.00 average SGPA across the remaining 50 credits; flags targets exceeding the 10.0 scale as unreachable.',
+    limitation: 'Anna University and university conversion circulars remain user-editable and unverified until confirmed with COE notices.',
+  },
+  {
+    id: 'resume-readability',
+    title: 'Resume Structure & Plain-Text Extraction Check',
+    toolPath: '/resume-maker',
+    toolLabel: 'Resume Maker',
+    problem: 'Multi-column graphics often scramble text order, while inflated percentages mislead candidates into expecting guaranteed shortlisting.',
+    syntheticInput: 'Synthetic fresher resume with objective, education, project bullets, and an invalid javascript: link.',
+    expectedOutput: 'Transparent 6-check completeness score explanation, invalid link rejection, extracted PDF text preview via pdfjs-dist, and keyword overlap list.',
+    limitation: 'Deterministic local checks never guarantee ATS parsing or hiring selection.',
+  },
+  {
+    id: 'excel-cleanup',
+    title: 'Excel & CSV Safety Cleanup',
+    toolPath: '/text-to-excel',
+    toolLabel: 'Messy Text to Excel',
+    problem: 'Excel strips leading zeros from roll numbers, silently flips ambiguous 05/06 dates, and executes = formulas in exported CSVs.',
+    syntheticInput: 'Rows with ID 00101, ambiguous date 05/06/2026, Indian currency ₹1,25,000, and formula =CMD|...',
+    expectedOutput: 'Flags ambiguous dates without silent swaps, writes 00101 as literal string in XLSX, and neutralizes CSV formula injection.',
+    limitation: 'Ambiguous DD/MM vs MM/DD dates always require human confirmation against the source document.',
+  },
+];

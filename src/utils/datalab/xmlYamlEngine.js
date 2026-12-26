@@ -45,6 +45,16 @@ function serializeXmlNode(node, depth = 0) {
 export function parseXmlSafe(xmlText) {
   const src = String(xmlText || '').trim();
   if (!src) return { valid: false, doc: null, error: 'XML input is empty.' };
+  if (src.length > 1000000) {
+    return { valid: false, doc: null, error: 'XML input exceeds the 1,000,000-character safety limit.' };
+  }
+  if (/<!(?:DOCTYPE|ENTITY)\b/i.test(src)) {
+    return {
+      valid: false,
+      doc: null,
+      error: 'XML DOCTYPE and ENTITY declarations are blocked for safety (prevents entity expansion / XXE).',
+    };
+  }
   if (typeof DOMParser === 'undefined') {
     return { valid: false, doc: null, error: 'DOMParser is unavailable in this environment.' };
   }

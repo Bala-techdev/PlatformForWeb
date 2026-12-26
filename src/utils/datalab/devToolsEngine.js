@@ -108,8 +108,21 @@ export function validateSqlBasic(sqlText, dialect = 'generic') {
 
 export function testRegexSafe(pattern, flags, testInput) {
   if (!pattern) return { valid: true, matches: [], segments: [{ text: testInput, match: false }], error: '' };
-  if (pattern.length > 500) {
-    return { valid: false, matches: [], segments: [], error: 'Pattern exceeds 500-character safety limit.' };
+  if (pattern.length > 300) {
+    return { valid: false, matches: [], segments: [], error: 'Pattern exceeds 300-character safety limit.' };
+  }
+  const input = String(testInput || '');
+  if (input.length > 100000) {
+    return { valid: false, matches: [], segments: [], error: 'Input exceeds 100,000-character regex safety limit.' };
+  }
+  // Guard against classic catastrophic backtracking (nested quantifiers like (a+)+, (.*)*, (a|aa)+)
+  if (/\((?:[^()\\]|\\.)*[+*](?:[^()\\]|\\.)*\)[+*{]/.test(pattern)) {
+    return {
+      valid: false,
+      matches: [],
+      segments: [],
+      error: 'Pattern blocked by safety guard (nested quantifier may cause catastrophic backtracking / ReDoS).',
+    };
   }
   let re;
   try {
@@ -119,7 +132,6 @@ export function testRegexSafe(pattern, flags, testInput) {
     return { valid: false, matches: [], segments: [], error: err?.message || 'Invalid regular expression.' };
   }
 
-  const input = String(testInput || '');
   const matches = [];
   const segments = [];
   let lastIndex = 0;

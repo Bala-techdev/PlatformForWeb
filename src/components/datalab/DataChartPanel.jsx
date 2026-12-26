@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
-import { BarChart3 } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { BarChart3, Download } from 'lucide-react';
+import { triggerBlobDownload } from '../../utils/download.js';
 
 const PIE_COLORS = ['#4F46E5', '#10B981', '#F59E0B', '#EC4899', '#06B6D4', '#8B5CF6', '#EF4444', '#84CC16'];
 
@@ -14,6 +15,38 @@ export function DataChartPanel({ rows = [], hasHeader = true }) {
   const [catCol, setCatCol] = useState(0);
   const [valCol, setValCol] = useState(Math.min(1, Math.max(0, headers.length - 1)));
   const [chartType, setChartType] = useState('bar'); // 'bar' | 'line' | 'pie'
+  const chartContainerRef = useRef(null);
+
+  const exportSvg = () => {
+    const svg = chartContainerRef.current?.querySelector('svg');
+    if (!svg) return;
+    const serialized = new XMLSerializer().serializeToString(svg);
+    triggerBlobDownload(new Blob([serialized], { type: 'image/svg+xml;charset=utf-8' }), `datalab-${chartType}-chart.svg`);
+  };
+
+  const exportPng = () => {
+    const svg = chartContainerRef.current?.querySelector('svg');
+    if (!svg) return;
+    const serialized = new XMLSerializer().serializeToString(svg);
+    const svgBlob = new Blob([serialized], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(svgBlob);
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 900;
+      canvas.height = 360;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob((blob) => {
+        if (blob) triggerBlobDownload(blob, `datalab-${chartType}-chart.png`);
+      }, 'image/png');
+    };
+    img.onerror = () => URL.revokeObjectURL(url);
+    img.src = url;
+  };
 
   const series = useMemo(() => {
     const map = new Map();
@@ -85,8 +118,27 @@ export function DataChartPanel({ rows = [], hasHeader = true }) {
               <option value="pie">Pie Chart</option>
             </select>
           </label>
+          {series.items.length > 0 ? (
+            <>
+              <button
+                type="button"
+                onClick={exportSvg}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" /> SVG
+              </button>
+              <button
+                type="button"
+                onClick={exportPng}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" /> PNG
+              </button>
+            </>
+          ) : null}
         </div>
       </div>
+      <div ref={chartContainerRef}>
 
       {series.invalidCount > 0 ? (
         <p className="text-xs text-amber-700 dark:text-amber-300">
@@ -187,6 +239,7 @@ export function DataChartPanel({ rows = [], hasHeader = true }) {
           </ul>
         </div>
       )}
+      </div>
     </section>
   );
 }

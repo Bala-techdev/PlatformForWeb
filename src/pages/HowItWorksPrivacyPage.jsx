@@ -1,3 +1,4 @@
+import { inCustomerMode, changeCustomer } from '../utils/customerSession.js';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Lock, Network, ShieldCheck, Trash2, WifiOff } from 'lucide-react';
@@ -8,6 +9,7 @@ export default function HowItWorksPrivacyPage() {
   const [cleared, setCleared] = useState(false);
 
   const handleClearLocal = () => {
+    if (inCustomerMode()) return changeCustomer(false);
     try {
       const keys = [];
       for (let i = 0; i < window.localStorage.length; i += 1) {
@@ -15,6 +17,7 @@ export default function HowItWorksPrivacyPage() {
         if (k && (k.startsWith('formzilo') || k.startsWith('exam'))) keys.push(k);
       }
       keys.forEach((k) => window.localStorage.removeItem(k));
+      window.dispatchEvent(new Event('formzilo:consent-cleared'));
       setCleared(true);
     } catch {
       // Ignore
@@ -126,7 +129,7 @@ export default function HowItWorksPrivacyPage() {
               className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
-              Clear all local data
+              {inCustomerMode() ? 'End customer session' : 'Clear all local data'}
             </button>
             {cleared ? (
               <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">

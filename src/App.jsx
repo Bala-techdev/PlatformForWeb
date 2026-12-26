@@ -11,6 +11,8 @@ import HomePage from './pages/HomePage.jsx';
 
 const LAZY_PAGES = {
   HomePage,
+  PdfHealthPage: lazy(() => import('./pages/PdfHealthPage.jsx')),
+  SmartFixPage: lazy(() => import('./pages/SmartFixPage.jsx')),
   FlowPage: lazy(() => import('./pages/FlowPage.jsx')),
   DataLabPage: lazy(() => import('./pages/DataLabPage.jsx')),
   AllToolsPage: lazy(() => import('./pages/AllToolsPage.jsx')),

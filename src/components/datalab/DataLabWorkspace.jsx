@@ -1,4 +1,6 @@
-import { useMemo, useRef, useState } from 'react';
+import { DataTable, Input } from '../ui/index.jsx';
+import { createOutputZip } from '../../utils/batchExport.js';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Braces,
@@ -7,10 +9,16 @@ import {
   Download,
   FileCode2,
   FileSpreadsheet,
+  Loader2,
+  Pencil,
+  Redo2,
   RotateCcw,
+  Save,
   ShieldCheck,
+  Trash2,
   Upload,
   Wrench,
+  XCircle,
 } from 'lucide-react';
 import {
   csvRowsToJsonObjects,
@@ -60,6 +68,23 @@ import {
 import { analyzeTextStats, cleanExtraSpacesText } from '../../utils/wordCounter.js';
 import { triggerBlobDownload } from '../../utils/download.js';
 import { DataChartPanel } from './DataChartPanel.jsx';
+import {
+  DATALAB_PRESETS,
+  DATALAB_TRANSFORM_STEP_DEFS,
+  createHistoryStack,
+  deleteDataLabPreset,
+  explainRegexPattern,
+  exportDataLabPresetsJson,
+  importDataLabPresetsJson,
+  loadDataLabPresets,
+  profileDataColumns,
+  pushHistory,
+  redoHistory,
+  renameDataLabPreset,
+  runDataLabWorkerTask,
+  saveDataLabPreset,
+  undoHistory,
+} from '../../utils/datalab/productivity.js';
 
 const SAMPLE_CSV = `Region,Category,Revenue,Email\nNorth,Electronics,12400,north@example.org\nSouth,Books,6800,south@example.org\nNorth,Books,4200,invalid-email\nWest,Electronics,15900,west@example.org\nNorth,Electronics,12400,north@example.org`;
 
@@ -116,15 +141,21 @@ function JsonTreeNode({ label, value, query = '', depth = 0 }) {
 export function DataLabWorkspace() {
   const fileRef = useRef(null);
   const mergeFileRef = useRef(null);
+  const presetImportRef = useRef(null);
+  const activeTaskRef = useRef(null);
+  const taskSeqRef = useRef(0);
+  const lastRetryRef = useRef(null);
   const [tab, setTab] = useState('csv'); // csv | json | xmlyaml | sql | dev
   const [historyLog, setHistoryLog] = useState([]);
 
-  // CSV State
+  // CSV State (managed with productivity.js undo/redo history stack)
   const [csvRaw, setCsvRaw] = useState(SAMPLE_CSV);
   const [csvDelimiter, setCsvDelimiter] = useState('auto');
   const [hasHeader, setHasHeader] = useState(true);
-  const [csvRows, setCsvRows] = useState(() => parseCsvRfc4180(SAMPLE_CSV).rows);
-  const [undoStack, setUndoStack] = useState([]);
+  const [csvHistory, setCsvHistory] = useState(() =>
+    createHistoryStack(parseCsvRfc4180(SAMPLE_CSV).rows, 25)
+  );
+  const csvRows = csvHistory.present;
   const [csvPage, setCsvPage] = useState(0);
   const [filterQuery, setFilterQuery] = useState('');
   const [findTxt, setFindTxt] = useState('');
@@ -132,6 +163,28 @@ export function DataLabWorkspace() {
   const [sortCol, setSortCol] = useState(0);
   const [emailCol, setEmailCol] = useState(3);
   const [csvReport, setCsvReport] = useState('');
+  const [csvError, setCsvError] = useState('');
+  const [activeTask, setActiveTask] = useState(null);
+  const [canRetry, setCanRetry] = useState(false);
+
+  // Reusable transformation presets (loaded post-mount to keep SSR hydration deterministic)
+  const [presets, setPresets] = useState(() => [...DATALAB_PRESETS]);
+  const [selectedSteps, setSelectedSteps] = useState(['trim', 'removeEmptyRows', 'removeDuplicates']);
+  const [newPresetName, setNewPresetName] = useState('');
+  const [renamingId, setRenamingId] = useState('');
+  const [renameDraft, setRenameDraft] = useState('');
+  const [presetMessage, setPresetMessage] = useState('');
+  const [presetError, setPresetError] = useState('');
+
+  useEffect(() => {
+    setPresets(loadDataLabPresets());
+    return () => {
+      if (activeTaskRef.current) {
+        activeTaskRef.current.controller.abort();
+        activeTaskRef.current = null;
+      }
+    };
+  }, []);
 
   // JSON State
   const [jsonInput, setJsonInput] = useState(SAMPLE_JSON);
@@ -169,25 +222,186 @@ export function DataLabWorkspace() {
   const logOp = (msg) => setHistoryLog((prev) => [`${new Date().toLocaleTimeString()}: ${msg}`, ...prev].slice(0, 8));
 
   const commitCsvChange = (nextRows, note) => {
-    setUndoStack((prev) => [csvRows, ...prev].slice(0, 15));
-    setCsvRows(nextRows);
+    setCsvHistory((prev) => pushHistory(prev, nextRows));
     setCsvPage(0);
+    setCsvError('');
+    setCanRetry(false);
     if (note) {
       setCsvReport(note);
       logOp(note);
     }
   };
 
+  const cancelActiveTask = (reason) => {
+    const running = activeTaskRef.current;
+    if (!running) return;
+    taskSeqRef.current += 1;
+    running.controller.abort();
+    activeTaskRef.current = null;
+    setActiveTask(null);
+    setCsvError('');
+    setCsvReport(reason || `Cancelled: ${running.label}. Previous dataset preserved.`);
+    setCanRetry(Boolean(lastRetryRef.current));
+    logOp(`Cancelled: ${running.label}`);
+  };
+
+  const runCsvTask = async (label, task, payload, onResult) => {
+    if (activeTaskRef.current) {
+      activeTaskRef.current.controller.abort();
+    }
+    const taskId = ++taskSeqRef.current;
+    const controller = new AbortController();
+    activeTaskRef.current = { id: taskId, controller, label };
+    lastRetryRef.current = () => runCsvTask(label, task, payload, onResult);
+    setActiveTask({ label });
+    setCsvError('');
+    setCsvReport('');
+    setCanRetry(false);
+
+    const outcome = await runDataLabWorkerTask(task, payload, { signal: controller.signal });
+
+    if (taskSeqRef.current !== taskId || controller.signal.aborted) {
+      return;
+    }
+
+    activeTaskRef.current = null;
+    setActiveTask(null);
+
+    if (outcome.status === 'cancelled') {
+      setCsvReport(`Cancelled: ${label}. Previous dataset preserved.`);
+      setCanRetry(true);
+      logOp(`Cancelled: ${label}`);
+      return;
+    }
+
+    if (outcome.status === 'error') {
+      setCsvError(`${label} failed: ${outcome.error}`);
+      setCanRetry(true);
+      logOp(`Failed: ${label}`);
+      return;
+    }
+
+    onResult(outcome.value);
+  };
+
   const handleLoadCsv = (text) => {
     setCsvRaw(text);
-    const parsed = parseCsvRfc4180(text, csvDelimiter);
-    commitCsvChange(parsed.rows, `Loaded ${parsed.rows.length} row(s).`);
+    if (text.length > 2000000) {
+      setCsvError('Input exceeds the 2,000,000-character DataLab safety limit.');
+      setCanRetry(false);
+      return;
+    }
+    runCsvTask(
+      'Parse CSV/TSV',
+      'parseCsv',
+      { text, delimiter: csvDelimiter },
+      (parsed) => {
+        commitCsvChange(parsed.rows, `Loaded ${parsed.rows.length} row(s).`);
+      }
+    );
+  };
+
+  const handleApplyPreset = (preset) => {
+    if (!preset?.steps?.length) return;
+    runCsvTask(
+      `Apply preset "${preset.name}"`,
+      'applyRecipe',
+      { rows: csvRows, steps: preset.steps, hasHeader },
+      (result) => {
+        commitCsvChange(
+          result.rows,
+          `Applied preset "${preset.name}" (${result.rows.length} row(s)).`
+        );
+      }
+    );
+  };
+
+  const handleToggleStep = (stepId) => {
+    setSelectedSteps((prev) =>
+      prev.includes(stepId) ? prev.filter((id) => id !== stepId) : [...prev, stepId]
+    );
+  };
+
+  const handleSavePreset = () => {
+    setPresetMessage('');
+    setPresetError('');
+    const res = saveDataLabPreset(newPresetName, selectedSteps);
+    if (!res.ok) {
+      setPresetError(res.error);
+      return;
+    }
+    setPresets(res.presets);
+    setNewPresetName('');
+    setPresetMessage(`Saved preset "${res.entry.name}" (steps only — no dataset rows stored).`);
+    logOp(`Saved preset: ${res.entry.name}`);
+  };
+
+  const handleRenamePreset = (id) => {
+    setPresetMessage('');
+    setPresetError('');
+    const res = renameDataLabPreset(id, renameDraft);
+    if (!res.ok) {
+      setPresetError(res.error);
+      return;
+    }
+    setPresets(res.presets);
+    setRenamingId('');
+    setRenameDraft('');
+    setPresetMessage(`Renamed preset to "${res.entry.name}".`);
+  };
+
+  const handleDeletePreset = (preset) => {
+    setPresetMessage('');
+    setPresetError('');
+    const res = deleteDataLabPreset(preset.id);
+    if (!res.ok) {
+      setPresetError(res.error);
+      return;
+    }
+    setPresets(res.presets);
+    setPresetMessage(`Deleted preset "${preset.name}".`);
+    logOp(`Deleted preset: ${preset.name}`);
+  };
+
+  const handleExportPresets = () => {
+    setPresetMessage('');
+    setPresetError('');
+    const customOnly = presets.filter((p) => !p.builtin);
+    if (customOnly.length === 0) {
+      setPresetError('Save at least one custom preset before exporting.');
+      return;
+    }
+    const json = exportDataLabPresetsJson(customOnly);
+    triggerBlobDownload(
+      new Blob([json], { type: 'application/json;charset=utf-8' }),
+      'formzilo-datalab-presets.json'
+    );
+    setPresetMessage(`Exported ${customOnly.length} preset(s) without any dataset rows.`);
+  };
+
+  const handleImportPresets = async (file) => {
+    if (!file) return;
+    setPresetMessage('');
+    setPresetError('');
+    if (file.size > 32 * 1024) {
+      setPresetError('Preset file exceeds the 16 KB safety limit.');
+      return;
+    }
+    const text = await file.text();
+    const res = importDataLabPresetsJson(text);
+    if (!res.ok) {
+      setPresetError(res.error);
+      return;
+    }
+    setPresets(res.presets);
+    setPresetMessage(`Imported ${res.importedCount} validated preset(s).`);
+    logOp(`Imported ${res.importedCount} preset(s)`);
   };
 
   const handleFileUpload = async (file) => {
     if (!file) return;
     if (file.size > 25 * 1024 * 1024) {
-      setCsvReport('File exceeds 25 MB DataLab safety limit.');
+      setCsvError('File exceeds 25 MB DataLab safety limit.');
       return;
     }
     const text = await file.text();
@@ -363,13 +577,49 @@ export function DataLabWorkspace() {
                   Cleaning &amp; Transformation Actions ({csvRows.length} rows &times; {csvRows[0]?.length || 0} cols)
                 </p>
                 <div className="flex flex-wrap gap-2 text-xs">
-                  <button type="button" onClick={() => commitCsvChange(removeDuplicateRows(csvRows, hasHeader), 'Removed duplicate rows.')} className="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-700">
+                  <button
+                    type="button"
+                    disabled={Boolean(activeTask)}
+                    onClick={() =>
+                      runCsvTask(
+                        'Deduplicate rows',
+                        'transformRows',
+                        { op: 'dedupe', rows: csvRows, hasHeader },
+                        (res) => commitCsvChange(res.rows, `Removed duplicate rows (${res.rows.length} remaining).`)
+                      )
+                    }
+                    className="min-h-[40px] rounded-lg border border-slate-300 px-3 py-1.5 font-semibold disabled:opacity-50 dark:border-slate-700"
+                  >
                     Deduplicate Rows
                   </button>
-                  <button type="button" onClick={() => commitCsvChange(removeEmptyRows(csvRows), 'Removed empty rows.')} className="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-700">
+                  <button
+                    type="button"
+                    disabled={Boolean(activeTask)}
+                    onClick={() =>
+                      runCsvTask(
+                        'Remove empty rows',
+                        'transformRows',
+                        { op: 'removeEmptyRows', rows: csvRows, hasHeader },
+                        (res) => commitCsvChange(res.rows, `Removed empty rows (${res.rows.length} remaining).`)
+                      )
+                    }
+                    className="min-h-[40px] rounded-lg border border-slate-300 px-3 py-1.5 font-semibold disabled:opacity-50 dark:border-slate-700"
+                  >
                     Remove Empty Rows
                   </button>
-                  <button type="button" onClick={() => commitCsvChange(removeEmptyColumns(csvRows), 'Removed empty columns.')} className="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-700">
+                  <button
+                    type="button"
+                    disabled={Boolean(activeTask)}
+                    onClick={() =>
+                      runCsvTask(
+                        'Remove empty columns',
+                        'transformRows',
+                        { op: 'removeEmptyCols', rows: csvRows, hasHeader },
+                        (res) => commitCsvChange(res.rows, 'Removed empty columns.')
+                      )
+                    }
+                    className="min-h-[40px] rounded-lg border border-slate-300 px-3 py-1.5 font-semibold disabled:opacity-50 dark:border-slate-700"
+                  >
                     Remove Empty Cols
                   </button>
                   <button
@@ -378,7 +628,7 @@ export function DataLabWorkspace() {
                       const mv = detectMissingValues(csvRows, { hasHeader });
                       setCsvReport(`Missing values: ${mv.missingCount}/${mv.totalCells} cells (${mv.byColumn.map((c) => `${c.column}: ${c.missing}`).join(', ')})`);
                     }}
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-700"
+                    className="min-h-[40px] rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-700"
                   >
                     Detect Missing
                   </button>
@@ -388,7 +638,7 @@ export function DataLabWorkspace() {
                       const res = validateEmailColumn(csvRows, emailCol, { hasHeader });
                       setCsvReport(`Email check on Col ${emailCol + 1}: ${res.valid} valid, ${res.invalid} invalid.`);
                     }}
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-700"
+                    className="min-h-[40px] rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-700"
                   >
                     Validate Emails
                   </button>
@@ -400,43 +650,86 @@ export function DataLabWorkspace() {
                     onChange={async (e) => {
                       const f = e.target.files?.[0];
                       if (!f) return;
-                      const parsed = parseCsvRfc4180(await f.text());
-                      commitCsvChange(mergeCsvDatasets(csvRows, parsed.rows, { hasHeaderB: hasHeader }), `Merged ${f.name}`);
+                      const textB = await f.text();
+                      runCsvTask(
+                        `Merge ${f.name}`,
+                        'transformRows',
+                        { op: 'mergeCsv', rows: csvRows, textB, hasHeader },
+                        (res) => commitCsvChange(res.rows, `Merged ${f.name} (${res.rows.length} rows).`)
+                      );
                       e.target.value = '';
                     }}
                   />
-                  <button type="button" onClick={() => mergeFileRef.current?.click()} className="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-700">
+                  <button type="button" disabled={Boolean(activeTask)} onClick={() => mergeFileRef.current?.click()} className="min-h-[40px] rounded-lg border border-slate-300 px-3 py-1.5 font-semibold disabled:opacity-50 dark:border-slate-700">
                     Merge CSV
                   </button>
-                  {undoStack.length > 0 ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCsvRows(undoStack[0]);
-                        setUndoStack((prev) => prev.slice(1));
-                        setCsvReport('Undid last transformation.');
-                      }}
-                      className="inline-flex items-center gap-1 rounded-lg border border-amber-300 px-3 py-1.5 font-semibold text-amber-800 dark:border-amber-800 dark:text-amber-300"
-                    >
-                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                      Undo
-                    </button>
-                  ) : null}
+                  <button
+                    type="button"
+                    disabled={csvHistory.past.length === 0 || Boolean(activeTask)}
+                    onClick={() => {
+                      setCsvHistory((prev) => undoHistory(prev));
+                      setCsvPage(0);
+                      setCsvReport('Undid last transformation.');
+                      logOp('Undo');
+                    }}
+                    className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-amber-300 px-3 py-1.5 font-semibold text-amber-800 disabled:opacity-40 dark:border-amber-800 dark:text-amber-300"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Undo{csvHistory.past.length > 0 ? ` (${csvHistory.past.length})` : ''}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={csvHistory.future.length === 0 || Boolean(activeTask)}
+                    onClick={() => {
+                      setCsvHistory((prev) => redoHistory(prev));
+                      setCsvPage(0);
+                      setCsvReport('Redid transformation.');
+                      logOp('Redo');
+                    }}
+                    className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-indigo-300 px-3 py-1.5 font-semibold text-indigo-800 disabled:opacity-40 dark:border-indigo-800 dark:text-indigo-300"
+                  >
+                    <Redo2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    Redo{csvHistory.future.length > 0 ? ` (${csvHistory.future.length})` : ''}
+                  </button>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <input type="text" placeholder="Filter rows..." value={filterQuery} onChange={(e) => { setFilterQuery(e.target.value); setCsvPage(0); }} className="rounded-lg border border-slate-300 px-2.5 py-1.5 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+                  <Input type="text" aria-label="Filter rows" placeholder="Filter rows..." value={filterQuery} onChange={(e) => { setFilterQuery(e.target.value); setCsvPage(0); }} className="rounded-lg border border-slate-300 px-2.5 py-1.5 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
                   <input type="text" placeholder="Find" value={findTxt} onChange={(e) => setFindTxt(e.target.value)} className="w-24 rounded-lg border border-slate-300 px-2 py-1.5 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
                   <input type="text" placeholder="Replace" value={replaceTxt} onChange={(e) => setReplaceTxt(e.target.value)} className="w-24 rounded-lg border border-slate-300 px-2 py-1.5 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
-                  <button type="button" onClick={() => commitCsvChange(findAndReplaceCells(csvRows, findTxt, replaceTxt), `Replaced "${findTxt}".`)} className="rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold dark:border-slate-700">
+                  <button
+                    type="button"
+                    disabled={Boolean(activeTask)}
+                    onClick={() =>
+                      runCsvTask(
+                        `Replace "${findTxt}"`,
+                        'transformRows',
+                        { op: 'findReplace', rows: csvRows, findTxt, replaceTxt, hasHeader },
+                        (res) => commitCsvChange(res.rows, `Replaced "${findTxt}".`)
+                      )
+                    }
+                    className="min-h-[40px] rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold disabled:opacity-50 dark:border-slate-700"
+                  >
                     Replace All
                   </button>
-                  <select aria-label="Sort or Email column" value={sortCol} onChange={(e) => { const idx = Number(e.target.value); setSortCol(idx); setEmailCol(idx); }} className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 dark:border-slate-700 dark:bg-slate-950 dark:text-white">
+                  <select aria-label="Sort or Email column" value={sortCol} onChange={(e) => { const idx = Number(e.target.value); setSortCol(idx); setEmailCol(idx); }} className="min-h-[40px] rounded-lg border border-slate-300 bg-white px-2 py-1.5 dark:border-slate-700 dark:bg-slate-950 dark:text-white">
                     {(csvRows[0] || []).map((h, i) => (
                       <option key={i} value={i}>{h || `Col ${i + 1}`}</option>
                     ))}
                   </select>
-                  <button type="button" onClick={() => commitCsvChange(sortRowsByColumn(csvRows, sortCol, { hasHeader }), `Sorted by Col ${sortCol + 1}.`)} className="rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold dark:border-slate-700">
+                  <button
+                    type="button"
+                    disabled={Boolean(activeTask)}
+                    onClick={() =>
+                      runCsvTask(
+                        `Sort by Col ${sortCol + 1}`,
+                        'transformRows',
+                        { op: 'sortAsc', rows: csvRows, colIndex: sortCol, hasHeader },
+                        (res) => commitCsvChange(res.rows, `Sorted by Col ${sortCol + 1}.`)
+                      )
+                    }
+                    className="min-h-[40px] rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold disabled:opacity-50 dark:border-slate-700"
+                  >
                     Sort A-Z
                   </button>
                 </div>
@@ -445,7 +738,7 @@ export function DataLabWorkspace() {
                   <button
                     type="button"
                     onClick={() => triggerBlobDownload(new Blob([serializeCsv(filteredCsvRows, ',')], { type: 'text/csv;charset=utf-8' }), 'formzilo-datalab-cleaned.csv')}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
                   >
                     <Download className="h-3.5 w-3.5" aria-hidden="true" />
                     Export CSV
@@ -456,39 +749,105 @@ export function DataLabWorkspace() {
                       const json = JSON.stringify(csvRowsToJsonObjects(filteredCsvRows, { hasHeader }), null, 2);
                       triggerBlobDownload(new Blob([json], { type: 'application/json' }), 'formzilo-datalab-export.json');
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200"
                   >
                     Export JSON
                   </button>
                   <button
                     type="button"
-                    onClick={async () => {
-                      const groups = splitCsvByColumn(csvRows, sortCol, { hasHeader });
-                      const { default: JSZip } = await import('jszip');
-                      const zip = new JSZip();
-                      Object.entries(groups).forEach(([k, rows]) => {
-                        zip.file(`${k.replace(/[^A-Za-z0-9_-]/g, '_')}.csv`, serializeCsv(rows, ','));
-                      });
-                      const blob = await zip.generateAsync({ type: 'blob' });
-                      triggerBlobDownload(blob, 'formzilo-split-datasets.zip');
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                    disabled={Boolean(activeTask)}
+                    onClick={() =>
+                      runCsvTask(
+                        'Split CSV by column',
+                        'splitByColumn',
+                        { rows: filteredCsvRows, colIndex: sortCol, hasHeader },
+                        async (result) => {
+                          if (!result?.files?.length) {
+                            setCsvError('There are no matching rows to split.');
+                            return;
+                          }
+                          try {
+                            const zip = await createOutputZip();
+                            for (const file of result.files) {
+                              zip.add(`${file.stem}.csv`, file.csv);
+                            }
+                            triggerBlobDownload(await zip.finish(), 'formzilo-split-datasets.zip');
+                            setCsvReport(`Exported ${result.files.length} grouped CSV file(s) as ZIP.`);
+                          } catch (err) {
+                            setCsvError(err?.message || 'Unable to export split CSV files.');
+                          }
+                        }
+                      )
+                    }
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200"
                   >
                     Split by Col (ZIP)
                   </button>
                 </div>
-                {csvReport ? <p className="text-xs font-medium text-indigo-700 dark:text-indigo-300">{csvReport}</p> : null}
+
+                {activeTask ? (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-900 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-200"
+                  >
+                    <span className="inline-flex items-center gap-2 font-semibold">
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      Processing: {activeTask.label}…
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => cancelActiveTask()}
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-rose-300 bg-white px-3 py-1.5 font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-700 dark:bg-slate-900 dark:text-rose-300"
+                    >
+                      <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                      Cancel
+                    </button>
+                  </div>
+                ) : null}
+
+                {csvError ? (
+                  <div
+                    role="alert"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-200"
+                  >
+                    <span>{csvError}</span>
+                    {canRetry && lastRetryRef.current ? (
+                      <button
+                        type="button"
+                        onClick={() => lastRetryRef.current?.()}
+                        className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-rose-300 bg-white px-2.5 py-1 font-semibold text-rose-800 dark:border-rose-700 dark:bg-slate-900 dark:text-rose-200"
+                      >
+                        Retry
+                      </button>
+                    ) : null}
+                  </div>
+                ) : null}
+
+                {csvReport ? (
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p role="status" className="text-xs font-medium text-indigo-700 dark:text-indigo-300">{csvReport}</p>
+                    {canRetry && !activeTask && lastRetryRef.current ? (
+                      <button
+                        type="button"
+                        onClick={() => lastRetryRef.current?.()}
+                        className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:border-indigo-700 dark:bg-slate-900 dark:text-indigo-300"
+                      >
+                        Retry
+                      </button>
+                    ) : null}
+                  </div>
+                ) : null}
               </div>
             </div>
 
             {/* Editable Paginated Grid */}
-            <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-              <table className="min-w-full divide-y divide-slate-200 text-xs dark:divide-slate-800">
+            <DataTable label="CSV preview">
                 {hasHeader && filteredCsvRows[0] ? (
                   <thead className="bg-slate-50 dark:bg-slate-950">
                     <tr>
                       {filteredCsvRows[0].map((h, cIdx) => (
-                        <th key={cIdx} className="px-3 py-2 text-left font-bold text-slate-800 dark:text-slate-200">
+                        <th scope="col" key={cIdx} className="px-3 py-2 text-left font-bold text-slate-800 dark:text-slate-200">
                           {h || `Column ${cIdx + 1}`}
                         </th>
                       ))}
@@ -506,8 +865,7 @@ export function DataLabWorkspace() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
-            </div>
+              </DataTable>
             {pageCount > 1 ? (
               <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
                 <span>Page {csvPage + 1} of {pageCount}</span>
@@ -518,6 +876,209 @@ export function DataLabWorkspace() {
               </div>
             ) : null}
           </div>
+
+          {csvRows.length > 0 ? (() => {
+            const profiles = profileDataColumns(csvRows, hasHeader);
+            return (
+              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4 dark:border-slate-800 dark:bg-slate-900">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                      Column Profile &amp; Reusable Transformation Presets
+                    </h3>
+                    <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                      Presets store only transformation step names — never your CSV rows or cell values.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2 text-xs">
+                    <input
+                      ref={presetImportRef}
+                      type="file"
+                      accept=".json,application/json"
+                      aria-label="Import DataLab presets JSON"
+                      className="sr-only"
+                      onChange={async (e) => {
+                        await handleImportPresets(e.target.files?.[0]);
+                        e.target.value = '';
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => presetImportRef.current?.click()}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                    >
+                      <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                      Import Presets
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleExportPresets}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                    >
+                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                      Export Presets
+                    </button>
+                  </div>
+                </div>
+
+                {/* Reusable Recipe Builder */}
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2.5 dark:border-slate-800 dark:bg-slate-950">
+                  <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs">
+                    {DATALAB_TRANSFORM_STEP_DEFS.map((step) => (
+                      <label key={step.id} className="inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 text-slate-700 dark:text-slate-300">
+                        <input
+                          type="checkbox"
+                          checked={selectedSteps.includes(step.id)}
+                          onChange={() => handleToggleStep(step.id)}
+                        />
+                        <span>{step.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <input
+                      type="text"
+                      aria-label="New preset name"
+                      placeholder="Preset name (e.g. Monthly Clean)"
+                      value={newPresetName}
+                      onChange={(e) => setNewPresetName(e.target.value)}
+                      className="min-h-[40px] flex-1 min-w-[180px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleSavePreset}
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 font-semibold text-white hover:bg-indigo-700"
+                    >
+                      <Save className="h-3.5 w-3.5" aria-hidden="true" />
+                      Save Preset
+                    </button>
+                  </div>
+                  {presetError ? <p role="alert" className="text-xs font-medium text-rose-700 dark:text-rose-300">{presetError}</p> : null}
+                  {presetMessage ? <p role="status" className="text-xs font-medium text-emerald-700 dark:text-emerald-300">{presetMessage}</p> : null}
+                </div>
+
+                {/* Preset List (Built-in + Saved Custom) */}
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {presets.map((preset) => {
+                    const isEditing = renamingId === preset.id;
+                    return (
+                      <div
+                        key={preset.id}
+                        className="flex flex-col justify-between gap-2 rounded-xl border border-slate-200 bg-white p-3 text-xs dark:border-slate-800 dark:bg-slate-950"
+                      >
+                        {isEditing ? (
+                          <div className="space-y-2">
+                            <input
+                              type="text"
+                              aria-label="Rename preset"
+                              value={renameDraft}
+                              onChange={(e) => setRenameDraft(e.target.value)}
+                              className="min-h-[38px] w-full rounded-lg border border-indigo-400 px-2.5 py-1 dark:bg-slate-900 dark:text-white"
+                            />
+                            <div className="flex gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleRenamePreset(preset.id)}
+                                className="min-h-[36px] rounded-lg bg-indigo-600 px-2.5 py-1 font-semibold text-white"
+                              >
+                                Save Name
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setRenamingId('');
+                                  setRenameDraft('');
+                                }}
+                                className="min-h-[36px] rounded-lg border border-slate-300 px-2.5 py-1 font-semibold dark:border-slate-700"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div>
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="font-semibold text-slate-900 dark:text-white break-words">{preset.name}</p>
+                              {preset.builtin ? (
+                                <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                                  Built-in
+                                </span>
+                              ) : null}
+                            </div>
+                            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                              Steps: {preset.steps.join(' → ')}
+                            </p>
+                          </div>
+                        )}
+                        <div className="flex flex-wrap gap-1.5">
+                          <button
+                            type="button"
+                            disabled={Boolean(activeTask)}
+                            onClick={() => handleApplyPreset(preset)}
+                            className="min-h-[36px] rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 font-semibold text-indigo-800 hover:bg-indigo-100 disabled:opacity-50 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-200"
+                          >
+                            Apply
+                          </button>
+                          {!preset.builtin ? (
+                            <>
+                              <button
+                                type="button"
+                                aria-label={`Rename ${preset.name}`}
+                                onClick={() => {
+                                  setRenamingId(preset.id);
+                                  setRenameDraft(preset.name);
+                                }}
+                                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-300 px-2 py-1 font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                              >
+                                <Pencil className="h-3 w-3" aria-hidden="true" />
+                                Rename
+                              </button>
+                              <button
+                                type="button"
+                                aria-label={`Delete ${preset.name}`}
+                                onClick={() => handleDeletePreset(preset)}
+                                className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-rose-200 px-2 py-1 font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-900 dark:text-rose-300"
+                              >
+                                <Trash2 className="h-3 w-3" aria-hidden="true" />
+                                Delete
+                              </button>
+                            </>
+                          ) : null}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-[11px] text-slate-500 dark:border-slate-700">
+                        <th className="py-1.5 pr-3">Column</th>
+                        <th className="py-1.5 pr-3">Type</th>
+                        <th className="py-1.5 pr-3">Missing</th>
+                        <th className="py-1.5 pr-3">Unique</th>
+                        <th className="py-1.5 pr-3">Duplicates</th>
+                        <th className="py-1.5">Range</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {profiles.map((p) => (
+                        <tr key={p.colIndex} className="border-b border-slate-100 dark:border-slate-800">
+                          <td className="py-1 pr-3 font-medium">{p.name}</td>
+                          <td className="py-1 pr-3">{p.inferredType}</td>
+                          <td className="py-1 pr-3">{p.missingCount} ({p.missingPct}%)</td>
+                          <td className="py-1 pr-3">{p.uniqueCount}</td>
+                          <td className="py-1 pr-3">{p.duplicateCount}</td>
+                          <td className="py-1">{p.min !== null ? `${p.min} – ${p.max}` : '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            );
+          })() : null}
 
           <DataChartPanel rows={csvRows} hasHeader={hasHeader} />
         </div>
@@ -704,6 +1265,18 @@ export function DataLabWorkspace() {
                 <p className="mt-2 text-[11px] text-slate-500">{regexRes.matches.length} match(es)</p>
               </div>
             )}
+            {(() => {
+              const explained = explainRegexPattern(regexPattern);
+              return explained.length > 0 ? (
+                <ul className="flex flex-wrap gap-1.5 text-[11px]">
+                  {explained.map((item) => (
+                    <li key={item.token} className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 dark:border-slate-700 dark:bg-slate-800">
+                      <code>{item.token}</code>: {item.description}
+                    </li>
+                  ))}
+                </ul>
+              ) : null;
+            })()}
           </div>
 
           {/* URL & Base64 */}

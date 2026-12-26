@@ -161,7 +161,7 @@ export async function readBinaryBytes(blob) {
   throw new Error('Browser does not support reading binary file bytes.');
 }
 
-async function readLeadingBytes(file, byteCount = 32) {
+export async function readLeadingBytes(file, byteCount = 32) {
   const headerSlice = typeof file.slice === 'function' ? file.slice(0, byteCount) : file;
   return readBinaryBytes(headerSlice);
 }

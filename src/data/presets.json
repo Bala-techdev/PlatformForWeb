@@ -941,7 +941,7 @@
       "slots": [
         {
           "id": "photo",
-          "label": "Schengen Biometric Photo (35 x 45 mm)",
+          "label": "Schengen Biometric Photo",
           "documentType": "photo",
           "widthPx": 413,
           "heightPx": 531,

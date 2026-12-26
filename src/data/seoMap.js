@@ -25,7 +25,7 @@ export const SEO_PAGE_MAP = [
     title: 'Formzilo — Free PDF, Image, Resume & Exam Tools (Offline)',
     description:
       'Free 100% browser-local PDF compressor (50/100/200 KB), ATS resume maker, OCR, Word/Excel converters, image resizer, and exam photo tools. Zero uploads.',
-    h1: 'Free PDF, Image, Resume & Document Tools — 100% Private in Your Browser',
+    h1: 'Fix your files. Finish your application.',
     uniqueContentFields: ['tool directory', 'privacy explanation', 'popular tools', 'FAQ'],
   },
   {
@@ -81,9 +81,9 @@ export const SEO_PAGE_MAP = [
       'TNPSC OTR photo upload help',
       'TNPSC document preparation',
     ],
-    title: 'TNPSC Photo & Signature Resizer – Exact KB | Formzilo',
+    title: 'TNPSC Photo & Signature Preparation Tool | Formzilo',
     description:
-      'Resize TNPSC OTR photos and signatures to exact KB, pixels, and optional name-date strip locally in your browser. Verify specs in the active notice.',
+      'Prepare TNPSC OTR photos, signatures, and optional name-date strips locally in your browser. Enter requirements from your active notice.',
     h1: 'TNPSC Photo & Signature Resizer',
     uniqueContentFields: TOOL_CONTENT_FIELDS,
   },

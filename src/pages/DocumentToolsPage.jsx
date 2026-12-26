@@ -1,8 +1,8 @@
+import { FEATURE_BY_ID, searchRegistry } from '../data/featureRegistry.js';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { DiscoveryLink as Link } from '../components/DiscoveryLink.jsx';
 import { ArrowRight, FileStack, Search, ShieldCheck } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
-import { AdSlot } from '../components/AdSlot.jsx';
 import {
   DOCUMENT_TOOLS,
   DOCUMENT_TOOLS_LAST_VERIFIED,
@@ -10,6 +10,12 @@ import {
   getDocumentToolHref,
 } from '../data/documentTools.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
+
+const health=FEATURE_BY_ID.get('pdf-health-checker');
+const directory=[...DOCUMENT_TOOLS,{
+  path:health.route, name:health.title, subtitle:health.shortDescription,
+  category:'pdf', badge:'PDF review',
+}];
 
 const DOC_HUB_FAQS = [
   {
@@ -20,7 +26,7 @@ const DOC_HUB_FAQS = [
   {
     question: 'Are my Aadhaar, marksheets, or Word files uploaded to a server?',
     answer:
-      'No. All PDF compression, merging, unlocking, watermarking, DOCX conversion, and spreadsheet cleaning execute locally inside your device browser memory. Only first-time OCR language packs (when you run OCR) are fetched from jsDelivr.',
+      'No. All PDF compression, merging, unlocking, watermarking, DOCX conversion, and spreadsheet cleaning execute locally inside your device browser memory. Only first-time OCR language packs (when you run OCR) are fetched from this site.',
   },
   {
     question: 'Which tool should I use for a 200 KB PDF limit?',
@@ -38,16 +44,11 @@ export default function DocumentToolsPage() {
   const [category, setCategory] = useState('all');
   const [query, setQuery] = useState('');
 
-  const filtered = DOCUMENT_TOOLS.filter((tool) => {
-    if (category !== 'all' && tool.category !== category) return false;
-    const q = query.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      tool.name.toLowerCase().includes(q) ||
-      tool.subtitle.toLowerCase().includes(q) ||
-      (tool.badge || '').toLowerCase().includes(q)
-    );
-  });
+  const matches = query.trim() ? searchRegistry(query) : directory.map(tool => ({ route: tool.path }));
+  const filtered = matches.map(item => {
+    const tool = directory.find(entry => entry.path === item.route);
+    return tool && { ...tool, target: item.href || getDocumentToolHref(tool) };
+  }).filter(tool => tool && (category === 'all' || tool.category === category));
 
   const title = 'Document Tools — PDF, Word & Excel | Formzilo';
   const description =
@@ -97,7 +98,7 @@ export default function DocumentToolsPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-300">
               <FileStack className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{DOCUMENT_TOOLS.length} Browser-Local Utilities</span>
+              <span>{directory.length} Browser-Local Utilities</span>
             </span>
 
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
@@ -143,7 +144,7 @@ export default function DocumentToolsPage() {
               <input
                 type="search"
                 aria-label="Filter Document Tools"
-                placeholder="Filter 22 document tools..."
+                placeholder={`Filter ${directory.length} document tools`}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
@@ -154,7 +155,7 @@ export default function DocumentToolsPage() {
                 <button
                   key={cat.id}
                   type="button"
-                  onClick={() => setCategory(cat.id)}
+                  aria-pressed={category === cat.id} onClick={() => setCategory(cat.id)}
                   className={`min-h-[42px] rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
                     category === cat.id
                       ? 'border-indigo-600 bg-indigo-600 text-white'
@@ -172,13 +173,12 @@ export default function DocumentToolsPage() {
           </p>
         </header>
 
-        <AdSlot label="Advertisement" />
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((tool) => (
             <Link
               key={tool.path}
-              to={getDocumentToolHref(tool)}
+              to={tool.target}
               className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-700"
             >
               <div>

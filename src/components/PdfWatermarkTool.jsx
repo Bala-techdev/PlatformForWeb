@@ -1,3 +1,5 @@
+import {PdfReview} from './PdfReview.jsx';
+import {assertPdfCopy} from '../utils/pdfProcessor.js';
 import { useEffect, useState } from 'react';
 import { Download, Stamp } from 'lucide-react';
 import { FileDropZone } from './FileDropZone.jsx';
@@ -23,6 +25,7 @@ export function PdfWatermarkTool() {
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState('');
   const [resultBlob, setResultBlob] = useState(null);
+  useEffect(()=>setResultBlob(null),[text,placement,opacity,fontSize,colorHex]);
   const [resultPreviewUrl, setResultPreviewUrl] = useState('');
 
   useEffect(() => {
@@ -62,6 +65,7 @@ export function PdfWatermarkTool() {
         fontSize: Number(fontSize),
         colorHex,
       });
+      await assertPdfCopy(outBytes);
       setResultBlob(new Blob([outBytes], { type: 'application/pdf' }));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to watermark PDF.');
@@ -80,6 +84,21 @@ export function PdfWatermarkTool() {
     <DocumentToolErrorBoundary>
       <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
         <DocumentPrivacyBanner />
+        <PdfReview files={file?[file]:[]}/>
+        {file && <label className="block text-sm">Watermark purpose
+          <select className="ml-2 min-h-11 max-w-full rounded-lg border bg-transparent px-3" value="" onChange={e=>{
+            const value=e.target.value;
+            setText(value);
+            setPlacement(value==='FOR VERIFICATION ONLY'?'footer':'diagonal');
+            setOpacity(.22);
+          }}>
+            <option disabled value="">Choose an editable template</option>
+            <option value="DRAFT">Draft for review</option>
+            <option value="CONFIDENTIAL">Internal sharing</option>
+            <option value="FOR VERIFICATION ONLY">Identity verification copy</option>
+            <option value="SAMPLE">Sample document</option>
+          </select>
+        </label>}
 
         <FileDropZone
           accept=".pdf,application/pdf"

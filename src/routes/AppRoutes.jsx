@@ -41,6 +41,8 @@ function GuidesSlugRedirect({ NotFoundComp }) {
 function RouteSet({ pages }) {
   const {
     HomePage,
+    PdfHealthPage,
+    SmartFixPage,
     FlowPage,
     DataLabPage,
     AllToolsPage,
@@ -90,6 +92,8 @@ function RouteSet({ pages }) {
     NotFoundPage,
   } = pages;
 
+  const PdfHealthComp = PdfHealthPage || NotFoundPage;
+  const SmartFixComp = SmartFixPage || NotFoundPage;
   const FlowComp = FlowPage || NotFoundPage;
   const DataLabComp = DataLabPage || NotFoundPage;
   const ChangelogComp = ChangelogPage || NotFoundPage;
@@ -99,6 +103,8 @@ function RouteSet({ pages }) {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
+      <Route path="/pdf-health-checker" element={<PdfHealthComp />} />
+      <Route path="/smart-fix" element={<SmartFixComp />} />
       <Route path="/flow" element={<FlowComp />} />
       <Route path="/flow/image-workspace" element={<FlowComp initialTab="image" canonicalPath="/flow/image-workspace" />} />
       <Route path="/flow/pdf-workspace" element={<FlowComp initialTab="pdf" canonicalPath="/flow/pdf-workspace" />} />

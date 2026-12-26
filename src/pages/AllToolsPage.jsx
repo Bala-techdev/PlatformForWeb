@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { DiscoveryLink as Link } from '../components/DiscoveryLink.jsx';
 import { Flame, Grid, List, Search, Star, Trash2 } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
-import { Breadcrumbs, Chip, EmptyState, ToolCard } from '../components/ui/index.jsx';
+import { Breadcrumbs, Chip, FilterGroup, Input, EmptyState, ToolCard } from '../components/ui/index.jsx';
 import {
   FEATURE_BY_ROUTE,
   FEATURE_REGISTRY,
@@ -10,7 +10,7 @@ import {
   TOOL_COUNT,
   clearFeatureActivity,
   getFavouriteRoutes,
-  getPopularThisWeek,
+  getSuggestedTools,
   getRecentRoutes,
   searchRegistry,
   toggleFavouriteRoute,
@@ -28,9 +28,14 @@ export default function AllToolsPage() {
   const [popularItems, setPopularItems] = useState([]);
 
   useEffect(() => {
-    setFavRoutes(getFavouriteRoutes());
-    setRecentRoutes(getRecentRoutes());
-    setPopularItems(getPopularThisWeek(6));
+    const refresh = () => {
+      setFavRoutes(getFavouriteRoutes());
+      setRecentRoutes(getRecentRoutes());
+      setPopularItems(getSuggestedTools(6));
+    };
+    refresh();
+    window.addEventListener('formzilo:activity-cleared', refresh);
+    return () => window.removeEventListener('formzilo:activity-cleared', refresh);
   }, []);
 
   const results = useMemo(
@@ -52,12 +57,6 @@ export default function AllToolsPage() {
     setFavRoutes(toggleFavouriteRoute(route));
   };
 
-  const handleClearActivity = () => {
-    clearFeatureActivity();
-    setFavRoutes([]);
-    setRecentRoutes([]);
-    setPopularItems(getPopularThisWeek(6));
-  };
 
   return (
     <>
@@ -99,7 +98,7 @@ export default function AllToolsPage() {
             {(favItems.length > 0 || recentItems.length > 0) ? (
               <button
                 type="button"
-                onClick={handleClearActivity}
+                onClick={clearFeatureActivity}
                 className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -109,10 +108,10 @@ export default function AllToolsPage() {
           </div>
 
           {/* Search & Filter Bar */}
-          <div className="grid gap-3 md:grid-cols-[1fr_auto_auto_auto]">
+          <div className="fz-directory grid gap-3 sm:grid-cols-[1fr_1fr_auto] lg:grid-cols-[1fr_auto_auto_auto]">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" aria-hidden="true" />
-              <input
+              <Input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -129,7 +128,7 @@ export default function AllToolsPage() {
               className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
               <option value="all">Tag: All</option>
-              <option value="popular">Popular</option>
+              <option value="popular">Featured</option>
               <option value="new">New</option>
               <option value="offline">Works Offline</option>
               <option value="free">Free</option>
@@ -141,7 +140,7 @@ export default function AllToolsPage() {
               aria-label="Sort tools"
               className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
-              <option value="popular">Sort: Most Popular</option>
+              <option value="popular">Sort: Recommended</option>
               <option value="az">Sort: A–Z</option>
             </select>
 
@@ -172,7 +171,7 @@ export default function AllToolsPage() {
           </div>
 
           {/* Category Chips */}
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Tool categories">
+          <FilterGroup label="Tool categories">
             <Chip active={category === 'all'} onClick={() => setCategory('all')}>
               All Categories
             </Chip>
@@ -185,7 +184,7 @@ export default function AllToolsPage() {
                 {cat.label}
               </Chip>
             ))}
-          </div>
+          </FilterGroup>
         </header>
 
         {/* Favourites & Recently Used */}
@@ -230,11 +229,11 @@ export default function AllToolsPage() {
           </section>
         ) : null}
 
-        {/* Popular This Week (local usage + curated order) */}
+        {!query.trim() && category === 'all' && tag === 'all' && (
         <section className="space-y-3">
           <div className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
             <Flame className="h-4 w-4 text-amber-500" aria-hidden="true" />
-            <h2>Popular This Week</h2>
+            <h2>Suggested tools</h2>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {popularItems.map((item) => (
@@ -247,6 +246,8 @@ export default function AllToolsPage() {
             ))}
           </div>
         </section>
+
+        )}
 
         {/* Filtered Results */}
         <section className="space-y-3">

@@ -80,7 +80,7 @@ export function PageContentSections({
         </section>
       ) : null}
 
-      {content.visualGuide ? <PageVisualGuide visualGuide={content.visualGuide} /> : null}
+      {content.visualGuide && (!showRuleStatus || rulesVerified) ? <PageVisualGuide visualGuide={content.visualGuide} /> : null}
 
       {content.decisionTable ? (
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">

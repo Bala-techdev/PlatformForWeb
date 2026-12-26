@@ -105,7 +105,7 @@ export default {
         'No. The tool prepares files; the SSC application portal and its current instructions decide whether an upload is accepted.',
     },
     {
-      question: 'Why does SSC reject my signature even when the file size is 10–20 KB?',
+      question: 'Why does SSC reject my signature even when the file size looks right?',
       answer:
         'SSC portals frequently reject miniature, blurred, or squashed signatures caused by cropping too loosely around a full sheet or stretching a square photo into a wide 3:1 box. Crop tightly with a small margin before resizing.',
     },
@@ -130,7 +130,7 @@ export default {
     columns: ['Portal Prompt', 'When It Applies', 'Recommended Action'],
     rows: [
       ['Live Webcam / App Capture', 'Primary OTR & exam forms using ssc.gov.in live capture', 'Use a plain light wall, daylight, no spectacles glare, and keep head centred in the oval.'],
-      ['File Upload Fallback / Signature Slot', 'Signature upload (10–20 KB) or backup photo upload when permitted', 'Prepare a crisp cropped JPG locally in Formzilo matching the notice’s exact px & KB limits.'],
+      ['File Upload Fallback / Signature Slot', 'Signature upload (or backup photo upload when permitted by notice)', 'Prepare a crisp cropped JPG locally in Formzilo matching the notice’s exact px & KB limits.'],
     ],
   },
   featuredGuides: [

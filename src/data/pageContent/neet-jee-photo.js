@@ -4,7 +4,7 @@ export default {
     'Prepare NTA NEET UG and JEE Main application photographs, signatures, and postcard-size portraits locally in your browser. Confirm exact pixel dimensions, KB limits, and white-background rules in the active NTA information bulletin on exams.nta.ac.in before uploading.',
   steps: [
     'Open the current NTA Information Bulletin for NEET UG or JEE Main on exams.nta.ac.in and note the passport photo, postcard photo, and signature rules.',
-    'Load a clear front-facing portrait taken against a plain white background, or a dark-ink signature on unruled white paper.',
+    'Check the bulletin for the requested background and ink before choosing a portrait or signature.',
     'Adjust crop framing, add a name and photo date label if instructed by the bulletin, and export within the confirmed KB bounds.',
     'Review the downloaded JPG at full zoom and test the preview on the NTA registration portal before final submission.',
   ],
@@ -12,12 +12,12 @@ export default {
     {
       reason: 'Passport and postcard photos mixed up or wrong aspect ratio.',
       detail:
-        'NTA NEET UG forms often ask for both a standard passport photograph and a larger postcard-size photograph. Export each slot separately according to the active bulletin.',
+        'Check which photo slots apply to your application. Export each requested file from the original.',
     },
     {
       reason: 'Coloured or shadowed wall behind the candidate.',
       detail:
-        'NTA bulletins typically prefer a plain white background with 80% face coverage and both ears visible. Clean uneven walls before compressing.',
+        'Compare face coverage, framing and background with the active bulletin. Inspect the original for shadows.',
     },
     {
       reason: 'Signature written in capital letters or on ruled paper.',
@@ -38,7 +38,7 @@ export default {
   beforeUpload: [
     'Check the active NTA Information Bulletin on nta.ac.in or exams.nta.ac.in for current photo and signature limits.',
     'Verify whether candidate name and date of photograph are required below the portrait this year.',
-    'Confirm 80% face visibility with plain white backdrop and zero heavy shadows.',
+    'Compare face visibility and background with the instructions for your application.',
     'Keep passport photo, postcard photo, and signature saved with distinct filenames.',
     'Check the NTA portal’s live preview after uploading before locking the application.',
   ],
@@ -123,11 +123,11 @@ export default {
     {
       title: 'NEET Postcard Photo & Finger/Thumb Impression Mini-Guide',
       intro:
-        'In addition to a passport photograph, NTA NEET UG applications commonly require a larger 4×6 inch postcard photograph and a left/right fingers and thumb impression sheet.',
+        'Check whether your active bulletin requests a separate postcard photograph or impression sheet before preparing additional files.',
       bullets: [
-        'Postcard Photo Posture: Stand straight facing the camera against a plain white background, keeping both ears visible and avoiding hats or tinted glasses.',
-        'Passport vs. Postcard Export: Never stretch a tiny 20 KB passport JPG up to postcard size—always export both sizes separately from your high-resolution camera original.',
-        'Finger & Thumb Impressions: Spread all five fingers of each hand cleanly without overlapping prints, then compress to the bulletin’s KB range using Custom KB Resizer.',
+        'Postcard photo: Follow the current notice for the background, framing and permitted accessories.',
+        'Passport and postcard exports: Use the high-resolution original for each requested size to avoid enlarging a compressed copy.',
+        'Finger and thumb impressions: Follow the official template for which impressions to include and where to place them. Check that the exported marks remain legible.',
       ],
     },
   ],
@@ -135,7 +135,7 @@ export default {
     {
       to: '/blog/passport-photo-size-pixels-and-cm',
       label: 'Passport & Postcard Photo Size Guide (Pixels, CM & DPI)',
-      description: 'Understand 300 DPI pixel math for NTA forms.',
+      description: 'Understand the relationship between print size, pixels and DPI.',
     },
     {
       to: '/blog/change-photo-background-to-white',

@@ -1,4 +1,4 @@
-import { loadPdfJs, parsePageRangeString } from './pdfJsLoader.js';
+import { destroyPdfJsDocument, loadPdfJs, parsePageRangeString } from './pdfJsLoader.js';
 
 let xlsxPromise = null;
 
@@ -336,35 +336,39 @@ export async function extractPdfTableRows(
 ) {
   const pdfjs = await loadPdfJs();
   const loadingTask = pdfjs.getDocument({ data: pdfBytes.slice() });
-  const pdfDoc = await loadingTask.promise;
-  const total = pdfDoc.numPages;
-  const pages = parsePageRangeString(pageRange, total);
-
   const allItems = [];
   let maxPageWidth = 595;
+  let pdfDoc, total;
+  try {
+    pdfDoc = await loadingTask.promise;
+    if (await pdfDoc.getPermissions()) throw new Error('Open a permitted copy with the current password first.');
+    total = pdfDoc.numPages;
+    const pages = parsePageRangeString(pageRange, total);
 
-  for (let i = 0; i < pages.length; i += 1) {
-    if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
-    const p = pages[i];
-    const page = await pdfDoc.getPage(p);
-    const vp = page.getViewport({ scale: 1 });
-    maxPageWidth = Math.max(maxPageWidth, vp.width);
-    const content = await page.getTextContent();
+    for (let i = 0; i < pages.length; i += 1) {
+      if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
+      const p = pages[i];
+      const page = await pdfDoc.getPage(p);
+      const vp = page.getViewport({ scale: 1 });
+      maxPageWidth = Math.max(maxPageWidth, vp.width);
+      const content = await page.getTextContent();
 
-    for (const item of content.items) {
-      const str = String(item.str || '').trim();
-      if (!str) continue;
-      const tx = item.transform || [1, 0, 0, 10, 0, 0];
-      allItems.push({
-        page: p,
-        x: Number(tx[4]) || 0,
-        y: Number(tx[5]) || 0,
-        str,
-      });
+      for (const item of content.items) {
+        const str = String(item.str || '').trim();
+        if (!str) continue;
+        const tx = item.transform || [1, 0, 0, 10, 0, 0];
+        allItems.push({
+          page: p,
+          x: Number(tx[4]) || 0,
+          y: Number(tx[5]) || 0,
+          str,
+        });
+      }
+      onProgress?.(Math.round(((i + 1) / pages.length) * 80), `Reading PDF page ${p}`);
     }
-    onProgress?.(Math.round(((i + 1) / pages.length) * 80), `Reading PDF page ${p}`);
+  } finally {
+    await destroyPdfJsDocument(pdfDoc, loadingTask);
   }
-  await pdfDoc.destroy();
 
   if (allItems.length === 0) {
     throw new Error(
@@ -471,11 +475,20 @@ export async function exportToXlsxBytes(rows, { sheetName = 'Formzilo_Data' } = 
 }
 
 /**
- * Export 2D rows to RFC-4180 CSV string (with optional UTF-8 BOM for Excel compatibility).
+ * Export 2D rows to RFC-4180 CSV string (with optional UTF-8 BOM and formula injection protection).
  */
-export function exportToCsvString(rows, { includeBom = true } = {}) {
+export function exportToCsvString(rows, { includeBom = true, protectFormulas = true } = {}) {
+  const neutralizeFormula = (str) => {
+    if (!protectFormulas || !str) return str;
+    // Leave ordinary signed numbers (e.g. -125.50, +91 9876543210) untouched
+    if (/^[+-]\d[\d\s.,/-]*$/.test(str.trim())) return str;
+    if (/^[=+\-@\t\r]/.test(str)) {
+      return `'${str}`;
+    }
+    return str;
+  };
   const escapeCell = (val) => {
-    const str = String(val ?? '');
+    const str = neutralizeFormula(String(val ?? ''));
     if (/[",\r\n]/.test(str)) {
       return `"${str.replace(/"/g, '""')}"`;
     }
@@ -515,7 +528,11 @@ export function mergeSheetTables(tables, { alignByHeader = true } = {}) {
   const merged = [headers];
   for (const tbl of tables) {
     const tblHeaders = (tbl[0] || []).map((h, i) => String(h || '').trim() || `Column_${i + 1}`);
-    for (let r = 1; r < tbl.length; r += 1) {
+    let lastNonEmpty = tbl.length - 1;
+    while (lastNonEmpty >= 1 && (tbl[lastNonEmpty] || []).every((c) => !String(c ?? '').trim())) {
+      lastNonEmpty -= 1;
+    }
+    for (let r = 1; r <= lastNonEmpty; r += 1) {
       const row = tbl[r];
       const outRow = Array(headers.length).fill('');
       tblHeaders.forEach((h, cIdx) => {

@@ -1,3 +1,8 @@
+import { useActiveWork } from '../hooks/useActiveWork.js';
+import { trackTool, beginMeasurement } from '../utils/analytics.js';
+import { ImageReview } from './ImageReview.jsx';
+import { verifyImage } from '../utils/imageReview.js';
+import { takeFile } from '../utils/smartFix/handoff.js';
 import { UploadArt, BrowseAction } from './ToolWorkspace.jsx';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -56,6 +61,8 @@ export function createInitialSlotState(slot) {
  * Used by both ExamKitWorkspace and CustomCompressor.
  */
 export function ImageEditorPanel({
+  transfer,
+  examSlug,
   title,
   documentType = 'photo',
   targetWidthPx,
@@ -77,6 +84,8 @@ export function ImageEditorPanel({
   const captureInputRef = useRef(null);
   const videoRef = useRef(null);
   const streamRef = useRef(null);
+  const requestRef = useRef(0);
+  const loadRef = useRef(0);
   const opTokenRef = useRef(0);
   const [localBusy, setLocalBusy] = useState(false);
   const [decodingHint, setDecodingHint] = useState('');
@@ -86,6 +95,11 @@ export function ImageEditorPanel({
   const [cameraError, setCameraError] = useState('');
   const [editHistory, setEditHistory] = useState([]);
   const [editFuture, setEditFuture] = useState([]);
+  useActiveWork(
+    `image-editor-${filePrefix}`,
+    Boolean(state?.source || state?.output || state?.processing || localBusy),
+    state?.processing || localBusy ? 'processing' : 'image-editor'
+  );
   const normalizedFormat = String(outputFormat || 'JPG').toUpperCase() === 'PNG' ? 'PNG' : 'JPG';
   const fileExt = normalizedFormat === 'PNG' ? 'png' : 'jpg';
 
@@ -105,6 +119,7 @@ export function ImageEditorPanel({
   const loadSelectedFile = useCallback(
     async (file) => {
       if (!file) return;
+      const generation = ++loadRef.current;
       const isHeic = /\.(heic|heif)$/i.test(file.name) || /image\/hei[cf]/i.test(file.type || '');
       setDecodingHint(
         isHeic ? 'Loading local HEIC decoder & converting...' : 'Decoding image locally...'
@@ -114,6 +129,10 @@ export function ImageEditorPanel({
 
       try {
         const decoded = await decodeImageToSource(file);
+        if (generation !== loadRef.current) {
+          decoded.revoke?.();
+          return;
+        }
 
         if (state.source?.revoke) {
           state.source.revoke();
@@ -136,11 +155,12 @@ export function ImageEditorPanel({
           error: '',
         });
       } catch (err) {
+        if (generation !== loadRef.current) return;
         onStateChange({
           error: err instanceof Error ? err.message : 'Could not load the selected image.',
         });
       } finally {
-        setLocalBusy(false);
+        if (generation === loadRef.current) setLocalBusy(false);
       }
     },
     [onDimensionsDetected, onStateChange, revokeOutputUrl, state.output, state.source]
@@ -165,6 +185,12 @@ export function ImageEditorPanel({
     window.addEventListener('paste', handlePaste);
     return () => window.removeEventListener('paste', handlePaste);
   }, [loadSelectedFile, state.source]);
+
+  useEffect(() => {
+    if (!transfer || documentType !== 'photo') return;
+    const file = takeFile(transfer, examSlug);
+    if (file) loadSelectedFile(file);
+  }, [transfer, examSlug, documentType, loadSelectedFile]);
 
   const handleFileSelected = async (event) => {
     const file = event.target.files?.[0];
@@ -241,6 +267,7 @@ export function ImageEditorPanel({
   };
 
   const stopCameraStream = useCallback(() => {
+    requestRef.current++;
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((tr) => tr.stop());
       streamRef.current = null;
@@ -248,11 +275,34 @@ export function ImageEditorPanel({
     setCameraOpen(false);
   }, []);
 
-  useEffect(() => () => stopCameraStream(), [stopCameraStream]);
+  useEffect(() => {
+    window.addEventListener('pagehide',stopCameraStream);
+    return () => {
+      loadRef.current++;
+      window.removeEventListener('pagehide',stopCameraStream);
+      stopCameraStream();
+    };
+  }, [stopCameraStream,examSlug,documentType]);
+
+  const settingsKey = JSON.stringify([targetWidthPx,targetHeightPx,minKB,maxKB,dpi,normalizedFormat,
+    state.source?.previewUrl,state.croppedAreaPixels,state.rotation,state.straightenDeg,state.brightnessPct,
+    state.contrastPct,state.manualQuality,state.stamp]);
+  const lastSettings = useRef(settingsKey);
+  useEffect(()=>{
+    if (settingsKey === lastSettings.current) return;
+    lastSettings.current = settingsKey;
+    opTokenRef.current++;
+    if (state.output && state.output.settingsKey !== settingsKey) {
+      revokeOutputUrl(state.output);
+      onStateChange({output:null,processing:false});
+    } else if (state.processing) onStateChange({processing:false});
+  },[settingsKey,state.output,state.processing,onStateChange,revokeOutputUrl]);
 
   const openLiveCamera = async () => {
     setCameraError('');
-    if (!navigator?.mediaDevices?.getUserMedia) {
+    const request = ++requestRef.current;
+    if (document.featurePolicy?.allowsFeature('camera') === false || !navigator.mediaDevices?.getUserMedia) {
+      setCameraError('In-page camera unavailable. Choose a file or use Mobile Camera on supported devices.');
       captureInputRef.current?.click();
       return;
     }
@@ -261,12 +311,18 @@ export function ImageEditorPanel({
         video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } },
         audio: false,
       });
+      if (request !== requestRef.current) {
+        stream.getTracks().forEach(track=>track.stop());
+        return;
+      }
       streamRef.current = stream;
       setCameraOpen(true);
       setTimeout(() => {
-        if (videoRef.current) videoRef.current.srcObject = stream;
+        if (videoRef.current && streamRef.current === stream) videoRef.current.srcObject = stream;
       }, 40);
     } catch {
+      if (request !== requestRef.current) return;
+      setCameraError('Camera unavailable or permission denied. Choose a file or use Mobile Camera.');
       captureInputRef.current?.click();
     }
   };
@@ -306,6 +362,7 @@ export function ImageEditorPanel({
       return;
     }
 
+    const measure = beginMeasurement('processing_started', window.location.pathname);
     const token = opTokenRef.current + 1;
     opTokenRef.current = token;
     setStageLabel('Validating parameters...');
@@ -331,6 +388,7 @@ export function ImageEditorPanel({
         stamp: allowStamp ? state.stamp : { enabled: false },
         brightnessPct: state.brightnessPct || 100,
         contrastPct: state.contrastPct || 100,
+        alternatives: true,
         manualQuality: state.manualQuality ?? null,
       });
 
@@ -344,6 +402,8 @@ export function ImageEditorPanel({
       }
 
       setStageLabel('Verifying dimensions & output size...');
+      await verifyImage(result.blob,fileExt === 'jpg'?'jpeg':'png',Math.round(targetWidthPx),Math.round(targetHeightPx));
+      if (opTokenRef.current !== token) return;
       revokeOutputUrl(state.output);
       const outputPreviewUrl = URL.createObjectURL(result.blob);
 
@@ -358,6 +418,7 @@ export function ImageEditorPanel({
       onStateChange({
         processing: false,
         output: {
+          settingsKey, alternatives:result.alternatives,
           blob: result.blob,
           previewUrl: outputPreviewUrl,
           width: result.width,
@@ -373,10 +434,14 @@ export function ImageEditorPanel({
           message: result.message,
         },
       });
+      measure(result.inRange ? 'processing_success' : 'processing_failed', {
+        outcome: result.inRange ? 'ok' : 'outside-range',
+      });
     } catch (err) {
       if (opTokenRef.current !== token) {
         return;
       }
+      measure('processing_failed', { errorCode: 'processing' });
       onStateChange({
         processing: false,
         error: err instanceof Error ? err.message : 'Image processing failed.',
@@ -388,6 +453,7 @@ export function ImageEditorPanel({
     if (!state.output?.blob) return;
     const ext = state.output.formatLabel === 'PNG' ? 'png' : 'jpg';
     triggerBlobDownload(state.output.blob, `${filePrefix}.${ext}`);
+    trackTool('download_completed', window.location.pathname);
   };
 
   const exactPixelsVerified =
@@ -408,6 +474,8 @@ export function ImageEditorPanel({
             {' '}&bull;{' '}
             <span>{dpi} DPI &bull; Output .{fileExt}</span>
           </p>
+          {cameraError && !cameraOpen && <p role="status">{cameraError}</p>}
+          {examSlug && documentType==='photo' && <p className="text-xs">File uploads only. Complete any required live capture on the official portal.</p>}
           {notes ? <p className="mt-1 text-xs text-slate-500">{notes}</p> : null}
         </div>
 
@@ -758,6 +826,7 @@ export function ImageEditorPanel({
               ) : null}
             </div>
 
+            <ImageReview source={state.source} output={state.output} aspect={effectiveAspect} prefix={filePrefix}/>
             {allowStamp ? (
               <NameDateStampControls
                 stamp={state.stamp}
@@ -810,15 +879,18 @@ export function ImageEditorPanel({
                       {fullyVerified ? (
                         <>
                           <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-                          <span>Verified Output Ready</span>
+                          <span>Technical Check Passed</span>
                         </>
                       ) : (
                         <>
                           <AlertTriangle className="h-4 w-4 text-amber-600" aria-hidden="true" />
-                          <span>Range Check Warning (Not Verified)</span>
+                          <span>Outside Requested Range</span>
                         </>
                       )}
                     </div>
+                    <p className="mt-1 text-[11px] opacity-85">
+                      Technical file check only — does not verify official eligibility or guarantee portal acceptance.
+                    </p>
                     <p className="mt-1.5 leading-relaxed">{state.output.message}</p>
                     <dl className="mt-2.5 grid grid-cols-2 gap-2 border-t border-black/10 pt-2">
                       <div>
@@ -850,7 +922,7 @@ export function ImageEditorPanel({
                       </div>
                     </dl>
 
-                    {/* Live Pass/Fail Rule Verification Checklist */}
+                    {/* Technical Pass/Fail File Check Checklist */}
                     <ul className="mt-3 space-y-1 border-t border-black/10 pt-2.5 text-[11px]">
                       <li className="flex items-center gap-1.5">
                         {exactPixelsVerified ? (
@@ -891,7 +963,7 @@ export function ImageEditorPanel({
                   <span className="font-semibold text-slate-700">
                     Generate &amp; Preview {normalizedFormat}
                   </span>{' '}
-                  to verify file size before downloading.
+                  to check technical file size and dimensions before downloading.
                 </div>
               )}
             </div>
@@ -904,7 +976,7 @@ export function ImageEditorPanel({
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 <span>
-                  Download {filePrefix}.{state.output.formatLabel === 'PNG' ? 'png' : 'jpg'}
+                  {fullyVerified ? 'Download' : 'Download outside target'} {filePrefix}.{state.output.formatLabel === 'PNG' ? 'png' : 'jpg'}
                 </span>
               </button>
             ) : null}

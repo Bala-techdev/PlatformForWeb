@@ -2,10 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { ImageEditorPanel, createInitialSlotState } from './ImageEditorPanel.jsx';
 
 const STRIP_PRESETS = [
-  { id: 'tnpsc', label: 'TNPSC (276×354, 20–50 KB)', widthPx: 276, heightPx: 354, minKB: 20, maxKB: 50, dpi: 200 },
-  { id: 'ssc', label: 'SSC / State (3.5×4.5 cm)', widthPx: 276, heightPx: 354, minKB: 20, maxKB: 50, dpi: 200 },
-  { id: 'standard-300', label: 'High Res (413×531 @ 300 DPI)', widthPx: 413, heightPx: 531, minKB: 25, maxKB: 100, dpi: 300 },
-  { id: 'nta', label: 'NTA / Entrance (350×450)', widthPx: 350, heightPx: 450, minKB: 10, maxKB: 200, dpi: 200 },
+  { id: 'standard-200', label: '3.5×4.5 cm @ 200 DPI (276×354)', widthPx: 276, heightPx: 354, minKB: 20, maxKB: 50, dpi: 200 },
+  { id: 'standard-300', label: '3.5×4.5 cm @ 300 DPI (413×531)', widthPx: 413, heightPx: 531, minKB: 25, maxKB: 100, dpi: 300 },
+  { id: 'portrait-350', label: 'Portrait 7:9 (350×450)', widthPx: 350, heightPx: 450, minKB: 10, maxKB: 200, dpi: 200 },
 ];
 
 /**
@@ -13,7 +12,7 @@ const STRIP_PRESETS = [
  * Automatically reserves a clean white lower band with uppercase name + DD-MM-YYYY date.
  */
 export function PhotoNameDateTool() {
-  const [presetId, setPresetId] = useState('tnpsc');
+  const [presetId, setPresetId] = useState('standard-200');
   const [widthPx, setWidthPx] = useState(276);
   const [heightPx, setHeightPx] = useState(354);
   const [minKB, setMinKB] = useState(20);
@@ -59,10 +58,10 @@ export function PhotoNameDateTool() {
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-            Portal Stamp Configuration
+            Stamp Dimensions Configuration
           </h2>
           <span className="text-xs text-slate-500 dark:text-slate-400">
-            Uppercase Name + DD-MM-YYYY Date Strip
+            Generic print-ratio helpers only — confirm official notice before stamping
           </span>
         </div>
 

@@ -37,10 +37,10 @@
     "common": {
       "foundationStatus": "Free Browser Utility • Zero Sign-Up",
       "clientSideOnly": "Browser Only • Zero Upload",
-      "verifiedSupport": "Verified Requirement Metadata",
+      "verifiedSupport": "Rule Status Tracking",
       "goHome": "Back to Home",
       "offlineReady": "Offline Ready",
-      "offlineNotice": "You are offline — all browser tools continue working locally."
+      "offlineNotice": "You are offline. Some tools require previously cached files."
     },
     "examUi": {
       "allExamKits": "All Exam Kits",
@@ -62,19 +62,19 @@
     },
     "consent": {
       "title": "Privacy & Cookie Preferences",
-      "body": "Formzilo processes your photos and PDFs 100% inside your browser without uploads. Optional cookies are loaded only after your consent for future AdSense ads or aggregated page analytics.",
+      "body": "Formzilo processes your photos and PDFs 100% inside your browser without uploads. With your consent, Plausible can count selected tool actions when enabled. Advertising is off.",
       "acceptAll": "Accept All",
       "essentialOnly": "Essential Only",
       "manage": "Manage",
       "savePreferences": "Save Preferences",
-      "analyticsLabel": "Privacy-friendly page analytics",
+      "analyticsLabel": "Privacy-friendly tool analytics",
       "adsLabel": "Advertising & AdSense cookies"
     },
     "pages": {
       "home": {
         "seoTitle": "Formzilo — Free PDF, Image, Resume & Exam Tools (Offline)",
         "seoDescription": "Free 100% browser-local PDF compressor (50/100/200 KB), ATS resume maker, OCR, Word/Excel converters, image resizer, and exam photo tools. Zero uploads.",
-        "heroTitle": "Free PDF, Image, Resume & Document Tools — 100% Private in Your Browser",
+        "heroTitle": "Fix your files. Finish your application.",
         "heroSubtitle": "Compress PDFs to exact KB, build ATS resumes, convert Word/Excel/HEIC, run Hindi & Tamil OCR, and prepare exam or visa photos — zero server uploads.",
         "pillarsTitle": "Built on Privacy & Accuracy",
         "pillars": [
@@ -126,7 +126,7 @@
         "architectureHeading": "How Privacy Works",
         "architectureBody": "All image manipulation uses the browser Canvas API and Web Workers, while PDF generation runs locally via PDF-Lib. No file bytes are transmitted over the network.",
         "verificationHeading": "Preset Verification Standard",
-        "verificationBody": "Every examination preset records its official notification source URL, notification year, last verified date, and explicit verification status."
+        "verificationBody": "Every examination preset tracks its official source URL, notification cycle, and verification status (unverified until confirmed against an archived official notice)."
       },
       "notFound": {
         "seoTitle": "Page Not Found | Formzilo",
@@ -178,10 +178,10 @@
     "common": {
       "foundationStatus": "இலவச உலாவி கருவி • பதிவு தேவையில்லை",
       "clientSideOnly": "உலாவியில் மட்டும் • பதிவேற்றம் இல்லை",
-      "verifiedSupport": "சரிபார்க்கப்பட்ட தரவு அமைப்பு",
+      "verifiedSupport": "விதி நிலை கண்காணிப்பு",
       "goHome": "முகப்புக்குத் திரும்பு",
       "offlineReady": "இணையம் இல்லாமல் இயங்கும்",
-      "offlineNotice": "நீங்கள் ஆஃப்லைனில் உள்ளீர்கள் — அனைத்து உலாவி கருவிகளும் உள்ளூரில் தொடர்ந்து இயங்கும்."
+      "offlineNotice": "நீங்கள் ஆஃப்லைனில் உள்ளீர்கள் — சில கருவிகளுக்கு முன்பே சேமித்த கோப்புகள் தேவை."
     },
     "examUi": {
       "allExamKits": "அனைத்து தேர்வு தொகுப்புகள்",
@@ -203,7 +203,7 @@
     },
     "consent": {
       "title": "தனியுரிமை & குக்கீ விருப்பங்கள்",
-      "body": "Formzilo உங்கள் கோப்புகளை உலாவியிலேயே 100% செயலாக்குகிறது. விருப்பக் குக்கீகள் உங்கள் அனுமதிக்குப் பிறகே ஏற்றப்படும்.",
+      "body": "Formzilo உங்கள் கோப்புகளை உலாவியிலேயே 100% செயலாக்குகிறது. உங்கள் அனுமதியுடன் மட்டும் Plausible தேர்ந்தெடுத்த கருவிச் செயல்களைக் கணக்கிடலாம். விளம்பரங்கள் முடக்கப்பட்டுள்ளன.",
       "acceptAll": "அனைத்தையும் ஏற்கவும்",
       "essentialOnly": "அத்தியாவசியமானவை மட்டும்",
       "manage": "அமைப்புகள்",
@@ -225,7 +225,7 @@
           },
           {
             "title": "அதிகாரப்பூர்வ ஆதார விவரங்கள்",
-            "description": "ஒவ்வொரு தேர்வு அளவுகோலும் அதிகாரப்பூர்வ இணைய முகவரி, ஆண்டு மற்றும் சரிபார்ப்பு தேதியுடன் இணைக்கப்படும்."
+            "description": "ஒவ்வொரு தேர்வு வழிகாட்டியும் அதிகாரப்பூர்வ இணைய முகவரி, ஆண்டு மற்றும் சரிபார்ப்பு நிலையைக் காண்பிக்கும் (சரிபார்க்கப்படாதவை பாதுகாப்பான கையேடு பயன்முறையில் இயங்கும்)."
           },
           {
             "title": "கைபேசி மற்றும் ஆண்ட்ராய்டு நட்பு",
@@ -267,7 +267,7 @@
         "architectureHeading": "தனியுரிமை எவ்வாறு செயல்படுகிறது",
         "architectureBody": "அனைத்து பட செயலாக்கமும் உலாவி Canvas API மூலம் நடைபெறும்; PDF உருவாக்கம் PDF-Lib மூலம் உள்ளூரில் இயங்கும்.",
         "verificationHeading": "அளவுகோல் சரிபார்ப்பு முறை",
-        "verificationBody": "ஒவ்வொரு தேர்வு அளவுகோலும் அதிகாரப்பூர்வ அறிவிப்பு இணைப்பு, ஆண்டு, சரிபார்ப்பு தேதி மற்றும் நிலையைக் கொண்டிருக்கும்."
+        "verificationBody": "ஒவ்வொரு தேர்வு வழிகாட்டியும் அதிகாரப்பூர்வ அறிவிப்பு இணைப்பு, ஆண்டு மற்றும் சரிபார்ப்பு நிலையைக் கொண்டிருக்கும்; உறுதிப்படுத்தாத அளவுகள் தானாக நிரப்பப்படாது."
       },
       "notFound": {
         "seoTitle": "பக்கம் கிடைக்கவில்லை | Formzilo",
@@ -319,10 +319,10 @@
     "common": {
       "foundationStatus": "निःशुल्क ब्राउज़र टूल • लॉगिन आवश्यक नहीं",
       "clientSideOnly": "केवल ब्राउज़र • शून्य अपलोड",
-      "verifiedSupport": "सत्यापित आवश्यकता मेटाडेटा",
+      "verifiedSupport": "नियम स्थिति ट्रैकिंग",
       "goHome": "होम पर वापस जाएं",
       "offlineReady": "ऑफ़लाइन तैयार",
-      "offlineNotice": "आप ऑफ़लाइन हैं — सभी ब्राउज़र टूल स्थानीय रूप से काम करते रहेंगे।"
+      "offlineNotice": "आप ऑफ़लाइन हैं — कुछ टूल के लिए पहले से सहेजी गई फ़ाइलें ज़रूरी हैं।"
     },
     "examUi": {
       "allExamKits": "सभी एग्ज़ाम किट्स",
@@ -344,12 +344,12 @@
     },
     "consent": {
       "title": "गोपनीयता और कुकी प्राथमिकताएं",
-      "body": "Formzilo आपकी फ़ोटो और PDF को बिना किसी सर्वर अपलोड के 100% ब्राउज़र में प्रोसेस करता है। वैकल्पिक कुकीज़ केवल आपकी सहमति के बाद लोड होती हैं।",
+      "body": "Formzilo आपकी फ़ोटो और PDF को बिना किसी सर्वर अपलोड के 100% ब्राउज़र में प्रोसेस करता है। आपकी सहमति से Plausible चुनिंदा टूल गतिविधियाँ गिन सकता है। विज्ञापन बंद हैं।",
       "acceptAll": "सभी स्वीकार करें",
       "essentialOnly": "केवल आवश्यक",
       "manage": "प्रबंधित करें",
       "savePreferences": "पसंद सहेजें",
-      "analyticsLabel": "गोपनीयता-अनुकूल पेज एनालिटिक्स",
+      "analyticsLabel": "गोपनीयता-अनुकूल टूल एनालिटिक्स",
       "adsLabel": "विज्ञापन व AdSense कुकीज़"
     },
     "pages": {
@@ -366,7 +366,7 @@
           },
           {
             "title": "स्रोत-समर्थित प्रीसेट",
-            "description": "प्रत्येक परीक्षा आवश्यकता अपने आधिकारिक स्रोत URL, अधिसूचना वर्ष और सत्यापन तिथि को दर्ज करती है।"
+            "description": "प्रत्येक परीक्षा मार्गदर्शिका अपना आधिकारिक स्रोत URL, वर्ष और सत्यापन स्थिति दर्ज करती है (असत्यापित नियम मैनुअल सुरक्षित मोड में खुलते हैं)।"
           },
           {
             "title": "एंड्रॉइड और मोबाइल फ़र्स्ट",
@@ -378,9 +378,9 @@
       },
       "examKits": {
         "seoTitle": "एग्ज़ाम किट्स — भारतीय परीक्षा प्रीसेट | Formzilo",
-        "seoDescription": "आधिकारिक अधिसूचना ट्रैकिंग के साथ भारतीय परीक्षा पोर्टलों के लिए फ़ोटो और हस्ताक्षर प्रीसेट।",
+        "seoDescription": "आधिकारिक स्रोत लिंक और मैनुअल सुरक्षित मोड के साथ भारतीय परीक्षा पोर्टलों के लिए फ़ोटो और हस्ताक्षर तैयारी टूल।",
         "heading": "एग्ज़ाम किट्स",
-        "description": "आधिकारिक स्रोत URL, अधिसूचना वर्ष और सत्यापन बैज वाले वन-क्लिक पोर्टल प्रीसेट।"
+        "description": "आधिकारिक स्रोत URL और सत्यापन स्थिति बैज वाले मैनुअल सुरक्षित-मोड तैयारी टूल।"
       },
       "customKbResizer": {
         "seoTitle": "कस्टम KB रीसाइज़र व JPG कन्वर्टर | Formzilo",
@@ -408,7 +408,7 @@
         "architectureHeading": "गोपनीयता कैसे काम करती है",
         "architectureBody": "सभी छवि प्रोसेसिंग ब्राउज़र Canvas API और Web Workers का उपयोग करती है, जबकि PDF निर्माण स्थानीय रूप से PDF-Lib के माध्यम से चलता है।",
         "verificationHeading": "प्रीसेट सत्यापन मानक",
-        "verificationBody": "प्रत्येक परीक्षा प्रीसेट अपना आधिकारिक स्रोत URL, अधिसूचना वर्ष, अंतिम सत्यापन तिथि और स्पष्ट सत्यापन स्थिति दर्ज करता है।"
+        "verificationBody": "प्रत्येक परीक्षा मार्गदर्शिका अपना आधिकारिक स्रोत URL, वर्ष और स्पष्ट सत्यापन स्थिति दर्ज करती है; असत्यापित मान स्वतः लागू नहीं किए जाते।"
       },
       "notFound": {
         "seoTitle": "पृष्ठ नहीं मिला | Formzilo",

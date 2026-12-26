@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { DiscoveryLink as Link } from './DiscoveryLink.jsx';
 import {
   ArrowRight,
   Award,
@@ -14,7 +14,7 @@ import {
   Search,
   Sparkles,
 } from 'lucide-react';
-import { FEATURE_REGISTRY, pdfPresetForQuery } from '../data/featureRegistry.js';
+import { FEATURE_REGISTRY, searchRegistry } from '../data/featureRegistry.js';
 
 const DIRECTORY_TABS = [
   { id: 'all', label: 'All' },
@@ -48,6 +48,7 @@ const INITIAL_LIMIT = 6;
 
 export function HomeToolsDirectory() {
   const [query, setQuery] = useState('');
+  const [collapsed, setCollapsed] = useState([]);
   const [activeTab, setActiveTab] = useState('all');
   const [expandedLists, setExpandedLists] = useState({});
   const [openAccordions, setOpenAccordions] = useState(() => new Set(['Exam Photos & Signatures', 'PDF Tools']));
@@ -57,20 +58,9 @@ export function HomeToolsDirectory() {
   }, []);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const preset = pdfPresetForQuery(q);
-    return directoryItems.filter((item) => {
-      if (activeTab !== 'all') {
-        const allowedCats = TAB_CATEGORY_MAP[activeTab] || [];
-        if (!allowedCats.includes(item.category)) return false;
-      }
-      if (!q || item === preset) return true;
-      return (
-        item.title.toLowerCase().includes(q) ||
-        item.shortDescription.toLowerCase().includes(q) ||
-        (item.searchKeywords || []).some((k) => k.toLowerCase().includes(q))
-      );
-    });
+    const matches = query.trim() ? searchRegistry(query) : directoryItems;
+    return matches.filter(item => item.category !== 'Learn' &&
+      (activeTab === 'all' || TAB_CATEGORY_MAP[activeTab]?.includes(item.category)));
   }, [directoryItems, activeTab, query]);
 
   const grouped = useMemo(() => {
@@ -124,7 +114,7 @@ export function HomeToolsDirectory() {
           <input
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => { setQuery(e.target.value); setCollapsed([]); }}
             placeholder="Filter tools by name, exam, or task (e.g. TNPSC, PDF 200KB, signature, GPA)..."
             aria-label="Filter all tools directory"
             className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-white"
@@ -137,8 +127,8 @@ export function HomeToolsDirectory() {
               key={tab.id}
               type="button"
               aria-pressed={activeTab === tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              onClick={() => { setActiveTab(tab.id); setCollapsed([]); }}
+              className={`min-h-[44px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                 activeTab === tab.id
                   ? 'bg-indigo-600 text-white'
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
@@ -156,9 +146,9 @@ export function HomeToolsDirectory() {
         </div>
       ) : (
         <div className="space-y-4">
-          {grouped.map(([categoryName, items], idx) => {
+          {grouped.map(([categoryName, items]) => {
             const CatIcon = CAT_ICON[categoryName] || Sparkles;
-            const isOpen = isSearching || openAccordions.has(categoryName) || (openAccordions.size === 0 && idx < 2);
+            const isOpen = isSearching ? !collapsed.includes(categoryName) : openAccordions.has(categoryName);
             const showAll = isSearching || Boolean(expandedLists[categoryName]);
             const visibleItems = showAll ? items : items.slice(0, INITIAL_LIMIT);
 
@@ -169,7 +159,10 @@ export function HomeToolsDirectory() {
               >
                 <button
                   type="button"
-                  onClick={() => toggleAccordion(categoryName)}
+                  onClick={() => {
+                    if (!isSearching) toggleAccordion(categoryName);
+                    else setCollapsed(isOpen ? [...collapsed, categoryName] : collapsed.filter(name => name !== categoryName));
+                  }}
                   aria-expanded={isOpen}
                   className="flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60 sm:px-5"
                 >
@@ -222,7 +215,7 @@ export function HomeToolsDirectory() {
                         <button
                           type="button"
                           onClick={() => toggleShowAllInCategory(categoryName)}
-                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-800 dark:text-indigo-300"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-800 dark:text-indigo-300"
                         >
                           {showAll
                             ? `Show top ${INITIAL_LIMIT} only`

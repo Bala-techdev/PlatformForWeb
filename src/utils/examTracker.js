@@ -1,4 +1,5 @@
-import { readCompatStorage, writeCompatStorage } from './localStorageCompat.js';
+import { customerStorage } from './customerSession.js';
+import { readCompatStorage } from './localStorageCompat.js';
 
 export const MY_EXAMS_STORAGE_KEY = 'formzilo.myExams.v1';
 export const LEGACY_MY_EXAMS_STORAGE_KEY = 'examsnap.myExams.v1';
@@ -176,13 +177,21 @@ export function loadSavedExams() {
 }
 
 export function saveSavedExams(list) {
-  if (typeof window === 'undefined') return;
-  writeCompatStorage(MY_EXAMS_STORAGE_KEY, JSON.stringify(list), LEGACY_MY_EXAMS_STORAGE_KEY);
+  if (typeof window === 'undefined') return { ok: false, error: 'Storage unavailable outside browser.' };
+  try {
+    customerStorage().setItem(MY_EXAMS_STORAGE_KEY, JSON.stringify(list));
+    if (LEGACY_MY_EXAMS_STORAGE_KEY && LEGACY_MY_EXAMS_STORAGE_KEY !== MY_EXAMS_STORAGE_KEY) {
+      customerStorage().removeItem(LEGACY_MY_EXAMS_STORAGE_KEY);
+    }
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Unable to save to browser storage.' };
+  }
   try {
     window.dispatchEvent(new CustomEvent('formzilo:myexams-updated'));
   } catch {
     // Ignore custom event errors
   }
+  return { ok: true };
 }
 
 export function loadLocalProfile() {
@@ -203,6 +212,207 @@ export function loadLocalProfile() {
 }
 
 export function saveLocalProfile(profile) {
-  if (typeof window === 'undefined') return;
-  writeCompatStorage(PROFILE_STORAGE_KEY, JSON.stringify(profile), LEGACY_PROFILE_STORAGE_KEY);
+  if (typeof window === 'undefined') return { ok: false, error: 'Storage unavailable outside browser.' };
+  try {
+    customerStorage().setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+    if (LEGACY_PROFILE_STORAGE_KEY && LEGACY_PROFILE_STORAGE_KEY !== PROFILE_STORAGE_KEY) {
+      customerStorage().removeItem(LEGACY_PROFILE_STORAGE_KEY);
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Unable to save profile to browser storage.' };
+  }
+}
+
+export const DEFAULT_CHECKLIST = {
+  photoReady: false,
+  signatureReady: false,
+  idReady: false,
+  feePaid: false,
+};
+
+const CHECKLIST_LABELS = {
+  photoReady: 'Photograph',
+  signatureReady: 'Signature',
+  idReady: 'ID / Supporting Document',
+  feePaid: 'Application Fee',
+};
+
+/**
+ * Computes readiness progress, missing items, and deadline state for a tracked application.
+ */
+export function computeApplicationReadiness(item, now = new Date()) {
+  const checklist = { ...DEFAULT_CHECKLIST, ...(item?.checklist || {}) };
+  const keys = Object.keys(DEFAULT_CHECKLIST);
+  const completed = keys.filter((k) => Boolean(checklist[k])).length;
+  const missingItems = keys.filter((k) => !checklist[k]).map((k) => CHECKLIST_LABELS[k] || k);
+  const percent = Math.round((completed / keys.length) * 100);
+
+  const effectiveDate = isValidIsoDate(item?.lastDate)
+    ? item.lastDate.trim()
+    : isValidIsoDate(item?.examDate)
+      ? item.examDate.trim()
+      : '';
+  const deadlineDaysLeft = effectiveDate ? getDaysUntilDate(effectiveDate, now) : null;
+  const deadlineState =
+    deadlineDaysLeft === null
+      ? 'none'
+      : deadlineDaysLeft < 0
+        ? 'overdue'
+        : deadlineDaysLeft === 0
+          ? 'today'
+          : deadlineDaysLeft <= 3
+            ? 'urgent'
+            : 'upcoming';
+
+  return {
+    total: keys.length,
+    completed,
+    percent,
+    missingItems,
+    deadlineDaysLeft,
+    deadlineState,
+    dateSource: effectiveDate ? (item?.dateVerified ? 'verified' : 'user-entered') : 'unset',
+  };
+}
+
+/**
+ * Safely updates a matching tracked exam checklist slot from a compatible tool.
+ * Stores boolean status and numeric validation summary ONLY — never file bytes or names.
+ */
+export function markExamChecklistSlotReady(examSlug, documentType, validationSummary = null) {
+  if (typeof window === 'undefined' || !examSlug) return { ok: false, updated: 0 };
+  const key =
+    documentType === 'photo'
+      ? 'photoReady'
+      : documentType === 'signature'
+        ? 'signatureReady'
+        : 'idReady';
+  const list = loadSavedExams();
+  let updated = 0;
+  const today = new Date().toISOString().slice(0, 10);
+  const slugLower = String(examSlug).toLowerCase();
+
+  const next = list.map((item) => {
+    const matches =
+      String(item.id || '').toLowerCase() === slugLower ||
+      String(item.examSlug || '').toLowerCase() === slugLower ||
+      String(item.kitPath || '').toLowerCase().includes(slugLower);
+    if (!matches) return item;
+    updated += 1;
+    const prevSummaries =
+      item.validationSummaries && typeof item.validationSummaries === 'object'
+        ? item.validationSummaries
+        : {};
+    const safeSummary =
+      validationSummary && typeof validationSummary === 'object'
+        ? {
+            width: Number(validationSummary.width) || null,
+            height: Number(validationSummary.height) || null,
+            bytes: Number(validationSummary.bytes) || null,
+            updatedAt: today,
+          }
+        : null;
+    return {
+      ...item,
+      checklist: { ...DEFAULT_CHECKLIST, ...(item.checklist || {}), [key]: true },
+      ...(safeSummary ? { validationSummaries: { ...prevSummaries, [key]: safeSummary } } : {}),
+      updatedAt: today,
+    };
+  });
+
+  if (updated > 0) {
+    const saved = saveSavedExams(next);
+    return { ...saved, updated };
+  }
+  return { ok: true, updated: 0 };
+}
+
+/**
+ * Clears all local application tracking and profile preferences safely.
+ */
+export function clearAllApplicationData() {
+  if (typeof window === 'undefined') return { ok: false, error: 'Storage unavailable outside browser.' };
+  try {
+    customerStorage().removeItem(MY_EXAMS_STORAGE_KEY);
+    customerStorage().removeItem(LEGACY_MY_EXAMS_STORAGE_KEY);
+    customerStorage().removeItem(PROFILE_STORAGE_KEY);
+    customerStorage().removeItem(LEGACY_PROFILE_STORAGE_KEY);
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Unable to clear browser storage.' };
+  }
+  try {
+    window.dispatchEvent(new CustomEvent('formzilo:myexams-updated'));
+  } catch {
+    // Ignore custom event errors
+  }
+  return { ok: true };
+}
+
+/**
+ * Serializes local readiness data without any binary or identity file contents.
+ */
+export function exportApplicationDataJson(savedExams = [], profile = null) {
+  return JSON.stringify(
+    {
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      savedExams: Array.isArray(savedExams) ? savedExams : [],
+      profile: profile || { candidateName: '', preferredExamIds: [], defaultPhotoPreset: 'tnpsc' },
+    },
+    null,
+    2
+  );
+}
+
+/**
+ * Validates and sanitizes an imported JSON backup, stripping invalid dates and binary payloads.
+ */
+export function parseImportedApplicationData(rawText) {
+  if (typeof rawText !== 'string' || !rawText.trim()) {
+    return { ok: false, error: 'Backup file is empty.' };
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch {
+    return { ok: false, error: 'Backup file is not valid JSON.' };
+  }
+  if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.savedExams)) {
+    return { ok: false, error: 'Backup must contain a savedExams array.' };
+  }
+  // Reject the whole backup instead of replacing a good list with filtered rows.
+  const ids = new Set();
+  for (const [index, item] of parsed.savedExams.entries()) {
+    if (typeof item?.exam !== 'string' || !item.exam.trim()) {
+      return { ok: false, error: 'Invalid exam in backup row ' + (index + 1) + '.' };
+    }
+    const id = String(item.id || ('imported-' + index));
+    if (ids.has(id)) return { ok: false, error: 'Duplicate exam ID in backup.' };
+    ids.add(id);
+  }
+  const savedExams = parsed.savedExams.map((item, index) => ({
+      id: String(item.id || ('imported-' + index)),
+      exam: String(item.exam).trim(),
+      officialLink: typeof item.officialLink === 'string' ? item.officialLink.trim() : '',
+      kitPath: typeof item.kitPath === 'string' ? item.kitPath.trim() : '/exam-kits',
+      status: APPLICATION_STATUSES.some((s) => s.id === item.status) ? item.status : 'planning',
+      lastDate: isValidIsoDate(item.lastDate) ? item.lastDate.trim() : '',
+      examDate: isValidIsoDate(item.examDate) ? item.examDate.trim() : '',
+      dateVerified: false, // A user backup cannot authenticate a notification.
+      notes: typeof item.notes === 'string' ? item.notes : '',
+      checklist: {
+        photoReady: item.checklist?.photoReady === true,
+        signatureReady: item.checklist?.signatureReady === true,
+        idReady: item.checklist?.idReady === true,
+        feePaid: item.checklist?.feePaid === true,
+      },
+      updatedAt: isValidIsoDate(item.updatedAt) ? item.updatedAt.trim() : new Date().toISOString().slice(0, 10),
+    }));
+  const profile = {
+    candidateName: typeof parsed.profile?.candidateName === 'string' ? parsed.profile.candidateName.slice(0, 120) : '',
+    preferredExamIds: Array.isArray(parsed.profile?.preferredExamIds) ? parsed.profile.preferredExamIds.filter((x) => typeof x === 'string') : [],
+    defaultPhotoPreset: typeof parsed.profile?.defaultPhotoPreset === 'string' ? parsed.profile.defaultPhotoPreset : 'tnpsc',
+  };
+  return { ok: true, savedExams, profile };
 }

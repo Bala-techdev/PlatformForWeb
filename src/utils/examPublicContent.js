@@ -5,11 +5,7 @@ function summarizeSlotsForFaq(exam) {
   if (!exam || !Array.isArray(exam.slots) || exam.slots.length === 0) {
     return 'Check the active official notification for exact dimensions and KB limits.';
   }
-  const parts = exam.slots.map(
-    (s) =>
-      `${s.label}: ${s.widthPx} × ${s.heightPx} px, ${s.minKB} KB – ${s.maxKB} KB (${s.dpi} DPI ${s.outputFormat || 'JPG'})`
-  );
-  return `Standard ${exam.name} baseline specifications in Formzilo are ${parts.join('; ')}. Always confirm final requirements in your active official notification or portal instructions before submitting.`;
+  return `Formzilo does not currently claim authoritatively verified ${exam.name} dimensions or KB limits. Open the official notification linked on this page to confirm exact pixel dimensions, KB limits, file format, and live-capture rules, then enter those values manually in Formzilo to prepare your file locally.`;
 }
 
 export function getExamPublicContent(exam, rulesVerified) {
@@ -71,7 +67,7 @@ export function getExamPublicContent(exam, rulesVerified) {
       },
       {
         question: 'Can I use the preset without checking the notice?',
-        answer: 'Treat an unverified preset as a convenience only. Confirm all required values in the current official notification before submitting.',
+        answer: 'No. In safe mode, Formzilo does not automatically apply unverified exam dimensions or KB limits. Always confirm and enter the values from your active official notification.',
       },
     ],
   };

@@ -521,7 +521,7 @@ export const DOCUMENT_TOOL_CONTENT = {
     limitations: [
       'Best for text-heavy PDFs, single-column letters, articles, and clear scanned pages.',
       'Multi-column magazines, complex mathematical equations, overlapping graphics, or handwritten scans will lose exact visual layout and require light editing in Word.',
-      'First-time OCR downloads the selected language pack (~4–15 MB) once and caches it locally in your browser; Tamil/Hindi OCR takes longer on low-end phones.',
+      'First-time OCR downloads the selected language pack once and can cache it locally in your browser; Tamil/Hindi OCR takes longer on low-end phones.',
     ],
     modeComparison: [
       {
@@ -543,7 +543,7 @@ export const DOCUMENT_TOOL_CONTENT = {
     ],
     privacyExplanation:
       SHARED_PRIVACY +
-      ' OCR language packs (English, Tamil, Hindi) are fetched once from CDN when you trigger OCR and cached on your device for offline reuse—your PDF itself never leaves your device.',
+      ' OCR language packs (English, Tamil, Hindi) are fetched from this site when you trigger OCR and may be cached on your device for offline reuse—your PDF itself never leaves your device.',
     faqs: [
       {
         question: 'How does Formzilo handle scanned PDFs with no selectable text?',
@@ -1454,20 +1454,20 @@ export const DOCUMENT_TOOL_CONTENT = {
     howToTitle: 'How to Unlock a PDF You Own Locally',
     steps: [
       'Select your password-protected PDF file.',
-      'Enter the PDF’s current password (if it has an open password) or leave blank if it only has owner print/edit restrictions.',
+      'Enter the PDF’s current password with authorization to make a copy.',
       'Click Unlock PDF—Formzilo decrypts the pages strictly in your browser memory.',
       'Download the unlocked PDF.',
     ],
     limitationsTitle: 'Important Security & Quality Notes',
     limitations: [
       'This tool does NOT crack or bypass unknown passwords—you must know and enter the valid password for a PDF you own.',
-      'For PDFs encrypted with a user open-password, pages are rendered locally via pdf.js and rebuilt into a clean PDF, which rasterizes text into high-clarity images. PDFs with only owner-restriction flags are unlocked losslessly via pdf-lib.',
+      'For PDFs encrypted with a user open-password, pages are rendered locally via pdf.js and rebuilt into a clean PDF, which rasterizes text into high-clarity images. Print and copy restrictions are not removed.',
     ],
     modeComparison: [
       {
-        mode: 'Owner-Lock Removal (pdf-lib)',
-        bestFor: 'PDFs that open without a password but block printing/copying.',
-        tradeoff: '100% lossless vector preservation.',
+        mode: 'Original PDF',
+        bestFor: 'Documents with restricted permissions or signatures.',
+        tradeoff: 'Request an authorized copy from the issuer.',
       },
       {
         mode: 'User Password Unlock (pdf.js + pdf-lib)',
@@ -1500,7 +1500,7 @@ export const DOCUMENT_TOOL_CONTENT = {
       {
         question: 'What if my PDF has no open password, only print restrictions?',
         answer:
-          'Leave the password box blank and click Unlock PDF—pdf-lib strips owner restrictions losslessly.',
+          'This tool cannot lift those restrictions. Request an authorized copy from the issuer.',
       },
       {
         question: 'Does this work offline?',
