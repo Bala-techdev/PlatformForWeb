@@ -1,3 +1,4 @@
+import { isSafeExternalUrl } from '../utils/securityHardening.js';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -320,14 +321,14 @@ export default function MyExamsPage() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h3 className="text-base font-bold text-slate-900 dark:text-white">{item.exam}</h3>
-                    {item.officialLink ? (
+                    {isSafeExternalUrl(item.officialLink) && /^https?:\/\//i.test(item.officialLink) ? (
                       <a
                         href={item.officialLink}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
                       >
-                        Official Source <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        Saved source link <ExternalLink className="h-3 w-3" aria-hidden="true" />
                       </a>
                     ) : null}
                   </div>
@@ -377,7 +378,7 @@ export default function MyExamsPage() {
                     <input
                       type="date"
                       value={item.lastDate || ''}
-                      onChange={(e) => updateItem(item.id, { lastDate: e.target.value })}
+                      onChange={(e) => updateItem(item.id, { lastDate: e.target.value, dateVerified: false })}
                       className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                     />
                   </div>
@@ -388,7 +389,7 @@ export default function MyExamsPage() {
                     <input
                       type="date"
                       value={item.examDate || ''}
-                      onChange={(e) => updateItem(item.id, { examDate: e.target.value })}
+                      onChange={(e) => updateItem(item.id, { examDate: e.target.value, dateVerified: false })}
                       className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                     />
                   </div>

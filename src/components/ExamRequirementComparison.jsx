@@ -3,7 +3,7 @@ import { ArrowLeftRight, ExternalLink } from 'lucide-react';
 import { EXAMS } from '../data/exams.js';
 import verifiedRules from '../data/verifiedRules.json';
 import ruleChanges from '../data/ruleChanges.json';
-import { buildExamRequirementRecord, compareExamRequirements } from '../utils/examRequirementSchema.js';
+import { buildExamRequirementRecord, compareExamRequirements, validateExamRequirementRecord } from '../utils/examRequirementSchema.js';
 
 export function ExamRequirementComparison({ defaultA = 'tnpsc', defaultB = 'upsc' }) {
   const [slugA, setSlugA] = useState(defaultA);
@@ -19,7 +19,8 @@ export function ExamRequirementComparison({ defaultA = 'tnpsc', defaultB = 'upsc
 
   const recA = recordsBySlug[slugA] || recordsBySlug[EXAMS[0]?.slug];
   const recB = recordsBySlug[slugB] || recordsBySlug[EXAMS[1]?.slug] || recA;
-  const rows = compareExamRequirements(recA, recB);
+  const safeToCompare = [recA, recB].every(record => validateExamRequirementRecord(record).valid);
+  const rows = safeToCompare ? compareExamRequirements(recA, recB) : [];
 
   return (
     <section
@@ -32,6 +33,7 @@ export function ExamRequirementComparison({ defaultA = 'tnpsc', defaultB = 'upsc
           Compare Exam &amp; Application Kit Requirements
         </h2>
       </div>
+      {!safeToCompare && <p role="alert">One of these records failed a data consistency check. Compare the official notifications before using these settings.</p>}
       <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
         Side-by-side comparison generated directly from Formzilo preset records. Always confirm active limits on the linked official portal.
       </p>

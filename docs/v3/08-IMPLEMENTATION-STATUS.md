@@ -1,5 +1,9 @@
 # 08 · Implementation status
 
+## Level 25.8 · Current checkpoint
+
+49 verified, 60 partial, 42 implemented unverified, 6 externally blocked. F4 remains open. See [closure evidence](25-8-REQUIREMENTS-CLOSURE.md) and [157-row matrix](25-8-REQUIREMENTS-MATRIX.json).
+
 **L01, L02 P0/P1, L03, L04, L05, L06, L07 and L08 implemented and locally tested. Owner review pending.** Working tree based on 5ffaf09 on formzilo-v2-premium-indigo. 02D and L09–L25 remain open or on hold. No merge or deployment. Root AGENTS.md records the permanent engineering rules.
 
 ## Development checkpoint

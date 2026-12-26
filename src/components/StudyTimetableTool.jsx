@@ -29,19 +29,16 @@ export function StudyTimetableTool() {
     { name: 'Language & Comprehension', priority: 2, difficulty: 1 },
   ]);
 
-  const [checks, setChecks] = useState(() => {
-    if (typeof window === 'undefined') return {};
-    try {
-      const raw = readCompatStorage(PROGRESS_KEY, LEGACY_PROGRESS_KEY);
-      return raw ? JSON.parse(raw) : {};
-    } catch {
-      return {};
-    }
-  });
-
+  const [checks, setChecks] = useState(null);
+  const [exportError, setExportError] = useState('');
   useEffect(() => {
-    writeCompatStorage(PROGRESS_KEY, JSON.stringify(checks), LEGACY_PROGRESS_KEY);
-  }, [checks]);
+    try {
+      const value = JSON.parse(readCompatStorage(PROGRESS_KEY, LEGACY_PROGRESS_KEY));
+      setChecks(value && typeof value === 'object' && !Array.isArray(value) ? value : {});
+    } catch {
+      setChecks({});
+    }
+  }, []);
 
   const { plan, error } = useMemo(() => {
     try {
@@ -63,14 +60,37 @@ export function StudyTimetableTool() {
 
   const countdown = useMemo(() => calculateExamCountdown(examDate), [examDate]);
 
-  const toggleCheck = (id) => {
-    setChecks((prev) => ({ ...prev, [id]: !prev[id] }));
+  // Keep custom subject names out of persistent progress keys.
+  const [subjectIds, setSubjectIds] = useState(new Map());
+  useEffect(() => {
+    if (!plan) return;
+    let current = true;
+    const names = new Set(plan.days.flatMap(day => day.tasks.map(task => task.subject)));
+    Promise.all([...names].map(async name => {
+      const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(name));
+      return [name, Array.from(new Uint8Array(bytes)).join('.')];
+    })).then(entries => {
+      if (current) setSubjectIds(new Map(entries));
+    }).catch(() => {
+      if (current) setExportError('Saved progress requires a browser with secure storage support.');
+    });
+    return () => { current = false; };
+  }, [plan]);
+
+  // Date/slot alone can point to another subject after editing the timetable.
+  const taskKey = task => JSON.stringify([task.id, subjectIds.get(task.subject), task.mode, task.hours]);
+  const toggleCheck = task => {
+    const key = taskKey(task);
+    const next = { ...checks };
+    if (next[key]) delete next[key];
+    else next[key] = true;
+    writeCompatStorage(PROGRESS_KEY, JSON.stringify(next), LEGACY_PROGRESS_KEY);
+    setChecks(next);
   };
 
   const handleExportPdf = async () => {
     if (!plan) return;
     const lines = plan.days
-      .slice(0, 90)
       .map(
         (d) =>
           `${d.date} (${d.weekdayName}) [${d.type.toUpperCase()}]: ${d.tasks
@@ -156,6 +176,7 @@ export function StudyTimetableTool() {
             <div key={idx} className="grid grid-cols-12 gap-2">
               <input
                 type="text"
+                aria-label={`Subject ${idx+1}`}
                 value={s.name}
                 onChange={(e) => setSubjects((p) => p.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)))}
                 className="col-span-6 min-h-[40px] rounded-xl border border-slate-300 bg-white px-2.5 text-xs dark:border-slate-700 dark:bg-slate-950"
@@ -194,7 +215,7 @@ export function StudyTimetableTool() {
           </button>
         </div>
 
-        <ToolErrorAlert error={error} />
+        <ToolErrorAlert error={error || exportError} />
 
         {plan ? (
           <div className="space-y-4">
@@ -202,7 +223,10 @@ export function StudyTimetableTool() {
             <div className="flex flex-wrap gap-2.5">
               <button
                 type="button"
-                onClick={handleExportPdf}
+                onClick={() => {
+                  setExportError('');
+                  handleExportPdf().catch(() => setExportError('Could not export the PDF. Retry or export the calendar.'));
+                }}
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-4 text-xs font-semibold text-white hover:bg-emerald-700"
               >
                 <Download className="h-4 w-4" aria-hidden="true" /> Download PDF Plan
@@ -226,9 +250,9 @@ export function StudyTimetableTool() {
               </button>
             </div>
 
-            {/* Day-by-Day Schedule Preview */}
+            <p className="text-sm">Checking a task saves its date, subject fingerprint, activity and hours locally in personal mode. Older checks without a subject cannot be matched safely. Uncheck to remove it. Schedule settings reset on reload.</p>
             <div className="max-h-96 space-y-2 overflow-y-auto rounded-xl border border-slate-200 p-3 dark:border-slate-800">
-              {plan.days.slice(0, 60).map((day) => (
+              {plan.days.map((day) => (
                 <div
                   key={day.date}
                   className={`rounded-xl border p-3 text-xs ${
@@ -250,10 +274,11 @@ export function StudyTimetableTool() {
                       <label key={task.id} className="flex cursor-pointer items-center gap-2">
                         <input
                           type="checkbox"
-                          checked={Boolean(checks[task.id])}
-                          onChange={() => toggleCheck(task.id)}
+                          disabled={!checks || !subjectIds.has(task.subject)}
+                          checked={Boolean(checks?.[taskKey(task)])}
+                          onChange={() => toggleCheck(task)}
                         />
-                        <span className={checks[task.id] ? 'line-through opacity-60' : ''}>
+                        <span className={checks?.[taskKey(task)] ? 'line-through opacity-60' : ''}>
                           <strong>{task.subject}</strong> — {task.mode} {task.hours > 0 ? `(${task.hours}h)` : ''}
                         </span>
                       </label>

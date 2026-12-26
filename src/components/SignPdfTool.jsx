@@ -4,7 +4,7 @@ import {SignatureNotice} from './PdfReview.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Download, Eraser, PenTool, RotateCw, Trash2, Upload } from 'lucide-react';
 import { destroyPdfJsDocument, loadPdfJs } from '../utils/pdfJsLoader.js';
-import { readCompatStorage, removeCompatStorage } from '../utils/localStorageCompat.js';
+import { customerStorage } from '../utils/customerSession.js';
 
 const SAVED_SIG_KEY = 'formzilo.savedSignature.v1';
 const LEGACY_SAVED_SIG_KEY = 'examsnap.savedSignature.v1';
@@ -34,14 +34,35 @@ export function SignPdfTool() {
   const drawCanvasRef = useRef(null);
   const isDrawingRef = useRef(false);
 
-  useEffect(() => {
+  // Reading a legacy mark must never create a second persistent copy.
+  const [storageError, setStorageError] = useState('');
+  function readSavedSignature() {
     try {
-      const saved = readCompatStorage(SAVED_SIG_KEY, LEGACY_SAVED_SIG_KEY);
-      if (saved) setHasSaved(true);
+      const storage = customerStorage(SAVED_SIG_KEY);
+      return storage.getItem(SAVED_SIG_KEY) || storage.getItem(LEGACY_SAVED_SIG_KEY);
     } catch {
-      // ignore
+      setStorageError('Cannot check saved signatures. Check browser storage permissions.');
+      return '';
     }
+  }
+
+  useEffect(() => {
+    setHasSaved(Boolean(readSavedSignature()));
   }, []);
+
+  function deleteSavedSignature() {
+    clearDraw();
+    try {
+      const storage = customerStorage(SAVED_SIG_KEY);
+      storage.removeItem(SAVED_SIG_KEY);
+      storage.removeItem(LEGACY_SAVED_SIG_KEY);
+      if (storage.getItem(SAVED_SIG_KEY) !== null || storage.getItem(LEGACY_SAVED_SIG_KEY) !== null) throw new Error();
+      setHasSaved(false);
+      setStorageError('');
+    } catch {
+      setStorageError('Could not delete the saved signature. Retry or clear site data in your browser.');
+    }
+  }
 
   const renderPagePreview = async (bytes, pageNum) => {
     const pdfjs = await loadPdfJs();
@@ -229,9 +250,10 @@ export function SignPdfTool() {
   return (
     <div className="space-y-6">
       <SignatureNotice bytes={pdfBytes}/>
+      {storageError && <p role="alert">{storageError}</p>}
       {hasSaved && <div className="flex flex-wrap gap-4">
-        <button type="button" className="min-h-11 underline" onClick={()=>setSigDataUrl(readCompatStorage(SAVED_SIG_KEY,LEGACY_SAVED_SIG_KEY)||'')}>Use previously saved signature</button>
-        <button type="button" className="min-h-11 underline" onClick={()=>{removeCompatStorage(SAVED_SIG_KEY,LEGACY_SAVED_SIG_KEY);setHasSaved(false);clearDraw();}}>Delete saved signature</button>
+        <button type="button" className="min-h-11 underline" onClick={()=>setSigDataUrl(readSavedSignature()||'')}>Use previously saved signature</button>
+        <button type="button" className="min-h-11 underline" onClick={deleteSavedSignature}>Delete saved signature</button>
       </div>}
       <p className="text-sm">A visible signature image does not provide certificate-based digital signing.</p>
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6 space-y-5">

@@ -11,6 +11,7 @@ import {
   compareSipScenarios,
   evaluatePlacementEligibility,
   predictTargetCgpa,
+  planSemesterAndArrears,
   rescheduleMissedStudySessions,
 } from '../utils/academicSuite.js';
 import { formatIndianNumber } from '../utils/calculators.js';
@@ -21,6 +22,44 @@ const TABS = [
   { id: 'study', label: 'Study & Working Days', icon: Calculator },
   { id: 'scenarios', label: 'Loan & SIP Scenarios', icon: TrendingUp },
 ];
+
+function SemesterPlanner({ cgpa, credits }) {
+  const [courses, setCourses] = useState([{ credits: '', gradePoint: '' }]);
+  const update = (index, key, value) => setCourses(previous =>
+    previous.map((course, i) => i === index ? { ...course, [key]: value } : course));
+  let result;
+  let error;
+  try {
+    if (cgpa === '' || credits === '' || cgpa < 0 || cgpa > 10) throw new Error('Check your current CGPA (0–10) and completed credits.');
+    if (courses.every(course => course.credits && course.gradePoint)) {
+      result = planSemesterAndArrears({
+        previousPoints: Number(cgpa) * Number(credits), previousCredits: credits, plannedCourses: courses,
+      });
+    }
+  } catch (err) {
+    error = err.message;
+  }
+  return (
+    <fieldset className="space-y-2 text-sm">
+      <legend className="font-semibold">Semester and arrears planner</legend>
+      <p>Uses your current CGPA and completed credits above. Enter 0 for an arrear. This estimate excludes arrears from earned credits. Check your institution’s policy.</p>
+      {courses.map((course, i) => (
+        <div className="flex flex-wrap items-end gap-2" key={i}>
+          {['credits', 'gradePoint'].map(key => (
+            <label key={key}>Course {i+1} {key === 'credits' ? 'credits' : 'grade point (0–10)'}
+              <input type="number" step="any" className="block min-h-11 w-28 rounded border dark:bg-slate-900"
+                value={course[key]} onChange={e => update(i,key,e.target.value)} />
+            </label>
+          ))}
+          {courses.length > 1 && <button type="button" className="min-h-11 underline" onClick={() => setCourses(courses.filter((_, j) => j !== i))}>Remove course {i+1}</button>}
+        </div>
+      ))}
+      <button type="button" className="min-h-11 underline" onClick={() => setCourses([...courses,{ credits:'', gradePoint:'' }])}>Add course</button>
+      {error && <p role="alert">{error}</p>}
+      {result && <p role="status">Semester GPA {result.semesterCredits ? result.semesterGpa : 'unavailable'} · Arrears {result.arrearCount} · Updated CGPA {result.totalCredits ? result.updatedCgpa : 'unavailable'}</p>}
+    </fieldset>
+  );
+}
 
 export function AcademicSuitePanel() {
   const [tab, setTab] = useState('academics');
@@ -218,6 +257,7 @@ export function AcademicSuitePanel() {
                 Required average SGPA: <strong>{cgpaPred.requiredSgpa}</strong> ({cgpaPred.status}) &middot; Max possible: <strong>{cgpaPred.maxPossibleCgpa}</strong>
               </p>
             )}
+            <SemesterPlanner cgpa={curCgpa} credits={doneCred} />
             <div className="border-t border-slate-200 pt-2 text-[11px] dark:border-slate-700 space-y-1">
               <label className="block font-medium text-slate-700 dark:text-slate-200">
                 Anna University Regulation (confirm official circular)

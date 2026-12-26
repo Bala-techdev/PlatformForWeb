@@ -13,17 +13,27 @@ export function isValidUpiId(vpa) {
   return /^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}$/.test(String(vpa || '').trim());
 }
 
+// Preserve the entered decimal exactly. Empty means payer-selected, null means invalid.
+export function upiAmount(value) {
+  const text = String(value ?? '').trim();
+  if (!text) return '';
+  if (!/^\d+(?:\.\d{1,2})?$/.test(text) || !/[1-9]/.test(text)) return null;
+  const [whole, fraction = ''] = text.split('.');
+  return whole.replace(/^0+(?=\d)/, '') + '.' + fraction.padEnd(2, '0');
+}
+
 export function buildQrPayload(type, fields = {}) {
   switch (type) {
     case 'upi': {
       const pa = String(fields.upiId || '').trim();
       const pn = String(fields.payeeName || '').trim();
-      const am = String(fields.amount || '').trim();
+      const am = upiAmount(fields.amount);
+      if (am === null || !isValidUpiId(pa)) return '';
       const tn = String(fields.note || '').trim();
       const params = new URLSearchParams();
       params.set('pa', pa);
       if (pn) params.set('pn', pn);
-      if (am && Number(am) > 0) params.set('am', Number(am).toFixed(2));
+      if (am) params.set('am', am);
       params.set('cu', 'INR');
       if (tn) params.set('tn', tn);
       return `upi://pay?${params.toString()}`;
@@ -153,6 +163,7 @@ export async function renderQrToCanvas(
       ctx.drawImage(img, x, y, box, box);
     }
   }
+  return canvas;
 }
 
 export async function exportQrPdf(canvas, label = 'Formzilo QR Code') {

@@ -381,23 +381,31 @@ export function parseImportedApplicationData(rawText) {
   if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.savedExams)) {
     return { ok: false, error: 'Backup must contain a savedExams array.' };
   }
-  const savedExams = parsed.savedExams
-    .filter((item) => item && typeof item === 'object' && String(item.exam || '').trim())
-    .map((item) => ({
-      id: String(item.id || ('imported-' + Date.now())),
+  // Reject the whole backup instead of replacing a good list with filtered rows.
+  const ids = new Set();
+  for (const [index, item] of parsed.savedExams.entries()) {
+    if (typeof item?.exam !== 'string' || !item.exam.trim()) {
+      return { ok: false, error: 'Invalid exam in backup row ' + (index + 1) + '.' };
+    }
+    const id = String(item.id || ('imported-' + index));
+    if (ids.has(id)) return { ok: false, error: 'Duplicate exam ID in backup.' };
+    ids.add(id);
+  }
+  const savedExams = parsed.savedExams.map((item, index) => ({
+      id: String(item.id || ('imported-' + index)),
       exam: String(item.exam).trim(),
       officialLink: typeof item.officialLink === 'string' ? item.officialLink.trim() : '',
       kitPath: typeof item.kitPath === 'string' ? item.kitPath.trim() : '/exam-kits',
       status: APPLICATION_STATUSES.some((s) => s.id === item.status) ? item.status : 'planning',
       lastDate: isValidIsoDate(item.lastDate) ? item.lastDate.trim() : '',
       examDate: isValidIsoDate(item.examDate) ? item.examDate.trim() : '',
-      dateVerified: Boolean(item.dateVerified),
-      notes: typeof item.notes === 'string' ? item.notes.slice(0, 2000) : '',
+      dateVerified: false, // A user backup cannot authenticate a notification.
+      notes: typeof item.notes === 'string' ? item.notes : '',
       checklist: {
-        photoReady: Boolean(item.checklist?.photoReady),
-        signatureReady: Boolean(item.checklist?.signatureReady),
-        idReady: Boolean(item.checklist?.idReady),
-        feePaid: Boolean(item.checklist?.feePaid),
+        photoReady: item.checklist?.photoReady === true,
+        signatureReady: item.checklist?.signatureReady === true,
+        idReady: item.checklist?.idReady === true,
+        feePaid: item.checklist?.feePaid === true,
       },
       updatedAt: isValidIsoDate(item.updatedAt) ? item.updatedAt.trim() : new Date().toISOString().slice(0, 10),
     }));

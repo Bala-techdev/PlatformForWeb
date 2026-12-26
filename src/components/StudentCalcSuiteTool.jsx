@@ -65,6 +65,14 @@ export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
   const gpaResult = useMemo(() => calculateSemesterGpa(courses, gpaScale), [courses, gpaScale]);
   const diffResult = useMemo(() => calculateDateDifference(startDate, endDate, includeEnd), [startDate, endDate, includeEnd]);
 
+  const invalidMarks = !subjects.length || subjects.some(({ obtained, max }) =>
+    obtained === '' || !(Number(max) > 0) || obtained < 0 || Number(obtained) > Number(max));
+  const invalidAttendance = attended === '' || !Number.isInteger(Number(attended)) || attended < 0 ||
+    !Number.isInteger(Number(totalClasses)) || totalClasses <= 0 || Number(attended) > Number(totalClasses) ||
+    targetPct < 1 || targetPct > 99;
+  const invalidGpa = !courses.length || courses.some(({credits, gradePoint}) =>
+    credits <= 0 || gradePoint === '' || gradePoint < 0 || gradePoint > gpaScale);
+
   const handleExportPdf = async (summaryText) => {
     const bytes = await convertPlainTextToPdf(summaryText, { pageSize: 'a4', marginPt: 54 });
     triggerBlobDownload(new Blob([bytes], { type: 'application/pdf' }), `formzilo-${calcType}.pdf`);
@@ -100,10 +108,10 @@ export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold">
+                <label htmlFor="calc-pct-first" className="block text-xs font-semibold">
                   {pctMode === 'marks-to-pct' ? 'Marks Obtained' : pctMode === 'percent-of' ? 'Percentage (%)' : 'Initial / Base Value'}
                 </label>
-                <input
+                <input id="calc-pct-first"
                   type="number"
                   value={pctA}
                   onChange={(e) => setPctA(e.target.value)}
@@ -111,10 +119,10 @@ export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold">
+                <label htmlFor="calc-pct-second" className="block text-xs font-semibold">
                   {pctMode === 'marks-to-pct' ? 'Total Maximum Marks' : pctMode === 'increase-decrease' ? 'Percentage (+/- %)' : pctMode === 'pct-change' ? 'New Value' : 'Base Number'}
                 </label>
-                <input
+                <input id="calc-pct-second"
                   type="number"
                   value={pctB}
                   onChange={(e) => setPctB(e.target.value)}
@@ -122,6 +130,7 @@ export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
                 />
               </div>
             </div>
+            {pctA === '' || pctB === '' || pctResult.result === null ? <p role="alert">{pctResult.result === null ? pctResult.formula : 'Enter both values.'}</p> : (<>
             <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 dark:border-indigo-900 dark:bg-indigo-950/30">
               <div className="text-2xl font-bold text-indigo-700 dark:text-indigo-300">
                 {pctResult.result}{pctMode === 'marks-to-pct' || pctMode === 'pct-change' ? '%' : ''}
@@ -137,6 +146,7 @@ export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
             >
               <Download className="h-4 w-4" aria-hidden="true" /> Export PDF Summary
             </button>
+            </>)}
           </div>
         ) : null}
 
@@ -162,7 +172,7 @@ export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
                     aria-label="Obtained marks"
                     value={sub.obtained}
                     onChange={(e) =>
-                      setSubjects((prev) => prev.map((s, i) => (i === idx ? { ...s, obtained: Number(e.target.value) } : s)))
+                      setSubjects((prev) => prev.map((s, i) => (i === idx ? { ...s, obtained: e.target.value } : s)))
                     }
                     className="col-span-3 min-h-[42px] rounded-xl border border-slate-300 bg-white px-2.5 text-xs dark:border-slate-700 dark:bg-slate-950"
                   />
@@ -171,7 +181,7 @@ export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
                     aria-label="Maximum marks"
                     value={sub.max}
                     onChange={(e) =>
-                      setSubjects((prev) => prev.map((s, i) => (i === idx ? { ...s, max: Number(e.target.value) } : s)))
+                      setSubjects((prev) => prev.map((s, i) => (i === idx ? { ...s, max: e.target.value } : s)))
                     }
                     className="col-span-3 min-h-[42px] rounded-xl border border-slate-300 bg-white px-2.5 text-xs dark:border-slate-700 dark:bg-slate-950"
                   />
@@ -193,12 +203,14 @@ export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add Subject
               </button>
             </div>
+            {invalidMarks ? <p role="alert">Enter marks from zero to the positive maximum for each subject.</p> : (<>
             <div aria-live="polite" className="calculator-summary grid grid-cols-2 gap-3 rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 dark:border-indigo-900 dark:bg-indigo-950/30">
               <div><div className="text-lg font-bold text-indigo-700 dark:text-indigo-300">{avgResult.totalObtained}/{avgResult.totalMax}</div><div className="text-[11px]">Total Marks</div></div>
               <div><div className="text-lg font-bold text-indigo-700 dark:text-indigo-300">{avgResult.overallPercent}%</div><div className="text-[11px]">Aggregate %</div></div>
               <div><div className="text-lg font-bold text-indigo-700 dark:text-indigo-300">{avgResult.averageObtained}</div><div className="text-[11px]">Mean Score</div></div>
               <div><div className="text-lg font-bold text-indigo-700 dark:text-indigo-300">{avgResult.highest} / {avgResult.lowest}</div><div className="text-[11px]">High / Low</div></div>
             </div>
+            </>)}
           </div>
         ) : null}
 
@@ -206,18 +218,19 @@ export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
           <div className="space-y-4">
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
-                <label className="block text-xs font-semibold">Classes Attended</label>
-                <input type="number" min={0} value={attended} onChange={(e) => setAttended(e.target.value)} className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950" />
+                <label htmlFor="calc-attended" className="block text-xs font-semibold">Classes Attended</label>
+                <input id="calc-attended" type="number" min={0} value={attended} onChange={(e) => setAttended(e.target.value)} className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950" />
               </div>
               <div>
-                <label className="block text-xs font-semibold">Total Classes Conducted</label>
-                <input type="number" min={1} value={totalClasses} onChange={(e) => setTotalClasses(e.target.value)} className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950" />
+                <label htmlFor="calc-held" className="block text-xs font-semibold">Total Classes Conducted</label>
+                <input id="calc-held" type="number" min={1} value={totalClasses} onChange={(e) => setTotalClasses(e.target.value)} className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950" />
               </div>
               <div>
-                <label className="block text-xs font-semibold">Required Target (%)</label>
-                <input type="number" min={1} max={99} value={targetPct} onChange={(e) => setTargetPct(e.target.value)} className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950" />
+                <label htmlFor="calc-target" className="block text-xs font-semibold">Required Target (%)</label>
+                <input id="calc-target" type="number" min={1} max={99} value={targetPct} onChange={(e) => setTargetPct(e.target.value)} className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950" />
               </div>
             </div>
+            {invalidAttendance ? <p role="alert">Use whole class counts with a positive total, attendance no greater than the total and a target from 1 to 99 percent.</p> : (<>
             <div className={`rounded-xl border p-4 ${attResult.status === 'safe' ? 'border-emerald-200 bg-emerald-50/70 dark:border-emerald-900 dark:bg-emerald-950/30' : 'border-amber-200 bg-amber-50/70 dark:border-amber-900 dark:bg-amber-950/30'}`}>
               <div className="text-2xl font-bold">{attResult.currentPct}% Current Attendance</div>
               <p className="mt-1 text-sm">
@@ -226,6 +239,7 @@ export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
                   : `You must attend ${attResult.classesNeeded} consecutive class(es) without missing to reach ${targetPct}%.`}
               </p>
             </div>
+            </>)}
           </div>
         ) : null}
 
@@ -247,22 +261,24 @@ export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
             <div className="space-y-2">
               {courses.map((c, idx) => (
                 <div key={idx} className="grid grid-cols-12 gap-2">
-                  <input type="text" value={c.name} onChange={(e) => setCourses((p) => p.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)))} className="col-span-5 min-h-[40px] rounded-xl border border-slate-300 bg-white px-2.5 text-xs dark:border-slate-700 dark:bg-slate-950" />
-                  <input type="number" step={0.5} value={c.credits} onChange={(e) => setCourses((p) => p.map((x, i) => (i === idx ? { ...x, credits: Number(e.target.value) } : x)))} className="col-span-3 min-h-[40px] rounded-xl border border-slate-300 bg-white px-2.5 text-xs dark:border-slate-700 dark:bg-slate-950" />
-                  <input type="number" step={0.5} max={gpaScale} value={c.gradePoint} onChange={(e) => setCourses((p) => p.map((x, i) => (i === idx ? { ...x, gradePoint: Number(e.target.value) } : x)))} className="col-span-3 min-h-[40px] rounded-xl border border-slate-300 bg-white px-2.5 text-xs dark:border-slate-700 dark:bg-slate-950" />
-                  <button type="button" onClick={() => setCourses((p) => p.filter((_, i) => i !== idx))} className="col-span-1 flex items-center justify-center rounded-xl border border-rose-200 text-rose-600"><Trash2 className="h-3.5 w-3.5" aria-hidden="true" /></button>
+                  <input aria-label={`Course name ${idx + 1}`} type="text" value={c.name} onChange={(e) => setCourses((p) => p.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)))} className="col-span-5 min-h-[40px] rounded-xl border border-slate-300 bg-white px-2.5 text-xs dark:border-slate-700 dark:bg-slate-950" />
+                  <input aria-label={`Credits ${idx + 1}`} type="number" step={0.5} value={c.credits} onChange={(e) => setCourses((p) => p.map((x, i) => (i === idx ? { ...x, credits: e.target.value } : x)))} className="col-span-3 min-h-[40px] rounded-xl border border-slate-300 bg-white px-2.5 text-xs dark:border-slate-700 dark:bg-slate-950" />
+                  <input aria-label={`Grade point ${idx + 1}`} type="number" step={0.5} max={gpaScale} value={c.gradePoint} onChange={(e) => setCourses((p) => p.map((x, i) => (i === idx ? { ...x, gradePoint: e.target.value } : x)))} className="col-span-3 min-h-[40px] rounded-xl border border-slate-300 bg-white px-2.5 text-xs dark:border-slate-700 dark:bg-slate-950" />
+                  <button aria-label={`Remove course ${idx + 1}`} type="button" onClick={() => setCourses((p) => p.filter((_, i) => i !== idx))} className="col-span-1 flex items-center justify-center rounded-xl border border-rose-200 text-rose-600"><Trash2 className="h-3.5 w-3.5" aria-hidden="true" /></button>
                 </div>
               ))}
-              <button type="button" onClick={() => setCourses((p) => [...p, { name: `Course ${p.length + 1}`, credits: 3, gradePoint: 8 }])} className="inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-indigo-600">
+              <button type="button" onClick={() => setCourses((p) => [...p, { name: `Course ${p.length + 1}`, credits: 3, gradePoint: Math.min(8, gpaScale) }])} className="inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-indigo-600">
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add Course
               </button>
             </div>
+            {invalidGpa ? <p role="alert">Enter positive credits and grade points between 0 and {gpaScale} for each course.</p> : (<>
             <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 dark:border-indigo-900 dark:bg-indigo-950/30">
               <div className="text-2xl font-bold text-indigo-700 dark:text-indigo-300">
                 {gpaResult.gpa} / {gpaScale}.0 GPA
               </div>
               <p className="mt-1 text-xs">Total Credits: {gpaResult.totalCredits} • Formula: sum(credits &times; grade) / sum(credits)</p>
             </div>
+            </>)}
           </div>
         ) : null}
 
@@ -270,12 +286,12 @@ export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
           <div className="space-y-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold">Start Date</label>
-                <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950" />
+                <label htmlFor="calc-start" className="block text-xs font-semibold">Start Date</label>
+                <input id="calc-start" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950" />
               </div>
               <div>
-                <label className="block text-xs font-semibold">End Date</label>
-                <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950" />
+                <label htmlFor="calc-end" className="block text-xs font-semibold">End Date</label>
+                <input id="calc-end" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-950" />
               </div>
             </div>
             <label className="inline-flex items-center gap-2 text-xs font-medium">
@@ -291,7 +307,7 @@ export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
                   Total: <strong>{diffResult.totalDays} days</strong> ({diffResult.weeks} weeks and {diffResult.remainderDays} days)
                 </p>
               </div>
-            ) : null}
+            ) : <p role="alert">Enter both dates.</p>}
           </div>
         ) : null}
 
@@ -301,18 +317,21 @@ export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
               <input
                 type="text"
                 placeholder="Exam name (e.g. TNPSC Group 2)"
+                aria-label="Countdown title"
                 value={newExamTitle}
                 onChange={(e) => setNewExamTitle(e.target.value)}
                 className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-950"
               />
               <input
                 type="date"
+                aria-label="Countdown date"
                 value={newExamDate}
                 onChange={(e) => setNewExamDate(e.target.value)}
                 className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-950"
               />
               <button
                 type="button"
+                disabled={!restored || !newExamDate}
                 onClick={() => {
                   if (!newExamDate) return;
                   setCountdowns((p) => [

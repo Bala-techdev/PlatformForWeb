@@ -39,6 +39,8 @@ import {
 import { triggerBlobDownload } from '../utils/download.js';
 import {
   DATA_CLEANING_RECIPES,
+  loadCleaningRecipes,
+  saveCleaningRecipe,
   detectAmbiguousDates,
   findPossibleDuplicatesAndConflicts,
   flagPdfTableUncertainty,
@@ -129,6 +131,25 @@ export function SpreadsheetCleanerTool({ defaultTab = 'paste' }) {
   const [caseMode, setCaseMode] = useState('none');
   const [findText, setFindText] = useState('');
   const [replaceText, setReplaceText] = useState('');
+  const [recipes, setRecipes] = useState(DATA_CLEANING_RECIPES);
+  const [recipeName, setRecipeName] = useState('');
+  const [recipeStatus, setRecipeStatus] = useState('');
+  useEffect(() => {
+    setRecipes(loadCleaningRecipes().filter(recipe => recipe?.options && typeof recipe.name === 'string'));
+  }, []);
+
+  function saveOptions() {
+    const saved = saveCleaningRecipe({
+      name: recipeName.trim(),
+      options: { trimSpaces, removeBlankRows, fixNumbers, fixDates },
+    });
+    if (!saved.ok) return setRecipeStatus('Could not save settings. Check browser storage.');
+    setRecipes(previous => [...previous.slice(0, DATA_CLEANING_RECIPES.length),
+      ...previous.slice(DATA_CLEANING_RECIPES.length).slice(-11), saved.entry]);
+    setRecipeName('');
+    setRecipeStatus('Cleaning settings saved.');
+  }
+
   const [dedupeCols, setDedupeCols] = useState([]);
 
   // Split/Merge columns & Split sheet by column
@@ -665,11 +686,18 @@ export function SpreadsheetCleanerTool({ defaultTab = 'paste' }) {
                 >
                   Apply Cleanup &amp; Deduplicate
                 </button>
-                {DATA_CLEANING_RECIPES.map((recipe) => (
+                <label>Recipe name
+                  <input className="block min-h-11 rounded border dark:bg-slate-900" maxLength={60} value={recipeName} onChange={event => setRecipeName(event.target.value)} />
+                </label>
+                <button type="button" disabled={!recipeName.trim()} className="min-h-11 underline" onClick={saveOptions}>Save cleaning settings</button>
+                <p className="w-full text-xs">Saves the name and trim, blank-row, number and date options locally. Leave personal data out of the name. The latest 12 recipes are retained in personal mode.</p>
+                <p role="status">{recipeStatus}</p>
+                {recipes.map((recipe) => (
                   <button
                     key={recipe.id}
                     type="button"
                     onClick={() => {
+                      setRecipeStatus('Loaded ' + recipe.name + '. Review settings before applying.');
                       setTrimSpaces(Boolean(recipe.options.trimSpaces));
                       setRemoveBlankRows(Boolean(recipe.options.removeBlankRows));
                       setFixNumbers(Boolean(recipe.options.fixNumbers));

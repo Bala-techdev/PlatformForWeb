@@ -8,6 +8,7 @@ import {
   generateQrSvgString,
   getQrContrastRatio,
   isValidUpiId,
+  upiAmount,
   renderQrToCanvas,
 } from '../utils/qrGeneratorEngine.js';
 import { triggerBlobDownload } from '../utils/download.js';
@@ -63,24 +64,35 @@ export function QrGeneratorTool({ defaultType = 'url' }) {
   const contrastRatio = useMemo(() => getQrContrastRatio(darkColor, lightColor), [darkColor, lightColor]);
   const upiInvalid = qrType === 'upi' && !isValidUpiId(fields.upiId);
 
+  const amountInvalid = qrType === 'upi' && upiAmount(fields.amount) === null;
+  const wifiInvalid = qrType === 'wifi' && (!fields.ssid.trim() || (fields.encryption !== 'nopass' && !fields.password));
+  const job = useMemo(() => ({
+    payload: wifiInvalid ? '' : payload,
+    options: { darkColor, lightColor, errorCorrectionLevel: ecl, margin: Number(margin), size: Number(size) || 300, logoDataUrl },
+  }), [payload, wifiInvalid, darkColor, lightColor, ecl, margin, size, logoDataUrl]);
+  const [rendered, setRendered] = useState(null);
+  const ready = rendered === job;
+
   useEffect(() => {
     let active = true;
-    if (!canvasRef.current || !payload) return undefined;
+    setRendered(null);
     setError('');
-    renderQrToCanvas(canvasRef.current, payload, {
-      darkColor,
-      lightColor,
-      errorCorrectionLevel: ecl,
-      margin: Number(margin),
-      size: Number(size) || 300,
-      logoDataUrl,
-    }).catch((err) => {
+    const canvas = canvasRef.current;
+    canvas.width = canvas.height = 0;
+    if (!job.payload) return;
+    // Slow logo decoding must not overwrite a newer or cleared code.
+    const next = document.createElement('canvas');
+    renderQrToCanvas(next, job.payload, job.options).then(output => {
+      if (!active || !output) return;
+      canvas.width = next.width;
+      canvas.height = next.height;
+      canvas.getContext('2d').drawImage(next, 0, 0);
+      setRendered(job);
+    }).catch(err => {
       if (active) setError(err instanceof Error ? err.message : 'Unable to generate QR code.');
     });
-    return () => {
-      active = false;
-    };
-  }, [payload, darkColor, lightColor, ecl, margin, size, logoDataUrl]);
+    return () => { active = false; };
+  }, [job]);
 
   const handleDownloadPng = () => {
     if (!canvasRef.current) return;
@@ -175,7 +187,7 @@ export function QrGeneratorTool({ defaultType = 'url' }) {
                     className="min-h-[42px] rounded-xl border border-slate-300 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-950"
                   />
                   <input
-                    type="number"
+                    type="text" inputMode="decimal"
                     placeholder="Amount INR (optional)"
                     aria-label="Amount INR"
                     value={fields.amount}
@@ -369,7 +381,9 @@ export function QrGeneratorTool({ defaultType = 'url' }) {
 
           {/* Right Preview + Contrast Check + Downloads */}
           <div className="flex flex-col items-center justify-center space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-950">
-            <canvas ref={canvasRef} className="max-w-full rounded-xl bg-white p-2 shadow-sm" />
+            {amountInvalid && <p role="alert">Use a positive INR amount with at most two decimal places, or leave it blank.</p>}
+            {wifiInvalid && <p role="status">Enter the network name and password, or choose No Password for an open network.</p>}
+            <canvas hidden={!ready} ref={canvasRef} className="max-w-full rounded-xl bg-white p-2 shadow-sm" />
 
             {contrastRatio < 3.5 ? (
               <p className="flex items-center gap-1.5 text-xs font-semibold text-rose-600">
@@ -386,21 +400,21 @@ export function QrGeneratorTool({ defaultType = 'url' }) {
             <div className="flex flex-wrap justify-center gap-2">
               <button
                 type="button"
-                onClick={handleDownloadPng}
+                disabled={!ready} onClick={handleDownloadPng}
                 className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-semibold text-white hover:bg-emerald-700"
               >
                 <Download className="h-4 w-4" aria-hidden="true" /> PNG
               </button>
               <button
                 type="button"
-                onClick={handleDownloadSvg}
+                disabled={!ready} onClick={handleDownloadSvg}
                 className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700"
               >
                 <QrCode className="h-4 w-4" aria-hidden="true" /> SVG
               </button>
               <button
                 type="button"
-                onClick={handleDownloadPdf}
+                disabled={!ready} onClick={handleDownloadPdf}
                 className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
               >
                 <Download className="h-4 w-4" aria-hidden="true" /> PDF
@@ -434,7 +448,7 @@ export function QrGeneratorTool({ defaultType = 'url' }) {
       <EverydayUtilitiesPanel
         qrType={qrType}
         fields={fields}
-        qrCanvasRef={canvasRef}
+        qrCanvasRef={ready ? canvasRef : null}
         darkColor={darkColor}
         lightColor={lightColor}
         ecl={ecl}

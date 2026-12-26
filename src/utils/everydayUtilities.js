@@ -2,7 +2,7 @@
  * Formzilo V3 Level 16 — QR Verification, Barcode, File & Offline Everyday Utilities.
  * Zero external uploads, zero credential/payment persistence, never auto-opens decoded links.
  */
-import { getQrContrastRatio, isValidUpiId } from './qrGeneratorEngine.js';
+import { getQrContrastRatio, isValidUpiId, upiAmount } from './qrGeneratorEngine.js';
 import { loadJsPdf } from './wordToPdf.js';
 
 /**
@@ -123,9 +123,9 @@ export async function decodeQrFromImageSource(source) {
  */
 export function summarizeUpiDetails(fields = {}) {
   const upiId = String(fields.upiId || '').trim();
-  const valid = isValidUpiId(upiId);
-  const amountNum = Number(fields.amount);
-  const amountText = fields.amount && Number.isFinite(amountNum) && amountNum > 0 ? `₹${amountNum.toFixed(2)}` : 'Open (entered by payer)';
+  const amount = upiAmount(fields.amount);
+  const valid = isValidUpiId(upiId) && amount !== null;
+  const amountText = amount === null ? 'Invalid amount' : amount ? '₹'+amount : 'Open (entered by payer)';
   return {
     valid,
     upiId,

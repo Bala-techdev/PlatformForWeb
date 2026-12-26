@@ -123,12 +123,13 @@ export function EverydayUtilitiesPanel({ qrType, fields, qrCanvasRef, darkColor,
             ) : null}
 
             {qrType === 'wifi' ? (
-              <button
+              <button disabled={!qrCanvasRef}
                 type="button"
                 onClick={async () => {
+                  if (!qrCanvasRef?.current) return;
                   const bytes = await exportGuestWifiCardPdf({
                     ssid: fields.ssid,
-                    password: fields.password,
+                    password: fields.encryption === 'nopass' ? '' : fields.password,
                     encryption: fields.encryption,
                     qrCanvas: qrCanvasRef?.current,
                   });

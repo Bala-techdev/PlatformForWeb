@@ -16,7 +16,7 @@ export function calculatePercentage({ mode = 'percent-of', a = 0, b = 0 }) {
   }
 
   if (mode === 'marks-to-pct') {
-    if (y <= 0) return { result: 0, formula: 'Total marks must be > 0', label: 'Marks Percentage' };
+    if (y <= 0) return { result: null, formula: 'Total marks must be > 0', label: 'Marks Percentage' };
     const result = (x / y) * 100;
     return {
       result: Math.round(result * 100) / 100,
@@ -36,7 +36,7 @@ export function calculatePercentage({ mode = 'percent-of', a = 0, b = 0 }) {
   }
 
   // pct-change: x = old, y = new
-  if (x === 0) return { result: 0, formula: 'Initial value cannot be 0', label: 'Percentage Change' };
+  if (x === 0) return { result: null, formula: 'Initial value cannot be 0', label: 'Percentage Change' };
   const change = ((y - x) / Math.abs(x)) * 100;
   return {
     result: Math.round(change * 100) / 100,
@@ -68,7 +68,7 @@ export function calculateAverageMarks(subjects = []) {
 export function calculateAttendance({ attended = 0, total = 0, targetPct = 75 }) {
   const att = Math.max(0, Number(attended) || 0);
   const tot = Math.max(0, Number(total) || 0);
-  const target = Math.max(1, Math.min(99, Number(targetPct) || 75)) / 100;
+
 
   if (tot === 0) {
     return { currentPct: 0, status: 'empty', classesNeeded: 0, classesCanMiss: 0 };
@@ -76,8 +76,9 @@ export function calculateAttendance({ attended = 0, total = 0, targetPct = 75 })
   const clampedAtt = Math.min(att, tot);
   const currentPct = Math.round((clampedAtt / tot) * 10000) / 100;
 
-  if (clampedAtt / tot >= target) {
-    const canMiss = Math.max(0, Math.floor((clampedAtt - target * tot) / target));
+  const percent = Math.max(1, Math.min(99, Number(targetPct) || 75));
+  if (clampedAtt * 100 >= percent * tot) {
+    const canMiss = Math.max(0, Math.floor((clampedAtt * 100 - percent * tot) / percent));
     return {
       currentPct,
       status: 'safe',
@@ -86,7 +87,7 @@ export function calculateAttendance({ attended = 0, total = 0, targetPct = 75 })
     };
   }
 
-  const needed = Math.max(0, Math.ceil((target * tot - clampedAtt) / (1 - target)));
+  const needed = Math.max(0, Math.ceil((percent * tot - clampedAtt * 100) / (100 - percent)));
   return {
     currentPct,
     status: 'short',
@@ -117,29 +118,26 @@ export function calculateSemesterGpa(courses = [], scale = 10) {
 
 export function calculateDateDifference(startIso, endIso, includeEndDay = false) {
   if (!startIso || !endIso) return null;
-  const d1 = new Date(`${startIso}T00:00:00`);
-  const d2 = new Date(`${endIso}T00:00:00`);
-  if (Number.isNaN(d1.getTime()) || Number.isNaN(d2.getTime())) return null;
+  const d1 = new Date(startIso + 'T00:00:00Z');
+  const d2 = new Date(endIso + 'T00:00:00Z');
+  if (!Number.isFinite(+d1) || !Number.isFinite(+d2) ||
+      d1.toISOString().slice(0,10) !== startIso || d2.toISOString().slice(0,10) !== endIso) return null;
 
   const start = d1 <= d2 ? d1 : d2;
-  const end = d1 <= d2 ? d2 : d1;
-
-  let totalDays = Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-  if (includeEndDay) totalDays += 1;
-
-  let years = end.getFullYear() - start.getFullYear();
-  let months = end.getMonth() - start.getMonth();
-  let days = end.getDate() - start.getDate() + (includeEndDay ? 1 : 0);
-
-  if (days < 0) {
-    const prevMonth = new Date(end.getFullYear(), end.getMonth(), 0);
-    days += prevMonth.getDate();
-    months -= 1;
+  const end = new Date(Math.max(+d1, +d2) + (includeEndDay ? 86400000 : 0));
+  const totalDays = (end - start) / 86400000;
+  // Count complete calendar months, clamping the anniversary to month end.
+  function anniversary(count) {
+    const date = new Date(start);
+    date.setUTCMonth(start.getUTCMonth() + count + 1, 0);
+    date.setUTCDate(Math.min(start.getUTCDate(), date.getUTCDate()));
+    return date;
   }
-  if (months < 0) {
-    months += 12;
-    years -= 1;
-  }
+  let count = 12 * (end.getUTCFullYear() - start.getUTCFullYear()) + end.getUTCMonth() - start.getUTCMonth();
+  if (anniversary(count) > end) count--;
+  const years = Math.floor(count / 12);
+  const months = count % 12;
+  const days = (end - anniversary(count)) / 86400000;
 
   return {
     years,
