@@ -50,7 +50,8 @@ describe('Level 25.4: Exam Rule Verification Matrix & Honest Unverified UI', () 
     expect(layout).not.toContain('Standard Portal Format');
     expect(layout).not.toContain('Standard baseline specifications');
     expect(layout).not.toContain('140 × 60 px (3.5 × 1.5 cm)');
-    expect(layout).toContain('230 × 75 px (6.0 × 2.0 cm)');
+    expect(layout).not.toContain('230 × 75 px (6.0 × 2.0 cm)');
+    expect(layout).toContain('rowVerified ? slot.notes : slotSafety.reason');
 
     expect(workspace).not.toContain('aria-label="Verified"');
     expect(workspace).toContain('liveOnly(preset.slug)');

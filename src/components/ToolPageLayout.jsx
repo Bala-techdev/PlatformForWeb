@@ -26,7 +26,7 @@ import { ExamKitRichSections } from './ExamKitRichSections.jsx';
 import { HomePhotoSvgGuide } from './HomePhotoSvgGuide.jsx';
 import { getExamStructuredData } from '../data/exams/index.js';
 import { useLanguage } from '../hooks/useLanguage.js';
-import { getSlotSafeMode, sanitizeUnverifiedExamText } from '../utils/examSafeMode.js';
+import { getSlotSafeMode, safeExamGuide, sanitizeUnverifiedExamText } from '../utils/examSafeMode.js';
 import {
   getExamPublicContent,
   getVerifiedSlotRules,
@@ -67,7 +67,7 @@ export function ToolPageLayout({
   const [reportSourceUrl, setReportSourceUrl] = useState('');
   const ruleSummary = exam ? getExamRuleSummary(exam.slug, verifiedRulesData) : null;
   const rulesVerified = ruleSummary?.overallStatus === 'verified';
-  const examData = exam ? getExamStructuredData(exam.slug) : null;
+  const examData = exam ? safeExamGuide(getExamStructuredData(exam.slug), rulesVerified) : null;
   const isPhotoOrSigTool = Boolean(
     exam ||
       /photo|signature|thumb|resizer|background|dpi|joiner|sheet/i.test(canonicalPath || toolId || '')
@@ -360,7 +360,6 @@ export function ToolPageLayout({
                   {exam.slots.map((slot) => (
                     <tr key={slot.id}>
                       {(() => {
-                        const isTnpscBaseline = exam.slug === 'tnpsc';
                         const rules = getVerifiedSlotRules(ruleSummary, slot);
                         const slotSafety = getSlotSafeMode(exam.slug, slot, verifiedRulesData);
                         const rowVerified = Boolean(
@@ -395,11 +394,7 @@ export function ToolPageLayout({
                         const badgeLabel = rowVerified
                           ? 'Verified Official Rule'
                           : slotSafety.badgeLabel;
-                        const rowNote = rowVerified
-                          ? slot.notes
-                          : slotSafety.auditStatus === 'CONFLICTING' && isTnpscBaseline && slot.documentType === 'signature'
-                            ? 'Conflicting values suppressed — confirm in active TNPSC notice (formerly listed as 230 × 75 px (6.0 × 2.0 cm)).'
-                            : slotSafety.reason;
+                        const rowNote = rowVerified ? slot.notes : slotSafety.reason;
                         const badgeTone = rowVerified
                           ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200'
                           : slotSafety.auditStatus === 'OUTDATED' || slotSafety.auditStatus === 'CONFLICTING'
@@ -459,7 +454,7 @@ export function ToolPageLayout({
                 <div className="mt-3 space-y-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
                   {(Array.isArray(examData?.overview) && examData.overview.length > 0
                     ? examData.overview
-                    : Array.isArray(exam.overview) && exam.overview.length > 0
+                    : rulesVerified && Array.isArray(exam.overview) && exam.overview.length > 0
                       ? exam.overview
                       : examContent.overview
                   ).map((p, idx) => (

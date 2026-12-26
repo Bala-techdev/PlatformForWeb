@@ -16,7 +16,7 @@ import notificationsData from '../data/notifications.json';
 import guidesData from '../data/guides.json';
 import { getResourcesForExam } from '../data/resources.js';
 import { UNVERIFIED_RULE_MESSAGE } from '../utils/examPublicContent.js';
-import { sanitizeUnverifiedExamText } from '../utils/examSafeMode.js';
+import { safeExamGuide, sanitizeUnverifiedExamText } from '../utils/examSafeMode.js';
 import { isValidIsoDate } from '../utils/examTracker.js';
 
 function formatVerifiedField(field, officialUrl, rulesVerified = false) {
@@ -67,10 +67,11 @@ function downloadIcsEvent({ title, dateStr, url }) {
 
 export function ExamKitRichSections({
   exam,
-  examData,
+  examData: rawData,
   hasPageContent = false,
   rulesVerified = false,
 }) {
+  const examData = safeExamGuide(rawData, rulesVerified);
   const safeText = (txt) => sanitizeUnverifiedExamText(txt, rulesVerified);
   const [tocOpen, setTocOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
@@ -513,7 +514,7 @@ export function ExamKitRichSections({
                   {link.label}
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 </span>
-                <span className="mt-1 text-xs text-slate-600 dark:text-slate-300">{link.note}</span>
+                <span className="mt-1 text-xs text-slate-600 dark:text-slate-300">{safeText(link.note)}</span>
               </a>
             ))}
           </div>

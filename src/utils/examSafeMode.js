@@ -32,7 +32,7 @@ export const EXAM_RULE_AUDIT_FLAGS = {
 
   // CONFLICTING — differing or mode-dependent specifications found in review (11 rules / 8 kits)
   'tnpsc:photo-dimensions': { status: 'CONFLICTING', note: 'Portal summaries vary across notifications/OTR guides. Enter exact pixel/KB values from your active TNPSC notice.' },
-  'tnpsc:signature-dimensions': { status: 'CONFLICTING', note: 'Conflicting historical values found. Confirm exact signature dimensions in your active TNPSC notice (formerly listed as 230 × 75 px / 6.0 × 2.0 cm).' },
+  'tnpsc:signature-dimensions': { status: 'CONFLICTING', note: 'Conflicting historical values found. Confirm exact signature dimensions in your active TNPSC notice.' },
   'tnpsc-group-4:photo-dimensions': { status: 'CONFLICTING', note: 'Portal summaries vary across TNPSC OTR/Group 4 notices. Enter values from your active notification PDF.' },
   'upsc:photo-dimensions': { status: 'CONFLICTING', note: 'UPSC CAF instructions may require live capture alongside uploaded JPG rules. Confirm current limits on upsconline.nic.in.' },
   'upsc:signature-dimensions': { status: 'CONFLICTING', note: 'Triple-signature vertical layout and pixel bounds vary by cycle. Confirm exact requirements on upsconline.nic.in.' },
@@ -239,20 +239,34 @@ export function validateManualSlotInput(raw = {}) {
   };
 }
 
-/**
- * Neutralizes unverified pixel/KB/DPI specification claims inside fallback
- * exam guide prose when a kit's rules are not authoritatively verified.
- * Restores original text automatically once verified in verifiedRules.json.
- */
+// Withhold complete instructions. Replacing individual numbers leaves misleading
+// fragments such as "between the notice limit and 45 KB" or a false guarantee.
+const uploadClaim = /\d\s*(?:[×x:]\s*\d|(?:kb|mb|px|pixels?|dpi|mm|cm|inch(?:es)?)\b)|\b(?:guarantee[sd]?|auto(?:matically)?[- ]?(?:resize|crop|apply)|preset|passport[- ]size|postcard[- ]size)\b/i;
+
 export function sanitizeUnverifiedExamText(text, rulesVerified = false) {
   const raw = String(text || '');
-  if (rulesVerified || !raw) return raw;
-  return raw
-    .replace(/\b\d+\s*[×x]\s*\d+\s*px\b/gi, 'notice-specified dimensions')
-    .replace(/\b\d+(?:\.\d+)?\s*[×x]\s*\d+(?:\.\d+)?\s*cm\b/gi, 'notice-specified print size')
-    .replace(/\b\d+\s*[–-]\s*\d+\s*KB\b/gi, 'active notice KB range')
-    .replace(/\b(?:under|below|over|above|between)\s+\d+(?:\s*(?:to|and)\s*\d+)?\s*KB\b/gi, 'outside/within the active notice KB limit')
-    .replace(/\b\d+\s*KB\s*(?:to|–|-)\s*\d+\s*KB\b/gi, 'the active notice KB range')
-    .replace(/\b<\s*\d+\s*KB\b/gi, 'within the active notice KB cap')
-    .replace(/\b\d{2,3}\s*DPI\b/gi, 'notice-specified DPI');
+  if (rulesVerified || !uploadClaim.test(raw)) return raw;
+  return 'Confirm the upload requirements in the current official notice before preparing your file.';
+}
+
+// The visible guide and FAQ schema must use the same selection. Keep reference
+// links and unrelated study material, and let the layout supply its manual guide.
+export function safeExamGuide(detail, rulesVerified) {
+  if (!detail || rulesVerified) return detail;
+  const safe = (entry) => {
+    const text = typeof entry === 'string' ? entry : Object.values(entry).join(' ');
+    // Qualitative upload instructions can be equally specific (ink, dress,
+    // background, date strip, file format). Defer these to the current notice.
+    return !uploadClaim.test(text) &&
+      !/\b(?:photos?|photographs?|signatures?|ink|portrait|background|thumb|jpg|jpeg|png|dpi|pixels?|dimensions?|biometric|headwear|crop|webcam|selfie|stamp|upload limits?)\b/i.test(text);
+  };
+  return {
+    ...detail,
+    overview: detail.overview?.filter(safe),
+    applicationSteps: detail.applicationSteps?.filter(safe),
+    preparationTips: detail.preparationTips?.filter(safe),
+    portalQuirks: detail.portalQuirks?.filter(safe),
+    commonRejectionReasons: detail.commonRejectionReasons?.filter(safe),
+    faqs: detail.faqs?.filter(safe),
+  };
 }

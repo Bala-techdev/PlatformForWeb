@@ -15,7 +15,7 @@ import {
   subscribeActiveWork,
   unregisterActiveWork,
 } from '../utils/offlineManager.js';
-import { sanitizeUnverifiedExamText } from '../utils/examSafeMode.js';
+import { safeExamGuide, sanitizeUnverifiedExamText } from '../utils/examSafeMode.js';
 import { evaluatePhotoAgainstExam } from '../utils/photoChecker.js';
 import { ExamKitRichSections } from '../components/ExamKitRichSections.jsx';
 import { ValidationResult } from '../components/ui/ToolControls.jsx';
@@ -203,6 +203,19 @@ describe('Level 25.9.5 — Active-work protection & TNPSC/Exam safe-mode suppres
     expect(manualHtml).toContain('Next step:');
   });
 
+  it('withholds entire unsupported instructions and FAQ pairs including mixed units', () => {
+    const detail = {
+      applicationSteps: [{ title: 'Upload', text: 'Use 60 KB–4 MB.' }],
+      preparationTips: ['Keep a copy.', 'Export <50 KB', 'Use a 5:7 ratio'],
+      faqs: [{ question: 'What format?', answer: '35 × 45 mm, JPG ≤ 240 KB' }],
+      portalQuirks: ['Use this preset to guarantee acceptance.'],
+    };
+    expect(safeExamGuide(detail, false)).toMatchObject({
+      applicationSteps: [], preparationTips: ['Keep a copy.'], faqs: [], portalQuirks: [],
+    });
+    expect(safeExamGuide(detail, true)).toBe(detail);
+  });
+
   it('sanitizes unverified pixel/KB/DPI claims when unverified and restores text when verified', () => {
     const sample = 'Upload 276 × 354 px at 200 DPI (20–50 KB) or 6.0 × 2.0 cm (230x75 px, 10–20 KB).';
     const sanitized = sanitizeUnverifiedExamText(sample, false);
@@ -244,9 +257,10 @@ describe('Level 25.9.5 — Active-work protection & TNPSC/Exam safe-mode suppres
 
     // Sanity check across all 29 kits: unverified rich sections leak zero raw NxM px or min-max KB claims
     const leakPattern = /\b\d+\s*[×x]\s*\d+\s*px\b|\b\d+\s*[–-]\s*\d+\s*KB\b|\b\d{2,3}\s*DPI\b/i;
+    expect(EXAMS).toHaveLength(29);
     for (const exam of EXAMS) {
       const detail = EXAM_DATA_BY_SLUG[exam.slug];
-      if (!detail) continue;
+      expect(detail).toBeDefined();
       const html = renderToString(
         <MemoryRouter initialEntries={[exam.canonicalPath]}>
           <ExamKitRichSections exam={exam} examData={detail} hasPageContent={false} rulesVerified={false} />
@@ -254,6 +268,7 @@ describe('Level 25.9.5 — Active-work protection & TNPSC/Exam safe-mode suppres
       );
       // Ignore generic /blog/ guide link titles while verifying all exam kit prose sections.
       const proseOnly = html.replace(/<a[^>]*href="\/blog\/[^"]*"[^>]*>.*?<\/a>/gi, '');
+      expect(proseOnly.replace(/<[^>]+>/g, ' '), exam.slug).not.toMatch(/\d\s*(?:KB|MB|mm|cm|inches|dpi)\b|formerly listed as/i);
       expect(proseOnly, `ExamKitRichSections leak in ${exam.slug}`).not.toMatch(leakPattern);
     }
   });
