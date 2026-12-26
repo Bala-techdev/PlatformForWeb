@@ -8,9 +8,9 @@ export const GUIDES_META = [
   },
   {
     "slug": "ssc-signature-size-rules",
-    "title": "Signature Size Rules for SSC CGL, CHSL, MTS & GD Uploads (Complete Guide)",
+    "title": "How to Prepare a Clear Signature Upload for SSC Exams (Notice-First Guide)",
     "category": "Exam Signatures",
-    "summary": "Avoid blurred signature rejections on ssc.gov.in by getting aspect ratio, 10–20 KB file weight, dark ink contrast, and clean paper right locally."
+    "summary": "Prepare a sharp, shadow-free handwritten signature for ssc.gov.in by confirming exact active-notice limits, cleaning paper backgrounds, and checking preview zoom locally."
   },
   {
     "slug": "why-exam-photos-get-rejected",
@@ -44,9 +44,9 @@ export const GUIDES_META = [
   },
   {
     "slug": "passport-photo-size-pixels-and-cm",
-    "title": "Passport Photo Size in Pixels, cm & Inches at 200 and 300 DPI (Reference Guide)",
+    "title": "Photo Dimensions in cm, Inches, Pixels & DPI (Math Reference)",
     "category": "Dimensions Reference",
-    "summary": "Exact conversion chart connecting Indian exam centimeters (3.5x4.5 cm, 4.5x3.5 cm, 2x2 inch) to pixels at 200 DPI and 300 DPI plus printable sheets."
+    "summary": "Pure arithmetic conversion guide connecting physical print units (cm, mm, inches) to digital pixels at 200 and 300 DPI—always verify active portal specs separately."
   },
   {
     "slug": "change-photo-background-to-white",
@@ -107,9 +107,9 @@ export const GUIDES_META = [
   },
   {
     "slug": "how-to-write-a-fresher-resume",
-    "title": "How to Write a Fresher Resume That Passes ATS Scanners (Complete 1-Page Guide)",
+    "title": "How to Write an ATS-Friendly Fresher Resume (Practical 1-Page Guide)",
     "category": "Student Tools",
-    "summary": "Step-by-step guide for college students and freshers to structure education, projects, skills, and internships on a clean single-column ATS resume."
+    "summary": "Step-by-step guide for students and freshers to structure education, projects, skills, and internships on a readable single-column resume with PDF and DOCX export."
   },
   {
     "slug": "how-to-convert-heic-to-jpg-on-android",
@@ -199,7 +199,7 @@ export const GUIDES_META = [
     "slug": "how-to-calculate-age-for-government-exams",
     "title": "How to Calculate Age for Government Exams Without Cut-Off Mistakes",
     "category": "Eligibility Guides",
-    "summary": "Learn how Indian recruitment boards evaluate age cut-off dates, inclusive birth-date boundaries, and category relaxations using your browser."
+    "summary": "Calculate your exact age on any government exam cut-off date, understand inclusive birth-date windows, and learn how to check official relaxation clauses with zero uploads."
   },
   {
     "slug": "how-cgpa-conversion-works",

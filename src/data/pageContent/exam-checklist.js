@@ -10,14 +10,14 @@ export default {
   ],
   whyRejected: [
     {
-      reason: 'Missing a secondary upload like a left thumb impression or handwritten declaration until the final hour.',
+      reason: 'Missing a secondary upload like a thumb impression or handwritten declaration until the final hour.',
       detail:
         'Reviewing the full exam checklist days before the deadline prevents last-minute rushes and hurried blurry scans.',
     },
     {
       reason: 'Preparing files from an outdated blog summary instead of the active notice.',
       detail:
-        'Every checklist includes official portal links and verification badges so you confirm current notification rules first.',
+        'Currently zero of the 231 tracked exam rules are marked officially verified, so every checklist links directly to the authority portal for confirmation before you prepare files.',
     },
     {
       reason: 'Mixing up filenames across multiple exam applications.',
@@ -26,7 +26,7 @@ export default {
     },
   ],
   beforeUpload: [
-    'Confirm unverified baseline specs against the current official notification PDF.',
+    'Confirm every unverified item directly against the current official notification PDF (Formzilo currently tracks zero officially verified rules).',
     'Inspect every prepared JPG and PDF at 100% zoom before ticking it complete.',
     'Export your A4 checklist PDF if applying at a cyber café or on a shared computer.',
   ],
