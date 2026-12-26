@@ -50,9 +50,6 @@
 /ta/guides/ /ta/blog 301
 /hi/guides /hi/blog 301
 /hi/guides/ /hi/blog 301
-/guides/* /blog/:splat 301
-/ta/guides/* /ta/blog/:splat 301
-/hi/guides/* /hi/blog/:splat 301
 
 /document-pack /exam-kits 301
 /document-pack/ /exam-kits 301
@@ -162,9 +159,6 @@
 /ta/document-pack/uae/ /ta/uae-photo-resizer 301
 /hi/document-pack/uae /hi/uae-photo-resizer 301
 /hi/document-pack/uae/ /hi/uae-photo-resizer 301
-/document-pack/* /exam-kits/:splat 301
-/ta/document-pack/* /ta/exam-kits/:splat 301
-/hi/document-pack/* /hi/exam-kits/:splat 301
 
 /add-signature-to-pdf /sign-pdf 301
 /add-signature-to-pdf/ /sign-pdf 301
@@ -238,3 +232,11 @@
 /ta/jpg-to-pdf-under-100kb/ /ta/image-to-pdf 301
 /hi/jpg-to-pdf-under-100kb /hi/image-to-pdf 301
 /hi/jpg-to-pdf-under-100kb/ /hi/image-to-pdf 301
+
+# Dynamic wildcard redirects (must remain after all static rules for Cloudflare limits)
+/guides/* /blog/:splat 301
+/ta/guides/* /ta/blog/:splat 301
+/hi/guides/* /hi/blog/:splat 301
+/document-pack/* /exam-kits/:splat 301
+/ta/document-pack/* /ta/exam-kits/:splat 301
+/hi/document-pack/* /hi/exam-kits/:splat 301
