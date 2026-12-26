@@ -9,6 +9,30 @@ import { readCompatStorage, writeCompatStorage } from '../utils/localStorageComp
 
 const PROGRESS_KEY = 'formzilo.studyplan.checks.v1';
 const LEGACY_PROGRESS_KEY = 'examsnap.studyplan.checks.v1';
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+// Capture date inputs edited while the lazy route chunk is still hydrating so
+// initial controlled state never overwrites a user-entered value back to today.
+const preHydrationDates = { start: null, exam: null };
+let preHydrationListener = null;
+if (typeof document !== 'undefined') {
+  const captureInput = (id, key) => {
+    const el = document.getElementById(id);
+    if (el && el.value !== el.defaultValue && ISO_DATE_RE.test(el.value)) {
+      preHydrationDates[key] = el.value;
+    }
+  };
+  captureInput('st-start', 'start');
+  captureInput('st-exam', 'exam');
+  preHydrationListener = (event) => {
+    const target = event?.target;
+    if (!target || !ISO_DATE_RE.test(target.value || '')) return;
+    if (target.id === 'st-start') preHydrationDates.start = target.value;
+    if (target.id === 'st-exam') preHydrationDates.exam = target.value;
+  };
+  document.addEventListener('input', preHydrationListener, true);
+  document.addEventListener('change', preHydrationListener, true);
+}
 
 export function StudyTimetableTool() {
   const todayIso = new Date().toISOString().slice(0, 10);
@@ -18,6 +42,7 @@ export function StudyTimetableTool() {
     return d.toISOString().slice(0, 10);
   })();
 
+  const [hydrated, setHydrated] = useState(false);
   const [startDate, setStartDate] = useState(todayIso);
   const [examDate, setExamDate] = useState(defaultExam);
   const [dailyHours, setDailyHours] = useState(4);
@@ -32,6 +57,20 @@ export function StudyTimetableTool() {
   const [checks, setChecks] = useState(null);
   const [exportError, setExportError] = useState('');
   useEffect(() => {
+    if (preHydrationListener) {
+      document.removeEventListener('input', preHydrationListener, true);
+      document.removeEventListener('change', preHydrationListener, true);
+      preHydrationListener = null;
+    }
+    if (preHydrationDates.start) {
+      setStartDate(preHydrationDates.start);
+      preHydrationDates.start = null;
+    }
+    if (preHydrationDates.exam) {
+      setExamDate(preHydrationDates.exam);
+      preHydrationDates.exam = null;
+    }
+    setHydrated(true);
     try {
       const value = JSON.parse(readCompatStorage(PROGRESS_KEY, LEGACY_PROGRESS_KEY));
       setChecks(value && typeof value === 'object' && !Array.isArray(value) ? value : {});
@@ -108,7 +147,10 @@ export function StudyTimetableTool() {
 
   return (
     <DocumentToolErrorBoundary>
-      <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+      <div
+        data-study-timetable-ready={hydrated ? 'true' : 'false'}
+        className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6"
+      >
         <DocumentPrivacyBanner />
 
         {countdown ? (

@@ -1,7 +1,7 @@
 # Level 25.9.5 — Final Confirmed Release Blocker Remediation
 
 Base branch/commit: `formzilo-v2-premium-indigo` at `3f81330` (`docs: preserve Level 25.9.4 targeted release verification`).
-Environment note: Only **Node.js `v24.21.0`** is installed in this environment (`/home/balatechdev/.nvm/versions/node/v24.21.0/bin/node`); Node 22 was not available here. Chromium binary: `/tmp/chromium` driven via `runner25/node_modules/@playwright/test` (`1.66.1`). All checks ran locally against synthetic data with zero commits, merges, pushes, deployments, or advertising enabled.
+Environment note: Final verification ran under **isolated Node.js `v22.24.0`** (SHA-256 verified tarball, matching `.github/workflows/verify-and-deploy.yml` `node-version: 22`; global Node `v24.21.0` untouched). Initial Level 25.9.5 runs used Node `v24.21.0`. Chromium binary: `/tmp/chromium` driven via `runner25/node_modules/@playwright/test` (`1.66.1`). All checks ran locally against synthetic data with zero merges, deployments, or advertising enabled.
 
 ## 1. Root Causes
 
@@ -56,31 +56,33 @@ No user files, drafts, or personal values are persisted to survive updates.
 | `requirements-closure.spec.mjs:292` (`T115 leap-day calendar differences`) | Intermittent miss | Added `waitForLoadState('networkidle')`, `toBeVisible()`, and `toHaveValue('')` after `start.fill('')` before asserting `Enter both dates.`. | **5/5 PASS** | **PASS** |
 | `advanced-images.spec.mjs:225` (`TNPSC signature starter enforces safe-mode gating`) | Previously passed against prefilled preset | Updated for safe mode: asserts no `Last verified: 2026-12-08`, empty manual gate, manual `230×75` / `10–20 KB` entry, and `Download tnpsc-signature.jpg` pixel/byte validation. | **5/5 PASS** | **PASS** |
 
-- **Additional pre-existing intermittent observation (not caused by Level 25.9.5):**
-  - First 92-test run (without `screenshots.spec.mjs`): **91/92 passed** (`exam-study-planner ties progress to subjects` failed `toBeChecked()` after reload). Re-run in isolation: **5/5 passed**.
-  - Final uninterrupted **128-case** run (all 11 spec files including 36 `screenshots.spec.mjs` viewport/theme cases, `workers: 2`, `retries: 0`): **127/128 passed** (`study-timetable-maker ties progress to subjects` failed the same `toBeChecked()` assertion after reload).
-  - **Confirmed root cause via 10-iteration diagnostic (`FAIL iter 3, 8`):** `start.fill('2027-01-01')` in `requirements-closure.spec.mjs:359` can run before React finishes hydrating `StudyTimetableTool`, resetting `startDate` to `todayIso` (`2026-12-26`) so `localStorage` records `2026-12-26-slot-0` instead of `2027-01-01-slot-0`. Left `StudyTimetableTool.jsx` and that unrelated test untouched per scope discipline.
+- **Post-`98b9754` final local correction (study timetable hydration race — both app & test root causes resolved):**
+  - Earlier 92-test run (`91/92`) and 128-test run (`127/128`) failed line 380 (`toBeChecked()` after reload). Diagnostics confirmed two combined causes:
+    1. **Real app defect (`src/components/StudyTimetableTool.jsx`):** Editing `#st-start` / `#st-exam` while the lazy `StudentToolRoutePage` chunk was still hydrating was silently overwritten back to `todayIso` (`2026-12-26`) on initial controlled mount, saving `2026-12-26-slot-0` instead of `2027-01-01-slot-0`. Fixed with module-level pre-hydration date capture (`el.value !== el.defaultValue` + delegated capture listener removed on mount) and deterministic `data-study-timetable-ready="true"` readiness marker.
+    2. **Real test defect (`tests/e2e/requirements-closure.spec.mjs:364`):** `getByText(/Day 96 .*2027-04-06/)` loosely matched the parent scroll container spanning `Day 96 • 2027-03-31` and `Day 102 • 2027-04-06`. Fixed by waiting for `[data-study-timetable-ready="true"]`, tightening the assertion to `/^Day 96 • 2027-04-06\b/`, and asserting `#st-start`/`#st-exam` values before and after reload.
+  - **Gated-chunk live Chromium proof:** Held `StudentToolRoutePage-*.js`, verified `data-study-timetable-ready="false"`, edited `#st-start` (`2027-01-01`) and `#st-exam` (`2027-04-07`), released chunk, and confirmed `startVal: "2027-01-01"`, `examVal: "2027-04-07"`, `day96Visible: true`, and `consoleErrors: []`.
+  - **5× independent checks (0 retries):** `study-timetable-maker` **5/5 PASS**, `exam-study-planner` **5/5 PASS** (`10/10`, `18.5s`).
+  - **Final uninterrupted 128-case Chromium E2E suite (`workers: 2`, `retries: 0`):** **128/128 PASS** (`1.6m`, exit code `0`).
 
-## 6. Final Automated & Browser Verification Summary
+## 6. Final Automated & Browser Verification Summary (Isolated Node `v22.24.0` CI Run)
 
-*(Note: Full Vitest run executed before the `WeakMap` `offlineManager.js` tweak; targeted SW tests `level25-9-2`, `level25-9-5`, and `level25-6` were re-run after it, followed by rebuild and targeted Chromium verification.)*
-
-- **Vitest unit suite (`npm test -- --maxWorkers=3 --minWorkers=1`):** **64/64 files, 340/340 tests PASSED** (pre-`WeakMap` tweak); post-`WeakMap` targeted rerun (`level25-9-2`, `level25-9-5`, `level25-6`): **3/3 files, 14/14 tests PASSED**.
+- **Clean install (`npm ci --no-audit --no-fund`, Node `v22.24.0`, npm `10.9.9`):** **322 packages added in 7s**.
+- **Vitest unit suite (`npm test -- --maxWorkers=3 --minWorkers=1`):** **64/64 files, 340/340 tests PASSED** (`42.03s`, including `hydration.test.jsx` 4/4).
 - **Production build (`npm run build`):** **PASSED** (591 prerendered routes, 116 canonical sitemap URLs).
 - **Rules & content lint (`npm run lint`):** **PASSED** (`check:rules`: 231 rules / 29 exams, `0` verified; `check:content`: 591 HTML files).
 - **QA crawl (`npm run qa`):** **10/10 PASS** (116 indexable URLs, 116 sitemap URLs).
 - **Parity, links, schema, sitemap, duplicates, placeholders:** **ALL PASS** (`check:parity`: 171 registered / 26 exceptions / 591 routes; `check:links`: 0 broken/chains/orphans; `check:schema`: 1,548 JSON-LD blocks; `check:sitemap`: 116 URLs; `check:duplicates`: 0 issues; `check:placeholders`: 0 issues).
 - **Targeted Level 25.9.5 Chromium checks (`verify-25-9-5.mjs`):** **10/10 PASS** (`SW-1`–`SW-5`, `EXAM-1`–`EXAM-5`).
-- **5× stability checks on all 6 touched E2E specs:** **30/30 PASS** (`5/5` each, 0 retries).
-- **Uninterrupted 128-case Chromium E2E suite:** **127/128 PASS** (`1.8m`, `workers: 2`, `retries: 0`; sole failure is the pre-existing `study-timetable-maker` pre-hydration race documented in §5).
+- **Pre-hydration Study Timetable proof & 5× checks:** Gated-chunk proof **PASS** (`consoleErrors: []`); `study-timetable-maker` + `exam-study-planner` **10/10 PASS** (`5/5` each, 0 retries).
+- **Uninterrupted 128-case Chromium E2E suite:** **128/128 PASS** (`1.6m`, `workers: 2`, `retries: 0`).
 
 ## 7. Remaining Genuine Blockers & Protected Preview Readiness
 
 | Gate | Verdict | Reason |
 | --- | --- | --- |
-| Local implementation (Level 25.9.5 blockers) | **Substantially resolved (`T066`, `23A/F10`, `F4` containment)** | Active-work SW guard and TNPSC/all-29 exam suppression pass locally with zero leaked presets; `StudyTimetableTool` test hydration race remains documented (`127/128`). |
+| Local implementation (Level 25.9.5 + final correction) | **Locally green (`128/128` E2E, `340/340` unit on Node `v22.24.0`)** | Active-work SW guard, TNPSC/all-29 exam suppression, and study-timetable pre-hydration race all pass locally with zero retries. |
 | Protected verification-only preview | **Eligible pending owner exception** | Separate authenticated origin with enforced `noindex`, synthetic data only, no ads/analytics, and verified anonymous denial still require explicit owner approval before provisioning/sharing. |
-| Public production | **Blocked** | **`F4` (`0/231` verified rules)**, **`25A`** (rollback rehearsal + risk disposition), and hosted edge checks (**`13B`/`19B`/`19C`**: MIME, OCR policy, effective headers, redirects, real 404s) remain open; Node 22 re-run not performed here. |
+| Public production | **Blocked** | **`F4` (`0/231` verified rules)**, **`25A`** (rollback rehearsal + risk disposition), and hosted edge checks (**`13B`/`19B`/`19C`**: MIME, OCR policy, effective headers, redirects, real 404s) remain open. |
 | AdSense application | **Hold** | Editorial/authority review, ownership verification, and live trust-page review remain incomplete. |
 | Advertising activation | **Blocked** | **`21B`/`21C`**: no authorized publisher/slot setup, certified CMP evidence, or owner activation decision. Keep disabled. |
 

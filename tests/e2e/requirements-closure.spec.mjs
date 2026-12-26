@@ -356,12 +356,14 @@ test('T116 countdown restores after hydration and removal survives reload',async
 });
 for(const path of ['study-timetable-maker','exam-study-planner']) test(path+' ties progress to subjects and exports beyond day 90', async({page})=>{
   await open(page,path);
+  await expect(page.locator('[data-study-timetable-ready="true"]')).toBeVisible();
   const start=page.locator('#st-start'), end=page.locator('#st-exam');
   await start.fill('2027-01-01');
+  await expect(start).toHaveValue('2027-01-01');
   await end.fill('2029-01-01');
   await expect(page.getByText(/up to 365 days/)).toBeVisible();
   await end.fill('2027-04-07');
-  await expect(page.getByText(/Day 96 .*2027-04-06/)).toBeVisible();
+  await expect(page.getByText(/^Day 96 • 2027-04-06\b/)).toBeVisible();
   const tick=page.getByRole('checkbox',{name:/Mathematics/}).first();
   await expect(tick).toBeEnabled();
   await tick.press('Space');
@@ -374,9 +376,13 @@ for(const path of ['study-timetable-maker','exam-study-planner']) test(path+' ti
   await alternate.check();
   expect(await page.evaluate(()=>localStorage.getItem('formzilo.studyplan.checks.v1'))).not.toContain('Synthetic258');
   await page.reload({waitUntil:'networkidle'});
+  await expect(page.locator('[data-study-timetable-ready="true"]')).toBeVisible();
   await expect(subject).toHaveValue('Mathematics / Aptitude');
   await start.fill('2027-01-01');
+  await expect(start).toHaveValue('2027-01-01');
   await end.fill('2027-04-07');
+  await expect(end).toHaveValue('2027-04-07');
+  await expect(page.getByText(/^Day 96 • 2027-04-06\b/)).toBeVisible();
   await expect(tick).toBeChecked();
   const [ics]=await Promise.all([page.waitForEvent('download'),button(page,'Export .ICS Calendar').press('Enter')]);
   expect(await readFile(await ics.path(),'utf8')).toContain('DTSTART;VALUE=DATE:20270406');
