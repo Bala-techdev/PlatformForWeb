@@ -1,3 +1,4 @@
+import { customerStorage } from '../../utils/customerSession.js';
 import {useEffect, useState} from 'react';
 import {operations, recipes, makeStep, validateSteps, encodeRecipe, decodeRecipe} from '../../utils/flow/recipes.js';
 import {runPipelineQueue} from '../../utils/flow/pipeline.js';
@@ -103,9 +104,9 @@ export function FlowPipeline({queue,shared,visible,pdfInput}) {
   }
   async function storage(action,file) {
     try {
-      if (action==='save') localStorage.setItem(key,encodeRecipe(steps));
-      if (action==='delete') localStorage.removeItem(key);
-      if (action==='load') change(decodeRecipe(localStorage.getItem(key)));
+      if (action==='save') customerStorage().setItem(key,encodeRecipe(steps));
+      if (action==='delete') customerStorage().removeItem(key);
+      if (action==='load') change(decodeRecipe(customerStorage().getItem(key)));
       if (action==='import') {
         if (!file || file.size>4096) throw new Error();
         const {signal} = workspace;

@@ -155,7 +155,7 @@ export function ExamKitWorkspace({ preset }) {
                 {isVerified ? (
                   <CheckCircle2
                     className="h-4 w-4 text-emerald-600"
-                    aria-label="Verified"
+                    aria-label="Matches preset settings (confirm official rule)"
                   />
                 ) : null}
               </button>

@@ -1,5 +1,5 @@
 import {PdfReview} from './PdfReview.jsx';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Download, FileText, ScanText } from 'lucide-react';
 import { FileDropZone } from './FileDropZone.jsx';
 import {
@@ -32,6 +32,7 @@ export function PdfToWordTool() {
   const [docxBlob, setDocxBlob] = useState(null);
 
   const abortRef = useRef(null);
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   const handleFilesSelected = async (incoming) => {
     setError('');
@@ -68,7 +69,7 @@ export function PdfToWordTool() {
         pages: data.pages.map((p) => ({ ...p, editedText: p.plainText })),
       });
     } catch (err) {
-      if (err?.name === 'AbortError') {
+      if (controller.signal.aborted || err?.name === 'AbortError') {
         setError('Extraction cancelled.');
       } else {
         setError(
@@ -110,7 +111,7 @@ export function PdfToWordTool() {
         pages: data.pages.map((p) => ({ ...p, editedText: p.plainText })),
       });
     } catch (err) {
-      if (err?.name === 'AbortError') {
+      if (controller.signal.aborted || err?.name === 'AbortError') {
         setError('OCR cancelled.');
       } else {
         setError(err instanceof Error ? err.message : 'OCR failed.');
@@ -232,7 +233,7 @@ export function PdfToWordTool() {
                     </span>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-300">
-                    Language packs (English, Tamil, Hindi) are fetched once and cached locally on your device for offline use.
+                    Language packs (English, Tamil, Hindi) load from this site. Offline use requires a cached engine and language pack.
                   </p>
                 </div>
               </div>

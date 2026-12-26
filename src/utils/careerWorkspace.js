@@ -1,3 +1,4 @@
+import { customerStorage } from './customerSession.js';
 /**
  * Formzilo V3 Level 12 — Career and Resume Workspace utilities.
  * All processing and storage remain strictly browser-local.
@@ -189,7 +190,7 @@ export function compileCoverLetter(templateId, fields = {}) {
 export function loadResumeVersions() {
   if (typeof window === 'undefined') return [];
   try {
-    const raw = window.localStorage.getItem(RESUME_VERSIONS_KEY);
+    const raw = customerStorage().getItem(RESUME_VERSIONS_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -208,7 +209,7 @@ export function saveResumeVersion(label, resume) {
       resume,
     };
     const next = [entry, ...versions].slice(0, 15);
-    window.localStorage.setItem(RESUME_VERSIONS_KEY, JSON.stringify(next));
+    customerStorage().setItem(RESUME_VERSIONS_KEY, JSON.stringify(next));
     return { ok: true, versions: next, entry };
   } catch (err) {
     return { ok: false, error: err?.message || 'Unable to save resume version.' };
@@ -219,7 +220,7 @@ export function deleteResumeVersion(id) {
   if (typeof window === 'undefined') return { ok: false, error: 'Storage unavailable outside browser.' };
   try {
     const next = loadResumeVersions().filter((v) => v.id !== id);
-    window.localStorage.setItem(RESUME_VERSIONS_KEY, JSON.stringify(next));
+    customerStorage().setItem(RESUME_VERSIONS_KEY, JSON.stringify(next));
     return { ok: true, versions: next };
   } catch (err) {
     return { ok: false, error: err?.message || 'Unable to delete resume version.' };
@@ -230,7 +231,7 @@ export function deleteResumeVersion(id) {
 export function loadInternshipApplications() {
   if (typeof window === 'undefined') return [];
   try {
-    const raw = window.localStorage.getItem(INTERNSHIP_TRACKER_KEY);
+    const raw = customerStorage().getItem(INTERNSHIP_TRACKER_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -241,7 +242,7 @@ export function loadInternshipApplications() {
 export function saveInternshipApplications(list) {
   if (typeof window === 'undefined') return { ok: false, error: 'Storage unavailable outside browser.' };
   try {
-    window.localStorage.setItem(INTERNSHIP_TRACKER_KEY, JSON.stringify(Array.isArray(list) ? list : []));
+    customerStorage().setItem(INTERNSHIP_TRACKER_KEY, JSON.stringify(Array.isArray(list) ? list : []));
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err?.message || 'Unable to save internship tracker.' };

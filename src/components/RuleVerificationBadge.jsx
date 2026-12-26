@@ -43,7 +43,7 @@ export function RuleVerificationBadge({
           wrapperClass:
             'border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200',
           Icon: Info,
-          label: 'Standard Portal Format — Verify with active notice',
+          label: 'Unverified preparation preset — confirm in latest official notice',
         };
 
   const { Icon } = badgeConfig;
@@ -85,7 +85,7 @@ export function RuleVerificationBadge({
           <span>
             Format basis:{' '}
             <strong className="font-medium text-slate-700 dark:text-slate-200">
-              {rulesLastVerified ? `Verified ${rulesLastVerified}` : 'Official baseline specification'}
+              {rulesLastVerified ? `Verified ${rulesLastVerified}` : 'Preparation suggestion (unverified) — confirm on official site'}
             </strong>
           </span>
           {monitorLastChecked ? (

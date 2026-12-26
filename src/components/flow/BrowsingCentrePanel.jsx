@@ -1,3 +1,4 @@
+import { changeCustomer, customerNumber, setCustomerTimeout } from '../../utils/customerSession.js';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Calculator, Printer, RefreshCw, ShieldAlert, Trash2, UserPlus } from 'lucide-react';
@@ -5,7 +6,6 @@ import {
   DEFAULT_SERVICE_RATES,
   SHARED_DEVICE_LIMITATIONS_NOTE,
   calculateServiceBill,
-  clearCustomerSessionData,
   createCustomerSession,
   exportOperatorReceiptPdf,
   loadOperatorPreferences,
@@ -13,78 +13,43 @@ import {
 } from '../../utils/browsingCentre.js';
 import { triggerBlobDownload } from '../../utils/download.js';
 
-export function BrowsingCentrePanel({ queue = [], onResetCustomerWorkspace, onSwitchTab }) {
+export function BrowsingCentrePanel({ queue = [], onSwitchTab }) {
   const [prefs, setPrefs] = useState(loadOperatorPreferences);
-  const [session, setSession] = useState(() => createCustomerSession(1));
+  const [session] = useState(() => createCustomerSession(customerNumber() || 1));
   const [serviceItems, setServiceItems] = useState(() =>
-    DEFAULT_SERVICE_RATES.map((r) => ({ ...r }))
+    DEFAULT_SERVICE_RATES.map((r) => ({
+      ...r,
+      unitPrice: prefs.serviceRates.find(rate => rate.id === r.id)?.unitPrice ?? r.unitPrice,
+      qty: customerNumber() ? 0 : r.qty,
+    }))
   );
   const [discount, setDiscount] = useState(0);
-  const [secondsLeft, setSecondsLeft] = useState(0);
   const [statusNotice, setStatusNotice] = useState('');
 
   const bill = useMemo(() => calculateServiceBill(serviceItems, discount), [serviceItems, discount]);
 
-  const handleNewCustomerSession = (reason = 'Started clean customer session') => {
-    const objectUrls = [];
-    for (const item of queue) {
-      if (item?.previewUrl) objectUrls.push(item.previewUrl);
-      if (item?.output?.url) objectUrls.push(item.output.url);
-    }
-    clearCustomerSessionData({
-      objectUrls,
-      clearRecentTools: prefs.noCustomerHistoryByDefault,
-    });
-    onResetCustomerWorkspace?.();
-    setServiceItems(
-      DEFAULT_SERVICE_RATES.map((r) => {
-        const savedRate = prefs.serviceRates?.find((sr) => sr.id === r.id);
-        return { ...r, unitPrice: savedRate ? savedRate.unitPrice : r.unitPrice, qty: 0 };
-      })
-    );
-    setDiscount(0);
-    setSession((prev) => createCustomerSession(prev.sessionNumber + 1));
-    setStatusNotice(`${reason} — all in-memory files, previews, and counters cleared.`);
+  const handleNewCustomerSession = () => {
+    changeCustomer(true);
   };
-
-  // Auto-clear timer for unattended shared terminals
-  useEffect(() => {
-    const mins = Number(prefs.autoClearMinutes) || 0;
-    if (mins <= 0) {
-      setSecondsLeft(0);
-      return undefined;
-    }
-    setSecondsLeft(mins * 60);
-    const id = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          handleNewCustomerSession('Auto-cleared session after inactivity');
-          return mins * 60;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prefs.autoClearMinutes, session.sessionId]);
 
   // Keyboard shortcut: Alt+Shift+N starts a new customer session
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.altKey && e.shiftKey && e.key.toLowerCase() === 'n') {
         e.preventDefault();
-        handleNewCustomerSession('Keyboard shortcut (Alt+Shift+N)');
+        handleNewCustomerSession();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [queue, prefs.noCustomerHistoryByDefault]);
+  }, []);
 
   const updatePrefs = (patch) => {
     const next = { ...prefs, ...patch };
     setPrefs(next);
-    saveOperatorPreferences(next);
+    const saved = saveOperatorPreferences(next);
+    setStatusNotice(saved.ok ? '' : 'Could not save operator preferences.');
+    setCustomerTimeout(next.autoClearMinutes);
   };
 
   return (
@@ -103,7 +68,7 @@ export function BrowsingCentrePanel({ queue = [], onResetCustomerWorkspace, onSw
 
           <button
             type="button"
-            onClick={() => handleNewCustomerSession('New customer session started')}
+            onClick={handleNewCustomerSession}
             className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-rose-700"
           >
             <UserPlus className="h-5 w-5" aria-hidden="true" />
@@ -112,7 +77,7 @@ export function BrowsingCentrePanel({ queue = [], onResetCustomerWorkspace, onSw
         </div>
 
         {statusNotice ? (
-          <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
+          <p role="alert">
             {statusNotice}
           </p>
         ) : null}
@@ -251,21 +216,11 @@ export function BrowsingCentrePanel({ queue = [], onResetCustomerWorkspace, onSw
             </label>
           </div>
 
-          {secondsLeft > 0 ? (
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Auto-reset countdown: {Math.floor(secondsLeft / 60)}m {secondsLeft % 60}s remaining
-            </p>
-          ) : null}
-
-          <label className="inline-flex cursor-pointer items-center gap-2 font-medium text-slate-700 dark:text-slate-200">
-            <input
-              type="checkbox"
-              checked={prefs.noCustomerHistoryByDefault}
-              onChange={(e) => updatePrefs({ noCustomerHistoryByDefault: e.target.checked })}
-              className="h-4 w-4 rounded border-slate-300 text-indigo-600"
-            />
-            Clear recent-tool lists automatically on every New Customer Session
-          </label>
+          <p className="text-sm">
+            Start a new session before entering customer data. Shared mode applies to all Formzilo tabs in this browser profile.
+            Personal drafts stay hidden. Customer drafts are temporary and disappear on reload or when leaving the document.
+            Use a dedicated Guest profile. End Session keeps shared mode on for the next customer.
+          </p>
 
           <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-[11px] text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200 flex items-start gap-2">
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />

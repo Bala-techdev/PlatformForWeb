@@ -1,5 +1,6 @@
 // Formzilo offline Service Worker cache
 const CACHE_NAME = 'formzilo-offline-dev';
+const OCR_FILES = /* OCR_INTEGRITY */ null;
 const CORE_SHELL_URLS = [
   '/',
   '/index.html',
@@ -47,6 +48,20 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('message', (event) => {
   const data = event.data;
   if (!data || typeof data !== 'object') return;
+  if (data.type === 'CACHE_OCR_VIEW' && event.source?.url && Array.isArray(data.assets)) {
+    const { pathname, origin } = new URL(event.source.url);
+    if (origin !== self.location.origin ||
+        !/^\/(?:ta\/|hi\/)?(?:image-to-text|hindi-ocr|tamil-ocr|pdf-to-word)\/?$/.test(pathname)) return;
+    // Only public hashed chunks and the clean route, never the original query.
+    const assets = data.assets.filter(name => typeof name === 'string' &&
+      /^\/assets\/[a-zA-Z0-9_-]+-[a-zA-Z0-9_-]{8}\.(js|css)$/.test(name));
+    event.waitUntil((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      await Promise.allSettled([...new Set([pathname, ...assets])].map(async path => {
+        if (!await cache.match(path)) await cache.add(path);
+      }));
+    })().catch(() => {}));
+  }
   if (data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
@@ -79,6 +94,22 @@ self.addEventListener('fetch', (event) => {
   }
 
   const currentCache = caches.open(CACHE_NAME);
+  if (url.pathname.startsWith('/ocr/')) {
+    const integrity = OCR_FILES?.[url.pathname];
+    if (!integrity || url.search || request.headers.has('range')) return;
+    event.respondWith((async () => {
+      const cache = await currentCache.catch(() => null);
+      const hit = await cache?.match(request);
+      if (hit) return hit;
+      const response = await fetch(request, { integrity, redirect: 'error' });
+      if (cache && response.status === 200) {
+        await cache.put(request, response.clone()).catch(() => {});
+      }
+      return response;
+    })());
+    return;
+  }
+
   // Network-first for HTML documents so updated routes/SEO always stay fresh,
   // falling back cleanly to cached route or root shell offline.
   // Never cache HTML URLs containing query parameters (may hold user settings/inputs).

@@ -46,7 +46,7 @@ export default {
   ],
   deviceTips: {
     phone: [
-      'First-time OCR downloads the selected language pack (~4–15 MB) from jsDelivr and caches it locally; your PDF itself never leaves your phone.',
+      'First-time OCR downloads the selected language pack from this site and can cache it locally; your PDF itself never leaves your phone.',
       'Process 1–5 pages at a time on budget phones to keep browser memory smooth.',
     ],
     laptop: [
@@ -111,7 +111,7 @@ export default {
     {
       question: 'Are my PDFs uploaded to a server during OCR?',
       answer:
-        'No. Your PDF is processed 100% locally in your browser. Only the public Tesseract language model is fetched from jsDelivr on first use and cached locally.',
+        'No. Your PDF is processed 100% locally in your browser. Only the public Tesseract language model is fetched from this site on first use and may be cached locally.',
     },
     {
       question: 'Why does a 20-page scanned PDF take longer than a digital PDF?',

@@ -40,7 +40,7 @@
       "verifiedSupport": "Verified Requirement Metadata",
       "goHome": "Back to Home",
       "offlineReady": "Offline Ready",
-      "offlineNotice": "You are offline — all browser tools continue working locally."
+      "offlineNotice": "You are offline. Some tools require previously cached files."
     },
     "examUi": {
       "allExamKits": "All Exam Kits",
@@ -181,7 +181,7 @@
       "verifiedSupport": "சரிபார்க்கப்பட்ட தரவு அமைப்பு",
       "goHome": "முகப்புக்குத் திரும்பு",
       "offlineReady": "இணையம் இல்லாமல் இயங்கும்",
-      "offlineNotice": "நீங்கள் ஆஃப்லைனில் உள்ளீர்கள் — அனைத்து உலாவி கருவிகளும் உள்ளூரில் தொடர்ந்து இயங்கும்."
+      "offlineNotice": "நீங்கள் ஆஃப்லைனில் உள்ளீர்கள் — சில கருவிகளுக்கு முன்பே சேமித்த கோப்புகள் தேவை."
     },
     "examUi": {
       "allExamKits": "அனைத்து தேர்வு தொகுப்புகள்",
@@ -322,7 +322,7 @@
       "verifiedSupport": "सत्यापित आवश्यकता मेटाडेटा",
       "goHome": "होम पर वापस जाएं",
       "offlineReady": "ऑफ़लाइन तैयार",
-      "offlineNotice": "आप ऑफ़लाइन हैं — सभी ब्राउज़र टूल स्थानीय रूप से काम करते रहेंगे।"
+      "offlineNotice": "आप ऑफ़लाइन हैं — कुछ टूल के लिए पहले से सहेजी गई फ़ाइलें ज़रूरी हैं।"
     },
     "examUi": {
       "allExamKits": "सभी एग्ज़ाम किट्स",

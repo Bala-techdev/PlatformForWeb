@@ -1,20 +1,13 @@
+import { createLocalOcr } from './localOcr.js';
 import { destroyPdfJsDocument, loadPdfJs } from './pdfJsLoader.js';
 
 let docxPromise = null;
-let tesseractPromise = null;
 
 export async function loadDocxLib() {
   if (!docxPromise) {
     docxPromise = import('docx');
   }
   return docxPromise;
-}
-
-export async function loadTesseract() {
-  if (!tesseractPromise) {
-    tesseractPromise = import('tesseract.js');
-  }
-  return tesseractPromise;
 }
 
 function checkAborted(signal) {
@@ -183,21 +176,17 @@ export async function runPdfOcr(
   { lang = 'eng', accuracyMode = 'fast', signal, onProgress } = {}
 ) {
   const pdfjs = await loadPdfJs();
-  const { createWorker } = await loadTesseract();
-
-  onProgress?.(5, `Loading OCR language pack (${lang})...`);
-  const worker = await createWorker(lang, 1, {
-    logger: (m) => {
-      if (m.status === 'recognizing text' && typeof m.progress === 'number') {
-        // Handled per-page below
-      }
-    },
+  const worker = await createLocalOcr(lang, signal, (status, pct) => {
+    if (status !== 'recognizing text') onProgress?.(5, `${status} (${lang}) ${pct}%`);
   });
 
   try {
     const loadingTask = pdfjs.getDocument({ data: pdfBytes.slice() });
+    const stop = () => loadingTask.destroy().catch(() => {});
+    signal?.addEventListener('abort', stop, { once: true });
     let pdfDoc;
     try {
+      checkAborted(signal);
       pdfDoc = await loadingTask.promise;
       if (await pdfDoc.getPermissions()) throw new Error('Open a permitted copy with the current password first.');
       const pageCount = pdfDoc.numPages;
@@ -246,9 +235,12 @@ export async function runPdfOcr(
         }
       }
 
+      checkAborted(signal);
+      if (!pages.some(page => page.plainText.trim())) throw new Error('No text detected. Check the language and scan quality.');
       onProgress?.(100, 'OCR completed');
       return { pageCount, pages, isScanned: true };
     } finally {
+      signal?.removeEventListener('abort', stop);
       await destroyPdfJsDocument(pdfDoc, loadingTask);
     }
   } finally {

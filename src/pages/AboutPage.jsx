@@ -99,7 +99,7 @@ export default function AboutPage() {
               {page.architectureHeading}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              {page.architectureBody} This also powers our Document Tools, Student &amp; Everyday Tools, Smart Photo Checker, Sign PDF, Document Scanner, and Browser OCR suites (for OCR, public Tesseract.js language/WASM files are fetched from jsDelivr on first run and cached on-device)—your uploaded files, resumes, typing logs, and schedules never leave your device.
+              {page.architectureBody} This also powers our Document Tools, Student &amp; Everyday Tools, Smart Photo Checker, Sign PDF, Document Scanner, and Browser OCR suites (for OCR, public Tesseract.js language/WASM files are fetched from this site on first run and may be cached on-device)—your uploaded files, resumes, typing logs, and schedules never leave your device.
             </p>
             <Link
               to="/how-it-works-privacy"

@@ -1,3 +1,4 @@
+import { customerStorage } from './customerSession.js';
 /**
  * Formzilo V3 Level 14 — Document Productivity utilities.
  * Reuses dataCleaner.js and preserves original inputs, leading zeros,
@@ -304,7 +305,7 @@ export async function exportWorkbookMultiSheetXlsx(sheetsMap = {}) {
 export function loadCleaningRecipes() {
   if (typeof window === 'undefined') return [...DATA_CLEANING_RECIPES];
   try {
-    const raw = window.localStorage.getItem(CLEANING_RECIPES_KEY);
+    const raw = customerStorage().getItem(CLEANING_RECIPES_KEY);
     const custom = raw ? JSON.parse(raw) : [];
     return Array.isArray(custom) ? [...DATA_CLEANING_RECIPES, ...custom] : [...DATA_CLEANING_RECIPES];
   } catch {
@@ -315,7 +316,7 @@ export function loadCleaningRecipes() {
 export function saveCleaningRecipe(recipe) {
   if (typeof window === 'undefined') return { ok: false, error: 'Storage unavailable outside browser.' };
   try {
-    const raw = window.localStorage.getItem(CLEANING_RECIPES_KEY);
+    const raw = customerStorage().getItem(CLEANING_RECIPES_KEY);
     const custom = raw ? JSON.parse(raw) : [];
     const entry = {
       id: `recipe-${Date.now()}`,
@@ -324,7 +325,7 @@ export function saveCleaningRecipe(recipe) {
       options: recipe?.options || {},
     };
     const next = [...(Array.isArray(custom) ? custom : []), entry].slice(-12);
-    window.localStorage.setItem(CLEANING_RECIPES_KEY, JSON.stringify(next));
+    customerStorage().setItem(CLEANING_RECIPES_KEY, JSON.stringify(next));
     return { ok: true, recipes: [...DATA_CLEANING_RECIPES, ...next], entry };
   } catch (err) {
     return { ok: false, error: err?.message || 'Unable to save recipe.' };

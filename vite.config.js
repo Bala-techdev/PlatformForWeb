@@ -1,8 +1,9 @@
+import { ocrAssets } from './scripts/ocr-assets.mjs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig(({ isSsrBuild }) => ({
-  plugins: [react(), {
+  plugins: [react(), !isSsrBuild && ocrAssets(), {
     name: 'preview-prerendered-routes',
     configurePreviewServer(server) {
       // Match directory indexes on direct visits and same-tab handoff refreshes.

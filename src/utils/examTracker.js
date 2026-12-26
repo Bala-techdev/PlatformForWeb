@@ -1,3 +1,4 @@
+import { customerStorage } from './customerSession.js';
 import { readCompatStorage } from './localStorageCompat.js';
 
 export const MY_EXAMS_STORAGE_KEY = 'formzilo.myExams.v1';
@@ -178,9 +179,9 @@ export function loadSavedExams() {
 export function saveSavedExams(list) {
   if (typeof window === 'undefined') return { ok: false, error: 'Storage unavailable outside browser.' };
   try {
-    window.localStorage.setItem(MY_EXAMS_STORAGE_KEY, JSON.stringify(list));
+    customerStorage().setItem(MY_EXAMS_STORAGE_KEY, JSON.stringify(list));
     if (LEGACY_MY_EXAMS_STORAGE_KEY && LEGACY_MY_EXAMS_STORAGE_KEY !== MY_EXAMS_STORAGE_KEY) {
-      window.localStorage.removeItem(LEGACY_MY_EXAMS_STORAGE_KEY);
+      customerStorage().removeItem(LEGACY_MY_EXAMS_STORAGE_KEY);
     }
   } catch (err) {
     return { ok: false, error: err?.message || 'Unable to save to browser storage.' };
@@ -213,9 +214,9 @@ export function loadLocalProfile() {
 export function saveLocalProfile(profile) {
   if (typeof window === 'undefined') return { ok: false, error: 'Storage unavailable outside browser.' };
   try {
-    window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+    customerStorage().setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
     if (LEGACY_PROFILE_STORAGE_KEY && LEGACY_PROFILE_STORAGE_KEY !== PROFILE_STORAGE_KEY) {
-      window.localStorage.removeItem(LEGACY_PROFILE_STORAGE_KEY);
+      customerStorage().removeItem(LEGACY_PROFILE_STORAGE_KEY);
     }
     return { ok: true };
   } catch (err) {
@@ -333,10 +334,10 @@ export function markExamChecklistSlotReady(examSlug, documentType, validationSum
 export function clearAllApplicationData() {
   if (typeof window === 'undefined') return { ok: false, error: 'Storage unavailable outside browser.' };
   try {
-    window.localStorage.removeItem(MY_EXAMS_STORAGE_KEY);
-    window.localStorage.removeItem(LEGACY_MY_EXAMS_STORAGE_KEY);
-    window.localStorage.removeItem(PROFILE_STORAGE_KEY);
-    window.localStorage.removeItem(LEGACY_PROFILE_STORAGE_KEY);
+    customerStorage().removeItem(MY_EXAMS_STORAGE_KEY);
+    customerStorage().removeItem(LEGACY_MY_EXAMS_STORAGE_KEY);
+    customerStorage().removeItem(PROFILE_STORAGE_KEY);
+    customerStorage().removeItem(LEGACY_PROFILE_STORAGE_KEY);
   } catch (err) {
     return { ok: false, error: err?.message || 'Unable to clear browser storage.' };
   }

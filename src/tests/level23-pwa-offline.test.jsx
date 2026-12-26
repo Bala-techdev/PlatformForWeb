@@ -44,7 +44,8 @@ describe('Level 23: PWA and Offline Experience', () => {
     expect(getOfflineCapabilityBadge('tamil-ocr', false).status).toBe('pack-required');
     expect(getOfflineCapabilityBadge('exam-notifications', false).status).toBe('cached-stale-warning');
     expect(CACHE_STALE_NOTICE.toLowerCase()).toContain('cached or offline');
-    expect(OCR_PACK_INFO.every((p) => p.onDemand && p.source === 'cdn.jsdelivr.net')).toBe(true);
+    expect(OCR_PACK_INFO.map(p => p.code)).toEqual(['eng', 'tam', 'hin']);
+    expect(OCR_PACK_INFO.every(p => p.onDemand && p.source === '/ocr/v7-1/')).toBe(true);
 
     window.localStorage.setItem('formzilo.language', 'ta');
     window.localStorage.setItem('examsnap.legacyKey', '1');

@@ -296,10 +296,10 @@ export function ToolPageLayout({
             <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               {exam.slug === 'tnpsc' || exam.slug === 'tnpsc-group-4'
-                ? 'Standard OTR Format — Verify with active notice'
+                ? 'Unverified OTR preset — confirm in active official notice'
                 : exam.category === 'International'
-                  ? 'Standard ICAO / Portal Format — Verify with active notice'
-                  : 'Standard Portal Format — Verify with active notice'}
+                  ? 'Unverified portal preset — confirm in active official notice'
+                  : 'Unverified preparation preset — confirm in active official notice'}
             </span>
             <a
               href={officialSourceUrl || exam.officialSourceUrl || 'https://formzilo.in/official-portals'}
@@ -316,7 +316,7 @@ export function ToolPageLayout({
           <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
             {rulesVerified
               ? 'Requirements have current verification evidence. Always confirm the active notification before submitting.'
-              : 'Standard baseline specifications — always confirm exact values in the active official notification.'}
+              : 'Unverified preparation suggestions — always confirm exact values in the active official notification.'}
           </p>
           <RuleVerificationBadge
             status={verificationStatus === 'verified' ? 'verified' : 'unverified'}
@@ -371,7 +371,7 @@ export function ToolPageLayout({
                           ? `${rules.dimensions.value} ${rules.dimensions.unit || ''}`.trim()
                           : isTnpscBaseline
                             ? slot.documentType === 'signature'
-                              ? '140 × 60 px (3.5 × 1.5 cm)'
+                              ? '230 × 75 px (6.0 × 2.0 cm)'
                               : '276 × 354 px (3.5 × 4.5 cm)'
                             : `${slot.widthPx} × ${slot.heightPx} px`;
                         const sizeText = rules.fileSize
@@ -396,11 +396,11 @@ export function ToolPageLayout({
                               ? 'Not required (Running hand in black/blue ink)'
                               : 'Not required (Plain light background)';
                         const badgeLabel =
-                          exam.slug === 'tnpsc' || exam.slug === 'tnpsc-group-4'
-                            ? 'Standard OTR Format'
-                            : exam.category === 'International'
-                              ? 'Standard ICAO Format'
-                              : 'Standard Portal Format';
+                          rowVerified
+                            ? 'Verified'
+                            : exam.slug === 'tnpsc' || exam.slug === 'tnpsc-group-4'
+                              ? 'Unverified OTR preset'
+                              : 'Unverified preset';
 
                         return (
                           <>
@@ -430,7 +430,7 @@ export function ToolPageLayout({
               </table>
             </div>
             <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-              Standard baseline specifications shown above. Always confirm final values in your active official notification or portal instructions before submitting.
+              Unverified preparation suggestions shown above. Always confirm final values in your active official notification or portal instructions before submitting.
             </p>
           </section>
 

@@ -8,9 +8,9 @@ export const CACHE_STALE_NOTICE =
   'You are viewing cached or offline data. Exam rules, dates, and official notifications may have changed — always confirm online on the official portal before submitting.';
 
 export const OCR_PACK_INFO = [
-  { code: 'eng', label: 'English (eng)', source: 'cdn.jsdelivr.net', onDemand: true },
-  { code: 'tam', label: 'Tamil (tam)', source: 'cdn.jsdelivr.net', onDemand: true },
-  { code: 'hin', label: 'Hindi (hin)', source: 'cdn.jsdelivr.net', onDemand: true },
+  { code: 'eng', label: 'English (eng)', source: '/ocr/v7-1/', onDemand: true },
+  { code: 'tam', label: 'Tamil (tam)', source: '/ocr/v7-1/', onDemand: true },
+  { code: 'hin', label: 'Hindi (hin)', source: '/ocr/v7-1/', onDemand: true },
 ];
 
 const OCR_TOOL_IDS = new Set(['image-to-text', 'tamil-ocr', 'hindi-ocr', 'pdf-to-word']);
@@ -41,7 +41,7 @@ export function getOfflineCapabilityBadge(toolId = '', isOnline = true) {
     return {
       status: isOnline ? 'on-demand-pack' : 'pack-required',
       label: isOnline
-        ? 'Offline after first-time OCR pack download'
+        ? 'Offline OCR requires the cached engine and selected pack'
         : 'Requires previously cached OCR language pack',
     };
   }

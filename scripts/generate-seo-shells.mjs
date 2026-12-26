@@ -395,7 +395,16 @@ for (const [key, chunk] of Object.entries(manifest)) {
   }
 }
 const workerPath = path.join(distDir, 'sw.js');
-const worker = fs.readFileSync(workerPath, 'utf8');
+// Bind the on-demand OCR cache to the exact files emitted for this release.
+const ocrDir = 'ocr/v7-1';
+const integrity = {};
+for (const name of fs.readdirSync(path.join(distDir, ocrDir))) {
+  if (!/\.(js|traineddata\.gz)$/.test(name)) continue;
+  const bytes = fs.readFileSync(path.join(distDir, ocrDir, name));
+  integrity['/' + ocrDir + '/' + name] = 'sha256-' + createHash('sha256').update(bytes).digest('base64');
+}
+const worker = fs.readFileSync(workerPath, 'utf8')
+  .replace('/* OCR_INTEGRITY */ null', JSON.stringify(integrity));
 const version = createHash('sha256').update(worker).update(baseHtml)
   .update(JSON.stringify([...shellAssets])).digest('hex').slice(0, 16);
 fs.writeFileSync(workerPath, worker

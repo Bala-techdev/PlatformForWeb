@@ -521,7 +521,7 @@ export const DOCUMENT_TOOL_CONTENT = {
     limitations: [
       'Best for text-heavy PDFs, single-column letters, articles, and clear scanned pages.',
       'Multi-column magazines, complex mathematical equations, overlapping graphics, or handwritten scans will lose exact visual layout and require light editing in Word.',
-      'First-time OCR downloads the selected language pack (~4–15 MB) once and caches it locally in your browser; Tamil/Hindi OCR takes longer on low-end phones.',
+      'First-time OCR downloads the selected language pack once and can cache it locally in your browser; Tamil/Hindi OCR takes longer on low-end phones.',
     ],
     modeComparison: [
       {
@@ -543,7 +543,7 @@ export const DOCUMENT_TOOL_CONTENT = {
     ],
     privacyExplanation:
       SHARED_PRIVACY +
-      ' OCR language packs (English, Tamil, Hindi) are fetched once from CDN when you trigger OCR and cached on your device for offline reuse—your PDF itself never leaves your device.',
+      ' OCR language packs (English, Tamil, Hindi) are fetched from this site when you trigger OCR and may be cached on your device for offline reuse—your PDF itself never leaves your device.',
     faqs: [
       {
         question: 'How does Formzilo handle scanned PDFs with no selectable text?',

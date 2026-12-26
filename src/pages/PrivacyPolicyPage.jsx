@@ -1,3 +1,4 @@
+import { inCustomerMode, changeCustomer } from '../utils/customerSession.js';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Lock, Trash2 } from 'lucide-react';
@@ -10,6 +11,7 @@ export default function PrivacyPolicyPage() {
   const [clearedLocal, setClearedLocal] = useState(false);
 
   const handleClearAllLocalData = () => {
+    if (inCustomerMode()) return changeCustomer(false);
     try {
       const keys = [];
       for (let i = 0; i < window.localStorage.length; i += 1) {
@@ -49,7 +51,7 @@ export default function PrivacyPolicyPage() {
             1. 100% Client-Side File Processing
           </h2>
           <p>
-            Formzilo&apos;s browser-local tools process supported files directly on your device. File contents are not uploaded to Formzilo servers by these tools. All uploaded photographs, signatures, thumb impressions, Word documents (`.docx`), spreadsheets (`.xlsx`, `.csv`), and PDF files are processed exclusively inside your web browser using local APIs (HTML5 Canvas 2D, ImageData, Web Workers, PDF-Lib, pdf.js, Mammoth, jsPDF, SheetJS, docx, Tesseract.js, and JSZip). Resume drafts, typing history, exam countdowns, and study timetables stay strictly in your browser&apos;s `localStorage` on your device. QR codes (including UPI, WiFi, and vCard QR payloads) are generated 100% locally in your browser without server transmission. When you choose to run OCR on an image or scanned PDF, Tesseract.js downloads public WebAssembly and language-pack files (`eng`, `tam`, `hin`) from the jsDelivr CDN (`cdn.jsdelivr.net`) on first use and caches them locally; your PDF or image itself never leaves your device.
+            Formzilo&apos;s browser-local tools process supported files directly on your device. File contents are not uploaded to Formzilo servers by these tools. All uploaded photographs, signatures, thumb impressions, Word documents (`.docx`), spreadsheets (`.xlsx`, `.csv`), and PDF files are processed exclusively inside your web browser using local APIs (HTML5 Canvas 2D, ImageData, Web Workers, PDF-Lib, pdf.js, Mammoth, jsPDF, SheetJS, docx, Tesseract.js, and JSZip). Resume drafts, typing history, exam countdowns, and study timetables stay strictly in your browser&apos;s `localStorage` on your device. QR codes (including UPI, WiFi, and vCard QR payloads) are generated 100% locally in your browser without server transmission. When you choose to run OCR on an image or scanned PDF, Tesseract.js downloads public WebAssembly and language-pack files (`eng`, `tam`, `hin`) from this site on first use and can cache them locally; your PDF or image itself never leaves your device.
           </p>
           <p>
             The built-in Formzilo Assistant operates locally in guided mode by default. Optional server-side AI chat (`/api/assistant`) is disabled by default in the current configuration and is never sent uploaded images, PDFs, or document files.
@@ -71,7 +73,7 @@ export default function PrivacyPolicyPage() {
             <li>Calculator inputs and preferences (such as dates, grades, loan assumptions, salary figures, and SIP scenarios) are stored only in this browser when local storage is available.</li>
           </ul>
           <p>
-            Calculator formulas run entirely on your device. Formzilo does not receive calculator inputs or results. Inputs are placed in a share-link URL or a locally generated PDF only when you explicitly choose those actions; review query values before sharing a link. Uploaded photographs, signatures, certificates, and candidate images are explicitly blocked from being saved into `localStorage` or exported preset URLs/JSON. Drawn signatures in the Sign PDF tool remain in memory for the current session only; if an older browser version saved a legacy signature locally, a <strong>Delete saved signature</strong> control appears immediately at the top of the Sign PDF tool so you can erase it at any time. Temporary in-memory `ObjectURL` previews are revoked when cleared or when you leave a tool. OCR language packs (Tesseract.js) and on-device photo quality checks are cached locally on your device, and our optional public-page change monitor only inspects public official examination websites—it never accesses or processes any user files.
+            Calculator formulas run entirely on your device. Formzilo does not receive calculator inputs or results. Inputs are placed in a share-link URL or a locally generated PDF only when you explicitly choose those actions; review query values before sharing a link. Uploaded photographs, signatures, certificates, and candidate images are explicitly blocked from being saved into `localStorage` or exported preset URLs/JSON. Drawn signatures in the Sign PDF tool remain in memory for the current session only; if an older browser version saved a legacy signature locally, a <strong>Delete saved signature</strong> control appears immediately at the top of the Sign PDF tool so you can erase it at any time. Temporary in-memory `ObjectURL` previews are revoked when cleared or when you leave a tool. Public OCR assets may be cached on this device. OCR input and output are not saved to that cache, and our optional public-page change monitor only inspects public official examination websites—it never accesses or processes any user files.
           </p>
         </section>
 
@@ -159,7 +161,7 @@ export default function PrivacyPolicyPage() {
               className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
-              Clear all local data on this device
+              {inCustomerMode() ? 'End customer session' : 'Clear all local data on this device'}
             </button>
             {clearedLocal ? (
               <span className="ml-3 text-xs font-semibold text-emerald-700 dark:text-emerald-300">

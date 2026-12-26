@@ -1,3 +1,4 @@
+import { customerStorage } from './customerSession.js';
 /**
  * Local storage manager and strict sanitizer for Custom Preset Builder.
  * Explicitly strips any uploaded images, data URLs, blobs, or file objects
@@ -99,7 +100,7 @@ export function sanitizeCustomPreset(raw) {
   };
 }
 
-export function loadCustomPresets(storage = typeof window !== 'undefined' ? window.localStorage : null) {
+export function loadCustomPresets(storage = typeof window !== 'undefined' ? customerStorage() : null) {
   if (!storage) return [];
   try {
     const raw = readCompatStorage(CUSTOM_PRESETS_STORAGE_KEY, LEGACY_CUSTOM_PRESETS_STORAGE_KEY, storage);
@@ -117,7 +118,7 @@ export function loadCustomPresets(storage = typeof window !== 'undefined' ? wind
 
 export function persistCustomPresets(
   presets,
-  storage = typeof window !== 'undefined' ? window.localStorage : null
+  storage = typeof window !== 'undefined' ? customerStorage() : null
 ) {
   const sanitized = (Array.isArray(presets) ? presets : [])
     .map((item) => sanitizeCustomPreset(item))

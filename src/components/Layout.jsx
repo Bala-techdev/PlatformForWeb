@@ -1,4 +1,5 @@
-import { lazy, useEffect } from 'react';
+import { activeCustomer, changeCustomer, inCustomerMode } from '../utils/customerSession.js';
+import { lazy, useEffect, useState } from 'react';
 import { ClientSuspense } from './ClientSuspense.jsx';
 import { flushSync } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -17,6 +18,8 @@ const FormziloAssistant = lazy(() =>
 export function Layout({ children }) {
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
+  const [shared, setShared] = useState(false);
+  useEffect(() => setShared(inCustomerMode()), []);
 
   useEffect(() => {
     if (typeof document === 'undefined' || typeof document.startViewTransition !== 'function') {
@@ -98,6 +101,12 @@ export function Layout({ children }) {
         Skip to main content
       </a>
       <Navbar />
+      {shared && (
+        <aside className="flex flex-wrap items-center justify-center gap-3 bg-indigo-900 px-3 text-sm text-white">
+          <span>{activeCustomer() ? 'Customer session · Temporary drafts only' : 'Shared device · Personal drafts hidden'}</span>
+          <button className="min-h-11 font-semibold underline" onClick={() => changeCustomer(false)}>End Session</button>
+        </aside>
+      )}
       <DeadlineBanner />
       <main id="main-content" className="mx-auto w-full max-w-7xl min-w-0 flex-1 px-4 py-5 pb-12 sm:px-6 sm:py-8">
         <PwaStatusBar />

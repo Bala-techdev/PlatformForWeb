@@ -1,7 +1,8 @@
 import { UploadArt } from './ToolWorkspace.jsx';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Copy, Download, FileText, Upload } from 'lucide-react';
-import { loadPdfJs } from '../utils/pdfJsLoader.js';
+import { createLocalOcr } from '../utils/localOcr.js';
+import { destroyPdfJsDocument, loadPdfJs } from '../utils/pdfJsLoader.js';
 import {
   OCR_BATCH_LIMITS,
   OCR_CONFIDENCE_EXPLANATION,
@@ -61,16 +62,14 @@ export function OcrTool({ defaultLang = 'eng' }) {
     }
   };
 
-  const runOcrOnImageSources = async (sources) => {
-    const { createWorker } = await import('tesseract.js');
-    const worker = await createWorker(lang, 1, {
-      logger: (m) => {
-        if (m.status === 'recognizing text' && typeof m.progress === 'number') {
-          setProgressPct(Math.round(m.progress * 100));
-        } else if (m.status) {
-          setStatusMsg(m.status);
-        }
-      },
+  const task = useRef(null);
+  const retryFiles = useRef([]);
+  useEffect(() => () => task.current?.abort(), []);
+
+  const runOcrOnImageSources = async (sources, signal) => {
+    const worker = await createLocalOcr(lang, signal, (status, pct) => {
+      if (status !== 'recognizing text') setStatusMsg(status + ' (' + lang + ')');
+      setProgressPct(pct);
     });
 
     try {
@@ -82,8 +81,11 @@ export function OcrTool({ defaultLang = 'eng' }) {
         outputs.push(res.data.text.trim());
         if (Array.isArray(res.data.words)) allWords.push(...res.data.words);
       }
+      signal.throwIfAborted();
+      if (!outputs.some(Boolean)) throw new Error('No text detected. Check the language or use a clearer image.');
       setText(outputs.filter(Boolean).join('\n\n--- Page Break ---\n\n'));
       setConfidenceReport(allWords.length > 0 ? classifyOcrWords(allWords, 75) : null);
+      retryFiles.current = [];
       setStatusMsg('OCR complete. Review low-confidence words before copying or exporting.');
       setProgressPct(100);
     } finally {
@@ -93,60 +95,79 @@ export function OcrTool({ defaultLang = 'eng' }) {
 
   const handleFiles = async (fileList) => {
     const files = Array.from(fileList || []).slice(0, OCR_BATCH_LIMITS.maxFiles);
-    if (files.length === 0) return;
+    if (!files.length || task.current) return;
+    retryFiles.current = [];
+    setText('');
+    setStatusMsg('');
+    setConfidenceReport(null);
+    setPreviewUrl('');
     if (files.some((f) => f.size > OCR_BATCH_LIMITS.maxFileBytes)) {
       setError(`Each file must be under ${Math.round(OCR_BATCH_LIMITS.maxFileBytes / (1024 * 1024))} MB to stay within browser memory limits.`);
       return;
     }
+    const controller = new AbortController();
+    const { signal } = controller;
+    task.current = controller;
+    retryFiles.current = files;
     setError('');
-    setConfidenceReport(null);
     setRunning(true);
     setProgressPct(0);
+    const sources = [];
     setStatusMsg('Loading OCR engine...');
     try {
       const firstImage = files.find((f) => f.type.startsWith('image/'));
-      setPreviewUrl((prev) => {
-        if (prev) URL.revokeObjectURL(prev);
-        return firstImage ? URL.createObjectURL(firstImage) : '';
-      });
+      if (firstImage) setPreviewUrl(URL.createObjectURL(firstImage));
 
-      const sources = [];
       for (const file of files) {
+        signal.throwIfAborted();
         if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
           setStatusMsg('Rendering PDF pages locally...');
           const pdfjs = await loadPdfJs();
           const buf = new Uint8Array(await file.arrayBuffer());
-          const doc = await pdfjs.getDocument({ data: buf }).promise;
+          signal.throwIfAborted();
+          const loading = pdfjs.getDocument({ data: buf });
+          const stop = () => loading.destroy().catch(() => {});
+          signal.addEventListener('abort', stop, { once: true });
+          let doc;
           try {
+            doc = await loading.promise;
+            if (await doc.getPermissions()) throw new Error('Use an authorized, unrestricted PDF for OCR.');
             const maxPages = Math.min(doc.numPages, OCR_BATCH_LIMITS.maxPagesPerPdf);
             for (let p = 1; p <= maxPages; p += 1) {
+              signal.throwIfAborted();
               const page = await doc.getPage(p);
               try {
                 const vp = page.getViewport({ scale: OCR_BATCH_LIMITS.defaultPdfScale });
+                if (Math.max(vp.width, vp.height) > OCR_BATCH_LIMITS.maxCanvasDimension) {
+                  throw new Error('Page too large for OCR. Try a smaller PDF.');
+                }
                 const canvas = document.createElement('canvas');
                 canvas.width = vp.width;
                 canvas.height = vp.height;
-                await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
                 sources.push(canvas);
+                await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
               } finally {
                 page.cleanup?.();
               }
             }
           } finally {
-            await doc.destroy?.();
+            signal.removeEventListener('abort', stop);
+            await destroyPdfJsDocument(doc, loading);
           }
         } else {
           sources.push(await cropImageSource(file));
         }
       }
-      await runOcrOnImageSources(sources);
+      await runOcrOnImageSources(sources, signal);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'OCR failed. If running offline for the first time, connect once to cache the language pack.'
-      );
+      setProgressPct(0);
+      setStatusMsg('');
+      setError(signal.aborted ? 'OCR cancelled.' : err instanceof Error ? err.message : 'Could not read the document. Please retry.');
     } finally {
+      for (const source of sources) {
+        if (source instanceof HTMLCanvasElement) source.width = source.height = 0;
+      }
+      task.current = null;
       setRunning(false);
     }
   };
@@ -196,7 +217,7 @@ export function OcrTool({ defaultLang = 'eng' }) {
         <div className="ocr-options grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="ocr-lang" className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
-              OCR Language Pack (Cached Locally)
+              OCR language
             </label>
             <select
               id="ocr-lang"
@@ -233,6 +254,11 @@ export function OcrTool({ defaultLang = 'eng' }) {
           </div>
         </div>
 
+        <p className="text-sm">Files stay on this device. Offline OCR needs a previously cached engine and selected language. Browser storage can be cleared.</p>
+        {running && <button type="button" className="min-h-11 underline" onClick={() => task.current?.abort()}>Cancel OCR</button>}
+        {!running && error && retryFiles.current.length > 0 && (
+          <button type="button" className="min-h-11 underline" onClick={() => handleFiles(retryFiles.current)}>Retry OCR</button>
+        )}
         {running || statusMsg ? (
           <div role="status" className="space-y-1.5 text-sm">
             <div className="flex justify-between text-slate-600 dark:text-slate-300">

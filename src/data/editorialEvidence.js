@@ -50,7 +50,7 @@ export const PRIORITY_DEMONSTRATIONS = [
     problem: 'Scanned Tamil circulars and legacy Bamini files suffer from broken ASCII ligatures, skew, and unverified OCR substitutions.',
     syntheticInput: 'Bamini-encoded sample mixed with URL/year (tzf;fk; 2026) processed through local Tamil Document Recovery and confidence bucketing.',
     expectedOutput: 'Detects Bamini encoding, converts to Tamil Unicode (வணக்கம் 2026) preserving URLs/numbers, and highlights words under 75% OCR confidence.',
-    limitation: 'First-time language packs require a network fetch from jsDelivr; OCR accuracy is never 100% and requires manual proofreading.',
+    limitation: 'First-time language packs require a network fetch from this site; OCR accuracy is never 100% and requires manual proofreading.',
   },
   {
     id: 'attendance-recovery',

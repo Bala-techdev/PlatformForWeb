@@ -66,10 +66,13 @@ export function ConsentProvider({ children }) {
       analytics: Boolean(nextPrefs.analytics),
       updatedAt: new Date().toISOString(),
     };
-    setConsent(record);
+    // A first choice can arrive while the lazy OCR route is still hydrating.
+    // Keep changes to an existing decision (including revocation) urgent.
+    if (consent.decided) setConsent(record);
+    else startTransition(() => setConsent(record));
     setIsManageOpen(false);
     writeCompatStorage(CONSENT_STORAGE_KEY, JSON.stringify(record), LEGACY_CONSENT_STORAGE_KEY);
-  }, []);
+  }, [consent.decided]);
 
   const acceptAll = useCallback(() => {
     persistConsent({ ads: true, analytics: true });

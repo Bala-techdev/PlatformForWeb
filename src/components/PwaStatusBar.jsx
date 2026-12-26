@@ -47,7 +47,7 @@ export function PwaStatusBar() {
           <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
             {t.common?.offlineNotice ||
-              'You are offline — all browser tools continue working locally.'}
+              'You are offline. Some tools require previously cached files.'}
           </span>
         </div>
       ) : null}

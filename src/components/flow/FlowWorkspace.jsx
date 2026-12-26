@@ -78,8 +78,8 @@ export function FlowWorkspace({ initialTab = 'image' }) {
   const [pdfResult, setPdfResult] = useState(null);
 
   useEffect(() => {
-    setActiveTab(initialTab);
-  }, [initialTab]);
+    setActiveTab(hash === '#centre' ? 'centre' : initialTab);
+  }, [initialTab, hash]);
 
   useEffect(() => {
     supportsAvifEncoding().then(setAvifSupported).catch(() => setAvifSupported(false));
@@ -946,15 +946,6 @@ export function FlowWorkspace({ initialTab = 'image' }) {
           <BrowsingCentrePanel
             queue={queue}
             onSwitchTab={(t) => setActiveTab(t)}
-            onResetCustomerWorkspace={() => {
-              workspace.reset();
-              setQueue([]);
-              setPdfPages([]);
-              setPdfInfo(null);
-              setPdfResult(null);
-              setGlobalError('');
-              setTransferKind(null);
-            }}
           />
         </div>
       ) : null}

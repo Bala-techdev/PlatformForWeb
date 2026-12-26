@@ -27,7 +27,7 @@ const DOC_HUB_FAQS = [
   {
     question: 'Are my Aadhaar, marksheets, or Word files uploaded to a server?',
     answer:
-      'No. All PDF compression, merging, unlocking, watermarking, DOCX conversion, and spreadsheet cleaning execute locally inside your device browser memory. Only first-time OCR language packs (when you run OCR) are fetched from jsDelivr.',
+      'No. All PDF compression, merging, unlocking, watermarking, DOCX conversion, and spreadsheet cleaning execute locally inside your device browser memory. Only first-time OCR language packs (when you run OCR) are fetched from this site.',
   },
   {
     question: 'Which tool should I use for a 200 KB PDF limit?',
