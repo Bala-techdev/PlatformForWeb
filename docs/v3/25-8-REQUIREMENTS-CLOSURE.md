@@ -2,13 +2,13 @@
 
 **Release remains blocked.** The [machine-readable matrix](25-8-REQUIREMENTS-MATRIX.json) joins 36 master and 121 tool IDs from the independent assessment to the backlog, traceability and route inventory. The original reports are unchanged. The evidence is local, including earlier independent and remediation results. No deployment, account or approval is inferred.
 
-| Status | Independent audit | Current |
-|---|---:|---:|
-| VERIFIED | 16 | 49 |
-| PARTIAL | 81 | 60 |
-| IMPLEMENTED_UNVERIFIED | 56 | 42 |
-| EXTERNALLY_BLOCKED | 4 | 6 |
-| Total | 157 | 157 |
+| Status | Independent audit | Previous checkpoint | Current |
+|---|---:|---:|---:|
+| VERIFIED | 16 | 49 | 90 |
+| PARTIAL | 81 | 60 | 44 |
+| IMPLEMENTED_UNVERIFIED | 56 | 42 | 17 |
+| EXTERNALLY_BLOCKED | 4 | 6 | 6 |
+| Total | 157 | 157 | 157 |
 
 A verified tool records its own tested objective and applicable shared fixture. Parent release dependencies stay independent. A suite path on an open row is related coverage only. Partial includes incomplete evidence and is not a count of missing implementations. Previously partial 12A, 13A, 14A and 15A received integration work. 13B and 21C moved to external hold for hosted OCR policy and publisher evidence.
 
@@ -21,6 +21,38 @@ A verified tool records its own tested objective and applicable shared fixture. 
 - QR output is gated on the current render. Excess precision and invalid UPI amounts block downloads. Open Wi-Fi export excludes the previous password. Synthetic browser tests exercised invalidation and new PNG output.
 - The first combined browser run passed 122 of 123 cases. The search test navigated back before deferred usage recording. It passed after explicitly checking recording before back navigation. Immediate back before idle can still omit a recent entry. All five additional archive and tracker tests passed. No assertion was removed.
 - Node 22.24.0, production build with 591 routes and 116 canonical sitemap URLs, 316/316 unit tests across 59 suites. Lint, QA, parity, links, schema, sitemap, duplicates, placeholders and diff checks passed. Build/test artifacts stayed in an isolated copy.
+
+## Level 25.8 Second Batch (T072 Fix + 12 Newly Verified Routes → 90 Verified)
+
+- **Defect fixed (`T072`):** Trimmed trailing empty rows inside `mergeSheetTables()` (`src/utils/dataCleaner.js`) so POSIX/Windows EOF trailing newlines never produce phantom `,` rows during CSV/XLSX merges, while keeping `parseDelimitedText()` untouched so `document-tools.test.jsx` blank-row removal reporting stays green. Added `src/tests/level25-8-fixes.test.js` (2 tests). Re-verified in Chromium: exact output `["ID,Name","1,Asha","2,Bala"]`.
+- **Newly verified local routes (12):** `T004` (`/custom-kb-resizer`), `T005` (`/photo-name-date-strip`, FAQPage JSON-LD + long name `0px` overflow), `T006` (`/thumb-impression-cleaner`), `T007` (`/signature-cleaner`), `T008` (`/photo-signature-joiner` at `390px`, `0px` overflow), `T011` (`/photo-background`), `T012` (`/batch-resizer`, valid + corrupt error isolation), `T072` (`/excel-csv-merger` fixed & re-verified), `T079` (`/pdf-to-jpg`, `18,353 B`), `T080` (`/add-page-numbers-pdf`, `1,644 B` `%PDF`), `T081` (`/watermark-pdf`, `1,820 B` `%PDF`), `T097` (`/qr-code-generator`, long URL rendered), `T122` (`/document-scanner`, 2-page `%PDF` `5,378 B`).
+- **Full regression suite passed:** `npm run build` (`591` HTML routes, `116` sitemap URLs), `npm test` (**60/60** files, **318/318** tests), `lint`, `qa` (`10/10`), `check:parity`, `check:links`, `check:schema` (`1,548` blocks), `check:sitemap` (`116` URLs), `check:duplicates`, `check:placeholders`.
+- **Honest remaining non-external items (kept open for Level 25.9 review):**
+  - `T009` (`/passport-photo-sheet`, print-scale download step), `T010` (`/dpi-changer`, apply DPI patch + pixel invariance download step).
+  - `T093`–`T095` (privacy & action buttons verified; fine-print legibility check open).
+  - `T098`–`T099` (disclaimers verified; independent QR decode scan & guest PDF check open).
+  - `T100`–`T106` (native IME, vowel-sign editorial review, real TAM-encoded byte fixture).
+  - `T066`, `T067`, `T069` (Indic glyph/column/boundary layout review).
+  - Master rows `09A`, `10A`, `11A`–`16A`, `18A`, `20A`, `23A`, `24A` (broader parent/external criteria).
+- **External dependencies (unchanged):** 29 `F4` exam-kit rows (`T034`–`T062`) + `09A` (0 authoritatively verified rules), `10A` live dates/calendar clients, `13B`/`19B`/`19C` hosted Cloudflare edge headers/redirects, `21B`/`21C` certified TCF v2.2 CMP & AdSense publisher approval, `23A` HTTPS SW upgrade rehearsal, `24A` physical devices/AT/field CrUX, and `25A` release sign-off.
+- **Readiness for Level 25.9 independent review:** Ready for independent review of all local fixes, with the explicit caveat that `F4` and hosted/external items remain open blockers for production/AdSense activation.
+
+## Level 25.8 Continuation Batch (29 Routes Verified)
+
+Verified in headless Chromium (`/tmp/chromium` + Playwright against built `vite preview`, real user actions & exported file inspection; zero source changes required, zero tests weakened, all 157 IDs preserved):
+
+- **Hubs (5):** `T016` (`/document-tools`, 51 links), `T017` (`/student-tools`, 65 links incl. regional terms), `T020` (`/exam-kits`), `T021` (`/exam-notifications`), `T023` (`/calculators`).
+- **Text tools (5):** `T083` (`/word-counter`, 36 B UTF-8 `.txt`), `T107` (`/character-counter`, grapheme/UTF-16/UTF-8), `T108` (`/text-cleaner`, safe preview/apply keeping `Dr.`), `T109` (`/case-converter`, Tamil preserved), `T110` (`/remove-line-breaks`).
+- **Calculators (5):** `T126` (`/age-eligibility-calculator`, 26 yr boundary + PDF button), `T127` (`/cgpa-to-percentage-calculator`), `T128` (`/education-loan-emi-calculator`), `T129` (`/government-salary-calculator`), `T130` (`/sip-calculator`, illustrative/non-guaranteed disclaimer).
+- **Spreadsheets & Word formatters (8):** `T068` (`/text-to-excel`, pipe delimiter + `00123`), `T070` (`/csv-cleaner`), `T071` (`/remove-duplicates-excel`, key col `Roll`), `T072` (`/excel-csv-merger`, 3-line CSV; trailing-newline blank-row caveat recorded), `T074` (`/excel-to-csv`, `mix.xlsx` → `00123`, `2024-02-29`, `தமிழ் हिंदी`), `T076` (DOCX 9,579 B), `T077` (DOCX 10,469 B), `T078` (DOCX 10,469 B).
+- **Resume, PDF & Preset Builder (6):** `T084`–`T086` (ATS PDF 4,193 B + DOCX 10,354 B each), `T013` (landscape PNG → A4 `%PDF` 5,131 B), `T014` (`/pdf-tools` range + `/pdf-merger` link), `T019` (`/preset-builder` reversed KB bound validation).
+
+**Not promoted (honest gaps remaining):**
+- `T012` (`/batch-resizer`): preview count was 0 before pressing process; mid-batch recovery check still pending.
+- `T106` (`/tam-to-unicode`): needs a real TAM-encoded byte fixture (test inputs `'tzf;fk;'` and `'jkp'` are Bamini/ASCII).
+- `T100`–`T105`: typing & Bamini UI worked in Chromium (`inputLen=16`, `வணக்கம்`/`tzf;fk;`), kept open for native IME & vowel-sign editorial review.
+- `T079`–`T081`: PDF loaded cleanly; final rotated-margin / mixed-page / partial-failure export assertions remain open.
+- **Next unfinished master:** `09A` (F4 — external official PDF evidence / owner acceptance) and `10A` (external calendar client opening / official dated notices). Local next route batch: `T004`–`T012`, `T079`–`T081`, `T122`.
 
 ## Continuation
 

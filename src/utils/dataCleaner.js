@@ -528,7 +528,11 @@ export function mergeSheetTables(tables, { alignByHeader = true } = {}) {
   const merged = [headers];
   for (const tbl of tables) {
     const tblHeaders = (tbl[0] || []).map((h, i) => String(h || '').trim() || `Column_${i + 1}`);
-    for (let r = 1; r < tbl.length; r += 1) {
+    let lastNonEmpty = tbl.length - 1;
+    while (lastNonEmpty >= 1 && (tbl[lastNonEmpty] || []).every((c) => !String(c ?? '').trim())) {
+      lastNonEmpty -= 1;
+    }
+    for (let r = 1; r <= lastNonEmpty; r += 1) {
       const row = tbl[r];
       const outRow = Array(headers.length).fill('');
       tblHeaders.forEach((h, cIdx) => {

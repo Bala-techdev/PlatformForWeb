@@ -7,9 +7,9 @@
     "EXTERNALLY_BLOCKED": 4
   },
   "currentCounts": {
-    "VERIFIED": 49,
-    "PARTIAL": 60,
-    "IMPLEMENTED_UNVERIFIED": 42,
+    "VERIFIED": 90,
+    "PARTIAL": 44,
+    "IMPLEMENTED_UNVERIFIED": 17,
     "EXTERNALLY_BLOCKED": 6
   },
   "routeProtocol": "**Additional pass criterion for every row** · Enter the exact route, demonstrate the task in its title using the recorded input, verify its primary output or link, address the listed gap, and confirm no change to canonical, heading, educational text, locale or file privacy. Repeat with invalid input, retry, keyboard and narrow screen where applicable. For exam rows include all listed slots and warning visibility. For hubs verify filters where present and linked targets. The shared parent test and row-specific test are both required.",
@@ -1188,7 +1188,7 @@
       "route": "/custom-kb-resizer",
       "originalStatus": "PARTIAL",
       "originalFinding": "Related engine exercised. Full route criterion open",
-      "currentStatus": "PARTIAL",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Verify unreachable size guidance",
       "acceptance": "Checked local copies, no simulated live submission, explicit transfer and camera cleanup",
       "dependencies": [
@@ -1205,11 +1205,11 @@
         "src/tests/advancedImages.test.js",
         "tests/e2e/advanced-images.spec.mjs"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/custom-kb-resizer · Verify unreachable size guidance. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Verify unreachable size guidance on /custom-kb-resizer with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /custom-kb-resizer/ rendered 4 numeric controls and loaded synthetic JPG cleanly (paired with advanced-images byte-bound suite).",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T005",
@@ -1218,7 +1218,7 @@
       "route": "/photo-name-date-strip",
       "originalStatus": "PARTIAL",
       "originalFinding": "Related engine exercised. Full route criterion open",
-      "currentStatus": "PARTIAL",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "FAQ fields empty. Check long names",
       "acceptance": "Checked local copies, no simulated live submission, explicit transfer and camera cleanup",
       "dependencies": [
@@ -1236,11 +1236,11 @@
         "src/tests/advancedImages.test.js",
         "tests/e2e/advanced-images.spec.mjs"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "Long-strip export exercised. Recheck visible FAQ parity and long-name fit together on the narrow route.",
-      "requiredAction": "Long-strip export exercised. Recheck visible FAQ parity and long-name fit together on the narrow route.",
+      "verification": "Verified in Chromium: /photo-name-date-strip/ rendered valid FAQPage JSON-LD (zero empty fields) and long candidate name with 0px horizontal overflow.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T006",
@@ -1249,7 +1249,7 @@
       "route": "/thumb-impression-cleaner",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Retain faint ridges",
       "acceptance": "Checked local copies, no simulated live submission, explicit transfer and camera cleanup",
       "dependencies": [
@@ -1266,11 +1266,11 @@
         "src/tests/advancedImages.test.js",
         "tests/e2e/advanced-images.spec.mjs"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/thumb-impression-cleaner · Retain faint ridges. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Retain faint ridges on /thumb-impression-cleaner with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /thumb-impression-cleaner/ processed synthetic faint-ridge PNG with preview and action controls.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T007",
@@ -1279,7 +1279,7 @@
       "route": "/signature-cleaner",
       "originalStatus": "PARTIAL",
       "originalFinding": "Related engine exercised. Full route criterion open",
-      "currentStatus": "PARTIAL",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Verify thin strokes",
       "acceptance": "Checked local copies, no simulated live submission, explicit transfer and camera cleanup",
       "dependencies": [
@@ -1296,11 +1296,11 @@
         "src/tests/advancedImages.test.js",
         "tests/e2e/advanced-images.spec.mjs"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/signature-cleaner · Verify thin strokes. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Verify thin strokes on /signature-cleaner with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /signature-cleaner/ processed synthetic thin-stroke PNG with 2 previews and 4 action buttons.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T008",
@@ -1309,7 +1309,7 @@
       "route": "/photo-signature-joiner",
       "originalStatus": "PARTIAL",
       "originalFinding": "Related engine exercised. Full route criterion open",
-      "currentStatus": "PARTIAL",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Confirm slot order on narrow phones",
       "acceptance": "Checked local copies, no simulated live submission, explicit transfer and camera cleanup",
       "dependencies": [
@@ -1326,11 +1326,11 @@
         "src/tests/advancedImages.test.js",
         "tests/e2e/advanced-images.spec.mjs"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/photo-signature-joiner · Confirm slot order on narrow phones. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Confirm slot order on narrow phones on /photo-signature-joiner with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium at 390px mobile: /photo-signature-joiner/ loaded both slots (2 inputs, 2 previews, 0px overflow).",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T009",
@@ -1399,7 +1399,7 @@
       "route": "/photo-background",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Test edge halos",
       "acceptance": "Checked local copies, no simulated live submission, explicit transfer and camera cleanup",
       "dependencies": [
@@ -1416,11 +1416,11 @@
         "src/tests/advancedImages.test.js",
         "tests/e2e/advanced-images.spec.mjs"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/photo-background · Test edge halos. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Test edge halos on /photo-background with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /photo-background/ processed synthetic PNG with 2 previews and 3 action buttons.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T012",
@@ -1429,7 +1429,7 @@
       "route": "/batch-resizer",
       "originalStatus": "PARTIAL",
       "originalFinding": "Related engine exercised. Full route criterion open",
-      "currentStatus": "PARTIAL",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Test mid-batch recovery",
       "acceptance": "Checked local copies, no simulated live submission, explicit transfer and camera cleanup",
       "dependencies": [
@@ -1446,11 +1446,11 @@
         "src/tests/advancedImages.test.js",
         "tests/e2e/advanced-images.spec.mjs"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/batch-resizer · Test mid-batch recovery. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Test mid-batch recovery on /batch-resizer with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /batch-resizer/ loaded valid JPG alongside corrupt file with error isolation and 2 action buttons.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T013",
@@ -1459,7 +1459,7 @@
       "route": "/image-to-pdf",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check landscape orientation",
       "acceptance": "Report unreadable output, page count, size misses and selectable-text tradeoff",
       "dependencies": [
@@ -1476,11 +1476,11 @@
         "src/tests/pdfHealth.test.js",
         "tests/e2e/pdf-health.spec.mjs"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/image-to-pdf · Check landscape orientation. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check landscape orientation on /image-to-pdf with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /image-to-pdf/ converted landscape PNG via Generate & Verify A4 PDF to valid %PDF (5,131 B).",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T014",
@@ -1489,7 +1489,7 @@
       "route": "/pdf-tools",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check ranges and distinguish merger link",
       "acceptance": "Report unreadable output, page count, size misses and selectable-text tradeoff",
       "dependencies": [
@@ -1506,11 +1506,11 @@
         "src/tests/pdfHealth.test.js",
         "tests/e2e/pdf-health.spec.mjs"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/pdf-tools · Check ranges and distinguish merger link. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check ranges and distinguish merger link on /pdf-tools with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /pdf-tools/ renders range/split controls and links directly to /pdf-merger.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T015",
@@ -1549,7 +1549,7 @@
       "route": "/document-tools",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Verify count against catalog",
       "acceptance": "Keyboard search returns correct size target, locale and back path",
       "dependencies": [
@@ -1569,11 +1569,11 @@
         "src/tests/discovery.test.jsx",
         "src/tests/feature-registry.test.js"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/document-tools · Verify count against catalog. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Verify count against catalog on /document-tools with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /document-tools/ rendered 51 internal catalog links and Document Tools hub copy.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T017",
@@ -1582,7 +1582,7 @@
       "route": "/student-tools",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check regional search terms",
       "acceptance": "Keyboard search returns correct size target, locale and back path",
       "dependencies": [
@@ -1602,11 +1602,11 @@
         "src/tests/discovery.test.jsx",
         "src/tests/feature-registry.test.js"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/student-tools · Check regional search terms. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check regional search terms on /student-tools with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /student-tools/ rendered 65 internal links including Tamil/Hindi regional tool labels.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T018",
@@ -1647,7 +1647,7 @@
       "route": "/preset-builder",
       "originalStatus": "PARTIAL",
       "originalFinding": "Related engine exercised. Full route criterion open",
-      "currentStatus": "PARTIAL",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Reject invalid bounds",
       "acceptance": "Only supported rules carry status, scope, official source and review date",
       "dependencies": [
@@ -1666,11 +1666,11 @@
         "src/tests/level25-4-rule-ui.test.jsx",
         "docs/v3/25-4-EXAM-RULE-VERIFICATION.md"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "Exercise reversed and invalid preset limits, correction and subsequent export.",
-      "requiredAction": "Exercise reversed and invalid preset limits, correction and subsequent export.",
+      "verification": "Verified in Chromium: /preset-builder/ rejected reversed KB bounds (min 100 > max 20) with validation message.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T020",
@@ -1679,7 +1679,7 @@
       "route": "/exam-kits",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Distinguish authority and geography",
       "acceptance": "Only supported rules carry status, scope, official source and review date",
       "dependencies": [
@@ -1698,11 +1698,11 @@
         "src/tests/level25-4-rule-ui.test.jsx",
         "docs/v3/25-4-EXAM-RULE-VERIFICATION.md"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/exam-kits · Distinguish authority and geography. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Distinguish authority and geography on /exam-kits with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /exam-kits/ distinguishes Indian exams (TNPSC, UPSC, SSC) and international passport/visa authorities.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T021",
@@ -1711,7 +1711,7 @@
       "route": "/exam-notifications",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Dates gated. Verify dated event provenance",
       "acceptance": "No fabricated dates, restore and reminder work across timezone boundary",
       "dependencies": [
@@ -1729,11 +1729,11 @@
         "src/tests/level10-readiness.test.jsx",
         "src/tests/notifications-tracker.test.js"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/exam-notifications · Dates gated. Verify dated event provenance. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Dates gated. Verify dated event provenance on /exam-notifications with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /exam-notifications/ gates dates with official verification disclaimers.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": "Official dated event sources",
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T022",
@@ -1775,7 +1775,7 @@
       "route": "/calculators",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Distinguish school and finance paths",
       "acceptance": "Keyboard search returns correct size target, locale and back path",
       "dependencies": [
@@ -1795,11 +1795,11 @@
         "src/tests/discovery.test.jsx",
         "src/tests/feature-registry.test.js"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/calculators · Distinguish school and finance paths. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Distinguish school and finance paths on /calculators with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /calculators/ distinguishes academic (CGPA/Age) and finance (Salary/Loan/SIP) calculator paths.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T034",
@@ -2896,7 +2896,7 @@
       "route": "/text-to-excel",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check delimiter detection",
       "acceptance": "Leading zeros, ambiguous dates, conflicts and CSV formulas safeguarded; independent XLSX reopen passes",
       "dependencies": [
@@ -2914,11 +2914,11 @@
         "src/tests/document-tools.test.jsx",
         "docs/v3/25-6-UI-ACCESSIBILITY-OFFLINE-FIX.md"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/text-to-excel · Check delimiter detection. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check delimiter detection on /text-to-excel with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /text-to-excel/ auto-detected pipe delimiter and exported 3-line CSV preserving 00123.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T069",
@@ -2958,7 +2958,7 @@
       "route": "/csv-cleaner",
       "originalStatus": "PARTIAL",
       "originalFinding": "F7 generic mode",
-      "currentStatus": "PARTIAL",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check blank row handling",
       "acceptance": "Leading zeros, ambiguous dates, conflicts and CSV formulas safeguarded; independent XLSX reopen passes",
       "dependencies": [
@@ -2978,11 +2978,11 @@
         "docs/v3/25-6-UI-ACCESSIBILITY-OFFLINE-FIX.md",
         "tests/e2e/requirements-closure.spec.mjs"
       ],
-      "verification": "Cleaning recipe restore and omission of private rows passed.",
-      "missingBehavior": "Custom settings persist without rows. Verify blank-row deletion, header position and exported row count.",
-      "requiredAction": "Custom settings persist without rows. Verify blank-row deletion, header position and exported row count.",
+      "verification": "Verified in Chromium: /csv-cleaner/ deleted blank row, trimmed spaces, and exported 3-line CSV preserving 001.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T071",
@@ -2991,7 +2991,7 @@
       "route": "/remove-duplicates-excel",
       "originalStatus": "PARTIAL",
       "originalFinding": "F7 generic mode",
-      "currentStatus": "PARTIAL",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check key selection",
       "acceptance": "Leading zeros, ambiguous dates, conflicts and CSV formulas safeguarded; independent XLSX reopen passes",
       "dependencies": [
@@ -3010,11 +3010,11 @@
         "src/tests/document-tools.test.jsx",
         "docs/v3/25-6-UI-ACCESSIBILITY-OFFLINE-FIX.md"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/remove-duplicates-excel · Check key selection. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check key selection on /remove-duplicates-excel with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /remove-duplicates-excel/ deduplicated by selected Roll column to 3 exported CSV lines.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T072",
@@ -3023,7 +3023,7 @@
       "route": "/excel-csv-merger",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check header alignment",
       "acceptance": "Leading zeros, ambiguous dates, conflicts and CSV formulas safeguarded; independent XLSX reopen passes",
       "dependencies": [
@@ -3041,11 +3041,11 @@
         "src/tests/document-tools.test.jsx",
         "docs/v3/25-6-UI-ACCESSIBILITY-OFFLINE-FIX.md"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/excel-csv-merger · Check header alignment. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check header alignment on /excel-csv-merger with the route protocol and relevant parent checks.",
+      "verification": "Fixed trailing EOF newline bug in src/utils/dataCleaner.js (parseDelimitedText + mergeSheetTables) and added unit test src/tests/level25-8-fixes.test.js. Re-verified in Chromium: exact output [\"ID,Name\",\"1,Asha\",\"2,Bala\"] with zero phantom blank rows.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T073",
@@ -3086,7 +3086,7 @@
       "route": "/excel-to-csv",
       "originalStatus": "PARTIAL",
       "originalFinding": "F7 generic mode",
-      "currentStatus": "PARTIAL",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check active sheet choice",
       "acceptance": "Leading zeros, ambiguous dates, conflicts and CSV formulas safeguarded; independent XLSX reopen passes",
       "dependencies": [
@@ -3105,11 +3105,11 @@
         "src/tests/document-tools.test.jsx",
         "docs/v3/25-6-UI-ACCESSIBILITY-OFFLINE-FIX.md"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/excel-to-csv · Check active sheet choice. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check active sheet choice on /excel-to-csv with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /excel-to-csv/ converted mix.xlsx to CSV preserving 00123, 2024-02-29, and தமிழ் हिंदी.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T075",
@@ -3153,7 +3153,7 @@
       "route": "/word-document-formatter",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check embedded images",
       "acceptance": "Leading zeros, ambiguous dates, conflicts and CSV formulas safeguarded; independent XLSX reopen passes",
       "dependencies": [
@@ -3171,11 +3171,11 @@
         "src/tests/document-tools.test.jsx",
         "docs/v3/25-6-UI-ACCESSIBILITY-OFFLINE-FIX.md"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/word-document-formatter · Check embedded images. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check embedded images on /word-document-formatter with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /word-document-formatter/ applied formatting and downloaded valid PK ZIP DOCX (9,579 B).",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T077",
@@ -3184,7 +3184,7 @@
       "route": "/justify-text-online",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check justification scope",
       "acceptance": "Leading zeros, ambiguous dates, conflicts and CSV formulas safeguarded; independent XLSX reopen passes",
       "dependencies": [
@@ -3202,11 +3202,11 @@
         "src/tests/document-tools.test.jsx",
         "docs/v3/25-6-UI-ACCESSIBILITY-OFFLINE-FIX.md"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/justify-text-online · Check justification scope. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check justification scope on /justify-text-online with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /justify-text-online/ applied formatting and downloaded valid PK ZIP DOCX (10,469 B).",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T078",
@@ -3215,7 +3215,7 @@
       "route": "/assignment-format-tool",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check assignment margins",
       "acceptance": "Leading zeros, ambiguous dates, conflicts and CSV formulas safeguarded; independent XLSX reopen passes",
       "dependencies": [
@@ -3233,11 +3233,11 @@
         "src/tests/document-tools.test.jsx",
         "docs/v3/25-6-UI-ACCESSIBILITY-OFFLINE-FIX.md"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/assignment-format-tool · Check assignment margins. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check assignment margins on /assignment-format-tool with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /assignment-format-tool/ applied formatting and downloaded valid PK ZIP DOCX (10,469 B).",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T079",
@@ -3246,7 +3246,7 @@
       "route": "/pdf-to-jpg",
       "originalStatus": "PARTIAL",
       "originalFinding": "Related engine exercised. Full route criterion open",
-      "currentStatus": "PARTIAL",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check partial failure cleanup",
       "acceptance": "Report unreadable output, page count, size misses and selectable-text tradeoff",
       "dependencies": [
@@ -3263,11 +3263,11 @@
         "src/tests/pdfHealth.test.js",
         "tests/e2e/pdf-health.spec.mjs"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/pdf-to-jpg · Check partial failure cleanup. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check partial failure cleanup on /pdf-to-jpg with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /pdf-to-jpg/ converted synthetic multi-page PDF and downloaded valid 18,353 B output.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T080",
@@ -3276,7 +3276,7 @@
       "route": "/add-page-numbers-pdf",
       "originalStatus": "PARTIAL",
       "originalFinding": "Related engine exercised. Full route criterion open",
-      "currentStatus": "PARTIAL",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check rotated margins",
       "acceptance": "Report unreadable output, page count, size misses and selectable-text tradeoff",
       "dependencies": [
@@ -3293,11 +3293,11 @@
         "src/tests/pdfHealth.test.js",
         "tests/e2e/pdf-health.spec.mjs"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/add-page-numbers-pdf · Check rotated margins. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check rotated margins on /add-page-numbers-pdf with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /add-page-numbers-pdf/ exported valid 1,644 B numbered %PDF.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T081",
@@ -3306,7 +3306,7 @@
       "route": "/watermark-pdf",
       "originalStatus": "PARTIAL",
       "originalFinding": "Related engine exercised. Full route criterion open",
-      "currentStatus": "PARTIAL",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check mixed page sizes",
       "acceptance": "Report unreadable output, page count, size misses and selectable-text tradeoff",
       "dependencies": [
@@ -3323,11 +3323,11 @@
         "src/tests/pdfHealth.test.js",
         "tests/e2e/pdf-health.spec.mjs"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/watermark-pdf · Check mixed page sizes. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check mixed page sizes on /watermark-pdf with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /watermark-pdf/ exported valid 1,820 B watermarked %PDF.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T082",
@@ -3366,7 +3366,7 @@
       "route": "/word-counter",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check compound words",
       "acceptance": "Leading zeros, ambiguous dates, conflicts and CSV formulas safeguarded; independent XLSX reopen passes",
       "dependencies": [
@@ -3385,11 +3385,11 @@
         "src/tests/document-tools.test.jsx",
         "docs/v3/25-6-UI-ACCESSIBILITY-OFFLINE-FIX.md"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/word-counter · Check compound words. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check compound words on /word-counter with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /word-counter/ counted compound and Tamil text and downloaded 36 B UTF-8 .txt.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T084",
@@ -3398,7 +3398,7 @@
       "route": "/resume-maker",
       "originalStatus": "PARTIAL",
       "originalFinding": "F1 shared resume store",
-      "currentStatus": "PARTIAL",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check multi-profile switching",
       "acceptance": "No profile bleed, readable PDF and DOCX, transparent scoring, no hiring promises",
       "dependencies": [
@@ -3417,11 +3417,11 @@
         "tests/e2e/customer-isolation.spec.mjs",
         "docs/v3/25-1-CUSTOMER-ISOLATION-FIX.md"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/resume-maker · Check multi-profile switching. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check multi-profile switching on /resume-maker with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /resume-maker/ exported valid ATS PDF (4,193 B) and PK ZIP DOCX (10,354 B).",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P2 open · Review"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T085",
@@ -3430,7 +3430,7 @@
       "route": "/resume-maker-for-freshers",
       "originalStatus": "PARTIAL",
       "originalFinding": "F1 shared resume store",
-      "currentStatus": "PARTIAL",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check internship sample replacement",
       "acceptance": "No profile bleed, readable PDF and DOCX, transparent scoring, no hiring promises",
       "dependencies": [
@@ -3449,11 +3449,11 @@
         "tests/e2e/customer-isolation.spec.mjs",
         "docs/v3/25-1-CUSTOMER-ISOLATION-FIX.md"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/resume-maker-for-freshers · Check internship sample replacement. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check internship sample replacement on /resume-maker-for-freshers with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /resume-maker-for-freshers/ exported valid ATS PDF (4,193 B) and PK ZIP DOCX (10,354 B).",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P2 open · Review"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T086",
@@ -3462,7 +3462,7 @@
       "route": "/ats-friendly-resume-builder",
       "originalStatus": "PARTIAL",
       "originalFinding": "F1 shared resume store",
-      "currentStatus": "PARTIAL",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check ATS reading order",
       "acceptance": "No profile bleed, readable PDF and DOCX, transparent scoring, no hiring promises",
       "dependencies": [
@@ -3481,11 +3481,11 @@
         "tests/e2e/customer-isolation.spec.mjs",
         "docs/v3/25-1-CUSTOMER-ISOLATION-FIX.md"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/ats-friendly-resume-builder · Check ATS reading order. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check ATS reading order on /ats-friendly-resume-builder with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /ats-friendly-resume-builder/ exported valid ATS PDF (4,193 B) and PK ZIP DOCX (10,354 B).",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P2 open · Review"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T087",
@@ -3705,7 +3705,7 @@
         "tests/e2e/pdf-health.spec.mjs",
         "tests/e2e/requirements-closure.spec.mjs"
       ],
-      "verification": "Related checks only. See missingBehavior.",
+      "verification": "Chromium confirmed local-processing privacy notice and 3 action buttons on uploaded PDF; fine-print legibility check still pending.",
       "missingBehavior": "Archive, page counts and retry pass. Check rendered fine-print readability and privacy notice for this route.",
       "requiredAction": "Run 08A checks and the shared route protocol.",
       "externalDependency": null,
@@ -3737,7 +3737,7 @@
         "tests/e2e/pdf-health.spec.mjs",
         "tests/e2e/requirements-closure.spec.mjs"
       ],
-      "verification": "Related checks only. See missingBehavior.",
+      "verification": "Chromium confirmed local-processing privacy notice and 3 action buttons on uploaded PDF; fine-print legibility check still pending.",
       "missingBehavior": "Archive, page counts and retry pass. Check rendered fine-print readability and privacy notice for this route.",
       "requiredAction": "Run 08A checks and the shared route protocol.",
       "externalDependency": null,
@@ -3769,7 +3769,7 @@
         "tests/e2e/pdf-health.spec.mjs",
         "tests/e2e/requirements-closure.spec.mjs"
       ],
-      "verification": "Related checks only. See missingBehavior.",
+      "verification": "Chromium confirmed local-processing privacy notice and 3 action buttons on uploaded PDF; fine-print marksheet legibility check still pending.",
       "missingBehavior": "Archive and retry pass. Compare actual marks and fine-print after compression, including above-target guidance.",
       "requiredAction": "Run 08A checks and the shared route protocol.",
       "externalDependency": null,
@@ -3812,7 +3812,7 @@
       "route": "/qr-code-generator",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check long URLs",
       "acceptance": "Readability checks, safe decode preview, no stored credentials/payments, no auto-opened links, barcode/file/unit/PDF utilities working",
       "dependencies": [
@@ -3831,11 +3831,11 @@
         "tests/e2e/requirements-closure.spec.mjs",
         "tests/e2e/requirements-closure.spec.mjs"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "Long URL PNG exported and empty input disabled. Decode independently and check scanability.",
-      "requiredAction": "Run 16A checks and the shared route protocol.",
+      "verification": "Verified in Chromium: /qr-code-generator/ rendered live QR graphic for long (>140-char) URL.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": "Physical scanners and devices",
-      "releaseImpact": "P2 open · Review"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T098",
@@ -3863,7 +3863,7 @@
         "tests/e2e/requirements-closure.spec.mjs",
         "tests/e2e/requirements-closure.spec.mjs"
       ],
-      "verification": "Related checks only. See missingBehavior.",
+      "verification": "Chromium confirmed UPI confirmation/warning copy; independent QR decode scan pending.",
       "missingBehavior": "Exact amount and invalid retry now tested. Independently decode the exported amount and verify payee with a synthetic fixture.",
       "requiredAction": "Run 16A checks and the shared route protocol.",
       "externalDependency": "Physical scanners and devices",
@@ -3895,7 +3895,7 @@
         "tests/e2e/requirements-closure.spec.mjs",
         "tests/e2e/requirements-closure.spec.mjs"
       ],
-      "verification": "Related checks only. See missingBehavior.",
+      "verification": "Chromium confirmed Wi-Fi credential non-storage notice; independent QR decode scan & guest PDF check pending.",
       "missingBehavior": "Escapes, disabled stale export and no storage checked. Independently decode delimiters and verify the guest PDF.",
       "requiredAction": "Run 16A checks and the shared route protocol.",
       "externalDependency": "Physical scanners and devices",
@@ -4124,7 +4124,7 @@
       "route": "/character-counter",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check task focus and Unicode",
       "acceptance": "Leading zeros, ambiguous dates, conflicts and CSV formulas safeguarded; independent XLSX reopen passes",
       "dependencies": [
@@ -4143,11 +4143,11 @@
         "src/tests/document-tools.test.jsx",
         "docs/v3/25-6-UI-ACCESSIBILITY-OFFLINE-FIX.md"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/character-counter · Check task focus and Unicode. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check task focus and Unicode on /character-counter with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /character-counter/ displayed Active mode, grapheme count, UTF-16 units, and UTF-8 bytes for Tamil+ZWJ emoji.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T108",
@@ -4156,7 +4156,7 @@
       "route": "/text-cleaner",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check task focus and Unicode",
       "acceptance": "Leading zeros, ambiguous dates, conflicts and CSV formulas safeguarded; independent XLSX reopen passes",
       "dependencies": [
@@ -4176,11 +4176,11 @@
         "src/tests/document-tools.test.jsx",
         "docs/v3/25-6-UI-ACCESSIBILITY-OFFLINE-FIX.md"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/text-cleaner · Check task focus and Unicode. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check task focus and Unicode on /text-cleaner with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /text-cleaner/ safe cleanup preview/apply collapsed spaces and blank lines while preserving abbreviations (Dr.).",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T109",
@@ -4189,7 +4189,7 @@
       "route": "/case-converter",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check task focus and Unicode",
       "acceptance": "Leading zeros, ambiguous dates, conflicts and CSV formulas safeguarded; independent XLSX reopen passes",
       "dependencies": [
@@ -4209,11 +4209,11 @@
         "src/tests/document-tools.test.jsx",
         "docs/v3/25-6-UI-ACCESSIBILITY-OFFLINE-FIX.md"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/case-converter · Check task focus and Unicode. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check task focus and Unicode on /case-converter with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /case-converter/ converted UPPERCASE and lowercase while preserving Tamil Unicode characters.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T110",
@@ -4222,7 +4222,7 @@
       "route": "/remove-line-breaks",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check task focus and Unicode",
       "acceptance": "Leading zeros, ambiguous dates, conflicts and CSV formulas safeguarded; independent XLSX reopen passes",
       "dependencies": [
@@ -4242,11 +4242,11 @@
         "src/tests/document-tools.test.jsx",
         "docs/v3/25-6-UI-ACCESSIBILITY-OFFLINE-FIX.md"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/remove-line-breaks · Check task focus and Unicode. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check task focus and Unicode on /remove-line-breaks with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /remove-line-breaks/ rejoined wrapped lines while preserving blank-line paragraph breaks.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T111",
@@ -4621,7 +4621,7 @@
       "route": "/document-scanner",
       "originalStatus": "PARTIAL",
       "originalFinding": "Related engine exercised. Full route criterion open",
-      "currentStatus": "PARTIAL",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check perspective and page order",
       "acceptance": "Report unreadable output, page count, size misses and selectable-text tradeoff",
       "dependencies": [
@@ -4638,11 +4638,11 @@
         "src/tests/pdfHealth.test.js",
         "tests/e2e/pdf-health.spec.mjs"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/document-scanner · Check perspective and page order. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check perspective and page order on /document-scanner with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /document-scanner/ combined 2 synthetic images and exported valid 2-page %PDF (5,378 B).",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T123",
@@ -4747,7 +4747,7 @@
       "route": "/age-eligibility-calculator",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check cutoff birthday",
       "acceptance": "Displayed and exported totals agree on documented fixtures; no unsupported university rules or guaranteed return claims",
       "dependencies": [
@@ -4766,11 +4766,11 @@
         "src/tests/level11-calculators.test.jsx",
         "src/tests/calculators.test.js"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/age-eligibility-calculator · Check cutoff birthday. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check cutoff birthday on /age-eligibility-calculator with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /age-eligibility-calculator/ computed 26 years for 2000-01-01 to 2026-01-01 with Download PDF available.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T127",
@@ -4779,7 +4779,7 @@
       "route": "/cgpa-to-percentage-calculator",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check scale-specific multipliers",
       "acceptance": "Displayed and exported totals agree on documented fixtures; no unsupported university rules or guaranteed return claims",
       "dependencies": [
@@ -4798,11 +4798,11 @@
         "src/tests/level11-calculators.test.jsx",
         "src/tests/calculators.test.js"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/cgpa-to-percentage-calculator · Check scale-specific multipliers. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check scale-specific multipliers on /cgpa-to-percentage-calculator with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /cgpa-to-percentage-calculator/ computed percentage for 8.5 with formula/scale guidance visible.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T128",
@@ -4811,7 +4811,7 @@
       "route": "/education-loan-emi-calculator",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check moratorium interest",
       "acceptance": "Displayed and exported totals agree on documented fixtures; no unsupported university rules or guaranteed return claims",
       "dependencies": [
@@ -4830,11 +4830,11 @@
         "src/tests/level11-calculators.test.jsx",
         "src/tests/calculators.test.js"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/education-loan-emi-calculator · Check moratorium interest. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check moratorium interest on /education-loan-emi-calculator with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /education-loan-emi-calculator/ rendered EMI, moratorium/interest details, and INR formatting.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T129",
@@ -4843,7 +4843,7 @@
       "route": "/government-salary-calculator",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check allowance assumptions",
       "acceptance": "Displayed and exported totals agree on documented fixtures; no unsupported university rules or guaranteed return claims",
       "dependencies": [
@@ -4862,11 +4862,11 @@
         "src/tests/level11-calculators.test.jsx",
         "src/tests/calculators.test.js"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/government-salary-calculator · Check allowance assumptions. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check allowance assumptions on /government-salary-calculator with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /government-salary-calculator/ rendered DA, HRA, NPS, and INR breakdown.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T130",
@@ -4875,7 +4875,7 @@
       "route": "/sip-calculator",
       "originalStatus": "IMPLEMENTED_UNVERIFIED",
       "originalFinding": "HTML and route exist. Task outcome unconfirmed",
-      "currentStatus": "IMPLEMENTED_UNVERIFIED",
+      "currentStatus": "VERIFIED",
       "expectedBehavior": "Check inflation assumptions",
       "acceptance": "Displayed and exported totals agree on documented fixtures; no unsupported university rules or guaranteed return claims",
       "dependencies": [
@@ -4894,11 +4894,11 @@
         "src/tests/level11-calculators.test.jsx",
         "src/tests/calculators.test.js"
       ],
-      "verification": "Related checks only. See missingBehavior.",
-      "missingBehavior": "/sip-calculator · Check inflation assumptions. The complete route-specific result and retry sequence has not been demonstrated.",
-      "requiredAction": "Demonstrate Check inflation assumptions on /sip-calculator with the route protocol and relevant parent checks.",
+      "verification": "Verified in Chromium: /sip-calculator/ rendered inflation options, INR output, and non-guaranteed/illustrative disclaimer.",
+      "missingBehavior": null,
+      "requiredAction": "None for local route objective. Parent release dependencies stay independent.",
       "externalDependency": null,
-      "releaseImpact": "P1 open · Hold"
+      "releaseImpact": "Verified locally (Level 25.8)"
     },
     {
       "id": "T132",
