@@ -31,7 +31,7 @@ describe('buildGuideSeoTitle', () => {
   it('fixes the five flagged guide titles without dangling connector words when truncating raw titles', () => {
     const flagged = {
       'add-signature-to-pdf-guide': 'How to Add a Handwritten Signature & Date | Formzilo',
-      'passport-photo-size-pixels-and-cm': 'Passport Photo Size in Pixels, cm & Inches | Formzilo',
+      'passport-photo-size-pixels-and-cm': 'Photo Dimensions in cm, Inches, Pixels & DPI | Formzilo',
       'scan-signature-on-phone': 'How to Photograph & Clean a Signature | Formzilo',
       'how-to-improve-typing-speed-for-exams': 'How to Improve Typing Speed & Accuracy | Formzilo',
       'how-we-verify-exam-rules': 'How Formzilo Verifies Exam Rules | Formzilo',

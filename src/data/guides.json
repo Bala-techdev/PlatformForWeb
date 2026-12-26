@@ -106,8 +106,8 @@
     {
       "slug": "ssc-signature-size-rules",
       "aliases": [],
-      "title": "Signature Size Rules for SSC CGL, CHSL, MTS & GD Uploads (Complete Guide)",
-      "summary": "Avoid blurred signature rejections on ssc.gov.in by getting aspect ratio, 10–20 KB file weight, dark ink contrast, and clean paper right locally.",
+      "title": "How to Prepare a Clear Signature Upload for SSC Exams (Notice-First Guide)",
+      "summary": "Prepare a sharp, shadow-free handwritten signature for ssc.gov.in by confirming exact active-notice limits, cleaning paper backgrounds, and checking preview zoom locally.",
       "category": "Exam Signatures",
       "author": "Bala S",
       "publishedAt": "2026-12-08",
@@ -128,66 +128,74 @@
       ],
       "sections": [
         {
-          "heading": "Why Signature Rejections Are So Frequent on SSC Portals",
+          "heading": "Why Signature Scans Frequently Need Re-Uploading on SSC Portals",
           "paragraphs": [
-            "The Staff Selection Commission (SSC) regularly publishes application status notices disqualifying or warning candidates over blurred, miniature, sideways, or cropped signatures across SSC CGL, CHSL, MTS, Selection Post, and GD Constable drives. Even after SSC moved to its new OTR registration workflow at ssc.gov.in with live webcam portrait capture, the handwritten signature remains an uploaded JPEG asset subject to automated and manual screening.",
-            "Unlike photographs, signatures contain thin high-contrast pen strokes on light paper. Whenever candidates snap a dimly lit photo with a phone camera at an angle, shadow gradients confuse JPEG encoders, turning thin cursive loops gray or blowing the file past the 20 KB upper cap. Prepare compliant signature crops and target 10–20 KB JPEG files locally using the [SSC Photo & Signature Kit](/ssc-photo-signature) after whitening paper shadows in [Signature Background Cleaner](/signature-cleaner)."
+            "The Staff Selection Commission (SSC) advises applicants across CGL, CHSL, MTS, Selection Post, and GD Constable drives to check uploaded signature previews carefully before final submission. Because live capture rules and upload specifications can change across cycles on ssc.gov.in, always download the active Notice of Examination PDF first rather than relying on copied values from old blog posts.",
+            "Unlike portraits, handwritten signatures consist of thin dark ink strokes over plain paper. Snapping a dim photo at an angle introduces shadow gradients that turn fine loops grey or make the file hard to read after resizing. Clean uneven paper shadows first in [Signature Background Cleaner](/signature-cleaner), then enter the exact limits from your active notice manually in the [SSC Photo & Signature Kit](/ssc-photo-signature)."
           ]
         },
         {
-          "heading": "Standard SSC Signature Dimensions, Aspect Ratio & KB Bounds",
+          "heading": "Where to Verify Exact Dimensions, Format & File-Size Limits",
           "paragraphs": [
-            "Historically, SSC recruitment notices have specified roughly 4.0 cm width by 2.0 cm height (a 2:1 horizontal landscape proportion, or approximately 472 x 189 px / 400 x 200 px depending on DPI), saved strictly in JPG/JPEG format between 10 KB and 20 KB.",
-            "Because exact pixel tolerances can vary slightly per recruitment notification or portal upgrade, treat these dimensions as a practical starting point and verify the exact figure inside the active Notice of Examination PDF downloaded from ssc.gov.in. Crucially, never upload a portrait-oriented 9:16 mobile screenshot of a tiny signature sitting in the middle of a giant white screen — that shrinks your actual handwriting down to unreadable hairlines during preview scaling."
+            "Formzilo does not hardcode unverified SSC signature pixel widths, heights, DPI values, or KB ranges as official rules. Open the active Notice of Examination PDF on https://ssc.gov.in/ and locate the Application Upload / Annexure section to confirm the permitted file format, minimum and maximum file size, aspect proportion, and orientation for your specific recruitment cycle.",
+            "Never upload a tall portrait phone screenshot showing a tiny signature floating in the center of a mostly blank screen. That leaves very little pixel detail for the handwriting itself when rendered in the portal preview box."
           ]
         },
         {
-          "heading": "Running Handwriting vs Block Capitals: What SSC Rules Say",
+          "heading": "Natural Running Handwriting vs. Block Capitals",
           "paragraphs": [
-            "One of the most cited clauses in SSC examination notices states that signatures written in BLOCK CAPITAL LETTERS are not acceptable and may lead to rejection at application scrutiny or document verification stages.",
-            "Write your normal, natural running-hand signature smoothly in a single stroke flow using black or dark blue ballpoint ink—avoid gel pens that bleed through cheap paper or pale sky-blue refills that disappear under threshold compression. Keep the same consistent signature you will reproduce on the physical attendance sheet inside the examination hall."
+            "Check the active SSC notification clause regarding handwriting style before signing. Recruitment instructions commonly distinguish between natural running-hand signatures and block capital letters, and expect the signature you upload to match the one you write on attendance sheets during the examination.",
+            "Use black or dark-blue ink that flows evenly on plain unruled paper. Avoid pale refills or bleeding gel markers that lose stroke continuity when compressed to tighter file sizes."
           ]
         },
         {
-          "heading": "Preparing Crisp White Paper Scans Without Grey Casts",
+          "heading": "Capturing Clean White Paper Scans Without Grey Shadows",
           "paragraphs": [
-            "Place an unruled bright white A4 sheet (never lined notebook paper or faint dotted registers) near indirect daylight by a window rather than directly under a ceiling bulb that casts your hand shadow onto the ink.",
-            "Sign cleanly across a horizontal area about 4 cm wide, hold the camera lens parallel above the paper to avoid perspective skew, and open the photo inside Formzilo Signature Background Cleaner. With one slider adjustment, Formzilo estimates paper brightness, pushes uneven grey shadows cleanly to pure #FFFFFF white, and strengthens thin dark strokes without jagged pixelated gaps."
+            "Place an unruled bright white sheet near indirect window daylight rather than directly beneath an overhead bulb that casts a hand shadow across the ink.",
+            "Hold the phone lens parallel to the paper to avoid trapezoid tilt. If the background still looks grey or yellow, open the image in [Signature Background Cleaner](/signature-cleaner) to brighten the paper tone evenly while inspecting thin loops so strokes do not break apart."
           ]
         },
         {
-          "heading": "Cropping, Rotating & Compressing into 10–20 KB Safely",
+          "heading": "Rotating, Cropping & Manual Size Entry in Your Browser",
           "paragraphs": [
-            "If your phone saved the photo sideways (common with EXIF orientation quirks on mobile cameras), rotate it horizontally right away inside Formzilo SSC Photo & Signature Kit so text reads left-to-right.",
-            "Tighten the crop rectangle closely around the outermost signature ascenders and descenders while leaving roughly 8% to 10% quiet white margin on all four edges so strokes never look chopped off. Export through adaptive compression so output falls squarely between 12 KB and 18 KB—safely away from both the 10 KB lower edge and 20 KB upper ceiling."
+            "Mobile cameras sometimes save horizontal signatures sideways due to EXIF orientation metadata. Rotate the image upright first so handwriting reads naturally from left to right.",
+            "Crop tightly around the outermost loops while preserving a comfortable plain margin on all four edges so ascenders and descenders are never clipped. Then type the exact width, height, and file-size bounds stated in your active SSC notice into Formzilo manually and export locally."
           ]
         },
         {
-          "heading": "Troubleshooting Signatures That Compress Below 10 KB",
+          "heading": "Troubleshooting Blurring or Unexpected File Sizes",
           "paragraphs": [
-            "Just like white-background portraits, ultra-clean black strokes on pure #FFFFFF paper occasionally compress down to 6 KB or 8 KB at 400 x 200 px, causing the SSC portal to complain that the file is smaller than 10 KB.",
-            "If Formzilo warns that your cleaned signature sits below 10 KB, increase pixel dimensions modestly inside permitted proportions (such as 472 x 189 px or 500 x 250 px) or dial Cleaning Strength slightly down to retain delicate authentic paper tone texture just around the strokes so natural JPEG entropy lands between 12 KB and 18 KB without degrading visual legibility."
+            "If an exported file looks faint or falls below a minimum file size listed in your active notice, avoid forcing excessive cleaning strength. Pure flat white backgrounds compress very aggressively; keeping clean natural stroke thickness and verifying legible contrast at full zoom helps keep the file readable.",
+            "If the output exceeds a maximum limit stated in your notice, check whether excess empty paper margins or oversized source dimensions are inflating byte size, tighten the crop carefully, and re-test before uploading."
           ]
         },
         {
-          "heading": "Final Check Before Locking Your SSC OTR Form",
+          "heading": "Final Preview Check Before Locking Your Application",
           "paragraphs": [
-            "Once uploaded on the portal preview step, inspect the signature box at 100% browser zoom. Can you read every letter loop clearly against white without grey blotches, notebook lines, or cropped tails? If the stroke looks washed out, return to Signature Cleaner, dial up Ink Preservation, export again locally, and replace the file cleanly before fee payment. If you are capturing ink on a phone camera, follow our [guide to cleaning mobile signature scans](/blog/scan-signature-on-phone)."
+            "Inspect the final image in your browser or viewer at 100% zoom and again inside the official portal preview step before payment. Confirm every letter loop is distinct, upright, unclipped, and free of ruled lines or shadows. For step-by-step mobile lighting tips, read our [guide to cleaning signature scans on a phone](/blog/scan-signature-on-phone)."
+          ]
+        },
+        {
+          "heading": "OTR Reuse, Mobile EXIF Orientation & Archiving Your Original",
+          "paragraphs": [
+            "Because SSC links individual examinations (CGL, CHSL, MTS, Selection Post, and GD Constable) to your One-Time Registration (OTR) profile at ssc.gov.in, any blurry, tilted, or poorly cropped signature stored during initial registration can carry into later cycles unless you explicitly review and update it inside your OTR dashboard.",
+            "Always keep one untouched, high-resolution original capture in a clearly labelled local folder rather than repeatedly editing or re-compressing an already downloaded copy. Repeated lossy JPEG saves accumulate blocky halos around thin pen curves. If a mobile photo rotates sideways after uploading, re-export it upright locally through Formzilo first so pixel orientation is stored directly in the image rather than relying on camera EXIF tags that older portal widgets sometimes ignore."
           ]
         }
       ],
       "checklist": [
-        "Use unruled white paper and dark blue or black ink.",
-        "Write in running hand, not block capitals.",
-        "Crop horizontally with a small white margin.",
-        "Land inside the 10–20 KB range with 200 DPI metadata.",
-        "Check the uploaded preview at 100% zoom."
+        "Read the active Notice of Examination PDF on ssc.gov.in first.",
+        "Use plain unruled white paper and dark, even ink.",
+        "Enter the exact notice dimensions and KB bounds manually.",
+        "Crop horizontally with clean margin and zero shadow cast.",
+        "Inspect the portal preview at 100% zoom before submitting."
       ],
       "relatedGuides": [
         "scan-signature-on-phone",
         "add-signature-to-pdf-guide",
         "avoid-common-application-rejections"
-      ]
+      ],
+      "seoTitle": "SSC Signature Preparation Guide (Verify Notice) | Formzilo"
     },
     {
       "slug": "why-exam-photos-get-rejected",
@@ -600,8 +608,8 @@
     {
       "slug": "passport-photo-size-pixels-and-cm",
       "aliases": [],
-      "title": "Passport Photo Size in Pixels, cm & Inches at 200 and 300 DPI (Reference Guide)",
-      "summary": "Exact conversion chart connecting Indian exam centimeters (3.5x4.5 cm, 4.5x3.5 cm, 2x2 inch) to pixels at 200 DPI and 300 DPI plus printable sheets.",
+      "title": "Photo Dimensions in cm, Inches, Pixels & DPI (Math Reference)",
+      "summary": "Pure arithmetic conversion guide connecting physical print units (cm, mm, inches) to digital pixels at 200 and 300 DPI—always verify active portal specs separately.",
       "category": "Dimensions Reference",
       "author": "Bala S",
       "publishedAt": "2026-12-08",
@@ -626,66 +634,72 @@
       ],
       "sections": [
         {
-          "heading": "Why Studio Prints and Online Forms Use Different Measurements",
+          "heading": "Why Print Shops Use cm/mm While Online Forms Use Pixels",
           "paragraphs": [
-            "Traditional photo studios work in physical paper rulers—centimeters, millimeters, and inches—while exam websites operate strictly in screen pixels and kilobytes. Knowing how standard passport photo templates convert across 200 DPI and 300 DPI prevents accidental aspect-ratio cropping errors whether you are submitting digitally or printing sheets at home or a local print shop. Arrange print-ready A4 or 4x6 sheets with [Passport Photo Sheet Maker](/passport-photo-sheet) or prepare portal-specific crops in [Custom KB Resizer](/custom-kb-resizer)."
+            "Photo studios measure prints with physical rulers (centimetres, millimetres, or inches), whereas web upload forms check pixel width, pixel height, and file size. Understanding the exact math between DPI (dots/pixels per inch) and pixel count prevents accidental stretching when preparing files for printing or digital upload. Arrange print sheets with [Passport Photo Sheet Maker](/passport-photo-sheet) or enter verified pixel values in [Custom KB Resizer](/custom-kb-resizer)."
           ]
         },
         {
-          "heading": "Indian 3.5 x 4.5 cm Standard (TNPSC, SSC, NTA, Schengen, India Post)",
+          "heading": "The Exact DPI Conversion Formula",
           "paragraphs": [
-            "Across dozens of Indian applications and European Schengen visas, 3.5 cm width by 4.5 cm height is the classic upright passport proportion (aspect ratio 7:9 or ~0.778):",
-            "• At 200 DPI: approximately 276 x 354 pixels (used widely across online portals with 20–50 KB ceilings).\n• At 300 DPI: approximately 413 x 531 pixels (commonly preferred for high-clarity studio printing and ICAO Schengen physical applications).\nAlways confirm whether your portal specifies exact pixel tolerances or allows natural 3.5:4.5 proportional variants."
+            "One inch equals exactly 2.54 centimetres (25.4 millimetres). Therefore, two straightforward equations convert physical dimensions to pixels:",
+            "• From inches: pixels = inches × DPI\n• From centimetres: pixels = (cm ÷ 2.54) × DPI\n• From millimetres: pixels = (mm ÷ 25.4) × DPI\nRounding to the nearest whole pixel explains why printed templates produce slightly different pixel counts at 200 DPI versus 300 DPI. These are arithmetic conversions only—always check your target authority website for the exact rule required in your application cycle."
           ]
         },
         {
-          "heading": "IBPS, SBI & Banking Portrait Box (200 x 230 px)",
+          "heading": "Arithmetic Examples: Common Rectangular & Square Proportions",
           "paragraphs": [
-            "Notice how IBPS PO, Clerk, SBI, and LIC Annexures commonly mention 4.5 cm x 3.5 cm in prose while explicitly demanding 200 x 230 pixels (~0.87 aspect ratio) for the digital file. Pay careful attention to which dimension is width and which is height so your face stays natural and never squished vertically or horizontally."
+            "The examples below show pure unit conversions rounded to the nearest integer pixel (confirm whether your specific exam, ID, or visa portal actually uses these dimensions before exporting):",
+            "• 3.5 × 4.5 cm (7:9 upright ratio): ≈ 276 × 354 px at 200 DPI, or ≈ 413 × 531 px at 300 DPI.\n• 4.5 × 3.5 cm (wide vs. tall orientation check): verify which number represents width and which represents height—never assume!\n• 2 × 2 inches (50.8 × 50.8 mm, 1:1 square ratio): 400 × 400 px at 200 DPI, or 600 × 600 px at 300 DPI.\n• 3.5 × 2.5 cm: ≈ 276 × 197 px at 200 DPI, or ≈ 413 × 295 px at 300 DPI."
           ]
         },
         {
-          "heading": "2 x 2 Inch Square Standard (51 x 51 mm — US DS-160 & PAN/Passport Variants)",
+          "heading": "Where to Verify Official Portal Photo Rules Before Cropping",
           "paragraphs": [
-            "United States DS-160 visa portals and certain Indian consular/PAN requirements use an exact 1:1 square or near-square frame:",
-            "• At 300 DPI (2 x 2 inches): 600 x 600 pixels (the minimum US State Department digital threshold, up to 1200 x 1200 px at sRGB color <= 240 KB).\n• PAN Protean/NSDL & UTIITSL 3.5 x 2.5 cm format: roughly 213 x 213 pixels when targeting square crop variants.\nWhen printing 2 x 2 inch photos onto 4 x 6 photo lab paper, each sheet holds 4 crisp copies cleanly."
+            "Because exam boards, passport offices, and consulates revise photo dimensions, file-size limits, background tone, and live-capture rules independently, always verify current specifications directly on the relevant primary authority page:",
+            "• Indian exams & IDs: TNPSC (https://www.tnpsc.gov.in/), SSC (https://ssc.gov.in/), UPSC (https://upsconline.nic.in/), IBPS (https://www.ibps.in/), Passport Seva (https://www.passportindia.gov.in/).\n• International travel: U.S. State Dept. (https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos.html), UK HM Passport Office (https://www.gov.uk/photos-for-passports), Canada IRCC (https://www.canada.ca/en/immigration-refugees-citizenship/services/new-immigrants/pr-card/apply-renew-replace/photo.html), EU Schengen Policy (https://home-affairs.ec.europa.eu/policies/schengen/visa-policy_en), Australia DFAT (https://www.passports.gov.au/getting-passport-how-it-works/photo-guidelines)."
           ]
         },
         {
-          "heading": "UK Passport & Canada IRCC Specifications",
+          "heading": "Avoiding Aspect-Ratio Stretching Across Mobile Croppers",
           "paragraphs": [
-            "United Kingdom online passport applications check for a portrait at least 600 px wide by 750 px tall (50 KB to 10 MB) on a plain cream or light grey backdrop—not bright glossy white—without harsh shadows. Canada IRCC typically asks for at least 420 x 540 px between 60 KB and 240 KB. Formzilo includes dedicated presets for all four international formats so you never guess pixel math."
+            "Most mobile gallery apps only offer 1:1, 3:4, or 4:5 crop locks rather than custom ratios like 7:9. Never stretch a rectangular portrait horizontally to fit a square frame—re-crop evenly around the head and shoulders so natural proportions remain undistorted."
           ]
         },
         {
-          "heading": "Printing Clean Passport Sheets on 4x6 or A4 Glossy Paper",
+          "heading": "Printing Accurate Physical Sheets on 4×6 or A4 Paper",
           "paragraphs": [
-            "If you need physical passport copies to paste on exam admit cards, physical verification slips, or offline forms, open Formzilo Passport Photo Sheet Maker. Select either 4x6 inch postcard photo paper or standard A4 sheet, set orientation, configure exact photo size in millimeters (e.g., 35 x 45 mm or 51 x 51 mm), choose the number of copies, enable thin corner cut guides, and export a 300 DPI print-ready PDF that preserves true aspect ratio without stretching your photo."
+            "When printing sheets exported from [Passport Photo Sheet Maker](/passport-photo-sheet), choose 100% Actual Size in your printer dialog instead of Fit-to-Page. Fit-to-Page silently shrinks physical cutouts by several millimetres around the sheet margins. Measure one printed rectangle with a ruler before cutting multiple copies."
           ]
         },
         {
-          "heading": "Aspect Ratio Checklist & Common Print Trimming Mistakes",
+          "heading": "Why Changing DPI Alone Does Not Make a Blurry Photo Sharper",
           "paragraphs": [
-            "Never manually stretch a 35 x 45 mm upright portrait into a 51 x 51 mm square frame—always re-crop evenly around your face so oval facial geometry matches biometric reality. Keep at least 15% breathing room above your crown and 10% under your chin.",
-            "When sending Formzilo Passport Photo Sheet PDFs to a local shop or home inkjet printer, instruct the print dialog to print at 100% Actual Size rather than Fit-to-Page Shrink, otherwise corner cut guides shrink physical dimensions down by 4%–6% around paper margins.",
-            "Another frequent pitfall involves aspect-ratio rounding when cropping rectangular 3.5 x 4.5 cm files inside mobile photo galleries: most phones only offer preset 3:4 or 4:5 ratios rather than exact 7:9. Cropping with 4:5 shaves slightly too much width while 3:4 leaves extra empty margins.",
-            "Using Formzilo interactive cropper automatically locks your selection frame cleanly to the target width-over-height ratio (such as 276:354, 413:531, or 600:600), and prints corner crop tick marks directly on downloadable 4x6 and A4 sheets so cutting with scissors or a trimmer yields exact studio dimensions.",
-            "Before printing, measure the actual head height on paper with a ruler; the centimetre guide above is a starting point, and a 2–3 mm drift is enough to fail a strict studio check. To understand how 200 DPI and 300 DPI headers affect pixel boxes, read [DPI vs pixels explained](/blog/difference-between-dpi-and-pixels)."
+            "A common misconception is that changing a JPEG header from 72 DPI to 300 DPI improves visual detail. In reality, DPI (dots per inch) is simply a printing instruction telling a printer how tightly to pack the existing pixels onto paper. Changing metadata leaves the pixel dimensions identical—so a tiny 120 × 150 pixel thumbnail stays pixelated even when labelled 300 DPI.",
+            "To calculate the largest crisp print size your existing image supports without stretching or pixelation, divide its pixel width and height by the target printer DPI: for example, an 826 × 1062 pixel image prints cleanly at 300 DPI as roughly 2.75 × 3.54 inches (7.0 × 9.0 cm). If you shrink that same image down to 3.5 × 4.5 cm, the printer packs pixels twice as densely and preserves sharper edges. Always capture a high-resolution original first, crop cleanly to the required aspect ratio, and apply DPI metadata only afterward using Formzilo [JPEG DPI Changer](/dpi-changer)."
+          ]
+        },
+        {
+          "heading": "Checking Width, Height & Aspect Ratio Before Exporting",
+          "paragraphs": [
+            "Never assume the first number in a notification always means width or always means height. Read the label beside each figure carefully: an upright portrait has width smaller than height (for example, 3.5 × 4.5 cm has aspect ratio 3.5 ÷ 4.5 ≈ 0.78), while a square frame has ratio 1.00. To check whether your crop matches without distortion, divide your photo’s cropped width by its cropped height and confirm it closely matches the target ratio before resizing.",
+            "When preparing printable sheets for physical forms or consular visits, open the exported PDF on a desktop viewer, disable automatic Fit-to-Page scaling, select 100% Actual Size, and measure the first printed border rectangle with a millimetre ruler before cutting all copies. This simple 10-second verification catches driver margin drift (often 2–4 mm) before you waste glossy photo paper."
           ]
         }
       ],
       "checklist": [
-        "Match the pixel box to the notification.",
-        "Keep the face at 70–80% of frame height.",
-        "Use 200 DPI for most Indian forms.",
-        "Verify print size with a ruler.",
-        "Check both ears and a plain background."
+        "Verify official pixel, cm/mm, and KB limits on the authority site first.",
+        "Use pixels = (cm ÷ 2.54) × DPI to double-check arithmetic.",
+        "Confirm which figure is width and which is height.",
+        "Re-crop instead of stretching across different aspect ratios.",
+        "Print sheets at 100% Actual Size and verify with a ruler."
       ],
       "relatedGuides": [
         "difference-between-dpi-and-pixels",
         "how-to-take-passport-photo-at-home",
         "change-photo-background-to-white"
-      ]
+      ],
+      "seoTitle": "Photo Size Converter Guide: cm, Inches, Pixels & DPI | Formzilo"
     },
     {
       "slug": "change-photo-background-to-white",
@@ -1408,8 +1422,8 @@
     {
       "slug": "how-to-write-a-fresher-resume",
       "aliases": [],
-      "title": "How to Write a Fresher Resume That Passes ATS Scanners (Complete 1-Page Guide)",
-      "summary": "Step-by-step guide for college students and freshers to structure education, projects, skills, and internships on a clean single-column ATS resume.",
+      "title": "How to Write an ATS-Friendly Fresher Resume (Practical 1-Page Guide)",
+      "summary": "Step-by-step guide for students and freshers to structure education, projects, skills, and internships on a readable single-column resume with PDF and DOCX export.",
       "category": "Student Tools",
       "author": "Bala S",
       "publishedAt": "2026-12-08",
@@ -1433,7 +1447,7 @@
           "heading": "Why Single-Column ATS Resumes Beat Graphic Two-Column Templates",
           "paragraphs": [
             "When final-year students apply for campus placements, off-campus drives, or internships, they often download colorful two-column resume templates packed with star-rating bars, circular icons, and nested layout tables. Unfortunately, automated Applicant Tracking Systems (ATS) parse PDFs linearly from left to right and top to bottom. Two-column sidebars frequently scramble your skills list into the middle of your project descriptions, or drop text stored inside graphic boxes entirely.",
-            "A clean single-column resume with standard section headings (Summary, Education, Projects, Skills, Experience, Certifications) ensures both human recruiters and automated ATS parsers read every line in exact logical order. When you export your resume as a selectable-text PDF or .docx from Formzilo, every character remains crisp, searchable, and copy-paste clean. Build a clean single-column CV with real-time PDF and DOCX export using the [ATS Resume Maker](/resume-maker)."
+            "A clean single-column resume with standard section headings (Summary, Education, Projects, Skills, Experience, Certifications) helps keep text in a straightforward reading order for both human recruiters and common resume parsers. When you export your resume as a selectable-text PDF or .docx from Formzilo, every character remains crisp, searchable, and copy-paste clean. Build a clean single-column CV with real-time PDF and DOCX export using the [ATS Resume Maker](/resume-maker)."
           ]
         },
         {
@@ -1452,7 +1466,7 @@
         {
           "heading": "Step 3: Keep It to One A4 Page and Back Up Your Draft Locally",
           "paragraphs": [
-            "Recruiters spend only seconds scanning a fresher CV during initial shortlisting. Use Formzilo's One-Page Fit Helper and Completeness Score to keep your resume tight on one A4 page, save separate tailored profiles locally for different job roles, and export a JSON backup whenever you switch browsers or devices—knowing your personal phone number, email, and academic history never leave your browser."
+            "Recruiters spend only seconds scanning a fresher CV during initial shortlisting. Use Formzilo's One-Page Fit Helper and local completeness checklist to keep your resume tight on one A4 page, save separate tailored profiles locally for different job roles, and export a JSON backup whenever you switch browsers or devices—knowing your personal phone number, email, and academic history never leave your browser."
           ]
         },
         {
@@ -1461,7 +1475,7 @@
             "Avoid writing generic multi-line objectives copied from the internet ('Seeking a challenging position in a reputed organization to utilize my skills'). Replace that with a sharp two-line summary naming your degree, top three technical or domain tools, and target role. Proofread dates, verify GitHub or portfolio links open cleanly, and pair your CV with one of Formzilo's five fill-in Cover Letter templates when emailing hiring managers directly.",
             "Second, never list ten programming languages or software suites you only read about once in a semester lecture. Interviewers routinely pick the last item on your Skills line and ask deep follow-up questions; listing five skills you can genuinely explain and demonstrate in a project always outperforms twenty buzzwords.",
             "Third, check your file naming convention before uploading to a placement portal or attaching to an email: save your exported file as `FirstName_LastName_Resume.pdf` rather than `final_cv_new(2).pdf`. If you are applying to multiple tracks—such as Software Engineering, Data Analytics, and Government/PSU exams—maintain separate tailored profiles locally in Formzilo's Resume Maker and export a JSON backup so you never accidentally send the wrong version.",
-            "Finally, test your finished PDF by opening it in Chrome or Adobe Reader and dragging your cursor across every heading and bullet point. Because Formzilo generates selectable vector text without layout tables, every word highlights cleanly from top to bottom—confirming that both human hiring managers and automated ATS scanners can read your resume accurately.",
+            "Finally, test your finished PDF by opening it in Chrome or Adobe Reader and dragging your cursor across every heading and bullet point. Because Formzilo generates selectable vector text without layout tables, every word highlights cleanly from top to bottom—a simple sanity check for selectable text order. Note that different employers configure parsers differently, so no single layout guarantees universal ATS acceptance or shortlisting.",
             "If you also need a Word `.docx` copy to tweak margins or share with a placement cell mentor, click Download DOCX right beside the PDF button. Both exports share the exact same clean single-column structure, and your drafts remain saved locally on your device until you choose to clear them.",
             "Before sending, open the PDF on a phone and a laptop; a resume that looks clean on one screen but breaks on the other usually has a margin or font-embedding problem. Make sure your academic scores match portal rules by checking [how to convert CGPA to percentage for job applications](/blog/how-to-convert-cgpa-to-percentage-for-job-applications)."
           ]
@@ -1478,7 +1492,8 @@
         "how-to-convert-cgpa-to-percentage-for-job-applications",
         "how-to-format-an-assignment-in-word",
         "convert-word-to-pdf-without-losing-formatting"
-      ]
+      ],
+      "seoTitle": "ATS-Friendly Fresher Resume Guide | Formzilo"
     },
     {
       "slug": "how-to-convert-heic-to-jpg-on-android",
@@ -2602,7 +2617,7 @@
       "slug": "how-to-calculate-age-for-government-exams",
       "aliases": [],
       "title": "How to Calculate Age for Government Exams Without Cut-Off Mistakes",
-      "summary": "Calculate your exact age on any government exam cut-off date, review category relaxation placeholders, and verify DOB windows free with zero uploads.",
+      "summary": "Calculate your exact age on any government exam cut-off date, understand inclusive birth-date windows, and learn how to check official relaxation clauses with zero uploads.",
       "category": "Eligibility Guides",
       "author": "Bala S",
       "publishedAt": "2026-12-12",
@@ -2662,47 +2677,47 @@
           ]
         },
         {
-          "heading": "Category-Wise Age Relaxation Reference (Verify Official Notice)",
+          "heading": "How to Check Category-Wise Age Relaxation in Your Active Notice",
           "paragraphs": [
-            "Recruitment boards publish category-wise upper age relaxation rules in each official notification PDF. Never assume a fixed number across different exams—always verify the exact years in the active notice on upsc.gov.in, ssc.gov.in, or tnpsc.gov.in before applying.",
-            "Worked age-calculation example (independent of relaxation): For Date of Birth 2000-01-01 evaluated against a cut-off date of 2026-01-01 with an illustrative 18–30 year window (0 relaxation), Formzilo computes an exact age of 26 years, 0 months, 0 days (Eligible; qualifying DOB window 1995-01-02 to 2008-01-01). Last verified: 2026-12-22."
+            "Recruitment boards define category-wise upper age relaxation independently inside each official notification PDF. Formzilo does not publish unverified fixed relaxation years—always check the active notice on the commission website before applying.",
+            "Illustrative arithmetic example (independent of official exam rules): For Date of Birth 2000-01-01 evaluated against a cut-off date of 2026-01-01 with a user-entered 18–30 year example window (0 relaxation), Formzilo computes an exact age of 26 years, 0 months, 0 days (example qualifying DOB window: 1995-01-02 to 2008-01-01)."
           ],
           "table": {
             "headers": [
               "Category",
-              "Relaxation Rule Status",
-              "Official Source to Confirm"
+              "What to Check in the Active Notice PDF",
+              "Official Authority Portal"
             ],
             "rows": [
               [
                 "General / UR",
-                "TODO(verify): Confirm standard upper limit in active notice",
-                "https://upsc.gov.in/ / https://ssc.gov.in/"
+                "Confirm post-specific minimum and maximum age limits and cut-off phrasing.",
+                "https://upsc.gov.in/ · https://ssc.gov.in/"
               ],
               [
                 "OBC (Non-Creamy Layer)",
-                "TODO(verify): Confirm NCL certificate & relaxation years in notice",
-                "https://ssc.gov.in/ / https://www.tnpsc.gov.in/"
+                "Confirm applicable relaxation clause and NCL certificate financial-year validity.",
+                "https://ssc.gov.in/ · https://www.tnpsc.gov.in/"
               ],
               [
                 "SC / ST",
-                "TODO(verify): Confirm reserved category relaxation years in notice",
-                "https://upsc.gov.in/ / https://www.tnpsc.gov.in/"
+                "Confirm reserved-category age clause and required community certificate format.",
+                "https://upsc.gov.in/ · https://www.tnpsc.gov.in/"
               ],
               [
                 "EWS",
-                "TODO(verify): Confirm EWS income-asset & age rules in notice",
-                "https://upsc.gov.in/ / https://ssc.gov.in/"
+                "Confirm whether EWS receives any age clause (often only fee/reservation) and valid income-asset certificate.",
+                "https://upsc.gov.in/ · https://ssc.gov.in/"
               ],
               [
                 "PwBD (Benchmark Disability)",
-                "TODO(verify): Confirm disability category relaxation in notice",
-                "https://upsc.gov.in/ / https://ssc.gov.in/"
+                "Confirm disability category clause, cumulative rules, and scribe/certificate annexures.",
+                "https://upsc.gov.in/ · https://ssc.gov.in/"
               ],
               [
                 "Ex-Servicemen (ESM)",
-                "TODO(verify): Confirm military service deduction rules in notice",
-                "https://ssc.gov.in/ / https://www.rrbapply.gov.in/"
+                "Confirm military service deduction wording, discharge proof, and any post restrictions.",
+                "https://ssc.gov.in/ · https://www.rrbapply.gov.in/"
               ]
             ]
           }
@@ -2742,8 +2757,7 @@
         "government-job-application-document-checklist",
         "avoid-common-application-rejections"
       ],
-      "seoTitle": "Age Eligibility & Relaxation Cut-Off Guide Free | Formzilo",
-      "lastVerified": "2026-12-22"
+      "seoTitle": "Age Eligibility & Relaxation Cut-Off Guide Free | Formzilo"
     },
     {
       "slug": "how-cgpa-conversion-works",

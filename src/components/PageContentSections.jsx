@@ -186,6 +186,7 @@ export function PageContentSections({
           alt={content.workedExample.alt}
           caption={content.workedExample.caption}
           labels={sampleLabels}
+          targetKb={content.workedExample.targetKb || 200}
         />
       ) : content.workedExample ? (
         <SampleImageExample
