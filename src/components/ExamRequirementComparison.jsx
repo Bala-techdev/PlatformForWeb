@@ -20,7 +20,9 @@ export function ExamRequirementComparison({ defaultA = 'tnpsc', defaultB = 'upsc
   const recA = recordsBySlug[slugA] || recordsBySlug[EXAMS[0]?.slug];
   const recB = recordsBySlug[slugB] || recordsBySlug[EXAMS[1]?.slug] || recA;
   const safeToCompare = [recA, recB].every(record => validateExamRequirementRecord(record).valid);
-  const rows = safeToCompare ? compareExamRequirements(recA, recB) : [];
+  const rows = safeToCompare
+    ? compareExamRequirements(recA, recB, { safeMode: true, verifiedRulesDoc: verifiedRules })
+    : [];
 
   return (
     <section

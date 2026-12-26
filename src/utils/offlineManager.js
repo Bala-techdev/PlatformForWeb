@@ -4,8 +4,119 @@
  * and marks cached exam rules/notifications clearly as potentially stale offline.
  */
 
+import { activeCustomer } from './customerSession.js';
+
 export const CACHE_STALE_NOTICE =
   'You are viewing cached or offline data. Exam rules, dates, and official notifications may have changed — always confirm online on the official portal before submitting.';
+
+export const SW_RELOAD_GUARD_KEY = 'formzilo.swReloadGuard.v1';
+const RELOAD_COOLDOWN_MS = 30000;
+const activeWorkFlags = new Set();
+
+export function setActiveWorkBusy(workId, busy) {
+  if (!workId) return;
+  if (busy) activeWorkFlags.add(String(workId));
+  else activeWorkFlags.delete(String(workId));
+}
+
+export function clearActiveWorkFlags() {
+  activeWorkFlags.clear();
+}
+
+/**
+ * Checks whether reloading the current tab could interrupt user work:
+ * registered busy jobs, an active Browsing Centre customer session,
+ * visible processing progress bars, selected files, or edited form inputs.
+ */
+export function detectActiveWork(rootDoc = typeof document !== 'undefined' ? document : null) {
+  const reasons = [];
+  if (activeWorkFlags.size > 0) reasons.push('processing');
+
+  try {
+    if (activeCustomer()) reasons.push('customer-session');
+  } catch {
+    // Ignore customer-session lookup failures in non-browser contexts.
+  }
+
+  if (rootDoc) {
+    const scope = rootDoc.querySelector?.('main') || rootDoc;
+    if (scope.querySelector?.('[role="progressbar"]')) {
+      reasons.push('processing');
+    }
+    const fileInputs = scope.querySelectorAll?.('input[type="file"]') || [];
+    for (const input of fileInputs) {
+      if (input.files && input.files.length > 0) {
+        reasons.push('selected-file');
+        break;
+      }
+    }
+    const fields = scope.querySelectorAll?.('textarea, input[type="text"], input[type="email"], input[type="tel"], input[type="url"]') || [];
+    for (const field of fields) {
+      if (field.hasAttribute?.('data-sw-ignore-dirty')) continue;
+      if (field.getAttribute?.('role') === 'searchbox') continue;
+      if (field.disabled || field.readOnly) continue;
+      const val = typeof field.value === 'string' ? field.value.trim() : '';
+      if (val.length > 0) {
+        reasons.push('unsaved-input');
+        break;
+      }
+    }
+  }
+
+  const unique = [...new Set(reasons)];
+  return { busy: unique.length > 0, reasons: unique };
+}
+
+/**
+ * Records a non-personal reload timestamp in sessionStorage to prevent
+ * repeated reloads if controllerchange fires more than once.
+ */
+export function recordUpdateReloadIntent(scriptKey = 'sw') {
+  try {
+    window.sessionStorage.setItem(
+      SW_RELOAD_GUARD_KEY,
+      JSON.stringify({ scriptKey: String(scriptKey || 'sw'), at: Date.now() })
+    );
+  } catch {
+    // Ignore restricted sessionStorage errors.
+  }
+}
+
+/**
+ * Allows at most one automatic reload per worker script transition inside
+ * cooldownMs. Returns false if a recent reload already occurred.
+ */
+export function canReloadForControllerChange(scriptKey = 'sw', cooldownMs = RELOAD_COOLDOWN_MS) {
+  try {
+    const raw = window.sessionStorage.getItem(SW_RELOAD_GUARD_KEY);
+    if (!raw) return true;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return true;
+    if (parsed.reloadedAt && Date.now() - Number(parsed.reloadedAt) < cooldownMs) {
+      if (!scriptKey || parsed.scriptKey === scriptKey) return false;
+    }
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+export function markControllerReloadExecuted(scriptKey = 'sw') {
+  try {
+    window.sessionStorage.setItem(
+      SW_RELOAD_GUARD_KEY,
+      JSON.stringify({ scriptKey: String(scriptKey || 'sw'), reloadedAt: Date.now() })
+    );
+  } catch {
+    // Ignore restricted sessionStorage errors.
+  }
+}
+
+export function reloadCurrentPage() {
+  if (typeof window !== 'undefined' && typeof window.location?.reload === 'function') {
+    window.location.reload();
+  }
+}
 
 export const OCR_PACK_INFO = [
   { code: 'eng', label: 'English (eng)', source: '/ocr/v7-1/', onDemand: true },

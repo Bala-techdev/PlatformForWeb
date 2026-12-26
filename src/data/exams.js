@@ -630,9 +630,9 @@ function padFaqs(preset) {
 
 const PRIORITY_EXAM_SEO_OVERRIDES = {
   tnpsc: {
-    seoTitle: 'TNPSC Photo & Signature Resizer – Exact KB | Formzilo',
+    seoTitle: 'TNPSC Photo & Signature Preparation Tool | Formzilo',
     seoDescription:
-      'Resize TNPSC OTR photos and signatures to exact KB, pixels, and optional name-date strip locally in your browser. Verify specs in the active notice.',
+      'Prepare TNPSC OTR photos, signatures, and optional name-date strips locally in your browser. Enter requirements from your active notice.',
   },
   'ibps-po': {
     seoTitle: 'SBI & IBPS Photo Signature Resizer Online | Formzilo',

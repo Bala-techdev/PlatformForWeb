@@ -14,7 +14,7 @@ import {
   formatDocxInPlace,
   generateFormattedDocxFromText,
 } from '../utils/docxFormatter.js';
-import { convertDocxToPdf, convertPlainTextToPdf, loadMammoth } from '../utils/wordToPdf.js';
+import { analyzeTextScripts, convertDocxToPdf, convertPlainTextToPdf, INDIC_VISUAL_FALLBACK_LIMITATION, loadMammoth } from '../utils/wordToPdf.js';
 import { triggerBlobDownload } from '../utils/download.js';
 import { readCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
 import {
@@ -67,6 +67,7 @@ export function WordFormatterTool({ defaultPresetId = 'assignment-thesis' }) {
   const [customPresetName, setCustomPresetName] = useState('');
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState('');
+  const [pdfNotice, setPdfNotice] = useState('');
 
   useEffect(() => {
     const match = savedPresets.find((p) => p.id === defaultPresetId);
@@ -180,29 +181,40 @@ export function WordFormatterTool({ defaultPresetId = 'assignment-thesis' }) {
 
   const handleDownloadPdf = async () => {
     setError('');
+    setPdfNotice('');
     try {
       const opts = getCurrentOptions();
       const mappedFont =
         fontFamily.includes('Times') || fontFamily.includes('Georgia') ? 'times' : 'helvetica';
-      const pdfBytes = resultBlob
-        ? (
-            await convertDocxToPdf(await resultBlob.arrayBuffer(), {
-              pageSize: 'a4',
-              marginPt: Math.round(opts.marginIn * 72),
-              fontFamily: mappedFont,
-              fontSizePt: opts.fontSizePt,
-              lineHeightRatio: opts.lineSpacing,
-              alignment: opts.alignment,
-            })
-          ).pdfBytes
-        : await convertPlainTextToPdf(afterText || rawText, {
-            pageSize: 'a4',
-            marginPt: Math.round(opts.marginIn * 72),
-            fontFamily: mappedFont,
-            fontSizePt: opts.fontSizePt,
-            lineHeightRatio: opts.lineSpacing,
-            alignment: opts.alignment,
-          });
+      let pdfBytes;
+      if (resultBlob) {
+        const out = await convertDocxToPdf(await resultBlob.arrayBuffer(), {
+          pageSize: 'a4',
+          marginPt: Math.round(opts.marginIn * 72),
+          fontFamily: mappedFont,
+          fontSizePt: opts.fontSizePt,
+          lineHeightRatio: opts.lineSpacing,
+          alignment: opts.alignment,
+        });
+        pdfBytes = out.pdfBytes;
+        if (out.renderMode === 'visual-fallback') {
+          setPdfNotice(out.limitations || INDIC_VISUAL_FALLBACK_LIMITATION);
+        }
+      } else {
+        const sourceText = afterText || rawText;
+        const scriptInfo = analyzeTextScripts(sourceText);
+        pdfBytes = await convertPlainTextToPdf(sourceText, {
+          pageSize: 'a4',
+          marginPt: Math.round(opts.marginIn * 72),
+          fontFamily: mappedFont,
+          fontSizePt: opts.fontSizePt,
+          lineHeightRatio: opts.lineSpacing,
+          alignment: opts.alignment,
+        });
+        if (scriptInfo.needsVisualIndicRendering) {
+          setPdfNotice(INDIC_VISUAL_FALLBACK_LIMITATION);
+        }
+      }
       const base = file ? file.name.replace(/\.docx$/i, '') : 'formatted-document';
       triggerBlobDownload(new Blob([pdfBytes], { type: 'application/pdf' }), `${base}.pdf`);
     } catch (err) {
@@ -219,6 +231,7 @@ export function WordFormatterTool({ defaultPresetId = 'assignment-thesis' }) {
     setResultBlob(null);
     setStats(null);
     setError('');
+    setPdfNotice('');
   };
 
   return (
@@ -540,6 +553,14 @@ export function WordFormatterTool({ defaultPresetId = 'assignment-thesis' }) {
                 Download as PDF
               </button>
             </div>
+            {pdfNotice ? (
+              <p
+                role="note"
+                className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+              >
+                {pdfNotice}
+              </p>
+            ) : null}
           </div>
         ) : null}
       </div>

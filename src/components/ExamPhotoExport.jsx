@@ -1,5 +1,7 @@
 import {useEffect,useState} from 'react';
 import {EXAMS} from '../data/exams.js';
+import verifiedRulesData from '../data/verifiedRules.json';
+import {getSlotSafeMode} from '../utils/examSafeMode.js';
 import {processImageToTargetJpg} from '../utils/imageProcessor.js';
 import {verifyImage} from '../utils/imageReview.js';
 import {buildOutputZip} from '../utils/batchExport.js';
@@ -7,10 +9,10 @@ import {triggerBlobDownload} from '../utils/download.js';
 import {createLocalWorkspace} from '../utils/localTask.js';
 import {LocalImage} from './ImageReview.jsx';
 
-// Deliberately limited to existing file-only examples without a required text strip.
+// Safe mode: only surface exam photo presets whose rules are authoritatively verified.
 const choices = EXAMS.filter(e=>['sbi','lic','gate','trb','tnusrb'].includes(e.slug))
   .map(e=>({...e,slot:e.slots.find(s=>s.documentType==='photo')}))
-  .filter(({slot})=>slot && !slot.requiresNameDate && slot.outputFormat==='JPG');
+  .filter(({slug,slot})=>slot && !slot.requiresNameDate && slot.outputFormat==='JPG' && getSlotSafeMode(slug,slot,verifiedRulesData).allowAutoPrefill);
 
 export default function ExamPhotoExport({source}) {
   const [workspace] = useState(createLocalWorkspace);
@@ -56,9 +58,15 @@ export default function ExamPhotoExport({source}) {
   }
   return <details className="mt-5 rounded-xl border p-4 text-sm">
     <summary className="cursor-pointer font-semibold">One photo for multiple exams</summary>
-    <p className="my-3">Unverified starter settings. Check each current notice before using these JPGs. Live capture must happen on the official portal. Each copy centre-crops the original independently, ignoring editor adjustments and stamps. Review every crop.</p>
+    {!choices.length ? (
+      <p className="my-3 text-xs text-slate-600 dark:text-slate-300">
+        Multi-exam auto-presets are paused in F4 safe mode until exam notification rules are authoritatively verified. Enter your required dimensions and KB limits manually above to prepare each copy accurately.
+      </p>
+    ) : (
+    <>
+    <p className="my-3">Verified upload presets only. Live capture must happen on the official portal. Each copy centre-crops the original independently, ignoring editor adjustments and stamps. Review every crop.</p>
     <fieldset disabled={busy}>
-      <legend>Select upload presets</legend>
+      <legend>Select verified upload presets</legend>
       {choices.map(({name,slug,slot})=><label className="flex min-h-11 items-center gap-2" key={slug}>
         <input type="checkbox" checked={selected.includes(slug)} onChange={e=>{
           setRows([]);
@@ -73,5 +81,7 @@ export default function ExamPhotoExport({source}) {
       {row.blob ? <><LocalImage blob={row.blob} alt={row.name+' crop'}/><button className="min-h-11 underline" type="button" onClick={()=>triggerBlobDownload(row.blob,row.filename)}>Download {row.blob.size} bytes</button></> : <p>{row.error}</p>}
     </div>)}</div>
     {!!completed.length && <button type="button" className="min-h-11 underline" disabled={busy} onClick={download}>Download checked photos ZIP ({completed.length})</button>}
+    </>
+    )}
   </details>;
 }

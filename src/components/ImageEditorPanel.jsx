@@ -873,15 +873,18 @@ export function ImageEditorPanel({
                       {fullyVerified ? (
                         <>
                           <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-                          <span>Verified Output Ready</span>
+                          <span>Technical Check Passed</span>
                         </>
                       ) : (
                         <>
                           <AlertTriangle className="h-4 w-4 text-amber-600" aria-hidden="true" />
-                          <span>Range Check Warning (Not Verified)</span>
+                          <span>Outside Requested Range</span>
                         </>
                       )}
                     </div>
+                    <p className="mt-1 text-[11px] opacity-85">
+                      Technical file check only — does not verify official eligibility or guarantee portal acceptance.
+                    </p>
                     <p className="mt-1.5 leading-relaxed">{state.output.message}</p>
                     <dl className="mt-2.5 grid grid-cols-2 gap-2 border-t border-black/10 pt-2">
                       <div>
@@ -913,7 +916,7 @@ export function ImageEditorPanel({
                       </div>
                     </dl>
 
-                    {/* Live Pass/Fail Rule Verification Checklist */}
+                    {/* Technical Pass/Fail File Check Checklist */}
                     <ul className="mt-3 space-y-1 border-t border-black/10 pt-2.5 text-[11px]">
                       <li className="flex items-center gap-1.5">
                         {exactPixelsVerified ? (
@@ -954,7 +957,7 @@ export function ImageEditorPanel({
                   <span className="font-semibold text-slate-700">
                     Generate &amp; Preview {normalizedFormat}
                   </span>{' '}
-                  to verify file size before downloading.
+                  to check technical file size and dimensions before downloading.
                 </div>
               )}
             </div>

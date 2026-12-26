@@ -26,6 +26,7 @@ import { ExamKitRichSections } from './ExamKitRichSections.jsx';
 import { HomePhotoSvgGuide } from './HomePhotoSvgGuide.jsx';
 import { getExamStructuredData } from '../data/exams/index.js';
 import { useLanguage } from '../hooks/useLanguage.js';
+import { getSlotSafeMode } from '../utils/examSafeMode.js';
 import {
   getExamPublicContent,
   getVerifiedSlotRules,
@@ -288,13 +289,13 @@ export function ToolPageLayout({
       {(exam && ruleSummary) || verificationStatus ? (
         exam ? (
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
-              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+              <Info className="h-3.5 w-3.5" aria-hidden="true" />
               {exam.slug === 'tnpsc' || exam.slug === 'tnpsc-group-4'
-                ? 'Unverified OTR preset — confirm in active official notice'
+                ? 'Unverified OTR preset — manual safe mode'
                 : exam.category === 'International'
-                  ? 'Unverified portal preset — confirm in active official notice'
-                  : 'Unverified preparation preset — confirm in active official notice'}
+                  ? 'Unverified portal preset — manual safe mode'
+                  : 'Unverified preparation preset — manual safe mode'}
             </span>
             <a
               href={officialSourceUrl || exam.officialSourceUrl || 'https://formzilo.in/official-portals'}
@@ -361,49 +362,57 @@ export function ToolPageLayout({
                       {(() => {
                         const isTnpscBaseline = exam.slug === 'tnpsc';
                         const rules = getVerifiedSlotRules(ruleSummary, slot);
-                        const rowVerified = Boolean(rules.dimensions && rules.fileSize && rules.dpiFormat);
-                        const dimensionText = rules.dimensions
+                        const slotSafety = getSlotSafeMode(exam.slug, slot, verifiedRulesData);
+                        const rowVerified = Boolean(
+                          slotSafety.allowAutoPrefill && rules.dimensions && rules.fileSize && rules.dpiFormat
+                        );
+                        const dimensionText = rowVerified
                           ? `${rules.dimensions.value} ${rules.dimensions.unit || ''}`.trim()
-                          : isTnpscBaseline
-                            ? slot.documentType === 'signature'
-                              ? '230 × 75 px (6.0 × 2.0 cm)'
-                              : '276 × 354 px (3.5 × 4.5 cm)'
-                            : `${slot.widthPx} × ${slot.heightPx} px`;
-                        const sizeText = rules.fileSize
+                          : slotSafety.mode === 'live-capture-only'
+                            ? 'Live capture on portal'
+                            : slotSafety.auditStatus === 'CONFLICTING'
+                              ? 'Conflicting — check active notice'
+                              : 'Enter from active notice';
+                        const sizeText = rowVerified
                           ? `${rules.fileSize.value} ${rules.fileSize.unit || ''}`.trim()
-                          : isTnpscBaseline
-                            ? slot.documentType === 'signature'
-                              ? '10 KB – 20 KB'
-                              : '20 KB – 50 KB'
-                            : `${slot.minKB} KB – ${slot.maxKB} KB`;
-                        const dpiFormatText = rules.dpiFormat
+                          : slotSafety.mode === 'live-capture-only'
+                            ? 'Not applicable (live capture)'
+                            : slotSafety.auditStatus === 'CONFLICTING'
+                              ? 'Conflicting — check active notice'
+                              : 'Enter from active notice';
+                        const dpiFormatText = rowVerified
                           ? `${rules.dpiFormat.value} ${rules.dpiFormat.unit || ''}`.trim()
-                          : isTnpscBaseline
-                            ? '200 DPI / JPG'
-                            : `${slot.dpi} DPI / ${slot.outputFormat || 'JPG'}`;
-                        const nameDateText = isTnpscBaseline
-                          ? slot.documentType === 'signature'
-                            ? 'Not required (Running hand in black/blue ink)'
-                            : 'Required (Candidate name & date printed at bottom)'
-                          : slot.requiresNameDate
-                            ? 'Required (Candidate name & date printed at bottom)'
-                            : slot.documentType === 'signature'
-                              ? 'Not required (Running hand in black/blue ink)'
-                              : 'Not required (Plain light background)';
-                        const badgeLabel =
-                          rowVerified
-                            ? 'Verified'
-                            : exam.slug === 'tnpsc' || exam.slug === 'tnpsc-group-4'
-                              ? 'Unverified OTR preset'
-                              : 'Unverified preset';
+                          : slotSafety.mode === 'live-capture-only'
+                            ? 'Captured on portal'
+                            : 'Confirm in active notice';
+                        const nameDateText = rowVerified
+                          ? slot.requiresNameDate
+                            ? 'Required (per verified notice)'
+                            : 'See verified notice'
+                          : slot.documentType === 'signature'
+                            ? 'Confirm ink & format in notice'
+                            : 'Confirm in active notice';
+                        const badgeLabel = rowVerified
+                          ? 'Verified Official Rule'
+                          : slotSafety.badgeLabel;
+                        const rowNote = rowVerified
+                          ? slot.notes
+                          : slotSafety.auditStatus === 'CONFLICTING' && isTnpscBaseline && slot.documentType === 'signature'
+                            ? 'Conflicting values suppressed — confirm in active TNPSC notice (formerly listed as 230 × 75 px (6.0 × 2.0 cm)).'
+                            : slotSafety.reason;
+                        const badgeTone = rowVerified
+                          ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200'
+                          : slotSafety.auditStatus === 'OUTDATED' || slotSafety.auditStatus === 'CONFLICTING'
+                            ? 'border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200'
+                            : 'border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200';
 
                         return (
                           <>
                       <td className="px-3 py-3 font-medium text-slate-900 dark:text-white">
                         {slot.label}
-                        {slot.notes ? (
+                        {rowNote ? (
                           <p className="mt-0.5 text-[11px] font-normal text-slate-500 dark:text-slate-400">
-                            {slot.notes}
+                            {rowNote}
                           </p>
                         ) : null}
                       </td>
@@ -412,8 +421,8 @@ export function ToolPageLayout({
                       <td className="px-3 py-3">{dpiFormatText}</td>
                       <td className="px-3 py-3">{nameDateText}</td>
                       <td className="px-3 py-3">
-                        <span className="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
-                          {rowVerified ? 'Verified Official Rule' : badgeLabel}
+                        <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badgeTone}`}>
+                          {badgeLabel}
                         </span>
                       </td>
                           </>
@@ -425,7 +434,7 @@ export function ToolPageLayout({
               </table>
             </div>
             <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-              Unverified preparation suggestions shown above. Always confirm final values in your active official notification or portal instructions before submitting.
+              In conservative safe mode, unverified, outdated, and conflicting specifications are suppressed from automatic defaults. Always confirm final values in your active official notification or portal instructions before submitting.
             </p>
           </section>
 

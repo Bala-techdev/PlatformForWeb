@@ -5,6 +5,7 @@ import verifiedRulesData from '../data/verifiedRules.json';
 import { getExamRuleSummary } from '../utils/ruleVerification.js';
 import { RuleVerificationBadge } from './RuleVerificationBadge.jsx';
 import { decodeImageToSource, processImageToTargetJpg } from '../utils/imageProcessor.js';
+import { getSlotSafeMode, validateManualSlotInput } from '../utils/examSafeMode.js';
 import { readCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
 
 const PACK_PROGRESS_KEY = 'formzilo.docPackProgress.v1';
@@ -13,6 +14,7 @@ const LEGACY_PACK_PROGRESS_KEY = 'examsnap.docPackProgress.v1';
 export function DocumentPackTool({ defaultExamSlug = 'tnpsc' }) {
   const [selectedSlug, setSelectedSlug] = useState(defaultExamSlug);
   const [packItems, setPackItems] = useState({});
+  const [manualSpecs, setManualSpecs] = useState({});
   const [buildingZip, setBuildingZip] = useState(false);
   const [error, setError] = useState('');
 
@@ -20,14 +22,24 @@ export function DocumentPackTool({ defaultExamSlug = 'tnpsc' }) {
   const ruleSummary = getExamRuleSummary(exam.slug, verifiedRulesData);
 
   const requiredSteps = [
-    ...(exam.slots || []).map((slot) => ({
-      id: slot.id,
-      kind: 'image',
-      label: slot.label,
-      slot,
-      accept: 'image/*',
-      specText: `${slot.widthPx}×${slot.heightPx} px, ${slot.minKB}–${slot.maxKB} KB, ${slot.dpi} DPI JPG`,
-    })),
+    ...(exam.slots || []).map((slot) => {
+      const safety = getSlotSafeMode(exam.slug, slot, verifiedRulesData);
+      return {
+        id: slot.id,
+        kind: 'image',
+        label: slot.label,
+        slot,
+        safety,
+        accept: 'image/*',
+        specText: safety.allowAutoPrefill
+          ? `${slot.widthPx}×${slot.heightPx} px, ${slot.minKB}–${slot.maxKB} KB, ${slot.dpi} DPI JPG`
+          : safety.mode === 'live-capture-only'
+            ? 'Live capture on official portal — static photo upload suppressed'
+            : safety.auditStatus === 'CONFLICTING'
+              ? 'Conflicting values suppressed — enter dimensions and KB from your active official notice'
+              : 'Unverified — enter dimensions and KB from your active official notice before processing',
+      };
+    }),
     {
       id: 'id-proof',
       kind: 'pdf',
@@ -66,20 +78,35 @@ export function DocumentPackTool({ defaultExamSlug = 'tnpsc' }) {
     setError('');
     try {
       if (step.kind === 'image' && step.slot) {
+        if (step.safety?.mode === 'live-capture-only') {
+          setError('This authority uses live photograph capture on its portal. Static photo uploads are suppressed.');
+          return;
+        }
+        let targetSpec;
+        if (step.safety?.allowAutoPrefill) {
+          targetSpec = step.slot;
+        } else {
+          const check = validateManualSlotInput(manualSpecs[step.id] || {});
+          if (!check.valid) {
+            setError(`Enter valid manual requirements for ${step.label}: ${check.errors[0]}`);
+            return;
+          }
+          targetSpec = check.config;
+        }
         const loaded = await decodeImageToSource(file);
         const result = await processImageToTargetJpg({
-          source: loaded,
-          cropPixels: { x: 0, y: 0, width: loaded.width, height: loaded.height },
-          targetWidthPx: step.slot.widthPx,
-          targetHeightPx: step.slot.heightPx,
-          minKB: step.slot.minKB,
-          maxKB: step.slot.maxKB,
-          dpi: step.slot.dpi,
+          imageSrc: loaded.previewUrl,
+          cropAreaPixels: { x: 0, y: 0, width: loaded.width, height: loaded.height },
+          targetWidthPx: targetSpec.widthPx,
+          targetHeightPx: targetSpec.heightPx,
+          minKB: targetSpec.minKB,
+          maxKB: targetSpec.maxKB,
+          dpi: targetSpec.dpi,
         });
         loaded.revoke?.();
         const bytes = new Uint8Array(await result.blob.arrayBuffer());
         const kb = Math.round((bytes.byteLength / 1024) * 10) / 10;
-        const pass = kb >= step.slot.minKB && kb <= step.slot.maxKB;
+        const pass = kb >= targetSpec.minKB && kb <= targetSpec.maxKB;
         setPackItems((prev) => ({
           ...prev,
           [step.id]: {
@@ -87,7 +114,7 @@ export function DocumentPackTool({ defaultExamSlug = 'tnpsc' }) {
             bytes,
             kb,
             pass,
-            detail: `${step.slot.widthPx}×${step.slot.heightPx} px • ${kb} KB`,
+            detail: `${targetSpec.widthPx}×${targetSpec.heightPx} px • ${kb} KB (technical check only)`,
           },
         }));
       } else {
@@ -155,6 +182,7 @@ export function DocumentPackTool({ defaultExamSlug = 'tnpsc' }) {
               onChange={(e) => {
                 setSelectedSlug(e.target.value);
                 setPackItems({});
+                setManualSpecs({});
               }}
               className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
             >
@@ -185,11 +213,75 @@ export function DocumentPackTool({ defaultExamSlug = 'tnpsc' }) {
                 key={step.id}
                 className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40"
               >
-                <div className="space-y-1">
+                <div className="space-y-2 flex-1 min-w-[220px]">
                   <p className="text-sm font-bold text-slate-900 dark:text-white">
                     Step {index + 1}: {step.label}
                   </p>
                   <p className="text-xs text-slate-600 dark:text-slate-300">{step.specText}</p>
+                  {step.kind === 'image' && !step.safety?.allowAutoPrefill && step.safety?.mode !== 'live-capture-only' ? (
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      <input
+                        type="number"
+                        min={32}
+                        max={4000}
+                        aria-label={`${step.label} Width (px)`}
+                        placeholder="Width px"
+                        value={manualSpecs[step.id]?.widthPx || ''}
+                        onChange={(e) =>
+                          setManualSpecs((prev) => ({
+                            ...prev,
+                            [step.id]: { ...prev[step.id], widthPx: e.target.value },
+                          }))
+                        }
+                        className="min-h-[36px] rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                      />
+                      <input
+                        type="number"
+                        min={32}
+                        max={4000}
+                        aria-label={`${step.label} Height (px)`}
+                        placeholder="Height px"
+                        value={manualSpecs[step.id]?.heightPx || ''}
+                        onChange={(e) =>
+                          setManualSpecs((prev) => ({
+                            ...prev,
+                            [step.id]: { ...prev[step.id], heightPx: e.target.value },
+                          }))
+                        }
+                        className="min-h-[36px] rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                      />
+                      <input
+                        type="number"
+                        min={0}
+                        max={10000}
+                        aria-label={`${step.label} Min KB`}
+                        placeholder="Min KB"
+                        value={manualSpecs[step.id]?.minKB || ''}
+                        onChange={(e) =>
+                          setManualSpecs((prev) => ({
+                            ...prev,
+                            [step.id]: { ...prev[step.id], minKB: e.target.value },
+                          }))
+                        }
+                        className="min-h-[36px] rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                      />
+                      <input
+                        type="number"
+                        min={1}
+                        max={10000}
+                        aria-label={`${step.label} Max KB`}
+                        placeholder="Max KB"
+                        value={manualSpecs[step.id]?.maxKB || ''}
+                        onChange={(e) =>
+                          setManualSpecs((prev) => ({
+                            ...prev,
+                            [step.id]: { ...prev[step.id], maxKB: e.target.value },
+                          }))
+                        }
+                        className="min-h-[36px] rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                      />
+                    </div>
+                  ) : null}
                   {done ? (
                     <p className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                       <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -198,6 +290,16 @@ export function DocumentPackTool({ defaultExamSlug = 'tnpsc' }) {
                   ) : null}
                 </div>
 
+                {step.safety?.mode === 'live-capture-only' ? (
+                  <a
+                    href={exam.officialSourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[40px] items-center rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+                  >
+                    Portal Live Capture
+                  </a>
+                ) : (
                 <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border border-indigo-300 bg-white px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-700 dark:bg-slate-900 dark:text-indigo-300">
                   <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{done ? 'Replace File' : 'Process & Add'}</span>
@@ -208,6 +310,7 @@ export function DocumentPackTool({ defaultExamSlug = 'tnpsc' }) {
                     className="sr-only"
                   />
                 </label>
+                )}
               </div>
             );
           })}

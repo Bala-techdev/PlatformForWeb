@@ -29,7 +29,7 @@ if (
   import.meta.env.PROD
 ) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {
       // Non-blocking PWA registration failure ignored gracefully
     });
   });

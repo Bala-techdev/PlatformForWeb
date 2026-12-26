@@ -1,3 +1,4 @@
+import { getSlotSafeMode } from './examSafeMode.js';
 import { liveOnly } from './imageReview.js';
 import { getExamRuleSummary } from './ruleVerification.js';
 import { OFFICIAL_DOMAINS, isAllowlistedOfficialUrl } from '../config/officialDomains.js';
@@ -33,6 +34,7 @@ function formatSlotReq(slot) {
   if (!slot) return null;
   return {
     id: slot.id,
+    documentType: slot.documentType || slot.id,
     label: slot.label,
     widthPx: slot.widthPx,
     heightPx: slot.heightPx,
@@ -150,16 +152,36 @@ function summarizeSlot(slot) {
 
 /**
  * Produces side-by-side comparison rows for any two exam/application records.
+ * Pass { safeMode: true, verifiedRulesDoc } in user-facing UI to suppress
+ * outdated, conflicting, and unverified preset values.
  */
-export function compareExamRequirements(recordA, recordB) {
+export function compareExamRequirements(recordA, recordB, options = {}) {
   if (!recordA || !recordB) return [];
+  const { safeMode = false, verifiedRulesDoc = null, now = new Date() } = options;
+
+  const formatSlotForCompare = (record, slot) => {
+    if (!slot) return 'Not listed in preset';
+    if (!safeMode) return summarizeSlot(slot);
+    const safety = getSlotSafeMode(record.slug, slot, verifiedRulesDoc, now);
+    if (safety.allowAutoPrefill) return summarizeSlot(slot);
+    if (safety.mode === 'live-capture-only') return 'Live capture on portal (preset suppressed)';
+    if (safety.auditStatus === 'CONFLICTING') return 'Conflicting — confirm in active official notice';
+    return 'Unverified — confirm in active official notice';
+  };
+
+  const extraSlotForCompare = (record) => {
+    const slot = record.thumbImpressionRequirements || record.declarationRequirements;
+    if (!slot) return '—';
+    return formatSlotForCompare(record, slot);
+  };
+
   return [
     { label: 'Authority', a: recordA.authority, b: recordB.authority },
     { label: 'Category', a: recordA.category, b: recordB.category },
-    { label: 'Photo', a: summarizeSlot(recordA.photoRequirements), b: summarizeSlot(recordB.photoRequirements) },
-    { label: 'Signature', a: summarizeSlot(recordA.signatureRequirements), b: summarizeSlot(recordB.signatureRequirements) },
-    { label: 'Thumb / Declaration', a: recordA.thumbImpressionRequirements ? summarizeSlot(recordA.thumbImpressionRequirements) : recordA.declarationRequirements ? summarizeSlot(recordA.declarationRequirements) : '—', b: recordB.thumbImpressionRequirements ? summarizeSlot(recordB.thumbImpressionRequirements) : recordB.declarationRequirements ? summarizeSlot(recordB.declarationRequirements) : '—' },
-    { label: 'Live Capture Flag', a: recordA.liveCaptureRequirement ? 'Check portal live capture' : 'Standard file upload preset', b: recordB.liveCaptureRequirement ? 'Check portal live capture' : 'Standard file upload preset' },
+    { label: 'Photo', a: formatSlotForCompare(recordA, recordA.photoRequirements), b: formatSlotForCompare(recordB, recordB.photoRequirements) },
+    { label: 'Signature', a: formatSlotForCompare(recordA, recordA.signatureRequirements), b: formatSlotForCompare(recordB, recordB.signatureRequirements) },
+    { label: 'Thumb / Declaration', a: extraSlotForCompare(recordA), b: extraSlotForCompare(recordB) },
+    { label: 'Live Capture Flag', a: recordA.liveCaptureRequirement ? 'Live capture on portal' : 'Check active official notice', b: recordB.liveCaptureRequirement ? 'Live capture on portal' : 'Check active official notice' },
     { label: 'Verification Status', a: recordA.verificationStatus, b: recordB.verificationStatus },
     { label: 'Official URL', a: recordA.officialUrl || '—', b: recordB.officialUrl || '—' },
   ];
@@ -192,8 +214,9 @@ export function buildKitManifestText(record, readyOutputs = []) {
     `Formzilo Application Kit — ${record?.fullName || record?.examination || 'Exam Kit'}`,
     `Schema Version: v${REQUIREMENT_SCHEMA_VERSION}`,
     `Verification Status: ${record?.verificationStatus || 'unverified'}`,
+    `Mode: ${record?.verificationStatus === 'verified' ? 'Verified official rule' : 'Manual safe mode (user-entered requirements)'}`,
     `Official Source: ${record?.officialUrl || 'Check official portal'}`,
-    `Note: Prepared 100% locally in browser. Always confirm final values in the active official notification.`,
+    `Note: Prepared 100% locally in browser. Technical file checks do not verify official eligibility or guarantee portal acceptance. Always confirm final values in the active official notification.`,
     '',
     'Prepared Files:',
   ];

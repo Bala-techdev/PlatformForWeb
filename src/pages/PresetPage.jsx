@@ -5,6 +5,7 @@ import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { ExamKitWorkspace } from '../components/ExamKitWorkspace.jsx';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
 import verifiedRulesData from '../data/verifiedRules.json';
+import { formatSafeSlotSummary } from '../utils/examSafeMode.js';
 import { getExamRuleSummary } from '../utils/ruleVerification.js';
 import { getExamPublicContent } from '../utils/examPublicContent.js';
 import { PAGE_CONTENT_BY_PATH } from '../data/pageContent/index.js';
@@ -188,7 +189,7 @@ export default function PresetPage({ forcedSlug = null }) {
               >
                 <p className="font-semibold text-slate-900 dark:text-white">{slot.label}</p>
                 <p className="mt-0.5 text-slate-600 dark:text-slate-300">
-                  {slot.widthPx}×{slot.heightPx} px • {slot.minKB}–{slot.maxKB} KB • {slot.dpi} DPI JPG
+                  {formatSafeSlotSummary(exam.slug, slot, verifiedRulesData)}
                 </p>
               </li>
             ))}

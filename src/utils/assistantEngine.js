@@ -3,6 +3,8 @@ import { FEATURE_REGISTRY, searchRegistry } from '../data/featureRegistry.js';
 import verifiedRulesData from '../data/verifiedRules.json';
 import guidesData from '../data/guides.json';
 import { getExamRuleSummary } from './ruleVerification.js';
+import { liveOnly } from './imageReview.js';
+import { getSlotSafeMode } from './examSafeMode.js';
 import { readCompatStorage, writeCompatStorage } from './localStorageCompat.js';
 
 export const ASSISTANT_FEEDBACK_KEY = 'formzilo.assistantFeedback.v1';
@@ -182,13 +184,21 @@ export function runGuidedAssistant(query) {
   if (matchedExam) {
     const summary = getExamRuleSummary(matchedExam.slug, verifiedRulesData);
     const isVerified = summary.overallStatus === 'verified';
-    const slotPreview = (matchedExam.slots || [])
-      .map((s) => `${s.label}: starter preset ${s.widthPx}×${s.heightPx} px (${s.minKB}–${s.maxKB} KB)`)
-      .join('; ');
+    const hasLivePhoto = liveOnly(matchedExam.slug);
+    const slotPreview = isVerified
+      ? (matchedExam.slots || [])
+          .map((s) => `${s.label}: ${s.widthPx}×${s.heightPx} px (${s.minKB}–${s.maxKB} KB)`)
+          .join('; ')
+      : (matchedExam.slots || [])
+          .map((s) => {
+            const safety = getSlotSafeMode(matchedExam.slug, s, verifiedRulesData);
+            return `${s.label}: ${safety.badgeLabel}`;
+          })
+          .join('; ');
 
     const reply = isVerified
       ? `${matchedExam.fullName} rules are verified from the official notice (${summary.rulesLastVerified}): ${slotPreview}.`
-      : `${matchedExam.fullName} rules are currently NOT YET CONFIRMED against an active official PDF. Starter preset values (${slotPreview}) are provided for convenience—always confirm exact rules on the official portal before submitting.`;
+      : `${matchedExam.fullName} rules are currently NOT YET CONFIRMED against an active official PDF. ${hasLivePhoto ? 'Note: This authority uses live photograph capture on its portal, so static photo upload presets are suppressed. ' : ''}Unverified, outdated, and conflicting specifications are withheld from automatic defaults (${slotPreview}). Confirm exact requirements on the official portal and enter them manually in Formzilo.`;
 
     return {
       mode: 'guided',

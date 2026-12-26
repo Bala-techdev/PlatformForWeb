@@ -17,8 +17,11 @@ describe('Phase 3: Single Source of Truth for Exam Values', () => {
 
       const publicContent = getExamPublicContent(exam, false);
       const firstFaqAnswer = publicContent.FAQs?.[0]?.answer || '';
+      // F4 safe mode: unverified FAQs must suppress unverified/outdated/conflicting numbers
+      // and direct applicants to the active official notification instead.
+      expect(firstFaqAnswer.toLowerCase()).toContain('official notification');
       for (const dim of slotDims) {
-        expect(firstFaqAnswer).toContain(dim);
+        expect(firstFaqAnswer).not.toContain(dim);
       }
 
       const pageContent = PAGE_CONTENT_BY_PATH[exam.canonicalPath];

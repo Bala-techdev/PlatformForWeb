@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { EXAMS } from '../data/exams.js';
 import verifiedRulesData from '../data/verifiedRules.json';
+import { getSlotSafeMode } from '../utils/examSafeMode.js';
 import { formatMonthYear, getExamRuleSummary } from '../utils/ruleVerification.js';
 
 const CATEGORIES = ['All', 'Exam', 'Government ID', 'International'];
@@ -114,7 +115,7 @@ export function PortalDirectory() {
                       </span>
                     ) : (
                       <span
-                        title="Specs based on official notification — open kit to verify"
+                        title="Unverified — confirm in active official notification"
                         className="inline-flex items-center text-slate-400 dark:text-slate-500"
                       >
                         <Info className="h-3.5 w-3.5" aria-hidden="true" />
@@ -132,14 +133,23 @@ export function PortalDirectory() {
                   </div>
 
                   <div className="flex flex-wrap gap-1.5">
-                    {preset.slots.map((slot) => (
+                    {preset.slots.map((slot) => {
+                      const safety = getSlotSafeMode(preset.slug, slot, verifiedRulesData);
+                      return (
                       <span
                         key={slot.id}
                         className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
                       >
-                        {slot.documentType}: {slot.widthPx}&times;{slot.heightPx} ({slot.minKB}&ndash;{slot.maxKB} KB)
+                        {safety.allowAutoPrefill
+                          ? `${slot.documentType}: ${slot.widthPx}×${slot.heightPx} (${slot.minKB}–${slot.maxKB} KB)`
+                          : safety.mode === 'live-capture-only'
+                            ? `${slot.documentType}: live capture`
+                            : safety.auditStatus === 'CONFLICTING'
+                              ? `${slot.documentType}: check notice (conflicting)`
+                              : `${slot.documentType}: manual safe mode`}
                       </span>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
 
