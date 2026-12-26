@@ -20,7 +20,89 @@ describe('Phase 5: Guarded Tamil Pilot (LOCALE_INDEX_ALLOWLIST)', () => {
     expect(enHtml).toContain('hrefLang="en" href="https://formzilo.in/compress-pdf-to-100kb"');
 
     const headers = readFileSync(resolve(process.cwd(), 'dist/_headers'), 'utf8');
-    expect(headers).toContain('/ta/compress-pdf-to-100kb\n  X-Robots-Tag: index, follow');
+    expect(headers).toContain('/ta/compress-pdf-to-100kb\n  ! X-Robots-Tag\n  X-Robots-Tag: index, follow');
+  });
+
+  it('evaluates all matching Cloudflare _headers rules with zero conflicting X-Robots-Tag directives', () => {
+    const raw = readFileSync(resolve(process.cwd(), 'dist/_headers'), 'utf8');
+    const rules = [];
+    let current = null;
+    for (const line of raw.split(/\r?\n/)) {
+      if (!line.trim() || line.trim().startsWith('#')) continue;
+      if (/^\S/.test(line)) {
+        current = { pattern: line.trim(), ops: [] };
+        rules.push(current);
+      } else if (current) {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('!')) {
+          current.ops.push({ type: 'detach', name: trimmed.slice(1).trim().toLowerCase() });
+        } else {
+          const idx = trimmed.indexOf(':');
+          if (idx > 0) {
+            current.ops.push({
+              type: 'add',
+              name: trimmed.slice(0, idx).trim().toLowerCase(),
+              value: trimmed.slice(idx + 1).trim(),
+            });
+          }
+        }
+      }
+    }
+
+    // Stay well within Cloudflare's 100-rule _headers limit.
+    expect(rules.length).toBeLessThan(100);
+
+    const matches = (pattern, pathname) => {
+      const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*');
+      return new RegExp(`^${escaped}$`).test(pathname);
+    };
+
+    const effectiveHeaders = (pathname) => {
+      const map = new Map();
+      for (const rule of rules) {
+        if (!matches(rule.pattern, pathname)) continue;
+        for (const op of rule.ops) {
+          if (op.type === 'detach') {
+            map.delete(op.name);
+          } else {
+            const list = map.get(op.name) || [];
+            list.push(op.value);
+            map.set(op.name, list);
+          }
+        }
+      }
+      return map;
+    };
+
+    // Tamil pilot must emit strictly one index, follow header (no inherited noindex).
+    expect(effectiveHeaders('/ta/compress-pdf-to-100kb').get('x-robots-tag')).toEqual(['index, follow']);
+
+    // Incomplete Tamil, all Hindi, and private/utility routes stay strictly noindex, follow.
+    for (const p of [
+      '/ta/about',
+      '/ta/pdf-compressor',
+      '/ta/tnpsc-photo-resizer',
+      '/hi/about',
+      '/hi/compress-pdf-to-100kb',
+      '/my-exams',
+      '/preset-builder',
+      '/sitemap',
+    ]) {
+      expect(effectiveHeaders(p).get('x-robots-tag'), p).toEqual(['noindex, follow']);
+    }
+
+    // Indexable English routes have no noindex header.
+    for (const p of ['/', '/compress-pdf-to-100kb', '/tnpsc-photo-resizer']) {
+      expect(effectiveHeaders(p).get('x-robots-tag'), p).toBeUndefined();
+    }
+
+    // Permissions-Policy allows same-origin camera only; mic/geo/interest-cohort remain denied.
+    expect(effectiveHeaders('/').get('permissions-policy')).toEqual([
+      'camera=(self), microphone=(), geolocation=(), interest-cohort=()',
+    ]);
+    expect(effectiveHeaders('/custom-kb-resizer').get('permissions-policy')).toEqual([
+      'camera=(self), microphone=(), geolocation=(), interest-cohort=()',
+    ]);
   });
 
   it('keeps all non-allowlisted /ta/* and /hi/* routes noindex and out of sitemap.xml', () => {

@@ -33,7 +33,8 @@ describe('Level 19: Technical SEO Regression Suite', () => {
     if (existsSync(join(DIST, '_headers'))) {
       const distHeaders = readFileSync(join(DIST, '_headers'), 'utf8');
       expect(distHeaders).toContain('/hi/*\n  X-Robots-Tag: noindex, follow');
-      expect(distHeaders).toContain('/ta/compress-pdf-to-100kb\n  X-Robots-Tag: index, follow');
+      expect(distHeaders).toContain('/ta/compress-pdf-to-100kb\n  ! X-Robots-Tag\n  X-Robots-Tag: index, follow');
+      expect(distHeaders).toContain('Permissions-Policy: camera=(self), microphone=(), geolocation=(), interest-cohort=()');
     }
   });
 
