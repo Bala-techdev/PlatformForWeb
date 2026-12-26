@@ -1,3 +1,4 @@
+import { useActiveWork } from '../hooks/useActiveWork.js';
 import {liveOnly} from '../utils/imageReview.js';
 import { ValidationResult } from './ui/ToolControls.jsx';
 import { useEffect, useState } from 'react';
@@ -10,6 +11,12 @@ import { offerFile } from '../utils/smartFix/handoff.js';
 import { DiscoveryLink as Link } from './DiscoveryLink.jsx';
 import { ArrowRight, Info, Upload } from 'lucide-react';
 import { EXAMS } from '../data/exams.js';
+import verifiedRulesData from '../data/verifiedRules.json';
+import {
+  TECHNICAL_CHECK_DISCLAIMER,
+  getSlotSafeMode,
+  validateManualSlotInput,
+} from '../utils/examSafeMode.js';
 import {
   computeBackgroundUniformity,
   computeBrightnessContrast,
@@ -27,10 +34,32 @@ export function PhotoCheckerTool({ defaultExamSlug = 'tnpsc' }) {
   useEffect(() => workspace.reset, [workspace]);
   const [analyzing, setAnalyzing] = useState(false);
   const [error, setError] = useState('');
+  const [manualDraft, setManualDraft] = useState({ widthPx: '', heightPx: '', minKB: '', maxKB: '' });
 
   const selectedExam = EXAMS.find((e) => e.slug === selectedSlug) || EXAMS[0];
+  const photoSlot = (selectedExam?.slots || []).find((s) => s.documentType === 'photo') || selectedExam?.slots?.[0] || null;
+  const slotSafety = photoSlot
+    ? getSlotSafeMode(selectedExam.slug, photoSlot, verifiedRulesData)
+    : { mode: 'manual-safe-mode', auditStatus: 'UNVERIFIED', allowAutoPrefill: false, badgeLabel: 'Unverified — manual input', reason: '' };
+  const manualCheck =
+    manualDraft.widthPx !== '' && manualDraft.heightPx !== '' && manualDraft.maxKB !== ''
+      ? validateManualSlotInput(manualDraft)
+      : null;
+  const manualTarget = manualCheck?.valid ? manualCheck.config : null;
+  const hasManualInputs = Object.values(manualDraft).some((v) => String(v || '').trim() !== '');
+  useActiveWork(
+    'photo-checker',
+    analyzing || Boolean(analysis) || hasManualInputs,
+    analyzing ? 'processing' : analysis ? 'retained-result' : 'unsaved-input'
+  );
 
-  const report = analysis && evaluatePhotoAgainstExam(analysis.metrics, selectedExam);
+  const report =
+    analysis &&
+    evaluatePhotoAgainstExam(analysis.metrics, selectedExam, {
+      safeMode: true,
+      manualTarget,
+      verifiedRulesDoc: verifiedRulesData,
+    });
 
   const handleFile = async (file) => {
     if (!file) return;
@@ -175,7 +204,64 @@ export function PhotoCheckerTool({ defaultExamSlug = 'tnpsc' }) {
         {error ? <p role="alert" className="text-xs font-medium text-rose-600">{error}</p> : null}
 
         {liveOnly(selectedSlug) && <p role="note">Use the official portal for live capture. These image checks are for reference only.</p>}
-        {report && <p className="text-sm">{analysis.file.size} bytes · {analysis.metrics.width} × {analysis.metrics.height} px. Preset settings are unverified. Keep the full subject inside the crop and check current portal instructions.</p>}
+        {!liveOnly(selectedSlug) && !slotSafety.allowAutoPrefill && (
+          <div role="note" className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100 space-y-2">
+            <p className="font-semibold">
+              {slotSafety.badgeLabel} — {selectedExam.name}
+            </p>
+            <p>
+              {slotSafety.reason} Optionally enter your current official notification dimensions and KB limits below to run technical size checks.
+            </p>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <input
+                type="number"
+                min={32}
+                max={4000}
+                aria-label="Manual Width (px)"
+                placeholder="Width px"
+                value={manualDraft.widthPx}
+                onChange={(e) => setManualDraft((d) => ({ ...d, widthPx: e.target.value }))}
+                className="min-h-[38px] rounded-lg border border-amber-300 bg-white px-2.5 text-xs text-slate-900 dark:border-amber-700 dark:bg-slate-900 dark:text-white"
+              />
+              <input
+                type="number"
+                min={32}
+                max={4000}
+                aria-label="Manual Height (px)"
+                placeholder="Height px"
+                value={manualDraft.heightPx}
+                onChange={(e) => setManualDraft((d) => ({ ...d, heightPx: e.target.value }))}
+                className="min-h-[38px] rounded-lg border border-amber-300 bg-white px-2.5 text-xs text-slate-900 dark:border-amber-700 dark:bg-slate-900 dark:text-white"
+              />
+              <input
+                type="number"
+                min={0}
+                max={10000}
+                aria-label="Manual Min KB"
+                placeholder="Min KB"
+                value={manualDraft.minKB}
+                onChange={(e) => setManualDraft((d) => ({ ...d, minKB: e.target.value }))}
+                className="min-h-[38px] rounded-lg border border-amber-300 bg-white px-2.5 text-xs text-slate-900 dark:border-amber-700 dark:bg-slate-900 dark:text-white"
+              />
+              <input
+                type="number"
+                min={1}
+                max={10000}
+                aria-label="Manual Max KB"
+                placeholder="Max KB"
+                value={manualDraft.maxKB}
+                onChange={(e) => setManualDraft((d) => ({ ...d, maxKB: e.target.value }))}
+                className="min-h-[38px] rounded-lg border border-amber-300 bg-white px-2.5 text-xs text-slate-900 dark:border-amber-700 dark:bg-slate-900 dark:text-white"
+              />
+            </div>
+            {manualCheck && !manualCheck.valid ? (
+              <p role="alert" className="text-[11px] font-medium text-rose-700 dark:text-rose-300">
+                {manualCheck.errors[0]}
+              </p>
+            ) : null}
+          </div>
+        )}
+        {report && <p className="text-sm">{analysis.file.size} bytes · {analysis.metrics.width} × {analysis.metrics.height} px. {TECHNICAL_CHECK_DISCLAIMER}</p>}
         {report ? (
           <div className="grid gap-6 border-t border-slate-100 pt-5 dark:border-slate-800 md:grid-cols-[180px_1fr]">
             <div className="space-y-3">

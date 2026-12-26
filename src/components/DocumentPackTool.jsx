@@ -1,3 +1,4 @@
+import { useActiveWork } from '../hooks/useActiveWork.js';
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Download, Package, Upload } from 'lucide-react';
 import { EXAMS } from '../data/exams.js';
@@ -17,6 +18,14 @@ export function DocumentPackTool({ defaultExamSlug = 'tnpsc' }) {
   const [manualSpecs, setManualSpecs] = useState({});
   const [buildingZip, setBuildingZip] = useState(false);
   const [error, setError] = useState('');
+  const hasManualPackInputs = Object.values(manualSpecs).some(
+    (s) => s && Object.values(s).some((v) => String(v || '').trim() !== '')
+  );
+  useActiveWork(
+    'document-pack',
+    Boolean(buildingZip || hasManualPackInputs || Object.keys(packItems).length > 0),
+    buildingZip ? 'processing' : 'exam-progress'
+  );
 
   const exam = EXAMS.find((e) => e.slug === selectedSlug) || EXAMS[0];
   const ruleSummary = getExamRuleSummary(exam.slug, verifiedRulesData);

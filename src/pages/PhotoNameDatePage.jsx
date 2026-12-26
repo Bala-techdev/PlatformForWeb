@@ -69,7 +69,7 @@ export default function PhotoNameDatePage() {
           {
             to: '/tnpsc-photo-resizer',
             label: 'TNPSC Photo Resizer',
-            description: 'One-click TNPSC OTR 276×354 photo & signature kit',
+            description: 'TNPSC OTR photo & signature preparation tool (manual safe mode)',
           },
           {
             to: '/photo-background',

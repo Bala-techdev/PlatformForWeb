@@ -1,3 +1,4 @@
+import { useActiveWork } from '../hooks/useActiveWork.js';
 import {useSendFile} from './flow/SendFile.jsx';
 import {inkLossRisk} from '../utils/imageReview.js';
 import { verifyImage } from '../utils/imageReview.js';
@@ -81,6 +82,11 @@ export function SignatureCleanerTool() {
   const [outputStats, setOutputStats] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  useActiveWork(
+    'signature-cleaner',
+    Boolean(source || outputStats || busy),
+    busy ? 'processing' : 'image-editor'
+  );
 
   const applySettingChange = (patch) => {
     setUndoStack((prev) => [...prev.slice(-19), settings]);

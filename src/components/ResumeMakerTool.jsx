@@ -1,3 +1,4 @@
+import { useActiveWork } from '../hooks/useActiveWork.js';
 import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -81,6 +82,12 @@ export function ResumeMakerTool({ defaultPreset = 'campus' }) {
   const [clCompany, setClCompany] = useState('Acme Technologies');
   const [clDegree, setClDegree] = useState('B.E. Computer Science');
   const [clBodyOverride, setClBodyOverride] = useState('');
+  const [dirtyResume, setDirtyResume] = useState(false);
+  useActiveWork(
+    'resume-maker',
+    Boolean(dirtyResume || atsTesting || atsReport || photoDataUrl || jdText.trim() || clBodyOverride.trim()),
+    atsTesting ? 'processing' : 'resume-draft'
+  );
 
   useEffect(() => {
     if (!restored) return;
@@ -88,6 +95,7 @@ export function ResumeMakerTool({ defaultPreset = 'campus' }) {
   }, [savedList, restored]);
 
   const updateResume = (patch) => {
+    setDirtyResume(true);
     setSavedList((prev) =>
       prev.map((entry) =>
         entry.id === activeId ? { ...entry, data: { ...entry.data, ...patch } } : entry

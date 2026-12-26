@@ -520,7 +520,7 @@
     "whatItDoes": "Photo with Name & Date Strip adds a compliant pure-white lower band separated by a thin hairline top border, displaying candidate name in crisp uppercase black sans-serif lettering alongside photo capture date in DD-MM-YYYY format without distorting facial geometry.",
     "howToTitle": "How to Stamp Candidate Name & Date Cleanly on Exam Photos",
     "steps": [
-      "Select a quick portal preset (TNPSC 276x354, SSC 3.5x4.5, or custom pixel box) and upload or paste your portrait photograph.",
+      "Select a neutral print-ratio preset or enter your custom pixel box, then upload or paste your portrait photograph.",
       "Type your full name (automatically converted cleanly to uppercase) and choose the capture date in DD-MM-YYYY format plus readable font size.",
       "Frame your portrait inside the adjusted upper aspect window so shoulders fit naturally above the reserved strip, verify KB weight, and download."
     ],

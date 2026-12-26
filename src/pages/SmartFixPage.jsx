@@ -1,3 +1,4 @@
+import { useActiveWork } from '../hooks/useActiveWork.js';
 import { SendFile } from '../components/flow/SendFile.jsx';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -48,6 +49,11 @@ function Workspace() {
   const [busy, setBusy] = useState('');
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
+  useActiveWork(
+    'smart-fix',
+    Boolean(busy || file || source || final || description.trim()),
+    busy ? 'processing' : 'retained-result'
+  );
   useEffect(() => workspace.reset, [workspace]);
 
   function invalidate() {

@@ -238,3 +238,21 @@ export function validateManualSlotInput(raw = {}) {
     },
   };
 }
+
+/**
+ * Neutralizes unverified pixel/KB/DPI specification claims inside fallback
+ * exam guide prose when a kit's rules are not authoritatively verified.
+ * Restores original text automatically once verified in verifiedRules.json.
+ */
+export function sanitizeUnverifiedExamText(text, rulesVerified = false) {
+  const raw = String(text || '');
+  if (rulesVerified || !raw) return raw;
+  return raw
+    .replace(/\b\d+\s*[×x]\s*\d+\s*px\b/gi, 'notice-specified dimensions')
+    .replace(/\b\d+(?:\.\d+)?\s*[×x]\s*\d+(?:\.\d+)?\s*cm\b/gi, 'notice-specified print size')
+    .replace(/\b\d+\s*[–-]\s*\d+\s*KB\b/gi, 'active notice KB range')
+    .replace(/\b(?:under|below|over|above|between)\s+\d+(?:\s*(?:to|and)\s*\d+)?\s*KB\b/gi, 'outside/within the active notice KB limit')
+    .replace(/\b\d+\s*KB\s*(?:to|–|-)\s*\d+\s*KB\b/gi, 'the active notice KB range')
+    .replace(/\b<\s*\d+\s*KB\b/gi, 'within the active notice KB cap')
+    .replace(/\b\d{2,3}\s*DPI\b/gi, 'notice-specified DPI');
+}

@@ -1,3 +1,4 @@
+import { useActiveWork } from '../hooks/useActiveWork.js';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -227,6 +228,25 @@ export function ExamKitWorkspace({ preset }) {
   };
 
   const activeDraft = manualDrafts[activeSlot.id] || createEmptyManualDraft(activeSlot);
+  const hasManualDraftInput = Object.values(manualDrafts).some(
+    (d) =>
+      d &&
+      (String(d.widthPx || '').trim() !== '' ||
+        String(d.heightPx || '').trim() !== '' ||
+        String(d.minKB || '').trim() !== '' ||
+        String(d.maxKB || '').trim() !== '' ||
+        String(d.dpi || '').trim() !== '' ||
+        Boolean(d.requiresNameDate))
+  );
+  const hasSlotFilesOrOutputs = Object.values(slotStates).some(
+    (st) => Boolean(st?.source || st?.output || st?.processing)
+  );
+  const hasAppliedManual = Object.keys(appliedManualSpecs).length > 0;
+  useActiveWork(
+    `exam-kit-${preset.slug}`,
+    zipBusy || hasManualDraftInput || hasAppliedManual || hasSlotFilesOrOutputs,
+    zipBusy ? 'processing' : hasSlotFilesOrOutputs ? 'image-editor' : 'exam-progress'
+  );
   const activeErrors = manualErrors[activeSlot.id] || [];
   const customResizerHref = activeSafety.allowAutoPrefill
     ? `/custom-kb-resizer${buildCustomPresetQuery({

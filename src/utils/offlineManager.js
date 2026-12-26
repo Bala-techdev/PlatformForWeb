@@ -11,31 +11,225 @@ export const CACHE_STALE_NOTICE =
 
 export const SW_RELOAD_GUARD_KEY = 'formzilo.swReloadGuard.v1';
 const RELOAD_COOLDOWN_MS = 30000;
-const activeWorkFlags = new Set();
+const activeWorkMap = new Map(); // workId -> reason (never stores file data or user values)
+const activeWorkListeners = new Set();
+const dirtyElements = new Set(); // DOM elements edited by the user (cleared on reset/detach)
+let baselineValues = new WeakMap(); // el -> true initial value before React mutates defaultValue
+let dirtyTrackerUninstall = null;
+let dirtyTrackerRefCount = 0;
 
-export function setActiveWorkBusy(workId, busy) {
+function notifyActiveWorkListeners() {
+  if (activeWorkListeners.size === 0) return;
+  const snapshot = detectActiveWork();
+  for (const fn of activeWorkListeners) {
+    try {
+      fn(snapshot);
+    } catch {
+      // Listener errors must never break updates or tools.
+    }
+  }
+}
+
+export function setActiveWorkBusy(workId, busy, reason = 'processing') {
   if (!workId) return;
-  if (busy) activeWorkFlags.add(String(workId));
-  else activeWorkFlags.delete(String(workId));
+  const key = String(workId);
+  const had = activeWorkMap.has(key);
+  const prevReason = activeWorkMap.get(key);
+  if (busy) {
+    const nextReason = String(reason || 'processing');
+    if (had && prevReason === nextReason) return;
+    activeWorkMap.set(key, nextReason);
+  } else {
+    if (!had) return;
+    activeWorkMap.delete(key);
+  }
+  notifyActiveWorkListeners();
+}
+
+export function registerActiveWork(workId, reason = 'processing') {
+  setActiveWorkBusy(workId, true, reason);
+}
+
+export function unregisterActiveWork(workId) {
+  setActiveWorkBusy(workId, false);
 }
 
 export function clearActiveWorkFlags() {
-  activeWorkFlags.clear();
+  activeWorkMap.clear();
+  dirtyElements.clear();
+  baselineValues = new WeakMap();
+  notifyActiveWorkListeners();
+}
+
+export function subscribeActiveWork(listener) {
+  if (typeof listener !== 'function') return () => {};
+  activeWorkListeners.add(listener);
+  return () => {
+    activeWorkListeners.delete(listener);
+  };
+}
+
+function isIgnorableDirtyField(el) {
+  if (!el || el.nodeType !== 1) return true;
+  if (el.disabled || el.readOnly) return true;
+  if (el.hasAttribute?.('data-sw-ignore-dirty')) return true;
+  if (el.getAttribute?.('role') === 'searchbox') return true;
+  if (el.closest?.('[data-sw-ignore-dirty]')) return true;
+  const tag = el.tagName?.toLowerCase() || '';
+  if (tag === 'input') {
+    const type = (el.getAttribute('type') || 'text').toLowerCase();
+    if (['search', 'hidden', 'button', 'submit', 'reset', 'image'].includes(type)) return true;
+    return false;
+  }
+  if (tag === 'textarea' || tag === 'select') return false;
+  return !el.isContentEditable;
+}
+
+function readCurrentControlValue(el) {
+  const tag = el.tagName?.toLowerCase() || '';
+  if (tag === 'input') {
+    const type = (el.getAttribute('type') || 'text').toLowerCase();
+    if (type === 'checkbox' || type === 'radio') return Boolean(el.checked);
+    return String(el.value ?? '');
+  }
+  if (tag === 'textarea') return String(el.value ?? '');
+  if (tag === 'select') {
+    return Array.from(el.options || [])
+      .map((opt) => (opt.selected ? '1' : '0'))
+      .join('');
+  }
+  return (el.textContent || '').trim();
+}
+
+function captureBaselineIfMissing(el) {
+  if (!el || isIgnorableDirtyField(el) || baselineValues.has(el)) return;
+  const tag = el.tagName?.toLowerCase() || '';
+  if (tag === 'input' && (el.getAttribute('type') || 'text').toLowerCase() === 'file') return;
+  baselineValues.set(el, readCurrentControlValue(el));
+}
+
+function isFieldModifiedFromDefault(el) {
+  if (isIgnorableDirtyField(el)) return false;
+  const tag = el.tagName?.toLowerCase() || '';
+  if (tag === 'input') {
+    const type = (el.getAttribute('type') || 'text').toLowerCase();
+    if (type === 'file') return Boolean(el.files && el.files.length > 0);
+    if (baselineValues.has(el)) {
+      return readCurrentControlValue(el) !== baselineValues.get(el);
+    }
+    if (type === 'checkbox' || type === 'radio') return el.checked !== el.defaultChecked;
+    return String(el.value ?? '') !== String(el.defaultValue ?? '');
+  }
+  if (tag === 'textarea') {
+    if (baselineValues.has(el)) {
+      return readCurrentControlValue(el) !== baselineValues.get(el);
+    }
+    return String(el.value ?? '') !== String(el.defaultValue ?? '');
+  }
+  if (tag === 'select') {
+    if (baselineValues.has(el)) {
+      return readCurrentControlValue(el) !== baselineValues.get(el);
+    }
+    return Array.from(el.options || []).some((opt) => opt.selected !== opt.defaultSelected);
+  }
+  return Boolean(el.isContentEditable && (el.textContent || '').trim().length > 0);
 }
 
 /**
- * Checks whether reloading the current tab could interrupt user work:
- * registered busy jobs, an active Browsing Centre customer session,
- * visible processing progress bars, selected files, or edited form inputs.
+ * Installs a lightweight delegated input/change listener to detect user edits
+ * across numeric, date, text, checkbox, select, and contenteditable controls
+ * without relying solely on non-empty string checks or storing any field values.
+ */
+export function installDirtyInputTracker(rootDoc = typeof document !== 'undefined' ? document : null) {
+  if (!rootDoc?.addEventListener) return () => {};
+  dirtyTrackerRefCount += 1;
+  if (dirtyTrackerUninstall) {
+    return () => {
+      dirtyTrackerRefCount = Math.max(0, dirtyTrackerRefCount - 1);
+      if (dirtyTrackerRefCount === 0 && dirtyTrackerUninstall) {
+        dirtyTrackerUninstall();
+        dirtyTrackerUninstall = null;
+      }
+    };
+  }
+
+  // Snapshot initial baselines for fields already mounted inside <main>.
+  const initialScope = rootDoc.querySelector?.('main') || rootDoc;
+  const initialControls = initialScope.querySelectorAll?.('input, textarea, select') || [];
+  for (const ctrl of initialControls) {
+    captureBaselineIfMissing(ctrl);
+  }
+
+  const handleBeforeEdit = (event) => {
+    const target = event?.target;
+    if (!target || isIgnorableDirtyField(target)) return;
+    const scope = rootDoc.querySelector?.('main');
+    if (scope && !scope.contains(target)) return;
+    captureBaselineIfMissing(target);
+  };
+
+  const handleEvent = (event) => {
+    const target = event?.target;
+    if (!target || isIgnorableDirtyField(target)) return;
+    const scope = rootDoc.querySelector?.('main');
+    if (scope && !scope.contains(target)) return;
+    const modified = isFieldModifiedFromDefault(target);
+    const had = dirtyElements.has(target);
+    if (modified) dirtyElements.add(target);
+    else dirtyElements.delete(target);
+    if (modified !== had) {
+      notifyActiveWorkListeners();
+    }
+  };
+
+  rootDoc.addEventListener('focusin', handleBeforeEdit, true);
+  rootDoc.addEventListener('pointerdown', handleBeforeEdit, true);
+  rootDoc.addEventListener('input', handleEvent, true);
+  rootDoc.addEventListener('change', handleEvent, true);
+  dirtyTrackerUninstall = () => {
+    rootDoc.removeEventListener('focusin', handleBeforeEdit, true);
+    rootDoc.removeEventListener('pointerdown', handleBeforeEdit, true);
+    rootDoc.removeEventListener('input', handleEvent, true);
+    rootDoc.removeEventListener('change', handleEvent, true);
+  };
+
+  return () => {
+    dirtyTrackerRefCount = Math.max(0, dirtyTrackerRefCount - 1);
+    if (dirtyTrackerRefCount === 0 && dirtyTrackerUninstall) {
+      dirtyTrackerUninstall();
+      dirtyTrackerUninstall = null;
+    }
+  };
+}
+
+/**
+ * Checks whether reloading the current tab could interrupt user work using:
+ * 1) Application-level active-work registry (workspaces, editors, OCR, results, sheets, resumes, calculators)
+ * 2) Active Browsing Centre customer session
+ * 3) Tracked dirty form controls (including numeric, date, select, text, checkbox, contenteditable)
+ * 4) Safe DOM fallback for progressbars, selected files, and modified fields.
  */
 export function detectActiveWork(rootDoc = typeof document !== 'undefined' ? document : null) {
   const reasons = [];
-  if (activeWorkFlags.size > 0) reasons.push('processing');
+
+  for (const reason of activeWorkMap.values()) {
+    reasons.push(reason);
+  }
 
   try {
     if (activeCustomer()) reasons.push('customer-session');
   } catch {
     // Ignore customer-session lookup failures in non-browser contexts.
+  }
+
+  // Prune detached or reset dirty elements to avoid stale guards.
+  for (const el of [...dirtyElements]) {
+    if (!el || !el.isConnected || !isFieldModifiedFromDefault(el)) {
+      dirtyElements.delete(el);
+    }
+  }
+  if (dirtyElements.size > 0) {
+    reasons.push('unsaved-input');
   }
 
   if (rootDoc) {
@@ -50,13 +244,38 @@ export function detectActiveWork(rootDoc = typeof document !== 'undefined' ? doc
         break;
       }
     }
-    const fields = scope.querySelectorAll?.('textarea, input[type="text"], input[type="email"], input[type="tel"], input[type="url"]') || [];
+    const fields =
+      scope.querySelectorAll?.(
+        'textarea, select, input[type="text"], input[type="number"], input[type="date"], input[type="month"], input[type="time"], input[type="datetime-local"], input[type="email"], input[type="tel"], input[type="url"], input[type="password"], [contenteditable="true"]'
+      ) || [];
     for (const field of fields) {
-      if (field.hasAttribute?.('data-sw-ignore-dirty')) continue;
-      if (field.getAttribute?.('role') === 'searchbox') continue;
-      if (field.disabled || field.readOnly) continue;
-      const val = typeof field.value === 'string' ? field.value.trim() : '';
-      if (val.length > 0) {
+      if (isIgnorableDirtyField(field)) continue;
+      const tag = field.tagName?.toLowerCase() || '';
+      const type = (field.getAttribute?.('type') || '').toLowerCase();
+      if (tag === 'input' && (type === 'number' || type === 'date' || type === 'month' || type === 'time' || type === 'datetime-local')) {
+        if (isFieldModifiedFromDefault(field)) {
+          reasons.push('unsaved-input');
+          break;
+        }
+        continue;
+      }
+      if (tag === 'select') {
+        if (isFieldModifiedFromDefault(field)) {
+          reasons.push('unsaved-input');
+          break;
+        }
+        continue;
+      }
+      const val = typeof field.value === 'string'
+        ? field.value.trim()
+        : field.isContentEditable
+          ? (field.textContent || '').trim()
+          : '';
+      if (tag === 'textarea' && val.length > 0) {
+        reasons.push('unsaved-input');
+        break;
+      }
+      if (val.length > 0 && isFieldModifiedFromDefault(field)) {
         reasons.push('unsaved-input');
         break;
       }

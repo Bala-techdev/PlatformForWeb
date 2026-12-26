@@ -1,3 +1,4 @@
+import { useActiveWork } from '../hooks/useActiveWork.js';
 import { useEffect, useState } from 'react';
 import { Download, FileText, Save, Sparkles } from 'lucide-react';
 import { FileDropZone } from './FileDropZone.jsx';
@@ -68,6 +69,11 @@ export function WordFormatterTool({ defaultPresetId = 'assignment-thesis' }) {
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState('');
   const [pdfNotice, setPdfNotice] = useState('');
+  useActiveWork(
+    'word-formatter',
+    Boolean(processing || file || rawText.trim() || resultBlob),
+    processing ? 'processing' : 'retained-result'
+  );
 
   useEffect(() => {
     const match = savedPresets.find((p) => p.id === defaultPresetId);

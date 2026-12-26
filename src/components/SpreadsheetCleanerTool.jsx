@@ -1,3 +1,4 @@
+import { useActiveWork } from '../hooks/useActiveWork.js';
 import { createOutputZip } from '../utils/batchExport.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../hooks/useLanguage.js';
@@ -168,6 +169,11 @@ export function SpreadsheetCleanerTool({ defaultTab = 'paste' }) {
   const [statusText, setStatusText] = useState('');
   const [error, setError] = useState('');
   const abortRef = useRef(null);
+  useActiveWork(
+    'spreadsheet-cleaner',
+    Boolean(processing || rows.length > 0 || pdfBytes || findText.trim() || replaceText.trim()),
+    processing ? 'processing' : 'spreadsheet-edit'
+  );
 
   const pushRows = (nextRows, report = null) => {
     setHistory((prev) => [...prev.slice(-15), rows]);

@@ -68,17 +68,9 @@ test('editor validates main and three alternatives, multiple exam crops and inva
   }
   expect(sizes.size).toBe(4);
   await page.getByText('One photo for multiple exams').click();
-  const group=page.getByRole('group',{name:'Select upload presets'});
-  await group.getByRole('checkbox').nth(0).check();
-  await group.getByRole('checkbox').nth(1).check();
-  await group.getByText('Prepare exam photos').click();
-  const zip=await JSZip.loadAsync(await download(page,page.getByText(/Download checked photos ZIP \(2/)));
-  for (const entry of Object.values(zip.files)) {
-    const bytes=await entry.async('nodebuffer');
-    expect((await inspect(page,bytes)).slice(0,2)).toEqual([200,230]);
-    expect(bytes.length/1024).toBeGreaterThanOrEqual(20);
-    expect(bytes.length/1024).toBeLessThanOrEqual(50);
-  }
+  // F4 safe mode pauses unverified multi-exam auto-presets until rules are verified.
+  await expect(page.getByText(/Multi-exam auto-presets are paused in F4 safe mode/i)).toBeVisible();
+  await expect(page.getByRole('group',{name:'Select upload presets'})).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.locator('#custom-max-kb').fill('1');
   await expect(buttons).toHaveCount(0);
@@ -134,6 +126,13 @@ test('photo checker and SSC keep live capture separate, signature slot remains u
   await page.goto('/ssc-photo-signature/');
   await expect(page.getByText(/Use live capture inside/)).toBeVisible();
   await page.getByRole('tab',{name:/signature/i}).first().click();
+  // F4 safe mode requires manual official-notice values before opening the editor.
+  await expect(page.getByRole('button',{name:'Apply Manual Requirements'})).toBeVisible();
+  await page.getByLabel(/Width \(px\)/i).fill('140');
+  await page.getByLabel(/Height \(px\)/i).fill('60');
+  await page.getByLabel(/Min KB/i).fill('10');
+  await page.getByLabel(/Max KB/i).fill('20');
+  await page.getByRole('button',{name:'Apply Manual Requirements'}).click();
   await expect(page.locator('.image-editor')).toBeVisible();
 });
 
@@ -178,13 +177,19 @@ test('long strip and photo-signature joiner produce readable JPEGs',async({page}
 test('cleaner exports with synthetic non-biometric marks',async({page})=>{
   await open(page,'signature-cleaner');
   for(const [path,label] of [['signature-cleaner','Download Cleaned PNG'],['photo-background','Download PNG']]) {
-    await page.goto('/'+path+'/');
-    await upload(page,fixture('rotated.jpg'));
+    if (path !== 'signature-cleaner') {
+      await page.goto('/'+path+'/');
+      await page.waitForLoadState('networkidle');
+    }
+    const fileInput = page.locator('input[type=file]:not([capture])').first();
+    await fileInput.waitFor({state:'attached'});
+    await fileInput.setInputFiles(fixture('rotated.jpg'));
     const bytes=await download(page,page.getByRole('button',{name:new RegExp(label)}));
     expect(bytes.readUInt32BE(0)).toBe(0x89504e47);
     expect((await inspect(page,bytes))[0]).toBeGreaterThan(0);
   }
   await page.goto('/thumb-impression-cleaner/');
+  await page.waitForLoadState('networkidle');
   await upload(page,await synthetic(page));
   await expect(page.getByText(/Missing ridges/)).toBeVisible();
   await page.getByRole('button',{name:/Resize & Verify JPG/}).click();
@@ -217,11 +222,20 @@ test('paste and one-time signature slot transfer',async({page})=>{
   await expect(page.getByText(/cleaned-signature.png/)).toHaveCount(0);
 });
 
-test('TNPSC signature starter enforces its configured byte and pixel range',async({page})=>{
+test('TNPSC signature starter enforces safe-mode gating and manual byte/pixel export',async({page})=>{
   await open(page,'tnpsc-signature-resizer');
+  await expect(page.getByText(/Last verified:\s*2026-12-08/i)).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Apply Manual Requirements'})).toBeVisible();
+  await expect(page.getByLabel(/Width \(px\)/i)).toHaveValue('');
+  await expect(page.getByLabel(/Height \(px\)/i)).toHaveValue('');
+  await page.getByLabel(/Width \(px\)/i).fill('230');
+  await page.getByLabel(/Height \(px\)/i).fill('75');
+  await page.getByLabel(/Min KB/i).fill('10');
+  await page.getByLabel(/Max KB/i).fill('20');
+  await page.getByRole('button',{name:'Apply Manual Requirements'}).click();
   await upload(page,await synthetic(page));
   await page.getByRole('button',{name:/Generate & Preview JPG/}).click();
-  const bytes=await download(page,page.getByRole('button',{name:/Download formzilo-signature/}));
+  const bytes=await download(page,page.getByRole('button',{name:/Download tnpsc-signature\.jpg/}));
   expect((await inspect(page,bytes)).slice(0,2)).toEqual([230,75]);
   expect(bytes.length).toBeGreaterThanOrEqual(10240);
   expect(bytes.length).toBeLessThanOrEqual(20480);

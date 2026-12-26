@@ -1,3 +1,4 @@
+import { useActiveWork } from '../hooks/useActiveWork.js';
 import { trackTool, beginMeasurement } from '../utils/analytics.js';
 import { ImageReview } from './ImageReview.jsx';
 import { verifyImage } from '../utils/imageReview.js';
@@ -94,6 +95,11 @@ export function ImageEditorPanel({
   const [cameraError, setCameraError] = useState('');
   const [editHistory, setEditHistory] = useState([]);
   const [editFuture, setEditFuture] = useState([]);
+  useActiveWork(
+    `image-editor-${filePrefix}`,
+    Boolean(state?.source || state?.output || state?.processing || localBusy),
+    state?.processing || localBusy ? 'processing' : 'image-editor'
+  );
   const normalizedFormat = String(outputFormat || 'JPG').toUpperCase() === 'PNG' ? 'PNG' : 'JPG';
   const fileExt = normalizedFormat === 'PNG' ? 'png' : 'jpg';
 

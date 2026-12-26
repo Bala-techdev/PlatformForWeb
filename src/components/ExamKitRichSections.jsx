@@ -16,12 +16,13 @@ import notificationsData from '../data/notifications.json';
 import guidesData from '../data/guides.json';
 import { getResourcesForExam } from '../data/resources.js';
 import { UNVERIFIED_RULE_MESSAGE } from '../utils/examPublicContent.js';
+import { sanitizeUnverifiedExamText } from '../utils/examSafeMode.js';
 import { isValidIsoDate } from '../utils/examTracker.js';
 
-function formatVerifiedField(field, officialUrl) {
+function formatVerifiedField(field, officialUrl, rulesVerified = false) {
   if (field && (field.status === 'verified' || field.isBaselineFact) && field.value) {
     return {
-      text: String(field.value),
+      text: field.status === 'verified' ? String(field.value) : sanitizeUnverifiedExamText(String(field.value), rulesVerified),
       verified: true,
       source: field.source || officialUrl,
       verifiedOn: field.verifiedOn,
@@ -68,7 +69,9 @@ export function ExamKitRichSections({
   exam,
   examData,
   hasPageContent = false,
+  rulesVerified = false,
 }) {
+  const safeText = (txt) => sanitizeUnverifiedExamText(txt, rulesVerified);
   const [tocOpen, setTocOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
 
@@ -78,26 +81,26 @@ export function ExamKitRichSections({
   const snapshotRows =
     exam.category === 'Government ID'
       ? [
-          { label: 'Issuing Authority', ...formatVerifiedField(examData.conductingBody, officialSiteUrl) },
-          { label: 'Official Portal', ...formatVerifiedField(examData.officialWebsite, officialSiteUrl), isLink: true },
-          { label: 'Application Mode', ...formatVerifiedField(examData.mode, officialSiteUrl) },
-          { label: 'Processing Type', ...formatVerifiedField(examData.frequency, officialSiteUrl) },
-          { label: 'Document Scope', ...formatVerifiedField(examData.examLevel, officialSiteUrl) },
+          { label: 'Issuing Authority', ...formatVerifiedField(examData.conductingBody, officialSiteUrl, rulesVerified) },
+          { label: 'Official Portal', ...formatVerifiedField(examData.officialWebsite, officialSiteUrl, rulesVerified), isLink: true },
+          { label: 'Application Mode', ...formatVerifiedField(examData.mode, officialSiteUrl, rulesVerified) },
+          { label: 'Processing Type', ...formatVerifiedField(examData.frequency, officialSiteUrl, rulesVerified) },
+          { label: 'Document Scope', ...formatVerifiedField(examData.examLevel, officialSiteUrl, rulesVerified) },
         ]
       : exam.category === 'International'
         ? [
-            { label: 'Issuing Authority', ...formatVerifiedField(examData.conductingBody, officialSiteUrl) },
-            { label: 'Official Portal', ...formatVerifiedField(examData.officialWebsite, officialSiteUrl), isLink: true },
-            { label: 'Submission Mode', ...formatVerifiedField(examData.mode, officialSiteUrl) },
-            { label: 'Standard Format', ...formatVerifiedField(examData.frequency, officialSiteUrl) },
-            { label: 'Coverage', ...formatVerifiedField(examData.examLevel, officialSiteUrl) },
+            { label: 'Issuing Authority', ...formatVerifiedField(examData.conductingBody, officialSiteUrl, rulesVerified) },
+            { label: 'Official Portal', ...formatVerifiedField(examData.officialWebsite, officialSiteUrl, rulesVerified), isLink: true },
+            { label: 'Submission Mode', ...formatVerifiedField(examData.mode, officialSiteUrl, rulesVerified) },
+            { label: 'Standard Format', ...formatVerifiedField(examData.frequency, officialSiteUrl, rulesVerified) },
+            { label: 'Coverage', ...formatVerifiedField(examData.examLevel, officialSiteUrl, rulesVerified) },
           ]
         : [
-            { label: 'Conducting Body', ...formatVerifiedField(examData.conductingBody, officialSiteUrl) },
-            { label: 'Official Website', ...formatVerifiedField(examData.officialWebsite, officialSiteUrl), isLink: true },
-            { label: 'Exam Mode', ...formatVerifiedField(examData.mode, officialSiteUrl) },
-            { label: 'Frequency', ...formatVerifiedField(examData.frequency, officialSiteUrl) },
-            { label: 'Exam Level', ...formatVerifiedField(examData.examLevel, officialSiteUrl) },
+            { label: 'Conducting Body', ...formatVerifiedField(examData.conductingBody, officialSiteUrl, rulesVerified) },
+            { label: 'Official Website', ...formatVerifiedField(examData.officialWebsite, officialSiteUrl, rulesVerified), isLink: true },
+            { label: 'Exam Mode', ...formatVerifiedField(examData.mode, officialSiteUrl, rulesVerified) },
+            { label: 'Frequency', ...formatVerifiedField(examData.frequency, officialSiteUrl, rulesVerified) },
+            { label: 'Exam Level', ...formatVerifiedField(examData.examLevel, officialSiteUrl, rulesVerified) },
           ];
 
   const rawCatalogItems = notificationsData.items || notificationsData.notifications || [];
@@ -309,7 +312,7 @@ export function ExamKitRichSections({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                    {idx + 1}. {step.title}
+                    {idx + 1}. {safeText(step.title)}
                   </h3>
                   {step.usesTool ? (
                     <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
@@ -318,11 +321,11 @@ export function ExamKitRichSections({
                   ) : null}
                 </div>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-                  {step.text}
+                  {safeText(step.text)}
                 </p>
                 {step.tip ? (
                   <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400">
-                    <strong>Tip:</strong> {step.tip}
+                    <strong>Tip:</strong> {safeText(step.tip)}
                   </p>
                 ) : null}
               </li>
@@ -533,7 +536,7 @@ export function ExamKitRichSections({
             {examData.preparationTips.map((tip) => (
               <li key={tip} className="flex items-start gap-2">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                <span>{tip}</span>
+                <span>{safeText(tip)}</span>
               </li>
             ))}
           </ul>
@@ -623,8 +626,8 @@ export function ExamKitRichSections({
                 key={item.reason}
                 className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-800/50"
               >
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{item.reason}</h3>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{item.fix}</p>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{safeText(item.reason)}</h3>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{safeText(item.fix)}</p>
               </div>
             ))}
           </div>
@@ -643,7 +646,7 @@ export function ExamKitRichSections({
             {examData.portalQuirks.map((quirk) => (
               <li key={quirk} className="flex items-start gap-2">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-                <span>{quirk}</span>
+                <span>{safeText(quirk)}</span>
               </li>
             ))}
           </ul>
@@ -669,14 +672,14 @@ export function ExamKitRichSections({
                     onClick={() => setOpenFaq(isOpen ? -1 : index)}
                     className="flex min-h-[44px] w-full items-center justify-between gap-3 text-left text-sm font-semibold text-slate-900 hover:text-indigo-700 dark:text-white dark:hover:text-indigo-400"
                   >
-                    <span>{faq.question}</span>
+                    <span>{safeText(faq.question)}</span>
                     <ChevronDown
                       className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${isOpen ? 'rotate-180' : ''}`}
                       aria-hidden="true"
                     />
                   </button>
                   <p hidden={!isOpen} className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                    {faq.answer}
+                    {safeText(faq.answer)}
                   </p>
                 </div>
               );

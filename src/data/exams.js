@@ -28,7 +28,7 @@ const EXTRA_EXAMS = [
         requiresNameDate: true,
         outputFormat: 'JPG',
         notes:
-          'Typically 3.5 cm x 4.5 cm (approx. 276x354 px at 200 DPI) on a light backdrop with uppercase candidate name and photo date.',
+          'Confirm exact portrait dimensions, DPI, KB range, and whether a name/date strip is required in your active TNPSC Group 4 notification.',
       },
       {
         id: 'signature',
@@ -42,14 +42,14 @@ const EXTRA_EXAMS = [
         requiresNameDate: false,
         outputFormat: 'JPG',
         notes:
-          'Typically 6.0 cm x 2.0 cm (approx. 230x75 px) signed on unruled white paper in black or blue ink.',
+          'Confirm exact signature dimensions, DPI, KB range, and ink instructions in your active TNPSC Group 4 notification.',
       },
     ],
     guideSteps: [
-      'Open the Passport Photograph tab and drop a recent clear color photograph taken against a plain light wall.',
-      'Enable the Name & Date Stamper with your full uppercase name as registered in TNPSC OTR and the photograph date in DD-MM-YYYY format.',
-      'Crop to fit head and shoulders comfortably inside the 3.5:4.5 frame and check that verified JPG output stays strictly between 20 KB and 50 KB.',
-      'Switch to the Signature tab, upload your running-hand ink signature on plain white paper, clean grey shadows first if needed, and export between 10 KB and 20 KB.',
+      'Open the Passport Photograph tab and enter the required dimensions, DPI, and KB range from your active TNPSC Group IV notification PDF.',
+      'Enable the Name & Date Stamper only if your active notice asks for a name-and-date strip below the portrait.',
+      'Crop to fit head and shoulders comfortably and inspect the technical file check before downloading.',
+      'Switch to the Signature tab, enter the active notice signature dimensions and KB limits, clean grey shadows first if needed, and inspect legibility at full zoom.',
     ],
     FAQs: [
       {
@@ -510,8 +510,8 @@ const EXTRA_EXAMS = [
       },
     ],
     guideSteps: [
-      'Upload your recent passport photograph and align it cleanly to 276 x 354 px within 20–60 KB.',
-      'Crop your ink signature tightly to 240 x 80 px and confirm file size lands inside 10–30 KB.',
+      'Upload your recent passport photograph and align it to the dimensions and KB limits stated in your active TRB notification PDF.',
+      'Crop your ink signature cleanly and match the dimensions and KB limits stated in your active TRB notification PDF.',
       'For degree, B.Ed, TET, or PSTM certificates requested as multi-page PDFs, assemble them locally using Image to PDF or PDF Merger.',
       'Cross-check every dimension against the exact TRB notification annexure before clicking final submit.',
     ],

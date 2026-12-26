@@ -26,7 +26,7 @@ import { ExamKitRichSections } from './ExamKitRichSections.jsx';
 import { HomePhotoSvgGuide } from './HomePhotoSvgGuide.jsx';
 import { getExamStructuredData } from '../data/exams/index.js';
 import { useLanguage } from '../hooks/useLanguage.js';
-import { getSlotSafeMode } from '../utils/examSafeMode.js';
+import { getSlotSafeMode, sanitizeUnverifiedExamText } from '../utils/examSafeMode.js';
 import {
   getExamPublicContent,
   getVerifiedSlotRules,
@@ -444,6 +444,7 @@ export function ToolPageLayout({
               exam={exam}
               examData={examData}
               hasPageContent={Boolean(pageContent)}
+              rulesVerified={rulesVerified}
             />
           ) : null}
 
@@ -462,7 +463,7 @@ export function ToolPageLayout({
                       ? exam.overview
                       : examContent.overview
                   ).map((p, idx) => (
-                    <p key={idx}>{p}</p>
+                    <p key={idx}>{sanitizeUnverifiedExamText(p, rulesVerified)}</p>
                   ))}
                 </div>
 

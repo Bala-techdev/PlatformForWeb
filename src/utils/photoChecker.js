@@ -1,3 +1,6 @@
+import verifiedRulesData from '../data/verifiedRules.json';
+import { getSlotSafeMode } from './examSafeMode.js';
+
 /**
  * Pure image quality & compliance metrics for Smart Photo Checker.
  * Works 100% locally on ImageData pixel arrays.
@@ -127,39 +130,90 @@ export function estimateCenteredSubjectRatio(rgba, width, height) {
   };
 }
 
-export function evaluatePhotoAgainstExam(metrics, exam) {
-  const slot = (exam?.slots || []).find((s) => s.documentType === 'photo') || exam?.slots?.[0] || {
-    widthPx: 276,
-    heightPx: 354,
-    minKB: 20,
-    maxKB: 50,
-    dpi: 200,
-    outputFormat: 'JPG',
-  };
+export function evaluatePhotoAgainstExam(metrics, exam, options = {}) {
+  const {
+    safeMode = false,
+    manualTarget = null,
+    verifiedRulesDoc = verifiedRulesData,
+  } = options || {};
+  const slot =
+    (exam?.slots || []).find((s) => s.documentType === 'photo') ||
+    exam?.slots?.[0] ||
+    null;
+
+  const safety =
+    exam?.slug && slot
+      ? getSlotSafeMode(exam.slug, slot, verifiedRulesDoc)
+      : { mode: 'manual-safe-mode', auditStatus: 'UNVERIFIED', allowAutoPrefill: false, suppressed: false, badgeLabel: 'Unverified — manual input', reason: '' };
+
+  const activeTarget = manualTarget
+    ? {
+        widthPx: Number(manualTarget.widthPx),
+        heightPx: Number(manualTarget.heightPx),
+        minKB: Number(manualTarget.minKB) || 0,
+        maxKB: Number(manualTarget.maxKB),
+        outputFormat: manualTarget.outputFormat || 'JPG',
+      }
+    : !safeMode || safety.allowAutoPrefill
+      ? slot
+      : null;
+
+  const targetChecks = activeTarget
+    ? [
+        {
+          id: 'format',
+          label: `File Format (${activeTarget.outputFormat || 'JPG'})`,
+          pass: (activeTarget.outputFormat || 'JPG').toUpperCase() === 'PNG'
+            ? metrics.mimeType === 'image/png'
+            : metrics.isJpeg,
+          detail: metrics.isJpeg ? 'JPEG/JPG detected.' : `Uploaded ${metrics.mimeType || 'image'}.`,
+          fix: `Convert to ${(activeTarget.outputFormat || 'JPG').toUpperCase()} using the editor.`,
+        },
+        {
+          id: 'kb',
+          label: `File Size (${activeTarget.minKB}–${activeTarget.maxKB} KB)`,
+          pass: metrics.sizeKB >= activeTarget.minKB && metrics.sizeKB <= activeTarget.maxKB,
+          detail: `Current size: ${Number(metrics.sizeKB.toFixed(3))} KB.`,
+          fix: `Resize/compress to land inside ${activeTarget.minKB}–${activeTarget.maxKB} KB.`,
+        },
+        {
+          id: 'dimensions',
+          label: `Dimensions (${activeTarget.widthPx} × ${activeTarget.heightPx} px)`,
+          pass:
+            metrics.width === activeTarget.widthPx && metrics.height === activeTarget.heightPx,
+          detail: `Current: ${metrics.width} × ${metrics.height} px.`,
+          fix: `Crop and resize to ${activeTarget.widthPx} × ${activeTarget.heightPx} px.`,
+        },
+      ]
+    : [
+        {
+          id: 'format',
+          label: 'File Format (Manual check required)',
+          pass: null,
+          status: 'manual',
+          detail: `Detected ${metrics.mimeType || (metrics.isJpeg ? 'image/jpeg' : 'unknown image')}. ${safety.mode === 'live-capture-only' ? 'Portal requires live capture instead of saved upload.' : 'No verified format rule loaded.'}`,
+          fix: 'Confirm required file format in the active official notification.',
+        },
+        {
+          id: 'kb',
+          label: 'File Size (Check active notice)',
+          pass: null,
+          status: 'manual',
+          detail: `Current size: ${Number(metrics.sizeKB.toFixed(3))} KB. Unverified/conflicting preset limits suppressed.`,
+          fix: 'Enter Min/Max KB from your active official notification to check this limit.',
+        },
+        {
+          id: 'dimensions',
+          label: 'Dimensions (Check active notice)',
+          pass: null,
+          status: 'manual',
+          detail: `Current: ${metrics.width} × ${metrics.height} px. Unverified/conflicting preset dimensions suppressed.`,
+          fix: 'Enter Width/Height (px) from your active official notification to check dimensions.',
+        },
+      ];
 
   const checks = [
-    {
-      id: 'format',
-      label: `File Format (${slot.outputFormat || 'JPG'})`,
-      pass: metrics.isJpeg,
-      detail: metrics.isJpeg ? 'JPEG/JPG detected.' : `Uploaded ${metrics.mimeType || 'image'}; convert to JPG.`,
-      fix: 'Convert to standard JPG using the exam kit.',
-    },
-    {
-      id: 'kb',
-      label: `File Size (${slot.minKB}–${slot.maxKB} KB)`,
-      pass: metrics.sizeKB >= slot.minKB && metrics.sizeKB <= slot.maxKB,
-      detail: `Current size: ${Number(metrics.sizeKB.toFixed(3))} KB.`,
-      fix: `Resize/compress to land inside ${slot.minKB}–${slot.maxKB} KB.`,
-    },
-    {
-      id: 'dimensions',
-      label: `Dimensions (${slot.widthPx} × ${slot.heightPx} px)`,
-      pass:
-        metrics.width === slot.widthPx && metrics.height === slot.heightPx,
-      detail: `Current: ${metrics.width} × ${metrics.height} px.`,
-      fix: `Crop and resize to ${slot.widthPx} × ${slot.heightPx} px.`,
-    },
+    ...targetChecks,
     {
       id: 'blur',
       label: 'Sharpness (Blur Check)',
@@ -192,12 +246,15 @@ export function evaluatePhotoAgainstExam(metrics, exam) {
     },
   ];
 
-  const passedCount = checks.filter((c) => c.pass).length;
+  const evaluatedChecks = checks.filter((c) => typeof c.pass === 'boolean');
+  const passedCount = evaluatedChecks.filter((c) => c.pass).length;
   return {
     checks,
     passedCount,
-    totalCount: checks.length,
-    overallPass: passedCount === checks.length,
-    targetSlot: slot,
+    totalCount: evaluatedChecks.length,
+    overallPass: evaluatedChecks.length > 0 && passedCount === evaluatedChecks.length,
+    targetSlot: activeTarget,
+    safeModeSuppressed: Boolean(safeMode && !manualTarget && !safety.allowAutoPrefill),
+    safety,
   };
 }

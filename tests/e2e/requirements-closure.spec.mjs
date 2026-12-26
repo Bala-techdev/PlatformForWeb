@@ -187,8 +187,24 @@ test('05A TNPSC editor takes the checker photo only once',async({page})=>{
   await upload(page,'tests/e2e/fixtures/rotated.jpg');
   await button(page,/Open this photo in/).press('Enter');
   await expect(page).toHaveURL(/tnpsc/);
+  // F4 safe mode holds the transferred photo behind the manual requirements gate
+  // until the user enters requirements from their active official notification.
+  await expect(button(page,'Apply Manual Requirements')).toBeVisible();
+  await page.getByLabel(/Width \(px\)/i).fill('200');
+  await page.getByLabel(/Height \(px\)/i).fill('230');
+  await page.getByLabel(/Min KB/i).fill('1');
+  await page.getByLabel(/Max KB/i).fill('90');
+  await page.getByLabel(/DPI/i).fill('300');
+  await button(page,'Apply Manual Requirements').click();
   await expect(page.getByText(/Source: rotated.jpg/)).toBeVisible();
   await page.reload({waitUntil:'networkidle'});
+  await expect(button(page,'Apply Manual Requirements')).toBeVisible();
+  await page.getByLabel(/Width \(px\)/i).fill('200');
+  await page.getByLabel(/Height \(px\)/i).fill('230');
+  await page.getByLabel(/Min KB/i).fill('1');
+  await page.getByLabel(/Max KB/i).fill('90');
+  await page.getByLabel(/DPI/i).fill('300');
+  await button(page,'Apply Manual Requirements').click();
   await expect(page.getByText(/Source: rotated.jpg/)).toHaveCount(0);
 });
 for(const route of ['qr-code-generator','wifi-qr-code-generator','upi-qr-code-generator']) test(route+' invalidates stale exports and recovers',async({page})=>{
@@ -291,8 +307,11 @@ test('T114 grade scale mismatch blocks misleading GPA and weighted retry works',
 });
 test('T115 leap-day calendar differences work across month ends and invalid input',async({page})=>{
   await open(page,'date-difference-calculator');
+  await page.waitForLoadState('networkidle');
   const start=page.getByLabel('Start Date',{exact:true});
+  await expect(start).toBeVisible();
   await start.fill('');
+  await expect(start).toHaveValue('');
   await expect(page.getByText('Enter both dates.')).toBeVisible();
   await start.fill('2024-01-31');
   await page.getByLabel('End Date',{exact:true}).fill('2024-03-01');

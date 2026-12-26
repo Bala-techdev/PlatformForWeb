@@ -1,4 +1,4 @@
-import { Archive, CheckCircle2, Download, XCircle } from 'lucide-react';
+import { Archive, CheckCircle2, Download, Info, XCircle } from 'lucide-react';
 import { triggerBlobDownload } from '../../utils/download.js';
 import { Button } from './index.jsx';
 
@@ -14,17 +14,19 @@ export function DownloadButton({ blob, filename, archive = false, children = 'Do
 }
 
 export function ValidationResult({ check }) {
-  const Icon = check.pass ? CheckCircle2 : XCircle;
+  const isManual = check.pass === null || check.status === 'manual';
+  const Icon = isManual ? Info : check.pass ? CheckCircle2 : XCircle;
+  const srLabel = isManual ? 'Manual review' : check.pass ? 'Passed' : 'Needs attention';
   return (
-    <div className="fz-check" data-pass={check.pass}>
+    <div className="fz-check" data-pass={isManual ? 'manual' : check.pass}>
       <Icon size={18} aria-hidden="true" />
       <div>
         <p className="font-semibold">
-          <span className="sr-only">{check.pass ? 'Passed' : 'Needs attention'} </span>
+          <span className="sr-only">{srLabel} </span>
           {check.label}
         </p>
         <p>{check.detail}</p>
-        {!check.pass && <p className="mt-1 font-medium">Fix: {check.fix}</p>}
+        {!check.pass && check.fix && <p className="mt-1 font-medium">{isManual ? 'Next step:' : 'Fix:'} {check.fix}</p>}
       </div>
     </div>
   );

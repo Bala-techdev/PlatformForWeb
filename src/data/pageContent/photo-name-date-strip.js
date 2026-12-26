@@ -46,7 +46,7 @@ export default {
       fix: 'Print the recent date on which the photo was captured, unless the official notice specifically asks for another date.',
     },
     {
-      mistake: 'Using lowercase or stylized fonts that blur at 276 × 354 px.',
+      mistake: 'Using lowercase or stylized fonts that blur at small passport-photo pixel dimensions.',
       fix: 'Stick to clean uppercase black text on a solid white strip so every character remains readable.',
     },
   ],
@@ -121,13 +121,13 @@ export default {
   featuredGuides: [
     {
       to: '/tnpsc-photo-resizer',
-      label: 'TNPSC Photo & Signature Resizer',
-      description: 'Dedicated TNPSC OTR preset with 276×354 px and 20–50 KB bounds.',
+      label: 'TNPSC Photo & Signature Preparation Tool',
+      description: 'Manual safe-mode workspace — confirm dimensions and KB rules in your active TNPSC notice.',
     },
     {
       to: '/ssc-photo-signature',
       label: 'SSC Photo & Signature Resizer',
-      description: 'Live photo vs. upload slot guide and 10–20 KB signature prep.',
+      description: 'Live capture notice and manual signature prep — confirm rules in your active SSC notification.',
     },
   ],
 };

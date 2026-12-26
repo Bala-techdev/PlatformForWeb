@@ -1,3 +1,4 @@
+import { useActiveWork } from '../hooks/useActiveWork.js';
 import { useMemo, useState } from 'react';
 import { CalendarClock, Download, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { DocumentPrivacyBanner, DocumentToolErrorBoundary } from './DocumentToolShell.jsx';
@@ -58,6 +59,12 @@ export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
   const [countdowns, setCountdowns, restored] = useSavedList(COUNTDOWNS, calcType === 'countdown');
   const [newExamTitle, setNewExamTitle] = useState('');
   const [newExamDate, setNewExamDate] = useState('2027-06-01');
+  const [calcEdited, setCalcEdited] = useState(false);
+  useActiveWork(
+    `student-calc-${calcType}`,
+    Boolean(calcEdited || newExamTitle.trim()),
+    'calculator-input'
+  );
 
   const pctResult = useMemo(() => calculatePercentage({ mode: pctMode, a: pctA, b: pctB }), [pctMode, pctA, pctB]);
   const avgResult = useMemo(() => calculateAverageMarks(subjects), [subjects]);
@@ -80,7 +87,7 @@ export function StudentCalcSuiteTool({ calcType = 'percentage' }) {
 
   return (
     <DocumentToolErrorBoundary>
-      <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+      <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6" onInput={() => setCalcEdited(true)}>
         <DocumentPrivacyBanner />
 
         {calcType === 'percentage' ? (

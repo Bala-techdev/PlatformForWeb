@@ -1,3 +1,4 @@
+import { useActiveWork } from '../hooks/useActiveWork.js';
 import {PdfReview} from './PdfReview.jsx';
 import {assertPdfCopy} from '../utils/pdfProcessor.js';
 import { useRef, useState } from 'react';
@@ -27,6 +28,7 @@ export function WordToPdfTool() {
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null); // { blob, filename, originalBytes, resultBytes, htmlPreview, warnings, blockCount }
+  useActiveWork('word-to-pdf', Boolean(file || processing || result), processing ? 'processing' : result ? 'retained-result' : 'selected-file');
 
   const cancelledRef = useRef(false);
 

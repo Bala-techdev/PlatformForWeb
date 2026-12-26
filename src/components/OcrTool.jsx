@@ -1,3 +1,4 @@
+import { useActiveWork } from '../hooks/useActiveWork.js';
 import { UploadArt } from './ToolWorkspace.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Copy, Download, FileText, Upload } from 'lucide-react';
@@ -29,6 +30,7 @@ export function OcrTool({ defaultLang = 'eng' }) {
   const [confidenceReport, setConfidenceReport] = useState(null);
   const [useRegion, setUseRegion] = useState(false);
   const [region, setRegion] = useState({ xPct: 0, yPct: 0, wPct: 100, hPct: 100 });
+  useActiveWork('ocr-tool', Boolean(running || text || previewUrl), running ? 'processing' : 'ocr-result');
 
   useEffect(() => {
     return () => {

@@ -8,10 +8,30 @@ import {
   canReloadForControllerChange,
   detectActiveWork,
   getOfflineCapabilityBadge,
+  installDirtyInputTracker,
   markControllerReloadExecuted,
   recordUpdateReloadIntent,
   reloadCurrentPage,
+  subscribeActiveWork,
 } from '../utils/offlineManager.js';
+
+const REASON_LABELS = {
+  processing: 'active processing',
+  'selected-file': 'selected file',
+  'unsaved-input': 'unsaved form/numeric input',
+  'retained-result': 'retained tool result',
+  'image-editor': 'image editing session',
+  'ocr-result': 'OCR result',
+  'resume-draft': 'unsaved resume changes',
+  'spreadsheet-edit': 'spreadsheet edits',
+  'calculator-input': 'calculator inputs',
+  'exam-progress': 'exam preparation progress',
+  'customer-session': 'active customer session',
+};
+
+function formatWorkReasons(reasons) {
+  return reasons.map((r) => REASON_LABELS[r] || r).join(', ');
+}
 
 export function PwaStatusBar() {
   const { language, t } = useLanguage();
@@ -22,6 +42,7 @@ export function PwaStatusBar() {
   const [dismissedInstall, setDismissedInstall] = useState(false);
   const [waitingWorker, setWaitingWorker] = useState(null);
   const [updateDismissed, setUpdateDismissed] = useState(false);
+  const [queuedWhenSafe, setQueuedWhenSafe] = useState(false);
   const [confirmingActiveWork, setConfirmingActiveWork] = useState(false);
   const [activeWorkReasons, setActiveWorkReasons] = useState([]);
   const [externalActivation, setExternalActivation] = useState(false);
@@ -30,13 +51,38 @@ export function PwaStatusBar() {
   const targetScriptKeyRef = useRef('');
   const hasReloadedRef = useRef(false);
   const hadControllerRef = useRef(false);
+  const waitingWorkerRef = useRef(null);
+  const queuedWhenSafeRef = useRef(false);
+
+  useEffect(() => {
+    waitingWorkerRef.current = waitingWorker;
+  }, [waitingWorker]);
+
+  useEffect(() => {
+    queuedWhenSafeRef.current = queuedWhenSafe;
+  }, [queuedWhenSafe]);
 
   const routeSlug =
     pathname.replace(/^\/(?:ta|hi)(?=\/)/, '').replace(/^\/+|\/+$/g, '').split('/')[0] || '';
   const offlineBadge = getOfflineCapabilityBadge(routeSlug, isOnline);
 
+  const commitWorkerActivation = (worker) => {
+    if (!worker) return;
+    const scriptKey = worker.scriptURL || 'sw';
+    targetScriptKeyRef.current = scriptKey;
+    userApprovedUpdateRef.current = true;
+    queuedWhenSafeRef.current = false;
+    setQueuedWhenSafe(false);
+    recordUpdateReloadIntent(scriptKey);
+    setConfirmingActiveWork(false);
+    // Controlled update: only activates waiting SW after explicit user approval.
+    worker.postMessage({ type: 'SKIP_WAITING' });
+    setWaitingWorker(null);
+  };
+
   useEffect(() => {
     setIsOnline(navigator.onLine !== false);
+    const uninstallDirtyTracker = installDirtyInputTracker(document);
     const onOnline = () => setIsOnline(true);
     const onOffline = () => setIsOnline(false);
     const onBeforeInstall = (e) => {
@@ -90,9 +136,10 @@ export function PwaStatusBar() {
       const wasUpdate = hadControllerRef.current;
       hadControllerRef.current = Boolean(sw?.controller);
 
-      // Clear any stale waiting worker banner immediately once controller changes.
       setWaitingWorker(null);
       setConfirmingActiveWork(false);
+      setQueuedWhenSafe(false);
+      queuedWhenSafeRef.current = false;
       setUpdateDismissed(false);
 
       if (!wasUpdate) {
@@ -148,6 +195,7 @@ export function PwaStatusBar() {
     return () => {
       disposed = true;
       cancelSwLookup();
+      uninstallDirtyTracker();
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
       window.removeEventListener('beforeinstallprompt', onBeforeInstall);
@@ -157,22 +205,36 @@ export function PwaStatusBar() {
     };
   }, []);
 
+  // Automatically apply a queued "Update when safe" ONLY after active work drops to zero.
+  useEffect(() => {
+    if (!queuedWhenSafe || !waitingWorker) return undefined;
+    const checkAndApply = (snapshot) => {
+      if (!queuedWhenSafeRef.current || !waitingWorkerRef.current) return;
+      if (!snapshot.busy) {
+        commitWorkerActivation(waitingWorkerRef.current);
+      } else {
+        setActiveWorkReasons(snapshot.reasons);
+      }
+    };
+    const unsubscribe = subscribeActiveWork(checkAndApply);
+    return unsubscribe;
+  }, [queuedWhenSafe, waitingWorker]);
+
+  // Re-evaluate queued update when navigating between routes (e.g. leaving a workspace).
+  useEffect(() => {
+    if (!queuedWhenSafe || !waitingWorker) return;
+    const snap = detectActiveWork();
+    if (!snap.busy) {
+      commitWorkerActivation(waitingWorker);
+    } else {
+      setActiveWorkReasons(snap.reasons);
+    }
+  }, [pathname, queuedWhenSafe, waitingWorker]);
+
   const handleInstall = async () => {
     if (!installPrompt) return;
     await installPrompt.prompt();
     setInstallPrompt(null);
-  };
-
-  const commitWaitingWorkerUpdate = () => {
-    if (!waitingWorker) return;
-    const scriptKey = waitingWorker.scriptURL || 'sw';
-    targetScriptKeyRef.current = scriptKey;
-    userApprovedUpdateRef.current = true;
-    recordUpdateReloadIntent(scriptKey);
-    setConfirmingActiveWork(false);
-    // Controlled update: only activates waiting SW after explicit user action.
-    waitingWorker.postMessage({ type: 'SKIP_WAITING' });
-    setWaitingWorker(null);
   };
 
   const handleApplyUpdate = () => {
@@ -181,13 +243,33 @@ export function PwaStatusBar() {
     if (work.busy && !confirmingActiveWork) {
       setActiveWorkReasons(work.reasons);
       setConfirmingActiveWork(true);
+      setQueuedWhenSafe(false);
       return;
     }
-    commitWaitingWorkerUpdate();
+    commitWorkerActivation(waitingWorker);
+  };
+
+  const handleUpdateWhenSafe = () => {
+    if (!waitingWorker) return;
+    const work = detectActiveWork();
+    if (!work.busy) {
+      commitWorkerActivation(waitingWorker);
+      return;
+    }
+    setActiveWorkReasons(work.reasons);
+    setConfirmingActiveWork(false);
+    setQueuedWhenSafe(true);
+    setUpdateDismissed(false);
   };
 
   const handleManualRefresh = () => {
     if (hasReloadedRef.current) return;
+    const work = detectActiveWork();
+    if (work.busy && !confirmingActiveWork) {
+      setActiveWorkReasons(work.reasons);
+      setConfirmingActiveWork(true);
+      return;
+    }
     hasReloadedRef.current = true;
     markControllerReloadExecuted(navigator.serviceWorker?.controller?.scriptURL || 'sw');
     reloadCurrentPage();
@@ -239,22 +321,16 @@ export function PwaStatusBar() {
               <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />
               A new version of Formzilo is ready. Finish or save your current work, then update.
             </span>
+            {queuedWhenSafe ? (
+              <p className="text-[11px] font-medium text-amber-950 dark:text-amber-100">
+                Update queued — will apply automatically once active work clears
+                {activeWorkReasons.length > 0 ? ` (${formatWorkReasons(activeWorkReasons)})` : ''}.
+              </p>
+            ) : null}
             {confirmingActiveWork ? (
               <p className="text-[11px] font-medium text-amber-950 dark:text-amber-100">
                 Active work detected
-                {activeWorkReasons.length > 0
-                  ? ` (${activeWorkReasons
-                      .map(
-                        (r) =>
-                          ({
-                            processing: 'active processing',
-                            'selected-file': 'selected file',
-                            'unsaved-input': 'unsaved form/text input',
-                            'customer-session': 'active customer session',
-                          })[r] || r
-                      )
-                      .join(', ')})`
-                  : ''}. Updating will reload this tab and discard unsaved in-memory work.
+                {activeWorkReasons.length > 0 ? ` (${formatWorkReasons(activeWorkReasons)})` : ''}. Updating will reload this tab and discard unsaved in-memory work.
               </p>
             ) : null}
           </div>
@@ -263,7 +339,7 @@ export function PwaStatusBar() {
               <>
                 <button
                   type="button"
-                  onClick={commitWaitingWorkerUpdate}
+                  onClick={() => commitWorkerActivation(waitingWorker)}
                   className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-amber-800 px-3 py-1.5 font-semibold text-white hover:bg-amber-900"
                 >
                   Update &amp; reload
@@ -274,6 +350,26 @@ export function PwaStatusBar() {
                   className="inline-flex min-h-[38px] items-center rounded-lg border border-amber-300 px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:text-amber-200"
                 >
                   Keep working
+                </button>
+              </>
+            ) : queuedWhenSafe ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveWorkReasons(detectActiveWork().reasons);
+                    setConfirmingActiveWork(true);
+                  }}
+                  className="inline-flex min-h-[38px] items-center rounded-lg bg-amber-800 px-3 py-1.5 font-semibold text-white hover:bg-amber-900"
+                >
+                  Update now
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setQueuedWhenSafe(false)}
+                  className="inline-flex min-h-[38px] items-center rounded-lg border border-amber-300 px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:text-amber-200"
+                >
+                  Cancel queued update
                 </button>
               </>
             ) : (
@@ -287,11 +383,18 @@ export function PwaStatusBar() {
                 </button>
                 <button
                   type="button"
+                  onClick={handleUpdateWhenSafe}
+                  className="inline-flex min-h-[38px] items-center rounded-lg border border-amber-400 bg-white px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-100"
+                >
+                  Update when safe
+                </button>
+                <button
+                  type="button"
                   onClick={() => setUpdateDismissed(true)}
-                  aria-label="Later"
+                  aria-label="Update later"
                   className="inline-flex min-h-[38px] items-center rounded-lg border border-amber-300 px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:text-amber-200"
                 >
-                  Later
+                  Update later
                 </button>
               </>
             )}
@@ -318,24 +421,35 @@ export function PwaStatusBar() {
           aria-live="polite"
           className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-xs text-sky-900 dark:border-sky-900 dark:bg-sky-950/50 dark:text-sky-200"
         >
-          <span className="inline-flex items-center gap-2 font-medium">
-            <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />
-            A newer version of Formzilo was activated in another tab. Refresh when you are ready to load it here.
-          </span>
+          <div className="space-y-1">
+            <span className="inline-flex items-center gap-2 font-medium">
+              <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />
+              A newer version of Formzilo was activated in another tab. Refresh when you are ready to load it here.
+            </span>
+            {confirmingActiveWork ? (
+              <p className="text-[11px] font-medium text-sky-950 dark:text-sky-100">
+                Active work detected
+                {activeWorkReasons.length > 0 ? ` (${formatWorkReasons(activeWorkReasons)})` : ''}. Refreshing will discard unsaved in-memory work in this tab.
+              </p>
+            ) : null}
+          </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handleManualRefresh}
               className="inline-flex min-h-[38px] items-center rounded-lg bg-sky-700 px-3 py-1.5 font-semibold text-white hover:bg-sky-800"
             >
-              Refresh page
+              {confirmingActiveWork ? 'Refresh & discard' : 'Refresh page'}
             </button>
             <button
               type="button"
-              onClick={() => setExternalActivation(false)}
+              onClick={() => {
+                setConfirmingActiveWork(false);
+                setExternalActivation(false);
+              }}
               className="inline-flex min-h-[38px] items-center rounded-lg border border-sky-300 px-2.5 py-1 font-semibold text-sky-900 hover:bg-sky-100 dark:border-sky-700 dark:text-sky-200"
             >
-              Dismiss
+              {confirmingActiveWork ? 'Keep working' : 'Dismiss'}
             </button>
           </div>
         </div>

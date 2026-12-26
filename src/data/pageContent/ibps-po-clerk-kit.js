@@ -112,7 +112,7 @@ export default {
     {
       question: 'What if my IBPS handwritten declaration JPG is too large?',
       answer:
-        'Crop excess blank paper around your four-line paragraph first, then export at 50–100 KB (or the active notice limit) while zooming in to confirm every word stays sharp.',
+        'Crop excess blank paper around your four-line paragraph first, then export to the active notice KB limit while zooming in to confirm every word stays sharp.',
     },
   ],
   visualGuide: {

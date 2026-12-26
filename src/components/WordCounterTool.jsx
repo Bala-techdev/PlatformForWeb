@@ -1,3 +1,4 @@
+import { useActiveWork } from '../hooks/useActiveWork.js';
 import { useMemo, useState } from 'react';
 import { Copy, Download, RotateCcw } from 'lucide-react';
 import { useLanguage } from '../hooks/useLanguage.js';
@@ -54,6 +55,7 @@ export function WordCounterTool({ defaultMode = 'words' }) {
   const [cleanupPreview, setCleanupPreview] = useState(null);
   const [extractedList, setExtractedList] = useState(null);
   const [copied, setCopied] = useState(false);
+  useActiveWork('word-counter', Boolean(text.trim()), 'unsaved-input');
 
   const stats = useMemo(() => analyzeTextStats(text), [text]);
   const unicodeMetrics = useMemo(() => analyzeUnicodeMetrics(text), [text]);

@@ -1,5 +1,9 @@
 # 08 · Implementation status
 
+## Level 25.9.5 · Final confirmed blocker remediation (uncommitted local verification)
+
+Local fixes implemented and verified for `23A`/`F10` (application-level `useActiveWork` registry across 14 workspaces, `WeakMap` dirty-input baseline tracker immune to React 18 `defaultValue` mutations, `Update later` / `Update when safe` / `Update & reload` controls, multi-tab isolation), `F4`/`09A` containment (`photoChecker` safe mode, `/tnpsc-signature-resizer` single-slot manual safe mode with `lastVerified: null`, `ExamKitRichSections` + `PresetPage` JSON-LD sanitization, TNPSC/exam prose cleanup), and the 5 reconciled Chromium E2E tests (`30/30` at `5/5` each). `F4` remains explicitly **OPEN (`0/231` verified rules)**. Vitest: `64/64` files (`340/340` pre-`WeakMap` tweak; `3/3` files / `14/14` targeted post-`WeakMap`); build (`591` routes, `116` sitemap URLs), lint, QA (`10/10`), parity, links, schema (`1,548` blocks), sitemap, duplicates, placeholders passed; targeted Chromium `10/10` passed; uninterrupted 128-case Chromium suite `127/128` (sole failure: pre-existing `study-timetable-maker` pre-hydration `start.fill` race saving `2026-12-26-slot-0`). Node `v24.21.0` used (Node 22 unavailable). See [25-9-5-FINAL-BLOCKER-FIX.md](25-9-5-FINAL-BLOCKER-FIX.md). No commit, merge, push, deployment, or advertising enabled.
+
 ## Level 25.8 · Current checkpoint
 
 49 verified, 60 partial, 42 implemented unverified, 6 externally blocked. F4 remains open. See [closure evidence](25-8-REQUIREMENTS-CLOSURE.md) and [157-row matrix](25-8-REQUIREMENTS-MATRIX.json).

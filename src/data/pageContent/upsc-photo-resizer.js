@@ -107,7 +107,7 @@ export default {
     {
       question: 'What ID PDF size is required for UPSC applications?',
       answer:
-        'UPSC typically enforces a specific PDF size ceiling (commonly 20 KB–300 KB depending on the form) for your Aadhaar, Passport, PAN, or Voter ID scan. Check the active notification and use our local PDF Compressor if needed.',
+        'Check the active UPSC notification for the exact PDF size range required for your Aadhaar, Passport, PAN, or Voter ID scan, and use our local PDF Compressor if needed.',
     },
     {
       question: 'Can I use the same photo for UPSC Prelims and Mains (DAF)?',

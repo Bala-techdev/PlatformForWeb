@@ -5,7 +5,7 @@ import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { ExamKitWorkspace } from '../components/ExamKitWorkspace.jsx';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
 import verifiedRulesData from '../data/verifiedRules.json';
-import { formatSafeSlotSummary } from '../utils/examSafeMode.js';
+import { formatSafeSlotSummary, sanitizeUnverifiedExamText } from '../utils/examSafeMode.js';
 import { getExamRuleSummary } from '../utils/ruleVerification.js';
 import { getExamPublicContent } from '../utils/examPublicContent.js';
 import { PAGE_CONTENT_BY_PATH } from '../data/pageContent/index.js';
@@ -26,12 +26,16 @@ export default function PresetPage({ forcedSlug = null }) {
   const pageContent = PAGE_CONTENT_BY_PATH[exam.canonicalPath] || null;
   const examData = getExamStructuredData(exam.slug);
   const examContentComplete = isExamContentComplete(examData);
-  const visibleFaqs =
+  const visibleFaqs = (
     Array.isArray(pageContent?.faqs) && pageContent.faqs.length > 0
       ? pageContent.faqs
       : examContentComplete && Array.isArray(examData?.faqs)
         ? examData.faqs
-        : [];
+        : []
+  ).map((faq) => ({
+    question: sanitizeUnverifiedExamText(faq.question, rulesVerified),
+    answer: sanitizeUnverifiedExamText(faq.answer, rulesVerified),
+  }));
 
   const relatedExams = exam.relatedExamSlugs
     .map((s) => EXAMS.find((item) => item.slug === s))
