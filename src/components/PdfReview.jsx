@@ -35,7 +35,7 @@ function DetailPreview({file,page}) {
   </div>:<p role="status">{error || 'Rendering details…'}</p>;
 }
 
-export function PdfReview({files,standalone=false,output=false,marksheet=false}) {
+export function PdfReview({files,standalone=false,output=false,marksheet=false,tamil=false}) {
   const [reports,setReports]=useState([]);
   const [progress,setProgress]=useState('');
   const [error,setError]=useState('');
@@ -54,14 +54,14 @@ export function PdfReview({files,standalone=false,output=false,marksheet=false})
     const controller=new AbortController();
     active.current=controller;
     const {signal}=controller;
-    setProgress('Opening PDF…');
+    setProgress(tamil ? 'PDF திறக்கப்படுகிறது…' : 'Opening PDF…');
     setReports([]);
     setError('');
     setExpanded('');
     setPassword('');
     try {
       const result=await inspectPdfs(files,{signal,password:credential,onProgress:label=>{
-        if(!signal.aborted) setProgress('Checking '+label+'…');
+        if(!signal.aborted) setProgress(tamil ? `${label} சரிபார்க்கப்படுகிறது…` : 'Checking '+label+'…');
       }});
       if(!signal.aborted) setReports(result);
     } catch(err) {
@@ -100,19 +100,47 @@ export function PdfReview({files,standalone=false,output=false,marksheet=false})
   if(!files.length) return null;
   const locked=reports.some(r=>r.protected && r.error);
   return <section className="my-4 min-w-0 space-y-3 rounded-2xl border border-slate-300 p-4 text-sm dark:border-slate-600">
-    <h3 className="text-base font-semibold">{output?'Check the exported copy':files.length>1?'Compare pages across files':'Page review'}</h3>
+    <h3 className="text-base font-semibold">
+      {tamil
+        ? output
+          ? 'வெளியீட்டு நகலைச் சரிபார்க்கவும்'
+          : files.length>1
+            ? 'கோப்புகளுக்கு இடையிலான பக்கங்களை ஒப்பிடவும்'
+            : 'பக்க சரிபார்ப்பு'
+        : output?'Check the exported copy':files.length>1?'Compare pages across files':'Page review'}
+    </h3>
     {!standalone && !output && <SignatureNotice/>}
-    {(signed || reports.some(r=>r.signature)) && <p role="alert">Possible digital signature or empty signature field. This does not verify validity. Preserve the original.</p>}
+    {(signed || reports.some(r=>r.signature)) && (
+      <p role="alert">
+        {tamil
+          ? 'டிஜிட்டல் கையொப்பம் அல்லது கையொப்பப் புலம் இருக்கலாம். இது செல்லுபடியை உறுதிப்படுத்தாது. மூலக் கோப்பைப் பாதுகாக்கவும்.'
+          : 'Possible digital signature or empty signature field. This does not verify validity. Preserve the original.'}
+      </p>
+    )}
     {marksheet && <p>Check every grade, decimal, roll number and seal at full size. If unclear, raise the KB target or use light compression.</p>}
     {standalone && locked && <label className="block">Document password (authorized access only)
       <input type="password" autoComplete="off" value={password} onChange={e=>setPassword(e.target.value)} className="block min-h-11 max-w-full rounded-lg border bg-transparent px-3"/>
     </label>}
     <div role="status">{progress || error}</div>
-    {output && <p>Enlarge a page to inspect a 2× rendering of the exported bytes. Scroll to check small text.</p>}
-    {progress?<button type="button" className="min-h-11 underline" onClick={stop}>Cancel review</button>:
-      <button type="button" onClick={()=>review(password)} className="min-h-11 rounded-xl bg-indigo-700 px-4 font-semibold text-white">{locked && standalone?'Open and check':reports.length?'Check again':'Check pages'}</button>}
+    {output && (
+      <p>
+        {tamil
+          ? 'சிறிய எழுத்துகளைச் சரிபார்க்கப் பக்கத்தைப் 2× அளவில் பெரிதாக்கி உருட்டிப் பாருங்கள்.'
+          : 'Enlarge a page to inspect a 2× rendering of the exported bytes. Scroll to check small text.'}
+      </p>
+    )}
+    {progress?<button type="button" className="min-h-11 underline" onClick={stop}>{tamil ? 'சரிபார்ப்பை ரத்து செய்' : 'Cancel review'}</button>:
+      <button type="button" onClick={()=>review(password)} className="min-h-11 rounded-xl bg-indigo-700 px-4 font-semibold text-white">
+        {tamil
+          ? locked && standalone ? 'திறந்து சரிபார்க்கவும்' : reports.length ? 'மீண்டும் சரிபார்க்கவும்' : 'பக்கங்களைச் சரிபார்க்கவும்'
+          : locked && standalone?'Open and check':reports.length?'Check again':'Check pages'}
+      </button>}
     {reports.length>0 && <>
-      <p>Visual checks are estimates. Small marks, fine differences and very large images may be missed. No page is removed automatically.</p>
+      <p>
+        {tamil
+          ? 'காட்சிச் சரிபார்ப்புகள் மதிப்பீடுகள் மட்டுமே. மிகச் சிறிய எழுத்துகள் அல்லது வேறுபாடுகள் விடுபடலாம். எந்தப் பக்கமும் தானாக நீக்கப்படாது.'
+          : 'Visual checks are estimates. Small marks, fine differences and very large images may be missed. No page is removed automatically.'}
+      </p>
       {reports.length<files.length && <p>Partial review. Check remaining files separately.</p>}
       {reports.map(r=><section className="space-y-2" key={r.number}>
         <h4 className="font-semibold">File {r.number} · {r.size.toLocaleString('en-US')} bytes ({(r.size/1024).toFixed(2)} KB) {r.count && '· '+r.count+' pages'}</h4>

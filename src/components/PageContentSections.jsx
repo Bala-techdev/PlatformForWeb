@@ -30,18 +30,30 @@ export function PageContentSections({
 }) {
   if (!content) return null;
 
+  const labels = content.labels || {};
+  const sampleLabels = labels.sample || null;
+
   return (
     <div data-seo-content className="space-y-6">
+      {content.reviewNotice ? (
+        <p
+          role="note"
+          className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs leading-relaxed text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200"
+        >
+          {content.reviewNotice}
+        </p>
+      ) : null}
+
       {content.intro ? (
         <p className="rounded-xl border border-slate-200 bg-white p-4 text-sm leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
           {content.intro}
         </p>
       ) : null}
 
-      <ListSection title="How to use this tool" items={content.steps} ordered />
+      <ListSection title={labels.howToTitle || 'How to use this tool'} items={content.steps} ordered />
 
       <ListSection
-        title="Why applications can be rejected"
+        title={labels.whyRejectedTitle || 'Why applications can be rejected'}
         items={content.whyRejected}
         renderItem={(item) => (
           <>
@@ -51,10 +63,10 @@ export function PageContentSections({
         )}
       />
 
-      <ListSection title="Before you upload" items={content.beforeUpload} />
+      <ListSection title={labels.beforeUploadTitle || 'Before you upload'} items={content.beforeUpload} />
 
       <ListSection
-        title="Common mistakes and fixes"
+        title={labels.mistakesTitle || 'Common mistakes and fixes'}
         items={content.mistakes}
         renderItem={(item) => (
           <>
@@ -67,8 +79,8 @@ export function PageContentSections({
       {content.deviceTips ? (
         <section className="grid gap-4 md:grid-cols-2">
           {[
-            ['Phone tips', content.deviceTips.phone],
-            ['Laptop tips', content.deviceTips.laptop],
+            [labels.phoneTipsTitle || 'Phone tips', content.deviceTips.phone],
+            [labels.laptopTipsTitle || 'Laptop tips', content.deviceTips.laptop],
           ].map(([title, tips]) => (
             <div key={title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">{title}</h2>
@@ -148,7 +160,9 @@ export function PageContentSections({
 
       {Array.isArray(content.featuredGuides) && content.featuredGuides.length > 0 ? (
         <section className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-5 shadow-sm dark:border-indigo-900/50 dark:bg-indigo-950/20 sm:p-6">
-          <h2 className="text-base font-bold text-slate-900 dark:text-white">Dedicated Step-by-Step Guides</h2>
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">
+            {labels.guidesTitle || 'Dedicated Step-by-Step Guides'}
+          </h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {content.featuredGuides.map((g) => (
               <Link
@@ -171,12 +185,16 @@ export function PageContentSections({
           asset={content.workedExample.asset}
           alt={content.workedExample.alt}
           caption={content.workedExample.caption}
+          labels={sampleLabels}
         />
       ) : content.workedExample ? (
         <SampleImageExample
           asset={content.workedExample.asset}
           alt={content.workedExample.alt}
           caption={content.workedExample.caption}
+          width={content.workedExample.width}
+          height={content.workedExample.height}
+          fit={content.workedExample.fit}
         />
       ) : null}
 
@@ -206,7 +224,9 @@ export function PageContentSections({
       ) : null}
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
-        <h2 className="text-lg font-bold text-slate-900 dark:text-white">Frequently asked questions</h2>
+        <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+          {labels.faqsTitle || 'Frequently asked questions'}
+        </h2>
         <div className="mt-3 divide-y divide-slate-200 dark:divide-slate-800">
           {content.faqs.map((faq) => (
             <details key={faq.question} className="py-3">
@@ -229,7 +249,7 @@ export function PageContentSections({
           </>
         ) : (
           <p className="font-medium text-slate-700 dark:text-slate-200">
-            Prepared by Bala S.
+            {labels.preparedBy || 'Prepared by Bala S.'}
           </p>
         )}
         {showRuleStatus ? (
@@ -241,30 +261,31 @@ export function PageContentSections({
         ) : null}
         <div className="mt-3 flex flex-wrap gap-4 font-semibold">
           <Link to="/how-we-verify" className="text-indigo-700 underline dark:text-indigo-300">
-            How we verify rules
+            {labels.verifyLink || 'How we verify rules'}
           </Link>
           <Link to="/how-it-works-privacy" className="text-indigo-700 underline dark:text-indigo-300">
-            How local processing works
+            {labels.localProcessingLink || 'How local processing works'}
           </Link>
         </div>
       </section>
 
       <section className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 dark:border-emerald-900/60 dark:bg-emerald-950/20">
         <h2 className="text-base font-bold text-emerald-950 dark:text-emerald-200">
-          Your files stay on your device
+          {labels.privacyHeading || 'Your files stay on your device'}
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-emerald-950/90 dark:text-emerald-200/90">
-          Supported file operations run in your browser. To verify it yourself, open your browser&apos;s Network panel before selecting a file and check that the file contents are not sent in a request. Network requests for the site, scripts, or static assets are separate from uploading your document.
+          {labels.privacyBody ||
+            "Supported file operations run in your browser. To verify it yourself, open your browser's Network panel before selecting a file and check that the file contents are not sent in a request. Network requests for the site, scripts, or static assets are separate from uploading your document."}
         </p>
         <div className="mt-3 flex flex-wrap gap-4 text-sm font-semibold">
           <Link to="/how-it-works-privacy" className="text-indigo-700 underline dark:text-indigo-300">
-            How local processing works
+            {labels.localProcessingLink || 'How local processing works'}
           </Link>
           <Link to="/privacy-policy" className="text-indigo-700 underline dark:text-indigo-300">
-            Privacy policy
+            {labels.privacyPolicyLink || 'Privacy policy'}
           </Link>
           <Link to="/how-we-verify" className="text-indigo-700 underline dark:text-indigo-300">
-            How we verify rules
+            {labels.verifyLink || 'How we verify rules'}
           </Link>
         </div>
       </section>

@@ -3,7 +3,7 @@ function formatSize(bytes) {
   return `${(bytes / 1024).toFixed(2)} KB (${bytes.toLocaleString()} bytes)`;
 }
 
-export function SamplePdfExample({ asset, alt, caption }) {
+export function SamplePdfExample({ asset, alt, caption, labels = null }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [processing, setProcessing] = useState(false);
@@ -37,14 +37,16 @@ export function SamplePdfExample({ asset, alt, caption }) {
 
   return (
     <section className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-5 dark:border-indigo-900/60 dark:bg-indigo-950/20">
-      <h2 className="text-base font-bold text-slate-900 dark:text-white">Local worked example</h2>
+      <h2 className="text-base font-bold text-slate-900 dark:text-white">
+        {labels?.heading || 'Local worked example'}
+      </h2>
       <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">{caption}</p>
       <a
         href={asset}
         download
         className="mt-3 inline-block text-sm font-semibold text-indigo-700 underline dark:text-indigo-300"
       >
-        Download original sample PDF
+        {labels?.downloadOriginal || 'Download original sample PDF'}
       </a>
       <div className="mt-3">
         <button
@@ -53,7 +55,9 @@ export function SamplePdfExample({ asset, alt, caption }) {
           disabled={processing}
           className="min-h-[40px] rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-70"
         >
-          {processing ? 'Compressing locally…' : 'Run local compression example'}
+          {processing
+            ? labels?.runningButton || 'Compressing locally…'
+            : labels?.runButton || 'Run local compression example'}
         </button>
       </div>
       {error ? (
@@ -61,18 +65,23 @@ export function SamplePdfExample({ asset, alt, caption }) {
       ) : null}
       {result ? (
         <dl aria-live="polite" className="mt-4 grid gap-x-4 gap-y-1 text-xs sm:grid-cols-2">
-          <dt className="font-semibold text-slate-700 dark:text-slate-200">Original</dt>
+          <dt className="font-semibold text-slate-700 dark:text-slate-200">{labels?.original || 'Original'}</dt>
           <dd>{formatSize(result.inputBytes)}</dd>
-          <dt className="font-semibold text-slate-700 dark:text-slate-200">Generated PDF</dt>
+          <dt className="font-semibold text-slate-700 dark:text-slate-200">{labels?.generated || 'Generated PDF'}</dt>
           <dd>{formatSize(result.outputBytes)}</dd>
-          <dt className="font-semibold text-slate-700 dark:text-slate-200">Pages</dt>
+          <dt className="font-semibold text-slate-700 dark:text-slate-200">{labels?.pages || 'Pages'}</dt>
           <dd>{result.pageCount}</dd>
-          <dt className="font-semibold text-slate-700 dark:text-slate-200">Demo target</dt>
-          <dd>{result.reachable ? '200 KB reached (demo only)' : '200 KB not reachable for this sample'}</dd>
+          <dt className="font-semibold text-slate-700 dark:text-slate-200">{labels?.demoTarget || 'Demo target'}</dt>
+          <dd>
+            {result.reachable
+              ? labels?.reached || '200 KB reached (demo only)'
+              : labels?.notReached || '200 KB not reachable for this sample'}
+          </dd>
         </dl>
       ) : null}
       <p className="mt-3 text-xs text-slate-600 dark:text-slate-400">
-        The generated output is measured in your browser. The demo target is illustrative and is not an official upload requirement.
+        {labels?.disclaimer ||
+          'The generated output is measured in your browser. The demo target is illustrative and is not an official upload requirement.'}
       </p>
       <span className="sr-only">{alt}</span>
     </section>

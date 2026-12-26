@@ -57,6 +57,7 @@ export function ToolPageLayout({
   toolEditorial = null,
   pageContent = null,
   relatedToolLinks = [],
+  layoutLabels = null,
 }) {
   const { t } = useLanguage();
   const ui = t.examUi || {};
@@ -165,7 +166,7 @@ export function ToolPageLayout({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Breadcrumbs
           items={[
-            { label: 'Home', to: '/' },
+            { label: layoutLabels?.home || 'Home', to: '/' },
             ...(backTo && backTo !== '/' ? [{ label: backLabel, to: backTo }] : []),
             { label: exam?.name || title },
           ]}
@@ -176,7 +177,7 @@ export function ToolPageLayout({
           className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300"
         >
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>100% on-device — files never leave your browser</span>
+          <span>{layoutLabels?.trustPill || '100% on-device — files never leave your browser'}</span>
         </Link>
       </div>
 
@@ -671,7 +672,7 @@ export function ToolPageLayout({
         <aside className="workspace-links rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="mb-2 flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Related in Category
+              {layoutLabels?.relatedInCategory || 'Related in Category'}
             </span>
             <button
               type="button"
@@ -679,7 +680,7 @@ export function ToolPageLayout({
               onClick={() => setCategoryLinksOpen((v) => !v)}
               className="text-[11px] font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
             >
-              {categoryLinksOpen ? 'Hide' : 'Show'}
+              {categoryLinksOpen ? layoutLabels?.hide || 'Hide' : layoutLabels?.show || 'Show'}
             </button>
           </div>
           {categoryLinksOpen ? (
@@ -700,7 +701,9 @@ export function ToolPageLayout({
       ) : null}
 
       {/* Related Internal Links */}
-      {relatedToolLinks.length > 0 ? <RelatedToolsBar links={relatedToolLinks} /> : null}
+      {relatedToolLinks.length > 0 ? (
+        <RelatedToolsBar title={layoutLabels?.relatedUtilities || 'Related Utilities'} links={relatedToolLinks} />
+      ) : null}
     </div>
   );
 }

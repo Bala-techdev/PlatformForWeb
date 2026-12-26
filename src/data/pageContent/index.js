@@ -38,6 +38,9 @@ import dateDifferenceCalculatorContent from './date-difference-calculator.js';
 import typingTestContent from './typing-test.js';
 import tamilFontConverterContent from './tamil-font-converter.js';
 import averageMarksCalculatorContent from './average-marks-calculator.js';
+import hindiOcrContent from './hindi-ocr.js';
+import tamilOcrContent from './tamil-ocr.js';
+import imageToTextContent from './image-to-text.js';
 
 export const PAGE_CONTENT_BY_PATH = Object.fromEntries(
   [
@@ -77,6 +80,9 @@ export const PAGE_CONTENT_BY_PATH = Object.fromEntries(
     typingTestContent,
     tamilFontConverterContent,
     averageMarksCalculatorContent,
+    hindiOcrContent,
+    tamilOcrContent,
+    imageToTextContent,
   ].map((content) => [
     content.path,
     content,

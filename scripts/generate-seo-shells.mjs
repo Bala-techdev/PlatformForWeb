@@ -375,7 +375,9 @@ if (fs.existsSync(headersSrcPath)) {
   if (LOCALE_INDEX_ALLOWLIST.length > 0) {
     headersText +=
       '\n' +
-      LOCALE_INDEX_ALLOWLIST.map((p) => `${p}\n  ! X-Robots-Tag\n  X-Robots-Tag: index, follow`).join('\n\n') +
+      LOCALE_INDEX_ALLOWLIST.map(
+        (p) => `${p}\n  ! X-Robots-Tag\n  X-Robots-Tag: index, follow\n\n${p}/\n  ! X-Robots-Tag`
+      ).join('\n\n') +
       '\n';
   }
   fs.writeFileSync(path.join(distDir, '_headers'), headersText);

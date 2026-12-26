@@ -8,19 +8,19 @@ import { formatBytesCompact } from '../utils/fileMetrics.js';
 export { formatBytesCompact };
 export const MOBILE_SIZE_WARN_BYTES = 50 * 1024 * 1024;
 
-export function DocumentPrivacyBanner() {
+export function DocumentPrivacyBanner({ text }) {
   return (
     <Link
       to="/how-it-works-privacy"
       className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs font-medium text-emerald-900 hover:bg-emerald-100/70 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-200"
     >
       <Lock className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-      <span>Processed on your device — Your file never leaves your device (Verify how &rarr;)</span>
+      <span>{text || 'Processed on your device — Your file never leaves your device (Verify how →)'}</span>
     </Link>
   );
 }
 
-export function LargeFileWarning({ fileSizeBytes }) {
+export function LargeFileWarning({ fileSizeBytes, message }) {
   if (!fileSizeBytes || fileSizeBytes <= MOBILE_SIZE_WARN_BYTES) return null;
   return (
     <div
@@ -29,13 +29,14 @@ export function LargeFileWarning({ fileSizeBytes }) {
     >
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
       <span>
-        Large file ({formatBytesCompact(fileSizeBytes)}). Files over 50 MB may run slower or hit tab memory limits on phones—consider splitting pages first if processing stalls.
+        {message ||
+          `Large file (${formatBytesCompact(fileSizeBytes)}). Files over 50 MB may run slower or hit tab memory limits on phones—consider splitting pages first if processing stalls.`}
       </span>
     </div>
   );
 }
 
-export function ProcessingProgressBar({ progress, statusText, onCancel }) {
+export function ProcessingProgressBar({ progress, statusText, onCancel, cancelLabel = 'Cancel' }) {
   return (
     <div
       role="status"
@@ -53,7 +54,7 @@ export function ProcessingProgressBar({ progress, statusText, onCancel }) {
             className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-900 dark:bg-slate-900 dark:text-rose-300"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
-            Cancel
+            {cancelLabel}
           </button>
         ) : null}
       </div>
@@ -75,7 +76,7 @@ export function ToolErrorAlert({ error }) {
   );
 }
 
-export function BeforeAfterSizeBar({ originalBytes, resultBytes, extraLabel, onReset }) {
+export function BeforeAfterSizeBar({ originalBytes, resultBytes, extraLabel, onReset, labels = null }) {
   const savedPct =
     originalBytes > 0 && resultBytes > 0
       ? Math.round(((originalBytes - resultBytes) / originalBytes) * 100)
@@ -86,12 +87,12 @@ export function BeforeAfterSizeBar({ originalBytes, resultBytes, extraLabel, onR
       <SuccessMessage>
         {originalBytes ? (
           <span>
-            Before: <strong>{formatBytesCompact(originalBytes)}</strong>
+            {labels?.before || 'Before'}: <strong>{formatBytesCompact(originalBytes)}</strong>
           </span>
         ) : null}
         {resultBytes ? (
           <span>
-            &rarr; After: <strong>{formatBytesCompact(resultBytes)}</strong>
+            &rarr; {labels?.after || 'After'}: <strong>{formatBytesCompact(resultBytes)}</strong>
           </span>
         ) : null}
         {savedPct !== null && savedPct > 0 ? (
@@ -109,7 +110,7 @@ export function BeforeAfterSizeBar({ originalBytes, resultBytes, extraLabel, onR
           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
         >
           <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-          Process another file
+          {labels?.reset || 'Process another file'}
         </button>
       ) : null}
     </div>
