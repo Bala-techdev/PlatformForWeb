@@ -6,6 +6,7 @@ import { getDocumentToolLink, DOCUMENT_TOOLS_BY_PATH } from '../data/documentToo
 import { DOCUMENT_TOOL_CONTENT } from '../data/documentToolContent.js';
 import { buildDocumentToolJsonLd } from '../utils/documentSeo.js';
 import { PAGE_CONTENT_BY_PATH } from '../data/pageContent/index.js';
+import compressPdf100kbTa from '../data/pageContent/compress-pdf-to-100kb.ta.js';
 import { PdfCompressorTool } from '../components/PdfCompressorTool.jsx';
 import { WordToPdfTool } from '../components/WordToPdfTool.jsx';
 import { PdfToWordTool } from '../components/PdfToWordTool.jsx';
@@ -40,13 +41,18 @@ const RELATED_LOOKUP = {
   },
 };
 
-function renderWorkspace(tool, defaultTargetKb) {
+function renderWorkspace(tool, defaultTargetKb, isTamil100KbPilot = false) {
   switch (tool.id) {
     case 'pdf-compressor':
     case 'compress-pdf-to-200kb':
     case 'compress-pdf-to-100kb':
     case 'compress-pdf-to-50kb':
-      return <PdfCompressorTool defaultTargetKb={defaultTargetKb || tool.defaultTargetKb || 200} />;
+      return (
+        <PdfCompressorTool
+          defaultTargetKb={defaultTargetKb || tool.defaultTargetKb || 200}
+          tamil={isTamil100KbPilot}
+        />
+      );
     case 'word-to-pdf':
       return <WordToPdfTool />;
     case 'pdf-to-word':
@@ -93,14 +99,28 @@ export default function DocumentToolRoutePage({ toolPath }) {
     ? queryTargetKb
     : tool.defaultTargetKb || 200;
 
+  // TODO(human-review): Native Tamil speaker must review /ta/compress-pdf-to-100kb metadata, headings, and content.
+  const isTamil100KbPilot = language === 'ta' && tool.id === 'compress-pdf-to-100kb';
   const editorial = DOCUMENT_TOOL_CONTENT[tool.id] || null;
   const canonicalPath = tool.canonicalPath || tool.path;
-  const pageContent = PAGE_CONTENT_BY_PATH[canonicalPath] || null;
+  const pageContent = isTamil100KbPilot
+    ? compressPdf100kbTa
+    : PAGE_CONTENT_BY_PATH[canonicalPath] || null;
+  const effectiveSeoTitle = isTamil100KbPilot
+    ? '100 KB PDF சுருக்கி – இலவசம் (தமிழ்) | Formzilo'
+    : tool.seoTitle;
+  const effectiveSeoDescription = isTamil100KbPilot
+    ? 'உங்கள் உலாவியிலேயே PDF கோப்புகளை 100 KB-க்குள் இலவசமாக சுருக்கவும். சர்வர் பதிவேற்றம் இல்லை, QR மற்றும் எழுத்து தெளிவு சரிபார்ப்பு.'
+    : tool.seoDescription;
+  const effectiveTitle = isTamil100KbPilot ? '100 KB PDF சுருக்கி – இலவசம்' : tool.h1;
+  const effectiveSubtitle = isTamil100KbPilot
+    ? '1–2 பக்க சான்றிதழ்கள், PAN/ஆதார் KYC மற்றும் உதவித்தொகை விண்ணப்பங்களுக்காக 100 KB இலக்கில் உங்கள் உலாவியிலேயே PDF கோப்புகளைச் சுருக்கலாம்.'
+    : tool.subtitle;
   const schemas = buildDocumentToolJsonLd({
-    name: tool.h1,
-    description: tool.seoDescription,
-    path: canonicalPath,
-    breadcrumbName: tool.h1,
+    name: effectiveTitle,
+    description: effectiveSeoDescription,
+    path: isTamil100KbPilot ? `/ta${canonicalPath}` : canonicalPath,
+    breadcrumbName: effectiveTitle,
   });
   const faqList = pageContent?.faqs?.length ? pageContent.faqs : editorial?.faqs || [];
   if (faqList.length) {
@@ -115,34 +135,61 @@ export default function DocumentToolRoutePage({ toolPath }) {
     });
   }
 
-  const relatedLinks = [
-    ...(tool.relatedPaths || [])
-      .map((p) => {
-        const docToolLink = getDocumentToolLink(p);
-        if (docToolLink) return docToolLink;
-        const toolPath = p.split('?')[0];
-        return RELATED_LOOKUP[toolPath] || null;
-      })
-      .filter(Boolean),
-    ...(tool.id === 'compress-pdf-to-100kb' && language !== 'ta'
-      ? [
-          {
-            to: '/ta/compress-pdf-to-100kb',
-            label: '100 KB PDF சுருக்கி (தமிழ்)',
-            description: 'தமிழ் பதிப்பில் 100 KB PDF சுருக்கி கருவியைப் பயன்படுத்தவும்.',
-          },
-        ]
-      : []),
-  ];
+  const taRelatedLookup = {
+    '/compress-pdf-to-50kb': {
+      to: '/compress-pdf-to-50kb',
+      label: '50 KB PDF சுருக்கி',
+      description: '1 பக்க உறுதிமொழி அல்லது ரசீதை 50 KB-க்குள் சுருக்கவும்.',
+    },
+    '/pdf-compressor': {
+      to: '/pdf-compressor',
+      label: 'முழு PDF சுருக்கி',
+      description: '50 KB, 100 KB, 200 KB அல்லது தனிப்பயன் KB இலக்கில் PDF சுருக்கவும்.',
+    },
+    '/blog/light-vs-strong-pdf-compression': {
+      to: '/blog/light-vs-strong-pdf-compression',
+      label: 'Light vs Strong PDF சுருக்கம்',
+      description: 'தெளிவு மற்றும் அளவுக் குறைப்புக்கான சரியான பயன்முறை வழிகாட்டி.',
+    },
+    '/blog/make-pdf-under-200kb': {
+      to: '/blog/make-pdf-under-200kb',
+      label: '200 KB-க்குள் PDF சுருக்கும் வழிகாட்டி',
+      description: 'மதிப்பெண் பட்டியல்களைத் தெளிவாகச் சுருக்கும் நடைமுறை குறிப்புகள்.',
+    },
+  };
 
-  // TODO(human-review): Native Tamil speaker must review /ta/compress-pdf-to-100kb metadata before deploying.
-  const isTamil100KbPilot = language === 'ta' && tool.id === 'compress-pdf-to-100kb';
-  const effectiveSeoTitle = isTamil100KbPilot
-    ? '100 KB PDF சுருக்கி – இலவசம் (தமிழ்) | Formzilo'
-    : tool.seoTitle;
-  const effectiveSeoDescription = isTamil100KbPilot
-    ? 'உங்கள் உலாவியிலேயே PDF கோப்புகளை 100 KB-க்குள் இலவசமாக சுருக்கவும். சர்வர் பதிவேற்றம் இல்லை, QR மற்றும் எழுத்து தெளிவு சரிபார்ப்பு.'
-    : tool.seoDescription;
+  const relatedLinks = isTamil100KbPilot
+    ? (tool.relatedPaths || []).map((p) => taRelatedLookup[p]).filter(Boolean)
+    : [
+        ...(tool.relatedPaths || [])
+          .map((p) => {
+            const docToolLink = getDocumentToolLink(p);
+            if (docToolLink) return docToolLink;
+            const toolPath = p.split('?')[0];
+            return RELATED_LOOKUP[toolPath] || null;
+          })
+          .filter(Boolean),
+        ...(tool.id === 'compress-pdf-to-100kb' && language !== 'ta'
+          ? [
+              {
+                to: '/ta/compress-pdf-to-100kb',
+                label: '100 KB PDF சுருக்கி (தமிழ்)',
+                description: 'தமிழ் பதிப்பில் 100 KB PDF சுருக்கி கருவியைப் பயன்படுத்தவும்.',
+              },
+            ]
+          : []),
+      ];
+
+  const taLayoutLabels = isTamil100KbPilot
+    ? {
+        home: 'முகப்பு',
+        trustPill: '100% சாதனத்திலேயே — கோப்புகள் உலாவியை விட்டு வெளியேறாது',
+        relatedInCategory: 'இந்தப் பிரிவின் பிற கருவிகள்',
+        hide: 'மறை',
+        show: 'காட்டு',
+        relatedUtilities: 'தொடர்புடைய கருவிகள்',
+      }
+    : null;
 
   return (
     <>
@@ -156,16 +203,17 @@ export default function DocumentToolRoutePage({ toolPath }) {
         toolId={tool.id}
         canonicalPath={canonicalPath}
         backTo="/document-tools"
-        backLabel="Document Tools"
+        backLabel={isTamil100KbPilot ? 'ஆவணக் கருவிகள்' : 'Document Tools'}
         badgeCategory={tool.badge}
-        title={tool.h1}
-        subtitle={tool.subtitle}
+        title={effectiveTitle}
+        subtitle={effectiveSubtitle}
         lastVerified={tool.lastVerified}
         toolEditorial={editorial}
         pageContent={pageContent}
         relatedToolLinks={relatedLinks}
+        layoutLabels={taLayoutLabels}
       >
-        {renderWorkspace(tool, defaultTargetKb)}
+        {renderWorkspace(tool, defaultTargetKb, isTamil100KbPilot)}
       </ToolPageLayout>
     </>
   );

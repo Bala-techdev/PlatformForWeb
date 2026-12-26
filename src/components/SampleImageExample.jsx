@@ -4,7 +4,7 @@ function formatSize(bytes) {
   return `${(bytes / 1024).toFixed(2)} KB (${bytes.toLocaleString()} bytes)`;
 }
 
-export function SampleImageExample({ asset, alt, caption }) {
+export function SampleImageExample({ asset, alt, caption, width = 800, height = 1000, fit = 'cover' }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [processing, setProcessing] = useState(false);
@@ -73,10 +73,14 @@ export function SampleImageExample({ asset, alt, caption }) {
         <img
           src={asset}
           alt={alt}
-          width="800"
-          height="1000"
+          width={width}
+          height={height}
           loading="lazy"
-          className="h-24 w-20 rounded-lg border border-slate-200 bg-white object-cover dark:border-slate-700"
+          className={
+            fit === 'contain'
+              ? 'h-32 w-auto max-w-[260px] rounded-lg border border-slate-200 bg-white object-contain dark:border-slate-700'
+              : 'h-24 w-20 rounded-lg border border-slate-200 bg-white object-cover dark:border-slate-700'
+          }
         />
         <button
           type="button"
