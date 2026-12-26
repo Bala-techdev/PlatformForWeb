@@ -81,6 +81,37 @@ describe('Formzilo V3.1 — Tamil PDF localization, OCR indexing, and redirects'
     }
   });
 
+  it('keeps all static redirects before dynamic rules within Cloudflare limits', () => {
+    const isDynamic = (rule) =>
+      /[*:]/.test(rule.from) || /\/:/.test(rule.to) || rule.from.includes(':');
+
+    for (const rel of ['public/_redirects', 'dist/_redirects']) {
+      const raw = readFileSync(resolve(ROOT, rel), 'utf8');
+      const rules = raw
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l && !l.startsWith('#'))
+        .map((l) => {
+          const [from, to, code] = l.split(/\s+/);
+          return { from, to, code };
+        });
+
+      const firstDynamicIdx = rules.findIndex(isDynamic);
+      const staticRules = rules.filter((r) => !isDynamic(r));
+      const dynamicRules = rules.filter(isDynamic);
+
+      expect(staticRules.length, `${rel} static count`).toBeLessThanOrEqual(2000);
+      expect(dynamicRules.length, `${rel} dynamic count`).toBeLessThanOrEqual(100);
+      if (firstDynamicIdx !== -1) {
+        for (let i = firstDynamicIdx; i < rules.length; i++) {
+          expect(isDynamic(rules[i]), `${rel} rule ${i + 1} (${rules[i].from}) must be dynamic after first dynamic rule`).toBe(true);
+        }
+      }
+      // Every unique rule source appears once (no duplicate shadowed rules).
+      expect(new Set(rules.map((r) => r.from)).size, `${rel} duplicate sources`).toBe(rules.length);
+    }
+  });
+
   it('detaches X-Robots-Tag on /ta/compress-pdf-to-100kb/ trailing-slash rule', () => {
     const headers = readFileSync(resolve(ROOT, 'dist/_headers'), 'utf8');
     expect(headers).toContain('/ta/compress-pdf-to-100kb/\n  ! X-Robots-Tag');
