@@ -1,20 +1,41 @@
 import { ADSENSE_CLIENT } from '../config/siteConfig.js';
 
-let adScriptInjected = false;
-let adScriptScheduled = false;
+import { inCustomerMode } from './customerSession.js';
+
+export function validPublisher(client, slot) {
+  return typeof client === 'string' && /^ca-pub-(?!0{16}$)\d{16}$/.test(client)
+    && typeof slot === 'string' && /^(?!0{10}$)\d{10}$/.test(slot);
+}
+
+export function isEditorialPlacement(path) {
+  return /^\/(?:ta\/|hi\/)?blog\/?$/.test(path);
+}
+
+// No account or certified consent adapter is installed. Environment flags
+// alone must never authorize a Google request or a page-wide Auto Ads tag.
+const publisher = null;
+
+export function eligiblePlacement() {
+  return typeof window !== 'undefined' && !inCustomerMode()
+    && isEditorialPlacement(window.location.pathname)
+    && !window.location.search && !window.location.hash
+    && import.meta.env.VITE_ADSENSE_OWNER_AUTHORIZED === 'true'
+    && validPublisher(ADSENSE_CLIENT, import.meta.env.VITE_ADSENSE_GUIDE_SLOT)
+    && publisher?.hasConsent() === true;
+}
+
 let consentDefaultsInitialized = false;
 let latestAdConsent = false;
 let cancelPendingLoad = null;
 
 /**
- * Cancels any pending deferred AdSense injection timer and interaction listeners.
+ * Cancels any pending deferred AdSense injection timer.
  */
 export function cancelPendingAdSenseLoad() {
   if (typeof cancelPendingLoad === 'function') {
     cancelPendingLoad();
     cancelPendingLoad = null;
   }
-  adScriptScheduled = false;
 }
 
 /**
@@ -46,7 +67,7 @@ export function ensureGoogleConsentDefaults() {
  * Note: ad_personalization remains 'denied' until a certified TCF v2.2 CMP is active.
  */
 export function updateGoogleConsentMode({ ads = false, analytics = false } = {}) {
-  latestAdConsent = Boolean(ads);
+  latestAdConsent = ads === true;
   if (!latestAdConsent) {
     cancelPendingAdSenseLoad();
   }
@@ -60,120 +81,32 @@ export function updateGoogleConsentMode({ ads = false, analytics = false } = {})
   });
 }
 
-function injectAdSenseScriptTag(client) {
-  if (typeof document === 'undefined' || !latestAdConsent) return false;
-  if (adScriptInjected || document.querySelector('script[data-formzilo-adsense="true"]')) {
-    adScriptInjected = true;
-    return true;
-  }
-
-  const script = document.createElement('script');
-  script.async = true;
-  script.crossOrigin = 'anonymous';
-  script.dataset.formziloAdsense = 'true';
-  script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(
-    client
-  )}`;
-  document.head.appendChild(script);
-  adScriptInjected = true;
-  return true;
-}
-
-/**
- * Single centralized Google AdSense script loader.
- * Strictly gated on:
- * 1) VITE_ADSENSE_CLIENT environment variable being non-empty (e.g. ca-pub-XXXX)
- * 2) Explicit user advertising consent (`hasConsent === true`)
- * Defers script injection until after window load AND (first user interaction OR 3s idle).
- * Revoking consent before the trigger fires cancels injection completely.
- *
- * @param {boolean} hasConsent
- * @param {string} [clientOverride]
- * @returns {boolean} true if script tag was injected or scheduled
- */
-export function loadAdSenseScriptIfConsented(hasConsent, clientOverride = '') {
-  latestAdConsent = Boolean(hasConsent);
-  if (!latestAdConsent) {
+// Only a reviewed page-scoped adapter can mount a unit. Cancel on navigation,
+// withdrawn consent or slot unmount, and re-evaluate at the time of dispatch.
+export function loadAdSenseScriptIfConsented(hasConsent, container) {
+  if (hasConsent !== true || !eligiblePlacement() || !container?.isConnected) {
     cancelPendingAdSenseLoad();
     return false;
   }
-
-  const client = String(clientOverride || ADSENSE_CLIENT || '').trim();
-  if (!client || typeof document === 'undefined' || typeof window === 'undefined') {
-    return false;
-  }
-
-  ensureGoogleConsentDefaults();
-
-  if (adScriptInjected || document.querySelector('script[data-formzilo-adsense="true"]')) {
-    adScriptInjected = true;
-    return true;
-  }
-
-  if (adScriptScheduled) {
-    return true;
-  }
-  adScriptScheduled = true;
-
-  let timerId = null;
-  let onLoadRef = null;
-  let triggerRef = null;
-
-  const cleanup = () => {
-    if (timerId !== null) {
-      window.clearTimeout(timerId);
-      timerId = null;
+  return deferPlacement(() => {
+    if (latestAdConsent && eligiblePlacement() && container.isConnected) {
+      publisher.mount(container, ADSENSE_CLIENT, import.meta.env.VITE_ADSENSE_GUIDE_SLOT);
     }
-    if (triggerRef) {
-      window.removeEventListener('pointerdown', triggerRef);
-      window.removeEventListener('keydown', triggerRef);
-      window.removeEventListener('scroll', triggerRef);
-      triggerRef = null;
-    }
-    if (onLoadRef) {
-      window.removeEventListener('load', onLoadRef);
-      onLoadRef = null;
-    }
-  };
-  cancelPendingLoad = cleanup;
+  });
+}
 
-  const scheduleAfterLoad = () => {
-    if (!latestAdConsent) {
-      cancelPendingAdSenseLoad();
-      return;
-    }
-    let done = false;
-    const trigger = () => {
-      if (done) return;
-      done = true;
-      cleanup();
-      cancelPendingLoad = null;
-      adScriptScheduled = false;
-      if (!latestAdConsent) return;
-      injectAdSenseScriptTag(client);
-    };
-    triggerRef = trigger;
-
-    window.addEventListener('pointerdown', trigger, { once: true, passive: true });
-    window.addEventListener('keydown', trigger, { once: true, passive: true });
-    window.addEventListener('scroll', trigger, { once: true, passive: true });
-    timerId = window.setTimeout(trigger, 3000);
-  };
-
-  if (document.readyState === 'complete') {
-    scheduleAfterLoad();
-  } else {
-    onLoadRef = scheduleAfterLoad;
-    window.addEventListener('load', onLoadRef, { once: true });
-  }
-
+export function deferPlacement(mount) {
+  cancelPendingAdSenseLoad();
+  const id = window.setTimeout(() => {
+    cancelPendingLoad = null;
+    mount();
+  }, 3000);
+  cancelPendingLoad = () => window.clearTimeout(id);
   return true;
 }
 
 export function __resetAdScriptLoaderForTests() {
   cancelPendingAdSenseLoad();
-  adScriptInjected = false;
-  adScriptScheduled = false;
   consentDefaultsInitialized = false;
   latestAdConsent = false;
 }

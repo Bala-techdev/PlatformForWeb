@@ -10,7 +10,6 @@ import {
   Smartphone,
 } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
-import { AdSlot } from '../components/AdSlot.jsx';
 import { TopToolsGrid } from '../components/TopToolsGrid.jsx';
 import { HomeToolsDirectory } from '../components/HomeToolsDirectory.jsx';
 import { FEATURE_BY_ROUTE } from '../data/featureRegistry.js';
@@ -149,13 +148,12 @@ export default function HomePage() {
         {/* Top 15 Quick Access */}
         <TopToolsGrid />
 
-        <AdSlot label="Advertisement" />
 
         {/* Full Searchable Tools & Exams Directory */}
         <HomeToolsDirectory />
 
         {/* Featured Blog Guides */}
-        <section aria-labelledby="featured-guides-heading" className="space-y-4">
+        <section aria-labelledby="featured-guides-heading" className="cv-auto space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               <h2
@@ -206,7 +204,7 @@ export default function HomePage() {
         {/* Privacy Band */}
         <section
           aria-labelledby="privacy-band-heading"
-          className="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-6 dark:border-indigo-900 dark:bg-indigo-950/40 sm:p-8"
+          className="cv-auto rounded-2xl border border-indigo-100 bg-indigo-50/50 p-6 dark:border-indigo-900 dark:bg-indigo-950/40 sm:p-8"
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-indigo-200 bg-white text-indigo-600 shadow-xs dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-300">
@@ -232,7 +230,7 @@ export default function HomePage() {
         </section>
 
         {/* Home FAQ */}
-        <section aria-labelledby="home-faq-heading" className="mx-auto max-w-3xl space-y-4">
+        <section aria-labelledby="home-faq-heading" className="cv-auto mx-auto max-w-3xl space-y-4">
           <h2
             id="home-faq-heading"
             className="text-center text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl"

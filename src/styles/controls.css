@@ -1,5 +1,6 @@
 /* Keep focused controls clear of the header and mobile dock. */
 html { scroll-padding-block: 5.5rem 1rem; }
+.cv-auto { content-visibility: auto; contain-intrinsic-size: auto 320px; }
 .app-shell :is(a,button,input,textarea,select,[tabindex]):focus-visible,
 .app-shell .file-drop:focus-within {
   outline: 3px solid var(--es-focus);

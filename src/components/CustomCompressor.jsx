@@ -1,3 +1,4 @@
+import { trackTool } from '../utils/analytics.js';
 import { lazy,Suspense } from 'react';
 const ExamPhotoExport = lazy(()=>import('./ExamPhotoExport.jsx'));
 import { useEffect, useRef, useState } from 'react';
@@ -99,6 +100,7 @@ export function CustomCompressor({
   };
 
   const applyQuickMode = (presetMode) => {
+    trackTool('preset_selected', window.location.pathname);
     setMode(presetMode.id);
     setMatchOriginalSize(false);
     setWidthPx(presetMode.widthPx);

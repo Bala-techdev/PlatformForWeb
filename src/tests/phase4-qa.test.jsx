@@ -12,7 +12,7 @@ import { runBatchResize } from '../utils/batchProcessor.js';
 import { extractBoundedImageData } from '../utils/signatureCleaner.js';
 import { inspectAndValidatePdf, loadPdfLib, mergePdfFiles } from '../utils/pdfProcessor.js';
 import { LanguageProvider } from '../context/LanguageContext.jsx';
-import { AdSlot } from '../components/AdSlot.jsx';
+import { AdSlot, AdvertisementFrame } from '../components/AdSlot.jsx';
 import DisclaimerPage from '../pages/DisclaimerPage.jsx';
 import PrivacyPolicyPage from '../pages/PrivacyPolicyPage.jsx';
 import ContactPage from '../pages/ContactPage.jsx';
@@ -174,7 +174,8 @@ describe('Phase 4 QA: Stress, Edge Cases, Security, Legal & AdSense Checks', () 
           <LanguageProvider>
             <MemoryRouter>
               <AdSlot label="Advertisement" />
-              <AdSlot label="Advertisement" clientOverride="ca-pub-test" />
+              <AdSlot placement="guide-index" />
+              <AdvertisementFrame />
               <DisclaimerPage />
               <PrivacyPolicyPage />
               <ContactPage />
@@ -185,7 +186,7 @@ describe('Phase 4 QA: Stress, Edge Cases, Security, Legal & AdSense Checks', () 
       );
     });
 
-    // When VITE_ADSENSE_CLIENT is unset, default AdSlot renders nothing; when set, aside has no click traps
+    // Only the explicit inert frame renders. Neither gated AdSlot may mount.
     const adEls = container.querySelectorAll('aside[aria-label="Advertisement"]');
     expect(adEls.length).toBe(1);
     const adEl = adEls[0];

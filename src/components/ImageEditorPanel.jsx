@@ -1,3 +1,4 @@
+import { trackTool, beginMeasurement } from '../utils/analytics.js';
 import { ImageReview } from './ImageReview.jsx';
 import { verifyImage } from '../utils/imageReview.js';
 import { takeFile } from '../utils/smartFix/handoff.js';
@@ -355,6 +356,7 @@ export function ImageEditorPanel({
       return;
     }
 
+    const measure = beginMeasurement('processing_started', window.location.pathname);
     const token = opTokenRef.current + 1;
     opTokenRef.current = token;
     setStageLabel('Validating parameters...');
@@ -426,10 +428,14 @@ export function ImageEditorPanel({
           message: result.message,
         },
       });
+      measure(result.inRange ? 'processing_success' : 'processing_failed', {
+        outcome: result.inRange ? 'ok' : 'outside-range',
+      });
     } catch (err) {
       if (opTokenRef.current !== token) {
         return;
       }
+      measure('processing_failed', { errorCode: 'processing' });
       onStateChange({
         processing: false,
         error: err instanceof Error ? err.message : 'Image processing failed.',
@@ -441,6 +447,7 @@ export function ImageEditorPanel({
     if (!state.output?.blob) return;
     const ext = state.output.formatLabel === 'PNG' ? 'png' : 'jpg';
     triggerBlobDownload(state.output.blob, `${filePrefix}.${ext}`);
+    trackTool('download_completed', window.location.pathname);
   };
 
   const exactPixelsVerified =

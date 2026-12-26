@@ -1,12 +1,22 @@
 import { useEffect, useState } from 'react';
-import { Download, WifiOff, X } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { Download, RefreshCw, WifiOff, X } from 'lucide-react';
 import { useLanguage } from '../hooks/useLanguage.js';
+import { getLocaleMessages } from '../utils/i18nHelpers.js';
+import { CACHE_STALE_NOTICE, getOfflineCapabilityBadge } from '../utils/offlineManager.js';
 
 export function PwaStatusBar() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const { pathname } = useLocation();
+  const localeMsg = getLocaleMessages(language);
   const [isOnline, setIsOnline] = useState(true);
   const [installPrompt, setInstallPrompt] = useState(null);
   const [dismissedInstall, setDismissedInstall] = useState(false);
+  const [waitingWorker, setWaitingWorker] = useState(null);
+  const [updateDismissed, setUpdateDismissed] = useState(false);
+
+  const routeSlug = pathname.replace(/^\/(?:ta|hi)(?=\/)/, '').replace(/^\/+|\/+$/g, '').split('/')[0] || '';
+  const offlineBadge = getOfflineCapabilityBadge(routeSlug, isOnline);
 
   useEffect(() => {
     setIsOnline(navigator.onLine !== false);
@@ -20,10 +30,49 @@ export function PwaStatusBar() {
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
+
+    let registration = null;
+    let cancelSwLookup = () => {};
+    const onUpdateFound = () => {
+      const installing = registration?.installing;
+      if (!installing) return;
+      installing.addEventListener('statechange', () => {
+        if (installing.state === 'installed' && navigator.serviceWorker?.controller) {
+          setWaitingWorker(installing);
+          setUpdateDismissed(false);
+        }
+      });
+    };
+
+    if (typeof navigator !== 'undefined' && navigator.serviceWorker?.getRegistration) {
+      const lookupSw = () => {
+        navigator.serviceWorker
+          .getRegistration()
+          .then((reg) => {
+            if (!reg) return;
+            registration = reg;
+            if (reg.waiting) setWaitingWorker(reg.waiting);
+            reg.addEventListener('updatefound', onUpdateFound);
+          })
+          .catch(() => {
+            // Ignore SW registration lookup failures in restricted contexts.
+          });
+      };
+      if (typeof window.requestIdleCallback === 'function') {
+        const id = window.requestIdleCallback(lookupSw, { timeout: 2000 });
+        cancelSwLookup = () => window.cancelIdleCallback(id);
+      } else {
+        const id = window.setTimeout(lookupSw, 0);
+        cancelSwLookup = () => window.clearTimeout(id);
+      }
+    }
+
     return () => {
+      cancelSwLookup();
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
       window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      registration?.removeEventListener('updatefound', onUpdateFound);
     };
   }, []);
 
@@ -33,7 +82,16 @@ export function PwaStatusBar() {
     setInstallPrompt(null);
   };
 
-  if (isOnline && (!installPrompt || dismissedInstall)) {
+  // Controlled update: only activates waiting SW when the user clicks Update now.
+  // Never auto-reloads so active tool work is not destroyed.
+  const handleApplyUpdate = () => {
+    if (!waitingWorker) return;
+    waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+    setWaitingWorker(null);
+  };
+
+  const showUpdateBanner = Boolean(waitingWorker && !updateDismissed);
+  if (isOnline && (!installPrompt || dismissedInstall) && !showUpdateBanner) {
     return null;
   }
 
@@ -42,13 +100,51 @@ export function PwaStatusBar() {
       {!isOnline ? (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200"
+          aria-live="polite"
+          className="flex flex-wrap items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200"
         >
-          <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>
-            {t.common?.offlineNotice ||
-              'You are offline. Some tools require previously cached files.'}
+          <WifiOff className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <div className="space-y-0.5">
+            <p>
+              {t.common?.offlineNotice || localeMsg.processing}{' '}
+              <span className="font-semibold">({offlineBadge.label})</span>
+            </p>
+            {offlineBadge.status === 'cached-stale-warning' ? (
+              <p className="text-[11px] font-normal text-amber-900 dark:text-amber-200">
+                {CACHE_STALE_NOTICE}
+              </p>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      {showUpdateBanner ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-200"
+        >
+          <span className="inline-flex items-center gap-2 font-medium">
+            <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />
+            A new version of Formzilo is ready. Finish or save your current work, then update.
           </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleApplyUpdate}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-amber-700 px-3 py-1.5 font-semibold text-white hover:bg-amber-800"
+            >
+              Update now
+            </button>
+            <button
+              type="button"
+              onClick={() => setUpdateDismissed(true)}
+              aria-label="Later"
+              className="inline-flex min-h-[38px] items-center rounded-lg border border-amber-300 px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:text-amber-200"
+            >
+              Later
+            </button>
+          </div>
         </div>
       ) : null}
 

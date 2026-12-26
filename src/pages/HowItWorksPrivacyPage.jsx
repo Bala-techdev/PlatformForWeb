@@ -17,6 +17,7 @@ export default function HowItWorksPrivacyPage() {
         if (k && (k.startsWith('formzilo') || k.startsWith('exam'))) keys.push(k);
       }
       keys.forEach((k) => window.localStorage.removeItem(k));
+      window.dispatchEvent(new Event('formzilo:consent-cleared'));
       setCleared(true);
     } catch {
       // Ignore

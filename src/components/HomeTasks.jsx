@@ -1,3 +1,4 @@
+import { trackTool } from '../utils/analytics.js';
 import { useEffect, useState } from 'react';
 import { ArrowRight, Star } from 'lucide-react';
 import { DiscoveryLink as Link } from './DiscoveryLink.jsx';
@@ -98,7 +99,11 @@ export function HomeActivity() {
             const active = saved.includes(path);
             return <li key={path}>
               <button type="button" aria-pressed={active} aria-label={'Favourite ' + item.title}
-                onClick={() => setSaved(toggleFavouriteRoute(path))}>
+                onClick={() => {
+                  const next = toggleFavouriteRoute(path);
+                  setSaved(next);
+                  if (next.includes(path)) trackTool('favourite_added', path);
+                }}>
                 <Star size={18} fill={active ? 'currentColor' : 'none'} aria-hidden="true" />
               </button>
               <Link to={item.href || path}>{item.title}</Link>

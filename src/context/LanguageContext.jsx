@@ -1,3 +1,4 @@
+import { trackTool } from '../utils/analytics.js';
 import { createContext, startTransition, useCallback, useEffect, useMemo, useState } from 'react';
 import translations from '../data/translations.json';
 import { readCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
@@ -55,6 +56,7 @@ export function LanguageProvider({ children, initialLanguage }) {
     if (!SUPPORTED_LANGUAGES.includes(nextLang)) {
       return;
     }
+    trackTool('language_changed', window.location.pathname, { language: nextLang });
     setLanguageState(nextLang);
     writeCompatStorage(STORAGE_KEY, nextLang, LEGACY_STORAGE_KEY);
   }, []);

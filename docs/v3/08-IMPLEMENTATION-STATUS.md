@@ -6,6 +6,21 @@
 
 L00 audit and L01–L08 implementation evidence are preserved below. See [development handoff](DEVELOPMENT-HANDOFF.md) for continuation. The known 02D issue leaves some spreadsheet and word-counter routes on generic controls. L14 document fidelity and L21 privacy review remain open. No open reproduction of the earlier PDF permission or missing prerender bug remains in local tests. A single uninterrupted final PDF browser run, cross-browser and physical-device checks, and eventual production smoke tests remain pending. No release sign-off.
 
+## Level 25.7 · Performance and bundle optimization (F11)
+
+- Established fresh baseline on `/` (3 mobile Lighthouse runs: median perf `96`, A11y `100`, SEO `100`, LCP `912 ms`, TBT `220 ms`, CLS `0`, `351 kB` transferred; `unused-javascript: []`; `heic`/`pdf`/`xlsx`/`jspdf`/`tesseract` absent from cold load).
+- Tested and **reverted** a `catalog-data` chunk split after measuring a `+61.07 kB` raw / `+19.31 kB` gz homepage preload regression.
+- Retained three evidence-backed changes: isolated `student-content` chunk in `vite.config.js` (reducing `StudentToolRoutePage` UI chunk `278.30 → 159.46 kB` raw, `−42.7%`, with flat combined size and independent caching), `.cv-auto` (`content-visibility: auto; contain-intrinsic-size: auto 320px`) on three below-the-fold `HomePage.jsx` sections, and `requestIdleCallback` deferral for `recordFeatureUsage` (`Layout.jsx`) and `serviceWorker.getRegistration()` (`PwaStatusBar.jsx`).
+- Post-change 3-run mobile Lighthouse median on `/`: perf **`96`** (`93, 96, 97`), A11y **`100`**, SEO **`100`**, LCP **`927 ms`**, TBT **`236 ms`**, CLS **`0`**, total **`351 kB`**. Verified **58/58** test files (**311/311** tests), build (`591` HTML routes, `116` sitemap URLs), lint, QA (`10/10`), parity, links, schema, sitemap, duplicates, and placeholders. See `docs/v3/25-7-PERFORMANCE-OPTIMIZATION.md`. Field CrUX/INP data remains pending post-deployment.
+
+## Level 25.6 · Remaining medium-priority remediation (02D, 03A, 20A, 23A)
+
+- **Phase A (`02D` / `F7`):** Connected distinct active-mode banners, route-sync `useEffect`, and targeted action highlights across all 8 `SpreadsheetCleanerTool` `defaultTab` routes and all 5 `WordCounterTool` `defaultMode` routes without changing URLs, canonical metadata, or sibling links.
+- **Phase B (`03A` / `F8`):** Aligned `Navbar.jsx` search button `aria-label` (`"Search tools and exams"`) with visible text to fix the axe `label-content-name-mismatch` violation, and updated `ResumeMakerTool.jsx` live preview headings (`h3`/`h4` → `h2`/`h3`) to eliminate the skipped heading order on `/resume-maker`.
+- **Phase C (`20A` / `F9`):** Wired `i18nHelpers.js` (`getLocaleMessages`, `formatLocaleBytes`) into `SpreadsheetCleanerTool`, `WordCounterTool`, `PwaStatusBar`, and `PrivacyPolicyPage` while keeping `LOCALE_INDEXING = { hi: false, ta: false }` and `reviewRequired: true` markers intact.
+- **Phase D (`23A` / `F10`):** Wired `offlineManager.js` into `PwaStatusBar` (offline stale exam warning + non-destructive waiting-SW **Update now** banner sending `SKIP_WAITING` only on click) and `PrivacyPolicyPage` (storage usage estimate, `/ocr/v7-1/` language packs, **Clear application cache**, and confirmed **Clear all local data** preserving unrelated keys).
+- Added `src/tests/level25-6-medium-fixes.test.jsx` (4 tests) and `docs/v3/25-6-UI-ACCESSIBILITY-OFFLINE-FIX.md`. Verified: **58/58** test files (**311/311** tests), build (`591` HTML routes, `116` sitemap URLs), lint, QA (`10/10`), parity, links, schema (`1548` blocks), sitemap, duplicates, placeholders, and real headless Chromium checks (10/10 specialized routes, accessible name match, `Ctrl+K` dialog, heading order, `360`/`390`/`768`/`1366` widths, confirmed cache/data wipe). Live HTTPS SW update testing, native Tamil/Hindi review, and full manual AT audit remain open.
+
 ## Level 24 · Production hardening (24A)
 
 - Compared current build bundle sizes against the Level 0 baseline (`fa6270d`) in `docs/v3/24-PRODUCTION-HARDENING-REPORT.md` (decimal kB, raw & gzip; entry `index` `518.06 kB` raw / `150.00 kB` gz vs baseline `497.11 kB` / `142.81 kB` gz; `heic-vendor`, `pdfjs-dist`, `pdf-lib`, `xlsx`, `jspdf`, `jszip` remain lazy-loaded across 152 split assets).

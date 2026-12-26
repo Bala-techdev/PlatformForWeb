@@ -62,12 +62,12 @@
     },
     "consent": {
       "title": "Privacy & Cookie Preferences",
-      "body": "Formzilo processes your photos and PDFs 100% inside your browser without uploads. Optional cookies are loaded only after your consent for future AdSense ads or aggregated page analytics.",
+      "body": "Formzilo processes your photos and PDFs 100% inside your browser without uploads. With your consent, Plausible can count selected tool actions when enabled. Advertising is off.",
       "acceptAll": "Accept All",
       "essentialOnly": "Essential Only",
       "manage": "Manage",
       "savePreferences": "Save Preferences",
-      "analyticsLabel": "Privacy-friendly page analytics",
+      "analyticsLabel": "Privacy-friendly tool analytics",
       "adsLabel": "Advertising & AdSense cookies"
     },
     "pages": {
@@ -203,7 +203,7 @@
     },
     "consent": {
       "title": "தனியுரிமை & குக்கீ விருப்பங்கள்",
-      "body": "Formzilo உங்கள் கோப்புகளை உலாவியிலேயே 100% செயலாக்குகிறது. விருப்பக் குக்கீகள் உங்கள் அனுமதிக்குப் பிறகே ஏற்றப்படும்.",
+      "body": "Formzilo உங்கள் கோப்புகளை உலாவியிலேயே 100% செயலாக்குகிறது. உங்கள் அனுமதியுடன் மட்டும் Plausible தேர்ந்தெடுத்த கருவிச் செயல்களைக் கணக்கிடலாம். விளம்பரங்கள் முடக்கப்பட்டுள்ளன.",
       "acceptAll": "அனைத்தையும் ஏற்கவும்",
       "essentialOnly": "அத்தியாவசியமானவை மட்டும்",
       "manage": "அமைப்புகள்",
@@ -344,12 +344,12 @@
     },
     "consent": {
       "title": "गोपनीयता और कुकी प्राथमिकताएं",
-      "body": "Formzilo आपकी फ़ोटो और PDF को बिना किसी सर्वर अपलोड के 100% ब्राउज़र में प्रोसेस करता है। वैकल्पिक कुकीज़ केवल आपकी सहमति के बाद लोड होती हैं।",
+      "body": "Formzilo आपकी फ़ोटो और PDF को बिना किसी सर्वर अपलोड के 100% ब्राउज़र में प्रोसेस करता है। आपकी सहमति से Plausible चुनिंदा टूल गतिविधियाँ गिन सकता है। विज्ञापन बंद हैं।",
       "acceptAll": "सभी स्वीकार करें",
       "essentialOnly": "केवल आवश्यक",
       "manage": "प्रबंधित करें",
       "savePreferences": "पसंद सहेजें",
-      "analyticsLabel": "गोपनीयता-अनुकूल पेज एनालिटिक्स",
+      "analyticsLabel": "गोपनीयता-अनुकूल टूल एनालिटिक्स",
       "adsLabel": "विज्ञापन व AdSense कुकीज़"
     },
     "pages": {

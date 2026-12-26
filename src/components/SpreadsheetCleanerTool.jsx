@@ -1,5 +1,7 @@
 import { createOutputZip } from '../utils/batchExport.js';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLanguage } from '../hooks/useLanguage.js';
+import { getLocaleMessages } from '../utils/i18nHelpers.js';
 import {
   Archive,
   CheckCircle2,
@@ -47,10 +49,59 @@ import {
 const ROW_HEIGHT_PX = 36;
 const VISIBLE_WINDOW = 18;
 
+const SPREADSHEET_MODE_META = {
+  paste: {
+    inputMode: 'text-file',
+    label: 'Text / Delimited to Excel',
+    guidance: 'Paste WhatsApp, tab, pipe, or comma-separated text and click Parse into Grid.',
+  },
+  pdf: {
+    inputMode: 'pdf',
+    label: 'PDF Table to Excel',
+    guidance: 'Drop a text-based PDF to extract tabular rows and adjust column split boundaries.',
+  },
+  clean: {
+    inputMode: 'text-file',
+    label: 'CSV & Spreadsheet Cleaner',
+    guidance: 'Upload or paste CSV/XLSX data, pick a cleaning recipe, and export a clean file.',
+  },
+  dedupe: {
+    inputMode: 'text-file',
+    label: 'Duplicate Row Remover',
+    guidance: 'Load your CSV/XLSX file, select the key columns to deduplicate, and run Apply Cleanup & Deduplicate.',
+  },
+  merge: {
+    inputMode: 'merge',
+    label: 'Merge Multiple Spreadsheets',
+    guidance: 'Drop two or more CSV/XLSX files together to combine them into a single table.',
+  },
+  'convert-xlsx': {
+    inputMode: 'text-file',
+    label: 'CSV to Excel (.xlsx) Converter',
+    guidance: 'Upload a CSV or paste delimited text, verify leading zeros and UTF-8 text, then export as .xlsx.',
+  },
+  'convert-csv': {
+    inputMode: 'text-file',
+    label: 'Excel (.xlsx) to CSV Converter',
+    guidance: 'Upload an Excel workbook, select the sheet you want, then export as UTF-8 .csv.',
+  },
+  split: {
+    inputMode: 'text-file',
+    label: 'Split Sheet by Column',
+    guidance: 'Upload a CSV/XLSX file, pick the grouping column, and download one file per group in a ZIP archive.',
+  },
+};
+
 export function SpreadsheetCleanerTool({ defaultTab = 'paste' }) {
-  const [inputMode, setInputMode] = useState(
-    defaultTab === 'pdf' ? 'pdf' : defaultTab === 'merge' ? 'merge' : 'text-file'
-  );
+  const { language } = useLanguage();
+  const localeMsg = getLocaleMessages(language);
+  const modeMeta = SPREADSHEET_MODE_META[defaultTab] || SPREADSHEET_MODE_META.paste;
+  const [inputMode, setInputMode] = useState(modeMeta.inputMode);
+
+  useEffect(() => {
+    const nextMeta = SPREADSHEET_MODE_META[defaultTab] || SPREADSHEET_MODE_META.paste;
+    setInputMode(nextMeta.inputMode);
+  }, [defaultTab]);
   const [rawText, setRawText] = useState('');
   const [delimiter, setDelimiter] = useState('auto');
   const [hasHeader, setHasHeader] = useState(true);
@@ -304,6 +355,17 @@ export function SpreadsheetCleanerTool({ defaultTab = 'paste' }) {
     <DocumentToolErrorBoundary>
       <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
         <DocumentPrivacyBanner />
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2.5 text-xs text-indigo-900 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-200"
+        >
+          <span>
+            <strong>Active mode: {modeMeta.label}</strong> — {modeMeta.guidance}
+          </span>
+          <span className="text-[11px] font-medium text-indigo-700 dark:text-indigo-300">
+            {localeMsg.selectFileLabel}
+          </span>
+        </div>
         {inputMode==='pdf' && rows.length>0 && <p role="status" className="text-sm">
           Review {rows.length} extracted rows before exporting. {rows.filter(row=>row.length!==rows[0].length || row.some(cell=>!String(cell??'').trim())).length} rows have empty cells or inconsistent column counts. Compare totals, decimal points and wrapped labels with the PDF. Adjust column splits or edit cells below.
         </p>}
@@ -560,7 +622,13 @@ export function SpreadsheetCleanerTool({ defaultTab = 'paste' }) {
               </div>
 
               {/* Deduplicate by column */}
-              <div className="space-y-1.5">
+              <div
+                className={`space-y-1.5 rounded-xl p-2 ${
+                  defaultTab === 'dedupe'
+                    ? 'border border-indigo-300 bg-indigo-50/60 dark:border-indigo-700 dark:bg-indigo-950/30'
+                    : ''
+                }`}
+              >
                 <span className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Remove Duplicates by Column(s):
                 </span>

@@ -1,3 +1,4 @@
+import { trackTool } from '../utils/analytics.js';
 import { activeCustomer, changeCustomer, inCustomerMode } from '../utils/customerSession.js';
 import { lazy, useEffect, useState } from 'react';
 import { ClientSuspense } from './ClientSuspense.jsx';
@@ -9,7 +10,7 @@ import { ConsentBanner } from './ConsentBanner.jsx';
 import { PwaStatusBar } from './PwaStatusBar.jsx';
 import { DeadlineBanner } from './DeadlineBanner.jsx';
 import { MobileBottomNav } from './MobileBottomNav.jsx';
-// feature usage tracking is lazy-loaded to keep the initial bundle small.
+import { useConsent } from '../context/ConsentContext.jsx';
 
 const FormziloAssistant = lazy(() =>
   import('./FormziloAssistant.jsx').then((m) => ({ default: m.FormziloAssistant }))
@@ -17,6 +18,10 @@ const FormziloAssistant = lazy(() =>
 
 export function Layout({ children }) {
   const { pathname, search } = useLocation();
+  const { consent } = useConsent();
+  useEffect(() => {
+    if (consent.analytics) trackTool('tool_view', pathname);
+  }, [pathname, consent.analytics]);
   const navigate = useNavigate();
   const [shared, setShared] = useState(false);
   useEffect(() => setShared(inCustomerMode()), []);
@@ -80,15 +85,27 @@ export function Layout({ children }) {
 
   useEffect(() => {
     let cancelled = false;
-    import('../data/featureRegistry.js')
-      .then((m) => {
-        if (!cancelled) m.recordFeatureUsage(pathname);
-      })
-      .catch(() => {
-        // Non-blocking: usage tracking must never break navigation/rendering.
-      });
+    const schedule = (fn) => {
+      if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+        const id = window.requestIdleCallback(fn, { timeout: 1500 });
+        return () => window.cancelIdleCallback(id);
+      }
+      const id = window.setTimeout(fn, 0);
+      return () => window.clearTimeout(id);
+    };
+    const cancelScheduled = schedule(() => {
+      if (cancelled) return;
+      import('../data/featureRegistry.js')
+        .then((m) => {
+          if (!cancelled) m.recordFeatureUsage(pathname);
+        })
+        .catch(() => {
+          // Non-blocking: usage tracking must never break navigation/rendering.
+        });
+    });
     return () => {
       cancelled = true;
+      cancelScheduled();
     };
   }, [pathname]);
 

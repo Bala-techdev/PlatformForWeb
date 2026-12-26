@@ -18,7 +18,6 @@ import { getExamRuleSummary } from '../utils/ruleVerification.js';
 import { getSiblingFeatures } from '../data/featureRegistry.js';
 import { RuleVerificationBadge } from './RuleVerificationBadge.jsx';
 import { Breadcrumbs } from './ui/index.jsx';
-import { AdSlot } from './AdSlot.jsx';
 import { RelatedToolsBar } from './RelatedToolsBar.jsx';
 import { ToolEditorialSection } from './ToolEditorialSection.jsx';
 import { ToolFeedbackAndShare } from './ToolFeedbackAndShare.jsx';
@@ -35,7 +34,7 @@ import {
 
 /**
  * Unified SEO & AdSense-compliant wrapper for every exam kit and standalone tool page.
- * Renders header, trust badges, optional top/mid/sidebar AdSlot (gated by VITE_ADSENSE_CLIENT),
+ * Renders header, trust badges,
  * rich editorial guidance (400-700 words on exams, 300+ on tools), FAQs accordion,
  * internal cross-links, and Share / Rating controls.
  */
@@ -57,7 +56,6 @@ export function ToolPageLayout({
   toolEditorial = null,
   pageContent = null,
   relatedToolLinks = [],
-  showAds = true,
 }) {
   const { t } = useLanguage();
   const ui = t.examUi || {};
@@ -283,11 +281,8 @@ export function ToolPageLayout({
         ) : null}
       </header>
 
-      {/* Main Interactive Tool Area (padded for clear separation from future ad slots) */}
       <ToolWorkspace category={category}>{children}</ToolWorkspace>
 
-      {/* Keep the primary tool close to the H1 before any ad slot. */}
-      {showAds ? <AdSlot label="Advertisement" /> : null}
 
       {/* Neutral Rule Status Bar (placed below the tool widget) */}
       {(exam && ruleSummary) || verificationStatus ? (
@@ -434,7 +429,6 @@ export function ToolPageLayout({
             </p>
           </section>
 
-          {showAds ? <AdSlot label="Advertisement" /> : null}
 
           {examData ? (
             <ExamKitRichSections
@@ -444,7 +438,7 @@ export function ToolPageLayout({
             />
           ) : null}
 
-          {/* Overview + Desktop Sidebar with Guide Summary / Sidebar AdSlot */}
+          {/* Overview + Desktop Sidebar with Guide Summary */}
           {!pageContent ? (
           <div className="grid gap-6 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-8">
@@ -590,7 +584,6 @@ export function ToolPageLayout({
                 </section>
               ) : null}
 
-              {showAds ? <AdSlot variant="sidebar" label="Advertisement" className="my-0" /> : null}
             </div>
           </div>
           ) : null}
@@ -617,7 +610,6 @@ export function ToolPageLayout({
 
       {toolEditorial && !pageContent ? (
         <>
-          <AdSlot label="Advertisement" />
           <ToolEditorialSection content={toolEditorial} />
           {isPhotoOrSigTool ? <HomePhotoSvgGuide /> : null}
           {nextStepTools.length > 0 ? (

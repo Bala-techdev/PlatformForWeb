@@ -1,161 +1,120 @@
-import { CF_ANALYTICS_TOKEN, PLAUSIBLE_DOMAIN } from '../config/siteConfig.js';
-import { FEATURE_BY_ID } from '../data/featureRegistry.js';
+import { PLAUSIBLE_DOMAIN } from '../config/siteConfig.js';
+import { FEATURE_BY_ID, FEATURE_BY_ROUTE } from '../data/featureRegistry.js';
+import { CUSTOMER_KEY, inCustomerMode } from './customerSession.js';
 
-let analyticsInitialized = false;
-let analyticsConsent = false;
-const recentDedupeKeys = new Map();
-
-export const ALLOWED_ANALYTICS_EVENTS = new Set([
-  'tool_view',
-  'tool_started',
-  'processing_started',
-  'processing_success',
-  'processing_failed',
-  'download_completed',
-  'workflow_started',
-  'workflow_completed',
-  'search_result_selected',
-  'preset_selected',
-  'favourite_added',
-  'language_changed',
+const allowedEvents = new Set([
+  'tool_view', 'tool_started', 'processing_started', 'processing_success',
+  'processing_failed', 'download_completed', 'workflow_started', 'workflow_completed',
+  'search_result_selected', 'preset_selected', 'favourite_added', 'language_changed',
 ]);
 
-const ALLOWED_PROP_KEYS = new Set(['toolId', 'category', 'language', 'errorCode', 'outcome']);
-const ALLOWED_LANGUAGES = new Set(['en', 'ta', 'hi']);
-const SENSITIVE_VALUE_RE = /(@|https?:\/\/|data:image|blob:|\.(?:pdf|jpg|jpeg|png|webp|heic|docx|xlsx|csv|txt)\b|\d{10,})/i;
-const SAFE_TOKEN_RE = /^[a-z0-9][a-z0-9_-]{0,47}$/i;
+export const ALLOWED_ANALYTICS_EVENTS = new Set(allowedEvents);
 
-/**
- * Sets runtime consent state for privacy-safe event dispatch.
- * Revoking immediately clears deduplication cache and blocks all further dispatches.
- */
+// Only these registry entries are measured. A newly registered page is never
+// automatically eligible. No document-specific, identity or career routes.
+const measured = new Set([
+  'custom-kb-resizer', 'formzilo-flow', 'student-percentage-calculator',
+  'student-average-marks-calculator', 'student-attendance-calculator',
+  'student-gpa-calculator', 'student-date-difference-calculator',
+  'doc-word-counter', 'student-character-counter',
+]);
+const enums = {
+  language: ['en', 'ta', 'hi'],
+  category: ['image', 'pdf', 'calculator', 'workflow', 'text'],
+  outcome: ['ok', 'failed', 'cancelled', 'partial', 'outside-range'],
+  errorCode: ['processing', 'validation', 'unsupported', 'size-limit'],
+};
+const recent = new Map();
+const requests = new Set();
+let consent = false;
+let generation = 0;
+
 export function setAnalyticsConsent(granted) {
-  analyticsConsent = Boolean(granted);
-  if (!analyticsConsent) {
-    recentDedupeKeys.clear();
+  consent = granted === true && !inCustomerMode();
+  if (consent) return;
+  generation++;
+  recent.clear();
+  for (const request of requests) request.abort();
+  requests.clear();
+}
+export const getAnalyticsConsentState = () => consent;
+export const __resetAnalyticsForTests = () => setAnalyticsConsent(false);
+
+export function sanitizeEventPayload(eventName, raw = {}) {
+  const props = {};
+  if (!allowedEvents.has(eventName)) return { ok:false, reason:'disallowed-event', props };
+  const id = raw?.toolId;
+  if (id !== undefined) {
+    if (measured.has(id) && FEATURE_BY_ID.has(id)) props.toolId = id;
+    else return { ok:false, reason:'unknown-tool', props };
   }
+  for (const [key, values] of Object.entries(enums)) {
+    if (values.includes(raw?.[key])) props[key] = raw[key];
+  }
+  return { ok:true, props, reason:'' };
 }
 
-export function getAnalyticsConsentState() {
-  return analyticsConsent;
+function configured() {
+  return PLAUSIBLE_DOMAIN === 'formzilo.in' && import.meta.env.VITE_ANALYTICS_ENABLED === 'true';
 }
 
-/**
- * Strictly sanitizes analytics event payloads using allowlisted keys and safe tokens only.
- * Never transmits filenames, contents, previews, OCR text, names, DOBs, IDs, search queries,
- * resume details, payment info, or passwords.
- */
-export function sanitizeEventPayload(eventName, rawProps = {}) {
-  if (!ALLOWED_ANALYTICS_EVENTS.has(eventName)) {
-    return { ok: false, reason: 'disallowed-event', props: {} };
-  }
-  const cleanProps = {};
-  const input = rawProps && typeof rawProps === 'object' ? rawProps : {};
-
-  for (const [key, val] of Object.entries(input)) {
-    if (!ALLOWED_PROP_KEYS.has(key)) continue;
-    const str = String(val ?? '').trim();
-    if (!str || str.length > 48 || SENSITIVE_VALUE_RE.test(str)) continue;
-    if (key === 'language') {
-      if (ALLOWED_LANGUAGES.has(str)) cleanProps.language = str;
-      continue;
-    }
-    if (key === 'toolId') {
-      if (FEATURE_BY_ID.has(str) || SAFE_TOKEN_RE.test(str)) cleanProps.toolId = str;
-      continue;
-    }
-    if (SAFE_TOKEN_RE.test(str)) {
-      cleanProps[key] = str;
-    }
-  }
-  return { ok: true, reason: '', props: cleanProps };
+// No third-party auto-tracker, pageview, persistent queue or replay on grant.
+// The fixed root is independent of the current path, referrer, query and hash.
+function deliver(name, props) {
+  const request = new AbortController();
+  requests.add(request);
+  fetch('https://plausible.io/api/event', {
+    method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error',
+    cache: 'no-store', signal: request.signal,
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({ name, props, domain:'formzilo.in', url:'https://formzilo.in/' }),
+  }).catch(() => {}).finally(() => requests.delete(request));
 }
 
-/**
- * Dispatches a privacy-safe, consent-gated, deduplicated analytics event.
- * Never sends external requests unless explicitly consented AND configured.
- */
-export function trackPrivacyEvent(eventName, rawProps = {}, { dedupeKey = '', dedupeMs = 2000, transport = null, now = Date.now() } = {}) {
-  if (!analyticsConsent) {
-    return { sent: false, reason: 'consent-denied' };
-  }
+export function trackPrivacyEvent(eventName, rawProps, { transport, now = Date.now() } = {}) {
+  if (!consent || inCustomerMode()) return { sent:false, reason:'consent-denied' };
   const sanitized = sanitizeEventPayload(eventName, rawProps);
-  if (!sanitized.ok) {
-    return { sent: false, reason: sanitized.reason };
+  if (!sanitized.ok) return { sent:false, reason:sanitized.reason };
+  const {props} = sanitized;
+  if (!transport && !configured()) return { sent:false, reason:'provider-not-configured' };
+  if (!measured.has(props.toolId)) return { sent:false, reason:'excluded-tool' };
+  if (!transport) {
+    try {
+      const record = JSON.parse(localStorage.getItem('formzilo.consent.v1'));
+      if (localStorage.getItem(CUSTOMER_KEY) || record?.decided !== true || record.analytics !== true) {
+        setAnalyticsConsent(false);
+        return { sent:false, reason:'consent-denied' };
+      }
+    } catch {
+      setAnalyticsConsent(false);
+      return { sent:false, reason:'consent-denied' };
+    }
   }
-
-  const effectiveKey = dedupeKey || `${eventName}:${sanitized.props.toolId || ''}:${sanitized.props.outcome || ''}`;
-  const prevAt = recentDedupeKeys.get(effectiveKey);
-  if (prevAt !== undefined && now - prevAt < dedupeMs) {
-    return { sent: false, reason: 'duplicate-suppressed' };
+  if (requests.size >= 12) return { sent:false, reason:'busy' };
+  const key = eventName + JSON.stringify(props);
+  if (now - (recent.get(key) ?? -Infinity) < 2000) return { sent:false, reason:'duplicate-suppressed' };
+  recent.set(key, now);
+  if (recent.size > 200) recent.delete(recent.keys().next().value);
+  try {
+    (transport || deliver)(eventName, props);
+    return { sent:true, props };
+  } catch {
+    return { sent:false, reason:'transport-failed' };
   }
-  recentDedupeKeys.set(effectiveKey, now);
-
-  // Bounded cache eviction
-  if (recentDedupeKeys.size > 200) {
-    const oldestKey = recentDedupeKeys.keys().next().value;
-    recentDedupeKeys.delete(oldestKey);
-  }
-
-  if (typeof transport === 'function') {
-    transport(eventName, sanitized.props);
-    return { sent: true, reason: 'custom-transport', props: sanitized.props };
-  }
-
-  const plausibleDomain = String(PLAUSIBLE_DOMAIN || '').trim();
-  if (plausibleDomain && typeof window !== 'undefined' && typeof window.plausible === 'function') {
-    window.plausible(eventName, { props: sanitized.props });
-    return { sent: true, reason: 'plausible', props: sanitized.props };
-  }
-
-  return { sent: false, reason: 'provider-not-configured', props: sanitized.props };
 }
 
-export function __resetAnalyticsForTests() {
-  analyticsInitialized = false;
-  analyticsConsent = false;
-  recentDedupeKeys.clear();
+export function trackTool(event, route, props = {}) {
+  const path = route.split(/[?#]/)[0].replace(/^\/(ta|hi)(?=\/|$)/,'').replace(/\/$/,'');
+  const toolId = FEATURE_BY_ROUTE.get(path)?.id;
+  if (measured.has(toolId)) trackPrivacyEvent(event, { ...props, toolId });
 }
 
-/**
- * Privacy-friendly consent-gated analytics hook (Cloudflare Web Analytics or Plausible).
- * Never transmits filenames, image metadata, or local storage contents.
- * @param {boolean} hasConsent
- * @returns {boolean}
- */
-export function initPrivacyAnalyticsIfConsented(hasConsent) {
-  setAnalyticsConsent(hasConsent);
-  if (!hasConsent || typeof document === 'undefined') {
-    return false;
-  }
-  if (analyticsInitialized) {
-    return true;
-  }
-
-  const cfToken = String(CF_ANALYTICS_TOKEN || '').trim();
-  const plausibleDomain = String(PLAUSIBLE_DOMAIN || '').trim();
-
-  if (cfToken && !document.querySelector('script[data-formzilo-cf-analytics="true"]')) {
-    const s = document.createElement('script');
-    s.defer = true;
-    s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
-    s.setAttribute('data-cf-beacon', JSON.stringify({ token: cfToken }));
-    s.dataset.formziloCfAnalytics = 'true';
-    document.head.appendChild(s);
-    analyticsInitialized = true;
-    return true;
-  }
-
-  if (plausibleDomain && !document.querySelector('script[data-formzilo-plausible="true"]')) {
-    const s = document.createElement('script');
-    s.defer = true;
-    s.setAttribute('data-domain', plausibleDomain);
-    s.src = 'https://plausible.io/js/script.js';
-    s.dataset.formziloPlausible = 'true';
-    document.head.appendChild(s);
-    analyticsInitialized = true;
-    return true;
-  }
-
-  return false;
+// Async work started before grant or across a revocation must never be replayed.
+export function beginMeasurement(event, route) {
+  const current = generation;
+  if (!consent) return () => {};
+  trackTool(event, route);
+  return (result, props) => {
+    if (current === generation) trackTool(result, route, props);
+  };
 }

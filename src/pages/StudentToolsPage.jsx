@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react';
 import { DiscoveryLink as Link } from '../components/DiscoveryLink.jsx';
 import { ArrowRight, GraduationCap, Search, ShieldCheck } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
-import { AdSlot } from '../components/AdSlot.jsx';
 import {
   STUDENT_TOOLS,
   STUDENT_TOOLS_LAST_VERIFIED,
@@ -169,7 +168,6 @@ export default function StudentToolsPage() {
           </section>
         ) : null}
 
-        <AdSlot label="Advertisement" />
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((tool) => (

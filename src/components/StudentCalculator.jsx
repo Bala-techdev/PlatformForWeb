@@ -1,8 +1,9 @@
+import { useRef } from 'react';
+import { trackTool } from '../utils/analytics.js';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { DiscoveryLink as Link } from './DiscoveryLink.jsx';
 import { ArrowRight, BookOpen, Copy, Download, RotateCcw, Share2, Trash2 } from 'lucide-react';
-import { AdSlot } from './AdSlot.jsx';
 import { SeoHead } from './SeoHead.jsx';
 import { ToolPageLayout } from './ToolPageLayout.jsx';
 import { PageVisualGuide } from './PageVisualDiagrams.jsx';
@@ -1073,7 +1074,12 @@ export function StudentCalculator({ type }) {
   const [actionMessage, setActionMessage] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const setValue = (partial) => setState((previous) => ({ ...previous, ...partial }));
+  const started = useRef(null);
+  const setValue = (partial) => {
+    if (started.current !== type) trackTool('tool_started', window.location.pathname);
+    started.current = type;
+    setState((previous) => ({ ...previous, ...partial }));
+  };
   const calculation = useMemo(() => {
     try {
       return buildResult(type, state);
@@ -1289,7 +1295,6 @@ export function StudentCalculator({ type }) {
           label: item.title,
           description: item.description,
         }))}
-        showAds={false}
       >
         <div className="calculator-workspace space-y-6">
           <div className="calculator-panels">
@@ -1679,7 +1684,6 @@ export function StudentCalculator({ type }) {
               ))}
             </div>
           </section>
-          <AdSlot label="Advertisement" />
           <Link to="/calculators" className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-indigo-700 hover:underline dark:text-indigo-300">
             {m.studentCalculators}<ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
@@ -1743,7 +1747,6 @@ export function StudentCalculatorsHub() {
           ))}
         </section>
         <Notice tone="blue">{m.savedLocally} Calculator results are estimates. Check official exam notices, institutional formulas, government orders, lender terms, and financial product documents.</Notice>
-        <AdSlot label="Advertisement" />
       </div>
     </>
   );

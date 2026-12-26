@@ -1,3 +1,4 @@
+import { beginMeasurement } from '../../utils/analytics.js';
 import { customerStorage } from '../../utils/customerSession.js';
 import {useEffect, useState} from 'react';
 import {operations, recipes, makeStep, validateSteps, encodeRecipe, decodeRecipe} from '../../utils/flow/recipes.js';
@@ -123,14 +124,20 @@ export function FlowPipeline({queue,shared,visible,pdfInput}) {
   async function run(items) {
     const {signal:lifetime} = workspace;
     const controller = workspace.begin('pipeline');
+    const measure = beginMeasurement('workflow_started', '/flow');
+    const completed = new Set();
     setActivity('run');
     setMessage('');
     function update(id,row) {
+      if (row.output?.final?.file) completed.add(id);
       if (!lifetime.aborted) setRows(prev=>({...prev,[id]:row}));
     }
     items.forEach(({id})=>update(id,{status:'waiting',progress:0}));
     try {
       await runPipelineQueue(items,steps,controller.signal,update);
+      if (!controller.signal.aborted && !lifetime.aborted) {
+        measure('workflow_completed', { outcome: completed.size === items.length ? 'ok' : completed.size ? 'partial' : 'failed' });
+      }
     } catch(error) {
       if (!lifetime.aborted) setMessage(error.message);
     } finally {

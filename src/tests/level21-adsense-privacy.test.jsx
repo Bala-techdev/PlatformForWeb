@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import {
   __resetAdScriptLoaderForTests,
   loadAdSenseScriptIfConsented,
+  deferPlacement,
   updateGoogleConsentMode,
 } from '../utils/adScriptLoader.js';
 import { ADSENSE_CLIENT } from '../config/siteConfig.js';
@@ -35,13 +36,16 @@ describe('Level 21: AdSense Readiness and Privacy', () => {
 
   it('cancels deferred AdSense script injection when consent is revoked before timer fires', () => {
     Object.defineProperty(document, 'readyState', { configurable: true, value: 'complete' });
-    const scheduled = loadAdSenseScriptIfConsented(true, 'ca-pub-test-only');
+    expect(loadAdSenseScriptIfConsented(true, document.body)).toBe(false);
+    const mount = vi.fn();
+    const scheduled = deferPlacement(mount);
     expect(scheduled).toBe(true);
     expect(document.querySelector('script[data-formzilo-adsense="true"]')).toBeNull();
 
     // Revoke before 3s timer expires
     updateGoogleConsentMode({ ads: false, analytics: false });
     vi.advanceTimersByTime(5000);
+    expect(mount).not.toHaveBeenCalled();
     expect(document.querySelector('script[data-formzilo-adsense="true"]')).toBeNull();
 
     const lastUpdate = [...window.dataLayer].reverse().find((entry) => entry[0] === 'consent' && entry[1] === 'update');

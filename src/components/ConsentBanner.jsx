@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Cookie, Settings2, ShieldCheck, X } from 'lucide-react';
 import { useConsent } from '../context/ConsentContext.jsx';
@@ -24,6 +24,10 @@ export function ConsentBanner() {
 
   const [adsChecked, setAdsChecked] = useState(consent.ads);
   const [analyticsChecked, setAnalyticsChecked] = useState(consent.analytics);
+  useEffect(() => {
+    setAdsChecked(consent.ads);
+    setAnalyticsChecked(consent.analytics);
+  }, [isManageOpen, consent.ads, consent.analytics]);
 
   if (!isBannerOpen && !isManageOpen) {
     return null;
@@ -75,10 +79,10 @@ export function ConsentBanner() {
                 />
                 <span>
                   <span className="block text-xs font-bold text-slate-900 dark:text-white">
-                    {labels.analyticsLabel || 'Privacy-friendly page analytics'}
+                    {labels.analyticsLabel || 'Privacy-friendly tool analytics'}
                   </span>
                   <span className="mt-0.5 block text-xs text-slate-600 dark:text-slate-300">
-                    Counts aggregate page visits without reading files or personal data.
+                    Counts selected tool actions with Plausible when configured. No files or input values are sent.
                   </span>
                 </span>
               </label>
@@ -95,7 +99,7 @@ export function ConsentBanner() {
                     {labels.adsLabel || 'Advertising & AdSense cookies'}
                   </span>
                   <span className="mt-0.5 block text-xs text-slate-600 dark:text-slate-300">
-                    Allows Google AdSense script and ad cookies when enabled on this site.
+                    Advertising is disabled. This preference alone cannot enable ads.
                   </span>
                 </span>
               </label>
@@ -136,7 +140,7 @@ export function ConsentBanner() {
                 </div>
                 <p className="max-w-3xl text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                   {labels.body ||
-                    'Formzilo processes all files 100% locally in your browser. Optional third-party cookies (for future Google AdSense or aggregated analytics) only load after your consent.'}{' '}
+                    'Formzilo processes all files 100% locally in your browser. Optional tool analytics require consent. Advertising is disabled.'}{' '}
                   <Link
                     to="/privacy-policy"
                     className="font-semibold text-indigo-600 underline hover:text-indigo-700 dark:text-indigo-400"

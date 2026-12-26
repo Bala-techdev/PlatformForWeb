@@ -1,3 +1,4 @@
+import { trackTool } from '../utils/analytics.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, BookOpen, FileText, GraduationCap, Search, Wrench, X } from 'lucide-react';
@@ -90,6 +91,7 @@ export function GlobalSearchModal({ isOpen, onClose, language = 'en' }) {
             onKeyDown={(event) => {
               if (event.key === 'Enter' && !event.nativeEvent.isComposing && items.length) {
                 onClose();
+                trackTool('search_result_selected', items[0].to);
                 navigate(items[0].to);
               }
             }}
@@ -124,6 +126,7 @@ export function GlobalSearchModal({ isOpen, onClose, language = 'en' }) {
                       type="button"
                       onClick={() => {
                         onClose();
+                        trackTool('search_result_selected', item.to);
                         navigate(item.to);
                       }}
                       className="flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-indigo-50/70 dark:hover:bg-indigo-950/40"

@@ -43,6 +43,9 @@ export default defineConfig(({ isSsrBuild }) => ({
                   return 'react-vendor';
                 }
               }
+              if (id.includes('/src/data/studentToolContent.js')) {
+                return 'student-content';
+              }
             },
           },
         },

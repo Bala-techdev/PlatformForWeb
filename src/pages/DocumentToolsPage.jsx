@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { DiscoveryLink as Link } from '../components/DiscoveryLink.jsx';
 import { ArrowRight, FileStack, Search, ShieldCheck } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
-import { AdSlot } from '../components/AdSlot.jsx';
 import {
   DOCUMENT_TOOLS,
   DOCUMENT_TOOLS_LAST_VERIFIED,
@@ -174,7 +173,6 @@ export default function DocumentToolsPage() {
           </p>
         </header>
 
-        <AdSlot label="Advertisement" />
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((tool) => (

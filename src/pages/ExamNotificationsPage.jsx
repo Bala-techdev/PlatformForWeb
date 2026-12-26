@@ -13,7 +13,6 @@ import {
   Search,
 } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
-import { AdSlot } from '../components/AdSlot.jsx';
 import { RuleVerificationBadge } from '../components/RuleVerificationBadge.jsx';
 import { PageVisualGuide } from '../components/PageVisualDiagrams.jsx';
 import {
@@ -208,7 +207,6 @@ export default function ExamNotificationsPage() {
           )}
         </section>
 
-        <AdSlot label="Advertisement" />
 
         <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="grid gap-3 sm:grid-cols-3">

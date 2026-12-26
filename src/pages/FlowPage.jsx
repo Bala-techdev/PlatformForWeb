@@ -1,7 +1,6 @@
 import { DiscoveryLink } from '../components/DiscoveryLink.jsx';
 import { Link } from 'react-router-dom';
 import { SeoHead } from '../components/SeoHead.jsx';
-import { AdSlot } from '../components/AdSlot.jsx';
 import { Breadcrumbs } from '../components/ui/index.jsx';
 import { FlowWorkspace } from '../components/flow/FlowWorkspace.jsx';
 import { PageVisualGuide } from '../components/PageVisualDiagrams.jsx';
@@ -118,7 +117,6 @@ export default function FlowPage({ initialTab = 'image', canonicalPath = '/flow'
           <FlowWorkspace initialTab={initialTab} />
         </div>
 
-        <AdSlot label="Advertisement" />
 
         {/* 3-Step Quick Workflow */}
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4 dark:border-slate-800 dark:bg-slate-900">
