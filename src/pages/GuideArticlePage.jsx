@@ -37,7 +37,7 @@ const DANGLING_TITLE_WORDS = new Set([
 
 export function renderParagraphWithLinks(text) {
   const source = String(text || '');
-  const tokenRe = /\[([^\]]+)\]\((\/[a-zA-Z0-9\-_/?=&]+)\)/g;
+  const tokenRe = /\[([^\]]+)\]\((\/[a-zA-Z0-9\-_/?=&]+)\)|`([^`\n]+)`/g;
   const parts = [];
   let lastIndex = 0;
   let match;
@@ -47,17 +47,26 @@ export function renderParagraphWithLinks(text) {
     if (match.index > lastIndex) {
       parts.push(source.slice(lastIndex, match.index));
     }
-    const label = match[1];
-    const to = match[2];
-    parts.push(
-      <Link
-        key={`inl-${keyIdx++}`}
-        to={to}
-        className="font-semibold text-indigo-600 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-700 hover:decoration-indigo-600 dark:text-indigo-400 dark:decoration-indigo-700 dark:hover:text-indigo-300"
-      >
-        {label}
-      </Link>
-    );
+    if (match[1] !== undefined && match[2] !== undefined) {
+      parts.push(
+        <Link
+          key={`inl-${keyIdx++}`}
+          to={match[2]}
+          className="font-semibold text-indigo-600 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-700 hover:decoration-indigo-600 dark:text-indigo-400 dark:decoration-indigo-700 dark:hover:text-indigo-300"
+        >
+          {match[1]}
+        </Link>
+      );
+    } else if (match[3] !== undefined) {
+      parts.push(
+        <code
+          key={`code-${keyIdx++}`}
+          className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[0.9em] text-slate-800 dark:bg-slate-800 dark:text-slate-200"
+        >
+          {match[3]}
+        </code>
+      );
+    }
     lastIndex = match.index + match[0].length;
   }
 

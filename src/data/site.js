@@ -31,9 +31,9 @@ export const SITE_REVIEWED_ON = '2026-12-17';
 export const ABOUT_STORY = [
   'Formzilo was built to help students and job applicants prepare photographs, signatures, thumb impressions, and certificate PDFs for online recruitment, scholarship, and university forms.',
 
-  'Instead of forcing applicants to visit cyber cafes or upload sensitive Aadhaar cards, mark sheets, and portraits to unknown third-party websites, Formzilo runs every crop, compression binary search, DPI patch, PDF merge, and OCR pass 100% locally inside your own browser memory.',
+  'Instead of forcing applicants to visit cyber cafes or upload sensitive Aadhaar cards, mark sheets, and portraits to unknown third-party websites, Formzilo processes crops, resizing, DPI adjustments, PDF merging, and OCR directly inside your browser.',
 
-  'How exam rules are checked: every exam preset records its official portal URL, notification year, and last checked date. Because recruitment boards revise rules between cycles, Formzilo never presents unconfirmed values as guaranteed facts and prompts you to confirm final specifications in the latest official notification PDF.',
+  'How exam rules are checked: available official source links and current verification status are shown alongside exam tools. Because recruitment boards revise rules between cycles, Formzilo never presents unconfirmed values as guaranteed facts and switches to manual entry so you can confirm final specifications in the latest official notification PDF.',
 
   'Found an outdated dimension or KB limit? Visit our Contact Us page to submit a correction with the official notification link so we can review and update the preset.',
 ];

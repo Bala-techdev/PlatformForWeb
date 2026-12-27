@@ -95,20 +95,20 @@ export default function RuleChangesPage() {
             How Changes Enter This Log
           </h2>
           <p>
-            Rule updates are recorded through our interactive CLI verification workflow (`npm run verify:rule`) after a human reviewer inspects an official notification PDF or government portal page on an allowlisted domain. Automated monitor alerts never publish rule edits directly; they only mark affected entries for re-check until a reviewer confirms the new specification.
+            Rule updates are recorded through our manual verification workflow after a human reviewer inspects an official notification PDF or government portal page on an approved official domain. Automated monitor alerts never publish rule edits directly; they only mark affected entries for re-check until a reviewer confirms the new specification.
           </p>
           <h3 className="pt-2 text-base font-semibold text-slate-900 dark:text-white">
             Understanding Status Transitions
           </h3>
           <ul className="list-disc space-y-1.5 pl-5">
             <li>
-              <strong>unverified &rarr; verified:</strong> A reviewer checked the live official notification PDF or official portal page, recorded the notification number, section or page reference, and SHA-256 content hash, and set a 90-day review window.
+              <strong>unverified &rarr; verified:</strong> A reviewer checked the live official notification PDF or official portal page, recorded the notification number, section or page reference, and digital content fingerprint, and set a 90-day review window.
             </li>
             <li>
               <strong>verified &rarr; needs-recheck:</strong> Either 90 days have elapsed since the last review, or our semi-automatic monitor detected a change on the official announcement page. Visitors are advised to open the linked official source before submitting.
             </li>
             <li>
-              <strong>needs-recheck &rarr; verified:</strong> A reviewer re-confirmed the active notification rules and refreshed the verification timestamp and evidence hash.
+              <strong>needs-recheck &rarr; verified:</strong> A reviewer re-confirmed the active notification rules and refreshed the verification date and digital fingerprint.
             </li>
           </ul>
           <p>
@@ -120,7 +120,7 @@ export default function RuleChangesPage() {
             <Link to="/exam-kits" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
               Exam Kits directory
             </Link>
-            . Every approved correction is appended to this public ledger with a permanent SHA-256 evidence hash, notification reference, and date so students and parents can audit when each preset was last confirmed against an official government or exam-board document.
+            . Every approved correction is appended to this public record with a digital content fingerprint, notification reference, and date so students and parents can see when each preset was last confirmed against an official government or exam-board document.
           </p>
         </section>
       </div>

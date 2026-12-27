@@ -249,7 +249,7 @@ export const SEO_PAGE_MAP = [
     secondaryKeywords: ['word to pdf no upload', 'docx to selectable pdf', 'assignment docx to pdf'],
     title: 'Word to PDF Converter (No Upload) | Formzilo',
     description:
-      'Convert .docx Word files to selectable-text PDF locally in your browser. Choose A4 or Letter size, margins, orientation, and safe font fallback.',
+      'Convert .docx Word files to PDF locally in your browser. Selectable text for English/Latin; shaped visual pages for Tamil/Hindi with no uploads.',
     h1: 'Convert Word (DOCX) to PDF in Browser',
     uniqueContentFields: TOOL_CONTENT_FIELDS,
   },
