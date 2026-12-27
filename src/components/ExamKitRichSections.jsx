@@ -219,7 +219,7 @@ export function ExamKitRichSections({
                           </a>
                           {row.secondaryUrl ? (
                             <span className="text-xs text-slate-500 dark:text-slate-400">
-                              (and{' '}
+                              {tr('(and')}{' '}
                               <a
                                 href={row.secondaryUrl}
                                 target="_blank"
@@ -646,7 +646,7 @@ export function ExamKitRichSections({
           className="scroll-mt-28 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6 space-y-3"
         >
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            {exam.name} Portal Quirks &amp; Upload Notes
+            {tr('{exam} Portal Quirks & Upload Notes', { exam: exam.name })}
           </h2>
           <ul className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
             {examData.portalQuirks.map((quirk) => (
