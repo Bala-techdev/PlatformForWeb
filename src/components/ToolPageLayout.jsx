@@ -1,3 +1,4 @@
+import { LOCALIZED_EXAM_GUIDES } from '../data/examRouteSlugs.js';
 import { ToolWorkspace, WorkspaceBadge, workspaceCategory } from './ToolWorkspace.jsx';
 import { useState } from 'react';
 import { DiscoveryLink as Link } from './DiscoveryLink.jsx';
@@ -64,6 +65,7 @@ export function ToolPageLayout({
   const { t } = useLanguage();
   const tr = useCopy();
   const ui = t.examUi || {};
+  const localizeExamGuide = LOCALIZED_EXAM_GUIDES.has(exam?.slug);
   const [openFaq, setOpenFaq] = useState(0);
   const [categoryLinksOpen, setCategoryLinksOpen] = useState(true);
   const [reportOpen, setReportOpen] = useState(false);
@@ -295,11 +297,13 @@ export function ToolPageLayout({
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
               <Info className="h-3.5 w-3.5" aria-hidden="true" />
-              {exam.slug === 'tnpsc' || exam.slug === 'tnpsc-group-4'
+              {exam.slug === 'tnpsc-group-4'
+                ? tr('Unverified OTR preset — manual safe mode')
+                : exam.slug === 'tnpsc'
                 ? 'Unverified OTR preset — manual safe mode'
                 : exam.category === 'International'
                   ? 'Unverified portal preset — manual safe mode'
-                  : 'Unverified preparation preset — manual safe mode'}
+                  : localizeExamGuide ? tr('Unverified preparation preset — manual safe mode') : 'Unverified preparation preset — manual safe mode'}
             </span>
             <a
               href={officialSourceUrl || exam.officialSourceUrl || 'https://formzilo.in/official-portals'}
@@ -307,7 +311,7 @@ export function ToolPageLayout({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
             >
-              Open Official Portal
+              {localizeExamGuide ? tr('Open Official Portal') : 'Open Official Portal'}
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>

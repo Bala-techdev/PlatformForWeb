@@ -1,3 +1,4 @@
+import { LOCALIZED_EXAM_EDITORIAL_PATHS } from '../data/examRouteSlugs.js';
 import { Link } from 'react-router-dom';
 import { SampleImageExample } from './SampleImageExample.jsx';
 import { SamplePdfExample } from './SamplePdfExample.jsx';
@@ -35,9 +36,9 @@ export function PageContentSections({
   if (!content) return null;
 
   const tr = useCopy();
-  const tx = (value) => {
+  const tx = (value, vars) => {
     if (!localize || typeof value !== 'string') return value;
-    return tr(value);
+    return tr(value, vars);
   };
   const view = localize ? translateContent(content, tx) : content;
   const InternalLink = localize ? DiscoveryLink : Link;
@@ -45,6 +46,9 @@ export function PageContentSections({
   content = view;
   const labels = content.labels || {};
   const sampleLabels = labels.sample || null;
+  const examCopy = LOCALIZED_EXAM_EDITORIAL_PATHS.has(content.path)
+    ? tx
+    : (text) => text;
 
   return (
     <div data-seo-content className="space-y-6">
@@ -164,7 +168,12 @@ export function PageContentSections({
                   <p className="text-xs font-bold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">
                     {sec.templateBox.label}
                   </p>
-                  <p className="mt-1.5 font-mono text-xs leading-relaxed sm:text-sm">{sec.templateBox.text}</p>
+                  <p
+                    lang={sec.templateBox.verbatimText ? 'en' : undefined}
+                    className="mt-1.5 font-mono text-xs leading-relaxed sm:text-sm"
+                  >
+                    {sec.templateBox.verbatimText ?? sec.templateBox.text}
+                  </p>
                 </div>
               ) : null}
             </section>
@@ -204,6 +213,7 @@ export function PageContentSections({
       ) : content.workedExample ? (
         <SampleImageExample
           asset={content.workedExample.asset}
+          translate={LOCALIZED_EXAM_EDITORIAL_PATHS.has(content.path) ? tx : undefined}
           alt={content.workedExample.alt}
           caption={content.workedExample.caption}
           width={content.workedExample.width}
@@ -261,7 +271,7 @@ export function PageContentSections({
             <p className="font-semibold text-slate-900 dark:text-white">
               {tx(labels.authorLabel || 'Reviewed by')} {AUTHOR_NAME}
             </p>
-            <p className="mt-1 text-slate-600 dark:text-slate-300">{labels.authorBio || AUTHOR_BIO}</p>
+            <p className="mt-1 text-slate-600 dark:text-slate-300">{examCopy(labels.authorBio || AUTHOR_BIO)}</p>
           </>
         ) : (
           <p className="font-medium text-slate-700 dark:text-slate-200">
@@ -272,7 +282,7 @@ export function PageContentSections({
           <p className="mt-2 text-slate-600 dark:text-slate-300">
             {rulesVerified && rulesLastVerified
               ? `Rules last verified: ${rulesLastVerified}.`
-              : 'Standard OTR baseline guide — always confirm final requirements in your active official notification.'}
+              : examCopy('Standard OTR baseline guide — always confirm final requirements in your active official notification.')}
           </p>
         ) : null}
         <div className="mt-3 flex flex-wrap gap-4 font-semibold">

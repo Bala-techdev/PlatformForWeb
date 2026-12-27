@@ -1,3 +1,4 @@
+import { LOCALIZED_EXAM_GUIDES } from '../data/examRouteSlugs.js';
 import { useParams } from 'react-router-dom';
 import { useCopy } from '../locales/useCopy.js';
 import { useLanguage } from '../hooks/useLanguage.js';
@@ -77,7 +78,9 @@ export default function PresetPage({ forcedSlug = null }) {
       url: `${SITE_ORIGIN}${exam.canonicalPath}`,
       applicationCategory: 'UtilitiesApplication',
       operatingSystem: 'Any',
-      browserRequirements: 'Requires JavaScript and HTML5 Canvas',
+      browserRequirements: LOCALIZED_EXAM_GUIDES.has(exam.slug)
+        ? tr('Requires JavaScript and HTML5 Canvas')
+        : 'Requires JavaScript and HTML5 Canvas',
       description,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
     },

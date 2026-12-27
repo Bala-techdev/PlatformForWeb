@@ -135,7 +135,7 @@ export default {
       ],
       templateBox: {
         label: 'Standard IBPS Declaration Text (Verify exact wording in active IBPS notice)',
-        text: '“I, _______ (Name of the candidate), hereby declare that all the information submitted by me in the application form is correct, true and valid. I will present the supporting documents as and when required.”',
+        verbatimText: '“I, _______ (Name of the candidate), hereby declare that all the information submitted by me in the application form is correct, true and valid. I will present the supporting documents as and when required.”',
       },
     },
   ],

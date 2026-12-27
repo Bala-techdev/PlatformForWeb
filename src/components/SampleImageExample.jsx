@@ -4,7 +4,7 @@ function formatSize(bytes) {
   return `${(bytes / 1024).toFixed(2)} KB (${bytes.toLocaleString()} bytes)`;
 }
 
-export function SampleImageExample({ asset, alt, caption, width = 800, height = 1000, fit = 'cover' }) {
+export function SampleImageExample({ asset, alt, caption, width = 800, height = 1000, fit = 'cover', translate = (text, vars) => text.replace('{status}', vars?.status) }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [processing, setProcessing] = useState(false);
@@ -23,7 +23,7 @@ export function SampleImageExample({ asset, alt, caption, width = 800, height = 
     try {
       const response = await fetch(asset);
       if (!response.ok) {
-        throw new Error(`Unable to load the sample image (HTTP ${response.status}).`);
+        throw new Error(translate('Unable to load the sample image (HTTP {status}).', { status: response.status }));
       }
       const sourceBlob = await response.blob();
       sourceUrl = URL.createObjectURL(sourceBlob);
@@ -35,14 +35,14 @@ export function SampleImageExample({ asset, alt, caption, width = 800, height = 
       canvas.width = 320;
       canvas.height = 400;
       const context = canvas.getContext('2d');
-      if (!context) throw new Error('Your browser could not create an image preview canvas.');
+      if (!context) throw new Error(translate('Your browser could not create an image preview canvas.'));
       context.imageSmoothingEnabled = true;
       context.imageSmoothingQuality = 'high';
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
 
       const outputBlob = await new Promise((resolve, reject) => {
         canvas.toBlob(
-          (blob) => (blob ? resolve(blob) : reject(new Error('The browser could not encode the sample image.'))),
+          (blob) => (blob ? resolve(blob) : reject(new Error(translate('The browser could not encode the sample image.')))),
           'image/jpeg',
           0.82
         );
@@ -58,7 +58,7 @@ export function SampleImageExample({ asset, alt, caption, width = 800, height = 
         outputHeight: canvas.height,
       });
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Unable to generate the local sample.');
+      setError(caught instanceof Error ? caught.message : translate('Unable to generate the local sample.'));
     } finally {
       if (sourceUrl) URL.revokeObjectURL(sourceUrl);
       setProcessing(false);
@@ -67,7 +67,7 @@ export function SampleImageExample({ asset, alt, caption, width = 800, height = 
 
   return (
     <section className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-5 dark:border-indigo-900/60 dark:bg-indigo-950/20">
-      <h2 className="text-base font-bold text-slate-900 dark:text-white">Local worked example</h2>
+      <h2 className="text-base font-bold text-slate-900 dark:text-white">{translate('Local worked example')}</h2>
       <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">{caption}</p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <img
@@ -88,7 +88,7 @@ export function SampleImageExample({ asset, alt, caption, width = 800, height = 
           disabled={processing}
           className="min-h-[40px] rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-70"
         >
-          {processing ? 'Generating locally…' : 'Generate local example'}
+          {translate(processing ? 'Generating locally…' : 'Generate local example')}
         </button>
       </div>
       {error ? (
@@ -98,18 +98,18 @@ export function SampleImageExample({ asset, alt, caption, width = 800, height = 
         <div className="mt-4 grid gap-3 sm:grid-cols-[auto_1fr]">
           <img
             src={result.previewUrl}
-            alt="Generated JPEG preview of the sample image"
+            alt={translate('Generated JPEG preview of the sample image')}
             width={result.outputWidth}
             height={result.outputHeight}
             className="h-28 w-24 rounded-lg border border-slate-200 bg-white object-cover dark:border-slate-700"
           />
           <dl aria-live="polite" className="grid gap-x-4 gap-y-1 text-xs sm:grid-cols-2">
-            <dt className="font-semibold text-slate-700 dark:text-slate-200">Source</dt>
+            <dt className="font-semibold text-slate-700 dark:text-slate-200">{translate('Source')}</dt>
             <dd>{result.inputWidth} × {result.inputHeight}px · {formatSize(result.inputBytes)}</dd>
-            <dt className="font-semibold text-slate-700 dark:text-slate-200">Generated JPEG</dt>
+            <dt className="font-semibold text-slate-700 dark:text-slate-200">{translate('Generated JPEG')}</dt>
             <dd>{result.outputWidth} × {result.outputHeight}px · {formatSize(result.outputBytes)}</dd>
-            <dt className="font-semibold text-slate-700 dark:text-slate-200">Processing</dt>
-            <dd>Browser Canvas; no user file upload</dd>
+            <dt className="font-semibold text-slate-700 dark:text-slate-200">{translate('Processing')}</dt>
+            <dd>{translate('Browser Canvas; no user file upload')}</dd>
           </dl>
         </div>
       ) : null}
