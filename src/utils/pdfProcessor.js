@@ -6,6 +6,9 @@
  */
 
 import { canvasToBlob } from './imageProcessor.js';
+import verifiedRulesData from '../data/verifiedRules.json';
+import { formatSafeSlotSummary, getSlotSafeMode } from './examSafeMode.js';
+import { getExamRuleSummary } from './ruleVerification.js';
 import {
   detectFormatFromBytes,
   readBinaryBytes,
@@ -742,9 +745,10 @@ export async function buildChecklistPdf(preset, checklistItems) {
     lineHeight: 20,
   });
 
-  const isVerified = preset.verificationStatus === 'verified';
+  const ruleSummary = getExamRuleSummary(preset.slug, verifiedRulesData);
+  const isVerified = ruleSummary.overallStatus === 'verified';
   const statusLabel = isVerified
-    ? 'STATUS: VERIFIED REQUIREMENT METADATA'
+    ? 'STATUS: OFFICIAL RULE EVIDENCE VERIFIED'
     : 'STATUS: UNVERIFIED - CONFIRM WITH OFFICIAL NOTIFICATION';
 
   drawWrapped(statusLabel, {
@@ -754,25 +758,32 @@ export async function buildChecklistPdf(preset, checklistItems) {
     lineHeight: 16,
   });
 
-  drawWrapped(`Category: ${preset.category} | Notification Year: ${preset.notificationYear} | Last Checked: ${preset.lastVerified}`, {
+  const metaLine = isVerified && ruleSummary.rulesLastVerified
+    ? `Category: ${preset.category} | Official Rules Verified: ${ruleSummary.rulesLastVerified}`
+    : `Category: ${preset.category} | Official Rules Verified: No (confirm active notification)`;
+
+  drawWrapped(metaLine, {
     size: 9.5,
     color: rgb(0.35, 0.4, 0.48),
     lineHeight: 14,
   });
 
-  drawWrapped(`Official Source: ${preset.officialSourceUrl}`, {
+  drawWrapped(`Official Source URL: ${preset.officialSourceUrl}`, {
     size: 9.5,
     color: rgb(0.25, 0.32, 0.72),
     lineHeight: 16,
   });
 
-  if (preset.verificationNote) {
-    drawWrapped(`Note: ${preset.verificationNote}`, {
+  drawWrapped(
+    isVerified && preset.verificationNote
+      ? `Note: ${preset.verificationNote}`
+      : 'Note: Enter exact dimensions, file-size limits, DPI, format, and live-capture instructions from your active official notification. Checking a portal link does not verify current rules.',
+    {
       size: 9,
       color: rgb(0.35, 0.4, 0.48),
       lineHeight: 13,
-    });
-  }
+    }
+  );
 
   cursorY -= 8;
   ensureSpace(24);
@@ -784,9 +795,13 @@ export async function buildChecklistPdf(preset, checklistItems) {
   });
 
   for (const slot of preset.slots || []) {
-    const reqLine = `- ${slot.label} (${slot.documentType}): ${slot.widthPx}x${slot.heightPx} px, ${slot.minKB}-${slot.maxKB} KB, ${slot.dpi} DPI, ${slot.outputFormat}${slot.requiresNameDate ? ', Name & Date Strip recommended' : ''}${!isVerified ? ' [UNVERIFIED]' : ''}`;
+    const safety = getSlotSafeMode(preset.slug, slot, verifiedRulesData);
+    const slotVerified = safety.allowAutoPrefill;
+    const reqLine = slotVerified
+      ? `- ${slot.label} (${slot.documentType}): ${slot.widthPx}x${slot.heightPx} px, ${slot.minKB}-${slot.maxKB} KB, ${slot.dpi} DPI, ${slot.outputFormat}${slot.requiresNameDate ? ', Name & Date Strip recommended' : ''}`
+      : `- ${slot.label} (${slot.documentType}): ${formatSafeSlotSummary(preset.slug, slot, verifiedRulesData)} [UNVERIFIED]`;
     drawWrapped(reqLine, { font: fontBold, size: 9.5, indent: 6, maxChars: 84, lineHeight: 13 });
-    if (slot.notes) {
+    if (slotVerified && slot.notes) {
       drawWrapped(slot.notes, { size: 9, color: rgb(0.35, 0.4, 0.48), indent: 16, maxChars: 80, lineHeight: 12 });
     }
     cursorY -= 3;
@@ -803,7 +818,8 @@ export async function buildChecklistPdf(preset, checklistItems) {
 
   for (const item of checklistItems) {
     const box = item.checked ? '[x]' : '[ ]';
-    const unverifiedTag = item.unverified ? ' [UNVERIFIED - Check Official Notice]' : '';
+    const itemUnverified = item.unverified !== false || !isVerified;
+    const unverifiedTag = itemUnverified ? ' [UNVERIFIED - Check Official Notice]' : '';
     drawWrapped(`${box} ${item.title}${unverifiedTag}`, {
       font: fontBold,
       size: 10,

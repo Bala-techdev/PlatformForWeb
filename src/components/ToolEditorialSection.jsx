@@ -13,6 +13,40 @@ import {
 } from 'lucide-react';
 
 /**
+ * Safely renders inline Markdown backtick spans as React <code> elements
+ * without dangerouslySetInnerHTML, preserving functional code examples and links.
+ */
+export function renderInlineCode(text) {
+  const source = String(text || '');
+  const codeRe = /`([^`\n]+)`/g;
+  const parts = [];
+  let lastIndex = 0;
+  let match;
+  let keyIdx = 0;
+
+  while ((match = codeRe.exec(source)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(source.slice(lastIndex, match.index));
+    }
+    parts.push(
+      <code
+        key={`inline-code-${keyIdx++}`}
+        className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[0.9em] text-slate-800 dark:bg-slate-800 dark:text-slate-200"
+      >
+        {match[1]}
+      </code>
+    );
+    lastIndex = match.index + match[0].length;
+  }
+
+  if (lastIndex === 0) return source;
+  if (lastIndex < source.length) {
+    parts.push(source.slice(lastIndex));
+  }
+  return parts;
+}
+
+/**
  * Reusable original editorial guide & FAQ block for standalone tool pages.
  * Renders What It Does, Step-by-Step instructions, Honest Limitations,
  * Mode Comparison table, Tips & Privacy, and an accessible FAQ Accordion.
@@ -31,7 +65,7 @@ export function ToolEditorialSection({ content }) {
             <h2>{content.whyAndWhen ? 'Why & When to Use This Tool' : 'What This Tool Does'}</h2>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-            {content.whyAndWhen || content.whatItDoes}
+            {renderInlineCode(content.whyAndWhen || content.whatItDoes)}
           </p>
         </article>
       ) : null}
@@ -76,7 +110,7 @@ export function ToolEditorialSection({ content }) {
             </div>
             <ol className="workspace-steps mt-4 list-decimal space-y-2.5 pl-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
               {content.steps.map((step) => (
-                <li key={step}>{step}</li>
+                <li key={step}>{renderInlineCode(step)}</li>
               ))}
             </ol>
           </article>
@@ -92,7 +126,7 @@ export function ToolEditorialSection({ content }) {
               {content.guidancePoints.map((point) => (
                 <li key={point} className="flex items-start gap-2">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500" />
-                  <span>{point}</span>
+                  <span>{renderInlineCode(point)}</span>
                 </li>
               ))}
             </ul>
@@ -110,7 +144,7 @@ export function ToolEditorialSection({ content }) {
             {content.commonMistakes.map((item) => (
               <li key={item} className="flex items-start gap-2">
                 <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500" />
-                <span>{item}</span>
+                <span>{renderInlineCode(item)}</span>
               </li>
             ))}
           </ul>
@@ -127,7 +161,7 @@ export function ToolEditorialSection({ content }) {
             {content.limitations.map((item) => (
               <li key={item} className="flex items-start gap-2">
                 <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
-                <span>{item}</span>
+                <span>{renderInlineCode(item)}</span>
               </li>
             ))}
           </ul>
@@ -172,7 +206,7 @@ export function ToolEditorialSection({ content }) {
             <h2>100% Browser-Local Privacy</h2>
           </div>
           <p className="mt-2 text-sm leading-relaxed text-emerald-900/90 dark:text-emerald-200/90">
-            {content.privacyExplanation}
+            {renderInlineCode(content.privacyExplanation)}
           </p>
         </article>
       ) : null}
@@ -228,7 +262,7 @@ export function ToolEditorialSection({ content }) {
                     hidden={!isOpen}
                     className="pb-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300"
                   >
-                    {answer}
+                    {renderInlineCode(answer)}
                   </p>
                 </div>
               );

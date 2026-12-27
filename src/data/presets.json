@@ -270,8 +270,8 @@
       "officialSourceUrl": "https://www.ibps.in/",
       "notificationYear": 2026,
       "lastVerified": "2026-12-07",
-      "verificationStatus": "verified",
-      "verificationNote": "Verified against IBPS CRP annexure guidelines (200x230 photo, 140x60 signature, 240x240 left thumb impression at 200 DPI).",
+      "verificationStatus": "unverified",
+      "verificationNote": "Unverified: confirm exact photograph, signature, thumb impression, and handwritten declaration limits in the active IBPS CRP PO notification PDF on ibps.in.",
       "slots": [
         {
           "id": "photo",
@@ -337,8 +337,8 @@
       "officialSourceUrl": "https://www.ibps.in/",
       "notificationYear": 2026,
       "lastVerified": "2026-12-07",
-      "verificationStatus": "verified",
-      "verificationNote": "Verified against IBPS CRP annexure guidelines (200x230 photo, 140x60 signature, 240x240 left thumb impression at 200 DPI).",
+      "verificationStatus": "unverified",
+      "verificationNote": "Unverified: confirm exact photograph, signature, thumb impression, and handwritten declaration limits in the active IBPS CRP Clerk notification PDF on ibps.in.",
       "slots": [
         {
           "id": "photo",
@@ -661,8 +661,8 @@
       "officialSourceUrl": "https://www.proteantech.in/",
       "notificationYear": 2026,
       "lastVerified": "2026-12-07",
-      "verificationStatus": "verified",
-      "verificationNote": "Verified against Protean (NSDL) e-Sign upload guidelines: 3.5 x 2.5 cm photo at 200 DPI (max 20 KB) and 2 x 4.5 cm signature at 200 DPI (max 10 KB).",
+      "verificationStatus": "unverified",
+      "verificationNote": "Unverified: Protean (NSDL) upload limits differ between DSC and e-Sign/online modes. Confirm exact dimensions, DPI, and KB caps in your active application instructions.",
       "slots": [
         {
           "id": "photo",
@@ -858,8 +858,8 @@
       "officialSourceUrl": "https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/photos.html",
       "notificationYear": 2026,
       "lastVerified": "2026-12-07",
-      "verificationStatus": "verified",
-      "verificationNote": "Verified against travel.state.gov digital photo specs: square 600x600 to 1200x1200 px, JPEG <= 240 KB, head height 50%–69%, no eyeglasses.",
+      "verificationStatus": "unverified",
+      "verificationNote": "Unverified: confirm current digital photograph dimensions, background, and file-size rules directly on travel.state.gov before submitting DS-160.",
       "slots": [
         {
           "id": "photo",
@@ -899,8 +899,8 @@
       "officialSourceUrl": "https://www.gov.uk/photos-for-passports",
       "notificationYear": 2026,
       "lastVerified": "2026-12-07",
-      "verificationStatus": "verified",
-      "verificationNote": "Verified against GOV.UK digital passport photo requirements: minimum 600 px wide x 750 px tall, 50 KB to 10 MB JPEG, plain light-coloured background.",
+      "verificationStatus": "unverified",
+      "verificationNote": "Unverified: confirm current digital passport photo requirements directly on gov.uk before submitting your UK passport application.",
       "slots": [
         {
           "id": "photo",
@@ -973,8 +973,8 @@
       "officialSourceUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/services/new-immigrants/pr-card/apply-renew-replace/photo.html",
       "notificationYear": 2026,
       "lastVerified": "2026-12-07",
-      "verificationStatus": "verified",
-      "verificationNote": "Verified against canada.ca PR digital photo guidelines (715 x 1000 px minimum up to 2000 x 2800 px, JPEG <= 4 MB). Temporary resident portals accept >= 420 x 540 px.",
+      "verificationStatus": "unverified",
+      "verificationNote": "Unverified: digital photo rules differ between PR Card, Passport, and visa uploads. Confirm exact specs for your application type on canada.ca.",
       "slots": [
         {
           "id": "photo",

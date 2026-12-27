@@ -13,7 +13,7 @@ const FLOW_FAQS = [
   },
   {
     q: 'How does Formzilo Flow detect unsupported or renamed files?',
-    a: 'Formzilo Flow inspects the actual leading magic bytes of each file rather than trusting its filename extension or browser MIME type alone, catching empty files, mismatches, and unsupported binaries safely.',
+    a: 'Formzilo Flow checks the internal file signature of each file rather than trusting its filename extension or browser MIME type alone, catching empty files, mismatches, and unsupported files safely.',
   },
   {
     q: 'Does GIF conversion preserve animation?',
@@ -132,7 +132,7 @@ export default function FlowPage({ initialTab = 'image', canonicalPath = '/flow'
                 Drop Mixed Images &amp; PDFs
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                Add JPEG, PNG, WebP, GIF, BMP, HEIC, AVIF, or PDF files together. Flow checks magic bytes locally and routes each file to the right engine.
+                Add JPEG, PNG, WebP, GIF, BMP, HEIC, AVIF, or PDF files together. Flow checks file types locally and routes each file to the right tool.
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/50">
@@ -166,7 +166,7 @@ export default function FlowPage({ initialTab = 'image', canonicalPath = '/flow'
             Supported File Formats &amp; Limits
           </h2>
           <p className="text-xs text-slate-600 dark:text-slate-300">
-            All files are validated by binary magic bytes inside your browser memory—no uploads ever occur.
+            All files are checked locally inside your browser memory—no uploads ever occur.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[600px] border-collapse text-left text-xs sm:text-sm">
@@ -265,7 +265,7 @@ export default function FlowPage({ initialTab = 'image', canonicalPath = '/flow'
           </div>
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-300">
             <strong className="text-slate-900 dark:text-white">Worked Batch Example (20 TNPSC Photos + 3 PDF Certificates):</strong>{' '}
-            Drop all 20 candidate portrait photos and 3 scanned marksheet PDFs into Flow. Magic-byte detection routes the 20 images to the Canvas queue (convert to JPG at 85% quality, uniform aspect ratio) and routes the 3 PDFs to the PDF queue (Light compression or merge). Export the converted images as a single ZIP with preserved filenames—all inside local browser RAM.
+            Drop all 20 candidate portrait photos and 3 scanned marksheet PDFs into Flow. Automatic file-type detection routes the 20 images to the image queue (convert to JPG at 85% quality, uniform aspect ratio) and routes the 3 PDFs to the PDF queue (Light compression or merge). Export the converted images as a single ZIP with preserved filenames—all inside your browser memory.
           </div>
         </section>
 
@@ -273,7 +273,7 @@ export default function FlowPage({ initialTab = 'image', canonicalPath = '/flow'
           visualGuide={{
             type: 'flow-queue-workflow',
             title: 'How Formzilo Flow Routes Mixed Batches Locally',
-            subtitle: 'Magic-byte inspection validates real file headers, separates images from PDFs, and processes queues with a 2-worker memory cap.',
+            subtitle: 'Automatic file-type checks separate images from PDFs and process queues locally with a bounded memory cap.',
           }}
         />
 
@@ -285,7 +285,7 @@ export default function FlowPage({ initialTab = 'image', canonicalPath = '/flow'
             Instead of opening five separate single-purpose converter pages, Formzilo Flow lets you drop mixed batches of images (JPEG, PNG, WebP, GIF, BMP, HEIC, AVIF) and PDFs into one queue. For images, you can lock aspect ratios to avoid stretching, apply social or document dimension presets, rotate or flip, crop by percentage, adjust compression quality, and compare original vs output byte sizes side by side.
           </p>
           <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            For PDFs, Flow reuses Formzilo&apos;s `pdf-lib` and `pdfjs-dist` engines to merge multiple PDFs, extract specific page ranges, rotate or delete individual pages, and run either Light lossless compression (preserving selectable text) or Strong rasterized compression for strict portal KB limits. Batch queues cap concurrent workers to keep mobile browsers responsive, and completed files can be saved individually or bundled into one ZIP archive with sanitized unique filenames.
+            For PDFs, Flow reuses Formzilo&apos;s local PDF engines to merge multiple PDFs, extract specific page ranges, rotate or delete individual pages, and run either Light lossless compression (preserving selectable text) or Strong rasterized compression for smaller portal KB limits. Batch queues limit concurrent work to keep mobile browsers responsive, and completed files can be saved individually or bundled into one ZIP archive with sanitized unique filenames.
           </p>
           <div className="flex flex-wrap gap-3 pt-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
             <Link to="/datalab" className="hover:underline">Open Formzilo DataLab &rarr;</Link>

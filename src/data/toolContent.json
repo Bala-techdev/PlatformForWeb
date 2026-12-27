@@ -449,14 +449,14 @@
     "howToTitle": "How to Prepare & Export Your Exam Upload Checklist",
     "steps": [
       "Select your target examination or visa portal from the dropdown menu (TNPSC, UPSC, SSC, IBPS, SBI, GATE, NEET, Passport, etc.).",
-      "Inspect exact dimensions, KB rules, official verification status badges, and direct official source links.",
-      "Tick items as you finish resizing each file — progress saves locally in your browser — then print directly or download a verified A4 PDF."
+      "Inspect verification status badges, preparation items, and direct official source links.",
+      "Tick items as you finish preparing each file — progress saves locally in your browser — then print directly or download an A4 PDF checklist."
     ],
     "guidanceTitle": "Tips & Privacy Guarantee",
     "guidancePoints": [
       "Items linked to unverified specification presets display clear reminders to confirm dimensions on the official PDF before submission.",
       "Your checked completion progress automatically reloads next time you visit on the same browser.",
-      "100% Browser-Local Privacy: checklist state lives purely inside localStorage and never sends application intent externally.",
+      "Browser-local privacy: checklist state stays in your browser storage and never sends application intent externally.",
       "Use drag-and-drop file upload or paste images directly from your clipboard (Ctrl+V / Cmd+V) to jump straight from a screenshot or gallery selection into processing.",
       "Check verified file size (KB), exact pixel resolution, and output extension carefully against the latest recruitment bulletin on the official government portal before final submission.",
       "No mobile app download, account creation, or email verification is needed — Formzilo even remains usable offline via progressive web app caching after your first visit."

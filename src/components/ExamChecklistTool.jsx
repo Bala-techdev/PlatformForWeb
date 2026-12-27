@@ -10,12 +10,18 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { EXAMS } from '../data/exams.js';
+import verifiedRulesData from '../data/verifiedRules.json';
 import {
-  CHECKLIST_EXTRAS_META,
   EXAM_APPLICATION_DEFAULT_ITEMS,
   EXAM_DAY_DEFAULT_ITEMS,
   EXAM_SPECIFIC_CHECKLISTS,
 } from '../data/examChecklistExtras.js';
+import {
+  formatSafeSlotSummary,
+  getSlotSafeMode,
+  sanitizeUnverifiedExamText,
+} from '../utils/examSafeMode.js';
+import { getExamRuleSummary } from '../utils/ruleVerification.js';
 import { buildChecklistPdf } from '../utils/pdfProcessor.js';
 import { triggerBlobDownload } from '../utils/download.js';
 import { readCompatStorage, removeCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
@@ -23,22 +29,30 @@ import { readCompatStorage, removeCompatStorage, writeCompatStorage } from '../u
 const STORAGE_PREFIX = 'formzilo.checklist.';
 const LEGACY_STORAGE_PREFIX = 'examsnap.checklist.';
 
-function buildItemsForPreset(preset) {
-  const isUnverified = preset.verificationStatus !== 'verified';
-  const slotItems = preset.slots.map((slot) => ({
-    id: `slot-${slot.id}`,
-    title: `${slot.label} (${slot.documentType.toUpperCase()})`,
-    detail: `${slot.widthPx} × ${slot.heightPx} px • ${slot.minKB}–${slot.maxKB} KB • ${slot.dpi} DPI • ${slot.outputFormat}${
+function buildItemsForPreset(preset, ruleSummary) {
+  const isVerified = ruleSummary?.overallStatus === 'verified';
+  const slotItems = preset.slots.map((slot) => {
+    const safety = getSlotSafeMode(preset.slug, slot, verifiedRulesData);
+    const verifiedDetail = `${slot.widthPx} × ${slot.heightPx} px • ${slot.minKB}–${slot.maxKB} KB • ${slot.dpi} DPI • ${slot.outputFormat}${
       slot.requiresNameDate ? ' • Name & Date Strip recommended' : ''
-    }${slot.notes ? ` — ${slot.notes}` : ''}`,
-    unverified: isUnverified,
-  }));
+    }${slot.notes ? ` — ${slot.notes}` : ''}`;
+    return {
+      id: `slot-${slot.id}`,
+      title: `${slot.label} (${slot.documentType.toUpperCase()})`,
+      detail: safety.allowAutoPrefill
+        ? verifiedDetail
+        : formatSafeSlotSummary(preset.slug, slot, verifiedRulesData),
+      unverified: !safety.allowAutoPrefill,
+      badgeLabel: safety.allowAutoPrefill ? 'Verified' : safety.mode === 'live-capture-only' ? 'Live capture — check notice' : 'Confirm in notice',
+    };
+  });
 
   const guideItems = preset.guideSteps.map((step, idx) => ({
     id: `guide-${idx}`,
     title: `Step ${idx + 1}`,
-    detail: step,
-    unverified: isUnverified,
+    detail: sanitizeUnverifiedExamText(step, isVerified),
+    unverified: !isVerified,
+    badgeLabel: isVerified ? 'Verified' : 'Confirm in notice',
   }));
 
   const specific = EXAM_SPECIFIC_CHECKLISTS[preset.slug];
@@ -47,16 +61,18 @@ function buildItemsForPreset(preset) {
 
   const applicationItems = appList.map((txt, idx) => ({
     id: `app-${idx}`,
-    title: `Application Document ${idx + 1} (Verify with the notification)`,
-    detail: `${txt} — Last verified ${specific?.lastVerified || CHECKLIST_EXTRAS_META.lastVerified}`,
+    title: `Application Document ${idx + 1} (Confirm in notice)`,
+    detail: txt,
     unverified: true,
+    badgeLabel: 'Confirm in notice',
   }));
 
   const examDayItems = dayList.map((txt, idx) => ({
     id: `examday-${idx}`,
-    title: `Exam Day Item ${idx + 1} (Verify with the notification)`,
-    detail: `${txt} — Last verified ${specific?.lastVerified || CHECKLIST_EXTRAS_META.lastVerified}`,
+    title: `Exam Day Item ${idx + 1} (Confirm in notice)`,
+    detail: txt,
     unverified: true,
+    badgeLabel: 'Confirm in notice',
   }));
 
   return [...slotItems, ...applicationItems, ...examDayItems, ...guideItems];
@@ -92,13 +108,18 @@ export function ExamChecklistTool() {
     setPdfError('');
   }, [preset.slug]);
 
+  const ruleSummary = useMemo(
+    () => getExamRuleSummary(preset.slug, verifiedRulesData),
+    [preset.slug]
+  );
+
   const checklistItems = useMemo(
     () =>
-      buildItemsForPreset(preset).map((item) => ({
+      buildItemsForPreset(preset, ruleSummary).map((item) => ({
         ...item,
         checked: Boolean(checkedMap[item.id]),
       })),
-    [preset, checkedMap]
+    [preset, ruleSummary, checkedMap]
   );
 
   const toggleItem = (id) => {
@@ -131,7 +152,7 @@ export function ExamChecklistTool() {
     }
   };
 
-  const isVerified = preset.verificationStatus === 'verified';
+  const isVerified = ruleSummary.overallStatus === 'verified';
   const completedCount = checklistItems.filter((i) => i.checked).length;
 
   return (
@@ -147,11 +168,15 @@ export function ExamChecklistTool() {
             onChange={(e) => setSelectedSlug(e.target.value)}
             className="mt-1.5 min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900"
           >
-            {presets.map((p) => (
-              <option key={p.slug} value={p.slug}>
-                {p.name} — {p.category} ({p.verificationStatus === 'verified' ? 'Rule checked' : 'Confirm in notice'})
-              </option>
-            ))}
+            {presets.map((p) => {
+              const pSummary = getExamRuleSummary(p.slug, verifiedRulesData);
+              const pVerified = pSummary.overallStatus === 'verified';
+              return (
+                <option key={p.slug} value={p.slug}>
+                  {p.name} — {p.category} ({pVerified ? 'Official source checked' : 'Confirm in notice'})
+                </option>
+              );
+            })}
           </select>
         </div>
 
@@ -211,15 +236,24 @@ export function ExamChecklistTool() {
             ) : (
               <AlertCircle className="h-4 w-4 text-amber-600" aria-hidden="true" />
             )}
-            {preset.fullName} — {isVerified ? 'Rule source: official notification' : 'Please confirm in the latest official notification'}
+            {preset.fullName} — {isVerified ? 'Rules backed by archived official evidence' : 'Unverified — confirm in active official notification'}
           </span>
-          <span>
-            Notification Year: <strong>{preset.notificationYear}</strong> &bull; Last Checked:{' '}
-            <strong>{preset.lastVerified}</strong>
-          </span>
+          {isVerified && ruleSummary.rulesLastVerified ? (
+            <span>
+              Official Rules Reviewed: <strong>{ruleSummary.rulesLastVerified}</strong>
+            </span>
+          ) : (
+            <span>
+              Rule Status: <strong>Unverified (manual preparation)</strong>
+            </span>
+          )}
         </div>
 
-        <p className="mt-1.5 leading-relaxed">{preset.verificationNote}</p>
+        <p className="mt-1.5 leading-relaxed">
+          {isVerified
+            ? preset.verificationNote
+            : 'Formzilo does not currently mark any rule for this application as officially verified. Use the official source link below to check current dimensions, file-size limits, DPI, format, live-capture rules, and required documents before preparing your files.'}
+        </p>
 
         <div className="mt-2.5 flex flex-wrap items-center gap-4">
           <a
@@ -262,7 +296,7 @@ export function ExamChecklistTool() {
                   </span>
                   {item.unverified ? (
                     <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
-                      Confirm in notice
+                      {item.badgeLabel || 'Confirm in notice'}
                     </span>
                   ) : (
                     <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">

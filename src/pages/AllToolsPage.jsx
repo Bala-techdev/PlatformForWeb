@@ -327,7 +327,7 @@ export default function AllToolsPage() {
               How to choose the right workspace: if you are applying for a specific Indian exam or visa (such as TNPSC, UPSC, SSC, IBPS, or US DS-160), start in <Link to="/exam-kits" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Exam &amp; Visa Kits</Link> so pixel dimensions and KB ranges are pre-configured. If you have a mixed batch of 10–30 images and PDFs to convert at once, use <Link to="/flow" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Formzilo Flow</Link>. For PDFs, Word assignments, and spreadsheets, browse <Link to="/document-tools" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Document Tools</Link>; for resumes, typing drills, and everyday utilities, open <Link to="/student-tools" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Student Tools</Link>.
             </p>
             <p>
-              Every tool listed in this directory executes strictly inside your device&apos;s browser memory—meaning photographs, Aadhaar scans, marksheets, and signatures are never uploaded to remote servers. Your starred favourites and recently opened tools are stored only in your browser&apos;s <code>localStorage</code> and can be cleared anytime with one click above.
+              Every tool listed in this directory runs inside your device&apos;s browser memory—meaning photographs, Aadhaar scans, marksheets, and signatures are never uploaded to remote servers. Your starred favourites and recently opened tools are stored only in your browser storage and can be cleared anytime with one click above.
             </p>
           </div>
 

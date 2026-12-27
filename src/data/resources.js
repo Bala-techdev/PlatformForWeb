@@ -1,6 +1,6 @@
 /**
  * Hand-curated free resources and official exam portals.
- * Only verified official portals or free government/academic material are included.
+ * Portal URL review dates confirm only website addresses, not individual exam rules.
  * Unofficial resources must be explicitly marked isOfficial: false.
  */
 
