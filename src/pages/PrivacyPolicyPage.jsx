@@ -60,7 +60,7 @@ export default function PrivacyPolicyPage() {
     <>
       <SeoHead
         title="Privacy Policy & Cookie Notice | Formzilo"
-        description="Formzilo Privacy Policy: 100% browser-local processing, localStorage use, Google AdSense DoubleClick cookie notice, opt-out links, and consent controls."
+        description="Formzilo Privacy Policy: browser-local file processing, local browser storage, disabled advertising status, Google cookie notice, and consent controls."
         path="/privacy-policy"
       />
       <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8 space-y-6">
@@ -82,29 +82,29 @@ export default function PrivacyPolicyPage() {
             1. 100% Client-Side File Processing
           </h2>
           <p>
-            Formzilo&apos;s browser-local tools process supported files directly on your device. File contents are not uploaded to Formzilo servers by these tools. All uploaded photographs, signatures, thumb impressions, Word documents (`.docx`), spreadsheets (`.xlsx`, `.csv`), and PDF files are processed exclusively inside your web browser using local APIs (HTML5 Canvas 2D, ImageData, Web Workers, PDF-Lib, pdf.js, Mammoth, jsPDF, SheetJS, docx, Tesseract.js, and JSZip). Resume drafts, typing history, exam countdowns, and study timetables stay strictly in your browser&apos;s `localStorage` on your device. QR codes (including UPI, WiFi, and vCard QR payloads) are generated 100% locally in your browser without server transmission. When you choose to run OCR on an image or scanned PDF, Tesseract.js downloads public WebAssembly and language-pack files (`eng`, `tam`, `hin`) from this site on first use and can cache them locally; your PDF or image itself never leaves your device.
+            Formzilo&apos;s browser-local tools process supported files directly on your device. File contents are not uploaded to Formzilo servers by these tools. Supported photographs, signatures, thumb impressions, Word documents (.docx), spreadsheets (.xlsx, .csv), and PDF files are processed inside your web browser using local browser features—without sending your documents to Formzilo servers. Resume drafts, typing history, exam countdowns, and study timetables stay in your browser&apos;s saved storage on your device. QR codes (including UPI, WiFi, and vCard codes) are generated locally in your browser without server transmission. When you choose to run OCR on an image or scanned PDF, Formzilo downloads public language and engine files (English, Tamil, or Hindi) from this website on first use and may cache them locally; your PDF or image itself never leaves your device.
           </p>
           <p>
-            The built-in Formzilo Assistant operates locally in guided mode by default. Optional server-side AI chat (`/api/assistant`) is disabled by default in the current configuration and is never sent uploaded images, PDFs, or document files.
+            The built-in Formzilo Assistant operates locally in guided mode by default. Optional server-side AI chat is disabled by default in the current configuration and is never sent uploaded images, PDFs, or document files.
           </p>
         </section>
 
         <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
           <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-            2. Local Browser Storage (`localStorage`)
+            2. Local Browser Storage
           </h2>
           <p>
-            Formzilo uses browser `localStorage` strictly on your device for preferences and calculator scenarios:
+            Formzilo uses your browser&apos;s local storage strictly on your device for preferences and calculator scenarios:
           </p>
           <ul className="list-disc space-y-1 pl-5">
-            <li>Selected interface language (`en`, `ta`, or `hi`) and dark/light theme preference.</li>
+            <li>Selected interface language (English, Tamil, or Hindi) and dark/light theme preference.</li>
             <li>Cookie &amp; privacy consent preference choice.</li>
             <li>Exam checklist completion checkboxes, batch size settings, tool helpfulness ratings, and recent tool paths (with a one-click Clear History control).</li>
             <li>User-created Custom Preset Builder rules (numeric dimensions, KB limits, DPI, format, and text labels only).</li>
             <li>Calculator inputs and preferences (such as dates, grades, loan assumptions, salary figures, and SIP scenarios) are stored only in this browser when local storage is available.</li>
           </ul>
           <p>
-            Calculator formulas run entirely on your device. Formzilo does not receive calculator inputs or results. Inputs are placed in a share-link URL or a locally generated PDF only when you explicitly choose those actions; review query values before sharing a link. Uploaded photographs, signatures, certificates, and candidate images are explicitly blocked from being saved into `localStorage` or exported preset URLs/JSON. Drawn signatures in the Sign PDF tool remain in memory for the current session only; if an older browser version saved a legacy signature locally, a <strong>Delete saved signature</strong> control appears immediately at the top of the Sign PDF tool so you can erase it at any time. Temporary in-memory `ObjectURL` previews are revoked when cleared or when you leave a tool. Public OCR assets may be cached on this device. OCR input and output are not saved to that cache, and our optional public-page change monitor only inspects public official examination websites—it never accesses or processes any user files.
+            Calculator formulas run entirely on your device. Formzilo does not receive calculator inputs or results. Inputs are placed in a share-link URL or a locally generated PDF only when you explicitly choose those actions; review link details before sharing. Uploaded photographs, signatures, certificates, and candidate images are blocked from being saved into local browser storage or exported preset links/files. Drawn signatures in the Sign PDF tool remain in memory for the current session only; if an older browser version saved a legacy signature locally, a <strong>Delete saved signature</strong> control appears immediately at the top of the Sign PDF tool so you can erase it at any time. Temporary in-memory preview links are cleared when you reset or leave a tool. Public OCR assets may be cached on this device. OCR input and output are not saved to that cache, and our optional public-page change monitor only inspects public official examination websites—it never accesses or processes any user files.
           </p>
         </section>
 
@@ -165,13 +165,13 @@ export default function PrivacyPolicyPage() {
             4. Data Retention, Analytics &amp; EEA / UK / Switzerland Consent
           </h2>
           <p>
-            <strong>Data Retention:</strong> Because Formzilo does not upload or store your photographs, signatures, PDFs, resumes, or calculator inputs on any server, our server retention period for user documents is zero. Browser `localStorage` preferences, saved drafts, and checklists remain strictly on your device until you clear them.
+            <strong>Data Retention:</strong> Because Formzilo does not upload or store your photographs, signatures, PDFs, resumes, or calculator inputs on any server, our server retention period for user documents is zero. Saved browser preferences, drafts, and checklists remain strictly on your device until you clear them.
           </p>
           <p>
             <strong>Analytics &amp; Hosting Logs:</strong> When configured and opted in, Plausible receives selected tool IDs and actions, such as processing outcomes or language changes. Requests expose normal network metadata including IP address and browser type. We send no file contents, filenames, search terms, current URLs or personal inputs. Customer sessions are excluded. Cloudflare may process routine request metadata for delivery and security.
           </p>
           <p>
-            <strong>Your Choices &amp; Controls:</strong> You may stop using the tools at any time, clear all Formzilo `localStorage` data on this device using the button below, update or withdraw advertising/analytics consent anytime via Cookie Preferences, opt out of personalized Google ads via{' '}
+            <strong>Your Choices &amp; Controls:</strong> You may stop using the tools at any time, clear all Formzilo saved data on this device using the button below, update or withdraw advertising/analytics consent anytime via Cookie Preferences, opt out of personalized Google ads via{' '}
             <a
               href="https://adssettings.google.com/"
               target="_blank"
@@ -195,7 +195,7 @@ export default function PrivacyPolicyPage() {
                 : 'Browser storage estimate unavailable in this context.'}
             </p>
             <p className="text-slate-600 dark:text-slate-300">
-              OCR language packs ({OCR_PACK_INFO.map((p) => p.label).join(', ')}) are loaded on demand from self-hosted <code>/ocr/v7-1/</code> assets and never contain uploaded files.
+              OCR language packs ({OCR_PACK_INFO.map((p) => p.label).join(', ')}) are loaded on demand from this website&apos;s own server and never contain uploaded files.
             </p>
             <div className="flex flex-wrap gap-2">
               <button
@@ -252,7 +252,7 @@ export default function PrivacyPolicyPage() {
             ) : null}
             {clearedLocal ? (
               <p role="status" className="font-semibold text-emerald-700 dark:text-emerald-300">
-                All Formzilo localStorage data cleared. Unrelated browser data was preserved.
+                All Formzilo saved browser data cleared. Unrelated browser data was preserved.
               </p>
             ) : null}
           </div>

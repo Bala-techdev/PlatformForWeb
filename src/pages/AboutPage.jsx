@@ -99,7 +99,7 @@ export default function AboutPage() {
               {page.architectureHeading}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              {page.architectureBody} This also powers our Document Tools, Student &amp; Everyday Tools, Smart Photo Checker, Sign PDF, Document Scanner, and Browser OCR suites (for OCR, public Tesseract.js language/WASM files are fetched from this site on first run and may be cached on-device)—your uploaded files, resumes, typing logs, and schedules never leave your device.
+              {page.architectureBody} This also powers our Document Tools, Student &amp; Everyday Tools, Smart Photo Checker, Sign PDF, Document Scanner, and Browser OCR suites (for OCR, public language and engine files are downloaded from this website on first run and may be cached on your device)—your uploaded files, resumes, typing logs, and schedules never leave your device.
             </p>
             <Link
               to="/how-it-works-privacy"
@@ -117,7 +117,7 @@ export default function AboutPage() {
               {page.verificationHeading}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              {page.verificationBody} Every preset shows its official notification link and last checked date. Whenever a board changes specs between recruitment cycles, you can submit a correction directly via our Contact page.
+              {page.verificationBody} Available official source links and verification status are shown alongside exam tools; when rules have not been confirmed against an active official notice, Formzilo switches to manual entry instead of guessing. You can submit a correction directly via our Contact page.
             </p>
           </article>
         </div>
@@ -137,7 +137,7 @@ export default function AboutPage() {
             <div className="space-y-1.5">
               <h3 className="font-semibold text-slate-800 dark:text-slate-100">Real Byte &amp; Metadata Verification</h3>
               <p>
-                Every output badge checks the actual generated JPEG/PNG/PDF bytes (`Blob.size`), exact canvas pixel dimensions, JFIF `APP0` DPI headers, EXIF metadata stripping, and `pdf-lib` page count. Impossible target KB ranges are reported loudly and honestly.
+                Every output readout checks the actual generated JPEG, PNG, or PDF file size in bytes, exact pixel dimensions, print-resolution (DPI) details, removed camera/location metadata, and PDF page count. Impossible target KB ranges are reported clearly instead of failing silently.
               </p>
             </div>
             <div className="space-y-1.5 sm:col-span-2">

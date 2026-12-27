@@ -43,7 +43,7 @@ export default function TermsPage() {
             2. Independent Browser-Only Service
           </h2>
           <p>
-            Formzilo is 100% free of charge to use—there are no paid subscriptions, user accounts, or paywalls—and all tools are provided &ldquo;as is&rdquo; for personal, educational, and document preparation use. All file operations (image cropping, compression, DPI patching, PDF merging/splitting, Word/Excel conversion, OCR, QR code generation, and resume building) execute locally in your browser memory. We do not store, access, or recover your uploaded or generated files, and we make no warranty of uninterrupted availability.
+            Formzilo is free of charge to use—there are no paid subscriptions, user accounts, or paywalls—and all tools are provided &ldquo;as is&rdquo; for personal, educational, and document preparation use. All file operations (image cropping, compression, DPI adjustment, PDF merging/splitting, Word/Excel conversion, OCR, QR code generation, and resume building) execute locally in your browser memory. We do not store, access, or recover your uploaded or generated files, and we make no warranty of uninterrupted availability.
           </p>
         </section>
 

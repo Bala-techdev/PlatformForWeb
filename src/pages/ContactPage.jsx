@@ -429,7 +429,7 @@ export default function ContactPage() {
                 Whether you are using Formzilo&apos;s Indian exam photo resizers, student calculators, Formzilo Flow batch workspace, or Formzilo DataLab developer utilities, clear technical feedback helps us keep every client-side tool accurate, accessible, and fast across desktop and mobile browsers.
               </p>
               <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                For exam specification corrections, please paste the exact official PDF URL from the recruitment board website (for example `.gov.in`, `.nic.in`, or `.ac.in`) along with the notification year and page number so we can review and verify the rule accurately. Because Formzilo does not host user accounts or store uploaded documents, we cannot retrieve previously cropped images, resumes, or PDFs.
+                For exam specification corrections, please paste the exact official PDF URL from the recruitment board website (for example .gov.in, .nic.in, or .ac.in) along with the notification year and page number so we can review and verify the rule accurately. Because Formzilo does not host user accounts or store uploaded documents, we cannot retrieve previously cropped images, resumes, or PDFs.
               </p>
             </article>
           </div>

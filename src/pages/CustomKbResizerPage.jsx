@@ -56,17 +56,17 @@ export default function CustomKbResizerPage() {
           {
             to: '/tnpsc-photo-resizer',
             label: 'TNPSC Photo & Signature Kit',
-            description: 'Pre-configured TNPSC OTR photo & signature preset',
+            description: 'Manual workspace for TNPSC OTR uploads — confirm active notice',
           },
           {
             to: '/upsc-photo-resizer',
             label: 'UPSC Photo & Signature Kit',
-            description: 'UPSC OTR photo & triple-signature preset',
+            description: 'Manual workspace for UPSC OTR uploads — confirm active notice',
           },
           {
             to: '/ssc-photo-signature',
             label: 'SSC Photo & Signature Kit',
-            description: 'SSC CGL, CHSL & MTS upload presets',
+            description: 'Manual workspace for SSC uploads — confirm active notice',
           },
         ]}
       >

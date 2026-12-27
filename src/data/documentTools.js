@@ -75,9 +75,9 @@ export const DOCUMENT_TOOLS = [
     h1: 'Convert Word (DOCX) to PDF in Browser',
     seoTitle: 'Word to PDF Converter (No Upload) | Formzilo',
     seoDescription:
-      'Convert .docx Word files to selectable-text PDF locally in your browser. Choose A4 or Letter size, margins, orientation, and safe font fallback.',
+      'Convert .docx Word files to PDF locally in your browser. Selectable text for English/Latin; shaped visual pages for Tamil/Hindi with no uploads.',
     subtitle:
-      'Best for text documents, resumes, and formal letters. Produces selectable vector text PDFs locally using Mammoth + jsPDF.',
+      'Best for resumes, letters, and assignments. Vector text PDFs for English/Latin; bundled Noto Sans visual page images for Tamil, Hindi, and ₹.',
     badge: 'DOCX to PDF',
     lastVerified: DOCUMENT_TOOLS_LAST_VERIFIED,
     relatedPaths: ['/pdf-to-word', '/word-document-formatter', '/pdf-compressor', '/assignment-format-tool'],

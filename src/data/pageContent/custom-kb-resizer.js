@@ -71,15 +71,16 @@ export default {
     title: 'Visual Guide: Sweet-Spot KB Targeting & White Background Flattening',
     subtitle: 'Aiming for the upper-middle of an allowed KB range keeps eyes and text sharp, while flattening PNG alpha onto solid white prevents black-box rejections.',
   },
-  comparisonTable: {
-    title: 'Which Exam Preset Should You Use?',
-    headers: ['Target Portal', 'Recommended Preset Page', 'Typical Format & Purpose'],
+  decisionTable: {
+    title: 'Which Exam Workspace Should You Open?',
+    subtitle: 'All exam workspaces operate in manual safe mode—always confirm exact dimensions, formats, and KB bounds in your active official notification.',
+    columns: ['Target Portal', 'Recommended Workspace', 'Format & Verification Note'],
     rows: [
-      ['TNPSC OTR / Group Exams', 'TNPSC Photo & Signature Resizer', 'Standardized portrait & signature JPG with optional Name & Date strip'],
-      ['UPSC Civil Services / OTR', 'UPSC Photo & Signature Resizer', 'Square-friendly 350–1000 px photo and triple-signature workflow'],
-      ['SSC CGL / CHSL / MTS', 'SSC Photo & Signature Resizer', 'Strict 20–50 KB photo and 10–20 KB signature JPG targets'],
-      ['IBPS PO / Clerk / SBI', 'IBPS PO & Clerk Kit', 'Photo, signature, left thumb impression, and handwritten declaration'],
-      ['NEET UG / JEE Main', 'NEET & JEE Photo Resizer', 'Passport and postcard-size photo formatting with clean white backdrop'],
+      ['TNPSC OTR / Group Exams', 'TNPSC Photo & Signature Resizer', 'Manual workspace for portrait/signature JPGs—confirm specs in active notice'],
+      ['UPSC Civil Services / OTR', 'UPSC Photo & Signature Resizer', 'Manual workspace for UPSC photo & signature slots—confirm specs in active notice'],
+      ['SSC CGL / CHSL / MTS', 'SSC Photo & Signature Resizer', 'Manual workspace for SSC photo & signature JPGs—confirm specs in active notice'],
+      ['IBPS PO / Clerk / SBI', 'IBPS PO & Clerk Kit', 'Manual workspace for photo, signature, thumb & declaration—confirm specs in active notice'],
+      ['NEET UG / JEE Main', 'NEET & JEE Photo Resizer', 'Manual workspace for passport/postcard uploads—confirm specs in active notice'],
     ],
   },
   faqs: [
@@ -101,7 +102,7 @@ export default {
     {
       question: 'Does DPI matter if the portal only checks pixels?',
       answer:
-        'Most web forms only validate pixel width × height and file size in KB, ignoring DPI headers. However, some desktop validation scripts and offline print workflows read JFIF APP0 DPI metadata, so setting 200 or 300 DPI ensures both checks pass cleanly.',
+        'Most web forms only validate pixel width × height and file size in KB, ignoring DPI headers. However, some desktop validation scripts and offline print workflows read JFIF APP0 DPI metadata, so setting 200 or 300 DPI only when your active notice asks for it helps match print-density expectations.',
     },
     {
       question: 'Can I reduce a signature to 10 KB or 20 KB here?',

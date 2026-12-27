@@ -5,7 +5,7 @@
       "slug": "reduce-photo-to-50kb",
       "aliases": [],
       "title": "How to Reduce a Passport Photo to 20–50 KB Without Losing Facial Clarity",
-      "summary": "Step-by-step guide to hitting strict 20–50 KB Indian exam photo limits using pixel resizing and adaptive JPEG binary search without blurry faces.",
+      "summary": "Step-by-step guide to illustrative 20–50 KB passport photo sizing using pixel dimensions and adaptive JPEG search—always confirm active notice limits.",
       "category": "Image Compression",
       "author": "Bala S",
       "publishedAt": "2026-12-08",
@@ -30,14 +30,14 @@
           "paragraphs": [
             "Modern smartphone cameras shoot 12-megapixel to 50-megapixel images that routinely weigh 3 MB to 8 MB per photograph. When you upload those raw images into Indian recruitment portals such as TNPSC, SSC, IBPS, SBI, or Railway Recruitment Boards (RRB), the upload form almost always refuses the file with an error such as file size must be between 20 KB and 50 KB.",
             "Equally surprising to first-time applicants is the minimum threshold. If you blindly crush a photograph down to 8 KB using an aggressive chat-app screenshot or low-quality online compressor, portals block the upload because files under 15 KB or 20 KB frequently strip out iris clarity, skin edge detail, and readable facial landmarks required during biometric verification on exam day.",
-            "Solving the 20 KB to 50 KB rule reliably is not about dragging a blind quality slider until things look pixelated. It requires combining the right pixel dimensions with binary-search JPEG encoding so every single kilobyte goes toward preserving sharp facial features rather than wasted mega-pixel wallpaper. You can hit exact 20 KB–50 KB ceilings directly in your browser using the [Custom KB Resizer](/custom-kb-resizer) or launch pre-set dimensions in [TNPSC Photo Resizer](/tnpsc-photo-resizer)."
+            "Solving the 20 KB to 50 KB rule reliably is not about dragging a blind quality slider until things look pixelated. It requires combining the right pixel dimensions with binary-search JPEG encoding so every single kilobyte goes toward preserving sharp facial features rather than wasted mega-pixel wallpaper. You can enter your active notice limits directly in your browser using [Custom KB Resizer](/custom-kb-resizer) or open [TNPSC Photo Resizer](/tnpsc-photo-resizer) in manual mode and type the dimensions and KB bounds from your official TNPSC notification."
           ]
         },
         {
           "heading": "Step 1: Resize Pixel Dimensions Before Compressing Quality",
           "paragraphs": [
             "A raw phone portrait at 3000 by 4000 pixels contains 12 million pixels. Trying to cram 12 million pixels below 50 KB forces the JPEG encoder to drop quality to near zero, turning your eyes, hair, and shirt collar into blocky compression squares.",
-            "Instead, match your pixel box to the recruitment board guideline first. Most Indian passport-sized portal slots operate smoothly between 200 x 230 pixels (standard in IBPS and SBI annexures), 276 x 354 pixels (commonly seen in 3.5 x 4.5 cm workflows at 200 DPI), or 350 x 450 pixels (frequent in NTA portals).",
+            "Instead, match your pixel box to the recruitment board guideline first. Exact pixel limits vary by authority and recruitment cycle, so always copy the active notification first. Purely as illustrative examples—not confirmed rules for any specific board—smaller web-form boxes such as 200 × 230 px, 276 × 354 px (which equals roughly 3.5 × 4.5 cm at 200 DPI mathematically), or 350 × 450 px all contain far fewer pixels than a raw phone photo.",
             "At 276 x 354 pixels, a photograph contains roughly 97,700 pixels—over one hundred times fewer than an uncropped smartphone photo. Because pixel count drops first, JPEG quality stays remarkably high, often around 82% to 92%, while easily landing around 28 KB to 42 KB."
           ]
         },
@@ -45,7 +45,7 @@
           "heading": "Step 2: Crop Around Head and Shoulders Properly",
           "paragraphs": [
             "Before compressing, crop away empty doorway space above your head or excess torso below your chest. Recruitment portals generally expect your face and upper shoulders to occupy 60% to 75% of the photograph height, centered horizontally with both ears visible.",
-            "Keep a small cushion of background above your hair so rounded oval preview masks on admit cards never slice your forehead. Framing tightly before resizing ensures every available pixel inside 200 x 230 px or 276 x 354 px carries actual facial definition rather than empty wall space."
+            "Keep a small cushion of background above your hair so rounded oval preview masks on admit cards never slice your forehead. Framing tightly before resizing ensures every available pixel inside an illustrative 200 × 230 px or 276 × 354 px box (or whatever dimensions your active notice specifies) carries actual facial definition rather than empty wall space."
           ]
         },
         {
@@ -58,14 +58,14 @@
         {
           "heading": "Step 4: Watch Out for Below-Minimum KB Traps on White Backgrounds",
           "paragraphs": [
-            "One common edge case happens when a photograph has a pure #FFFFFF studio wall and very small pixel dimensions like 200 x 230 px. Even at 98% maximum JPEG quality, clean flat areas compress remarkably efficiently and might total only 17 KB when the portal demands 20–50 KB.",
-            "In that situation, never fake file size by padding garbage bytes inside the JPEG trailer, as strict portals sanitize or strip trailing data on upload. Instead, slightly increase dimensions within the allowed range (for instance 276 x 354 px or 320 x 400 px where permitted), include natural shoulder/clothing texture rather than over-cropping to forehead-only, or choose 300 DPI print framing when allowed by your notification."
+            "One common edge case happens when a photograph has a pure #FFFFFF studio wall and very small pixel dimensions like 200 x 230 px. Even at 98% maximum JPEG quality, clean flat areas compress remarkably efficiently and might total only 17 KB when an example portal slot specifies 20–50 KB.",
+            "In that situation, never fake file size by padding garbage bytes inside the JPEG trailer, as strict portals sanitize or strip trailing data on upload. Instead, slightly increase dimensions within the allowed range (for instance 276 x 354 px or 320 x 400 px where permitted), include natural shoulder/clothing texture rather than over-cropping to forehead-only, or match the exact dimensions and DPI metadata listed in your active notification."
           ]
         },
         {
           "heading": "Step 5: Verify Format Headers and Pixel Count Before Portal Submission",
           "paragraphs": [
-            "Never rename a PNG, WebP, or iPhone HEIC photo to .jpg using Windows File Explorer or Android Files. Exam validation scripts inspect internal file magic bytes (FF D8 FF for true JPEG) and reject disguised files immediately or show blank previews inside the application draft.",
+            "Never rename a PNG, WebP, or iPhone HEIC photo to .jpg using Windows File Explorer or Android Files. Exam validation scripts inspect internal file signature bytes (FF D8 FF for a genuine JPEG) and reject disguised files immediately or show blank previews inside the application draft.",
             "Always download a true re-encoded JPEG file, open the properties sheet or use Formzilo output verification panel to confirm three values match your official notification PDF: exact width and height in pixels, verified byte weight strictly inside minKB–maxKB, and 200 or 300 DPI metadata when specified. Everything runs cleanly inside your device browser without transmitting personal photos to third-party servers. Before uploading, check our [9 reasons Indian exam forms reject photos](/blog/why-exam-photos-get-rejected) to avoid glare and dimension errors."
           ]
         }
@@ -249,7 +249,7 @@
         {
           "heading": "3. Incorrect Name & Date Strip Formatting (Where Required)",
           "paragraphs": [
-            "Certain portals and cycles—most notably TNPSC and specific paramilitary or state recruitments—instruct applicants to display their full name in capitals plus the exact date the photograph was captured cleanly along the lower margin.",
+            "Certain portals and recruitment cycles instruct applicants to display their name and the photograph capture date along the lower margin. Because this clause changes between cycles, check your active official notification before adding text.",
             "Avoid floating tiny yellow comic fonts directly over your shirt collar. Use Formzilo Photo with Name & Date Strip, which reserves a pure white lower band separated by a thin hairline border in bold black sans-serif lettering in DD-MM-YYYY format without distorting portrait proportions above it."
           ]
         },
@@ -263,19 +263,19 @@
         {
           "heading": "5. Wrong Aspect Ratio Causing Stretched Faces",
           "paragraphs": [
-            "Resizing a 16:9 wide portrait or 1:1 square crop blindly into a 200 x 230 px box without maintaining aspect ratio squishes or elongates cheeks unnaturally. Always crop interactively to the locked target ratio inside Formzilo before encoding final pixels."
+            "Resizing a 16:9 wide portrait or 1:1 square crop blindly into a different target ratio (such as an illustrative 200 × 230 px box) without maintaining aspect ratio squishes or elongates cheeks unnaturally. Always crop interactively to the locked target ratio inside Formzilo before encoding final pixels."
           ]
         },
         {
           "heading": "6. Hidden Ears, Caps, Headphones, or Low Headroom",
           "paragraphs": [
-            "NTA and UPSC instructions specifically require both ears and the full crown of the hair to be clearly visible facing straight ahead. Tilted head poses, side selfies, baseball caps, scarves covering facial contours (except bona fide religious attire keeping forehead-to-chin clear), or tight crops slicing through hair are classic rejection flags."
+            "Many examination instructions ask for both ears and the full crown of the hair to be clearly visible while facing straight ahead—verify exact posing instructions in your active notice. Tilted head poses, side selfies, baseball caps, scarves covering facial contours (except bona fide religious attire keeping forehead-to-chin clear), or tight crops slicing through hair are classic rejection flags."
           ]
         },
         {
           "heading": "7. Extreme Pixel Under-Sizing or Oversized Files",
           "paragraphs": [
-            "Tiny thumbnails under 100 pixels wide or blurry WhatsApp-forwarded portraits pixelate severely on admit card PDFs. Always start from your camera original and let adaptive JPEG binary search hit 20–50 KB cleanly."
+            "Tiny thumbnails under 100 pixels wide or blurry WhatsApp-forwarded portraits pixelate severely on admit card PDFs. Always start from your camera original and adjust quality toward the KB range listed in your active notice (for example, an illustrative 20–50 KB target)."
           ]
         },
         {
@@ -287,14 +287,14 @@
         {
           "heading": "9. Uploaded Photograph Placed in the Signature Slot (or Vice Versa)",
           "paragraphs": [
-            "When rushing near midnight portal deadlines, candidates occasionally accidentally upload their signature into the photo slot or upload a white paper photo instead of left thumb impression. Organize clearly named outputs (`tnpsc-photo.jpg`, `tnpsc-signature.jpg`, `ibps-thumb.jpg`) with Formzilo one-click kit exports before opening the form, and verify each thumbnail visually on the final portal preview screen."
+            "When rushing near midnight portal deadlines, candidates occasionally accidentally upload their signature into the photo slot or upload a white paper photo instead of left thumb impression. Organize clearly named outputs (`tnpsc-photo.jpg`, `tnpsc-signature.jpg`, `ibps-thumb.jpg`) using Formzilo's manual kit workspace before opening the form, and verify each thumbnail visually on the final portal preview screen."
           ]
         },
         {
           "heading": "Pre-Submission Visual Audit Checklist Before Clicking Upload",
           "paragraphs": [
             "Before saving your final cropped photograph, zoom to 100% and check lighting symmetry on both cheeks: harsh side shadows from a window on one shoulder can trigger uneven exposure warnings on portal face detectors. Shoot evenly front-lit indoors away from bright backlight windows.",
-            "Check clothing and accessories too: collared shirts or plain tops look clear against white backdrops without blending your neckline into empty paper. Finally, always save your prepared portrait using a clear filename (such as ssc-photo-verified.jpg) inside a dedicated exam folder so you never accidentally pick a raw 4 MB camera duplicate. If your portrait needs a pure white backdrop before resizing, read [how to change a passport photo background to white](/blog/change-photo-background-to-white)."
+            "Check clothing and accessories too: collared shirts or plain tops look clear against white backdrops without blending your neckline into empty paper. Finally, always save your prepared portrait using a clear filename (such as ssc-photo-final.jpg) inside a dedicated exam folder so you never accidentally pick a raw 4 MB camera duplicate. If your portrait needs a pure white backdrop before resizing, read [how to change a passport photo background to white](/blog/change-photo-background-to-white)."
           ]
         }
       ],
@@ -315,7 +315,7 @@
       "slug": "scan-signature-on-phone",
       "aliases": [],
       "title": "How to Photograph & Clean a Signature on Your Phone Without Gray Shadows",
-      "summary": "Turn a dim mobile camera snapshot of pen ink on paper into a bright #FFFFFF white background exam signature scan completely in your browser.",
+      "summary": "Turn a dim smartphone photo of pen ink on paper into a clean white-background signature image locally in your browser, with notice-first sizing tips.",
       "category": "Mobile Workflow",
       "author": "Bala S",
       "publishedAt": "2026-12-08",
@@ -339,7 +339,7 @@
           "heading": "You Do Not Need a Cyber Cafe Flatbed Scanner Anymore",
           "paragraphs": [
             "Candidates routinely pay cyber cafes solely to scan a signature on white paper because ordinary smartphone pictures look dingy brown, yellow, or muddy grey when uploaded directly into IBPS, UPSC, GATE, or state portals.",
-            "In reality, a modern phone rear camera has more than enough optical sharpness to capture crisp ink edges—the only missing piece is controlled lighting plus pixel-level tonal cleanup. With the right shooting angle and Canvas ImageData cleanup inside Formzilo, your smartphone produces scanner-grade clean ink scans at zero cost and zero privacy exposure. Remove warm room shadows and grey paper grain in one pass with [Signature Background Cleaner](/signature-cleaner), or combine photo and signature together using [Photo + Signature Joiner](/photo-signature-joiner)."
+            "In reality, a modern phone rear camera has more than enough optical sharpness to capture crisp ink edges—the only missing piece is controlled lighting plus pixel-level tonal cleanup. With even lighting, a parallel camera angle, and local background cleanup inside Formzilo, your smartphone can produce a clean signature image on a white background at zero cost without uploading your ink sample to a remote server. Remove warm room shadows and grey paper grain in one pass with [Signature Background Cleaner](/signature-cleaner), or combine photo and signature together using [Photo + Signature Joiner](/photo-signature-joiner)."
           ]
         },
         {
@@ -373,14 +373,14 @@
         {
           "heading": "Adapting the Same Workflow for Left Thumb Impressions & Handwritten Declarations",
           "paragraphs": [
-            "Banking exams like IBPS PO, Clerk, SBI, and LIC also require a Left Thumb Impression (often 240 x 240 px, 20–50 KB) and an ink handwritten declaration. Roll your thumb evenly once onto clean white paper using an unsmudged blue or black ink pad—press gently without twisting so ridges remain distinct rather than forming a solid black blob.",
+            "Many banking and recruitment applications (such as IBPS at ibps.in, SBI at sbi.co.in, or LIC at licindia.in) also request a thumb impression and/or handwritten declaration in separate upload slots. Exact pixel dimensions, KB limits, ink color, and declaration wording change between recruitment cycles—always read your active official notification rather than relying on memory or blog figures. Roll your thumb evenly once onto clean white paper using an unsmudged ink pad and press gently without twisting so ridges remain distinct.",
             "Run your thumb scan through Formzilo Thumb Impression Cleaner at moderate cleaning strength (40–50) with high ridge preservation, then crop cleanly to a square box."
           ]
         },
         {
           "heading": "Step 4: Resize Exact Pixels and Verify Legibility Under Zoom",
           "paragraphs": [
-            "Once your cleaned ink scan looks crisp on pure white, pass it directly into your target Exam Kit or Custom KB Resizer (for example, 140 x 60 px within 10–20 KB for IBPS/SBI, or 400 x 400 px for UPSC triple signature).",
+            "Once your cleaned ink image looks crisp on white, open Custom KB Resizer (or your target exam workspace) and manually enter the exact pixel dimensions and KB range printed in your active official notification (check ibps.in, sbi.co.in, licindia.in, or upsc.gov.in as applicable). As an illustrative sizing example only—not a confirmed rule for any board—a wide rectangular signature slot is resized proportionally first and then compressed to stay inside your stated minimum and maximum KB bounds.",
             "Always preview the downloaded JPG output before closing Formzilo: verify strokes stay sharp and dark without smudged grey haloes, ruled marks, or missing crossbars before submitting your online application."
           ]
         },
@@ -388,7 +388,7 @@
           "heading": "Checklist for Common Signature Scanning Mistakes on Budget Phones",
           "paragraphs": [
             "If your phone camera produces noisy grain in dim evening rooms, step closer to soft daylight or place a plain white LED desk lamp diagonally above the sheet out of reflection angle. Avoid zooming in 3x digitally on the camera app—instead move the lens smoothly closer until the sheet fills three-quarters of your viewfinder.",
-            "Finally, check file dimensions and rotation before leaving the portal upload widget: vertical orientation or mirrored front-camera signatures (if you accidentally shot with selfie mode!) render text backwards. Always shoot signatures with the primary rear camera and confirm normal left-to-right readability inside Formzilo. Applying for SSC? Review exact ink and box rules in our [SSC signature size guide](/blog/ssc-signature-size-rules)."
+            "Finally, check file dimensions and rotation before leaving the portal upload widget: vertical orientation or mirrored front-camera signatures (if you accidentally shot with selfie mode!) render text backwards. Always shoot signatures with the primary rear camera and confirm normal left-to-right readability inside Formzilo. Applying for SSC? Review our notice-first preparation steps in the [SSC signature guide](/blog/ssc-signature-size-rules)."
           ]
         }
       ],
@@ -475,7 +475,7 @@
         {
           "heading": "How Formzilo Hits Exact PDF KB Targets Automatically",
           "paragraphs": [
-            "When converting certificate JPG/PNG scans into a PDF inside Formzilo Image to PDF or PDF Compressor, the engine builds your complete document through lazy-loaded `pdf-lib` and measures exact final `Blob.size` bytes—including A4 page wrappers and object stream tables.",
+            "When converting certificate JPG/PNG scans into a PDF inside Formzilo Image to PDF or PDF Compressor, the tool builds your PDF directly inside your browser and measures the exact final file size in bytes—including A4 page wrappers and internal document structure.",
             "If the assembled PDF exceeds your chosen limit (100 KB, 200 KB, 500 KB, or any custom KB ceiling), adaptive search steps carefully down a calibrated resolution ladder (`1400 → 1050 → 800 → 600 → 450 px`) and binary-searches JPEG quality at the highest readable resolution that stays strictly below your target byte limit."
           ]
         },
@@ -521,7 +521,7 @@
         "pixels-vs-dpi-explained"
       ],
       "title": "Difference Between DPI and Pixels Explained (What Exam Portals Actually Check)",
-      "summary": "Demystifying 200 DPI, 300 DPI, pixel dimensions, and JFIF APP0 headers so you never stretch or distort photos when notifications mention DPI.",
+      "summary": "Explaining DPI metadata, pixel dimensions, and arithmetic print conversions without guessing portal rules or stretching photographs.",
       "category": "Technical Fundamentals",
       "author": "Bala S",
       "publishedAt": "2026-12-08",
@@ -544,7 +544,7 @@
         {
           "heading": "The Biggest Myth About DPI in Online Exam Forms",
           "paragraphs": [
-            "One of the most persistent points of confusion among exam applicants happens when a notification asks for a photograph scanned at 200 DPI (or 300 DPI for UTIITSL PAN cards) alongside pixel or centimeter measurements like 200 x 230 px or 3.5 x 4.5 cm.",
+            "One of the most persistent points of confusion among exam applicants happens when a notification asks for a photograph scanned at a stated DPI (such as an illustrative 200 DPI or 300 DPI) alongside pixel or centimeter measurements like 3.5 × 4.5 cm.",
             "Many candidates assume raising DPI from 72 to 300 increases pixel resolution or sharpens an already blurry image. That is false. Changing DPI metadata inside a digital file alters zero image pixels—only a pair of print-density tags sitting inside the JPEG file header. Update JFIF 200 or 300 DPI headers without stretching or re-encoding pixels in the [JPEG DPI Changer](/dpi-changer)."
           ]
         },
@@ -560,7 +560,7 @@
           "heading": "Why Do Some Government Portals Still Fail Without 200 or 300 DPI Metadata?",
           "paragraphs": [
             "Most web browsers export HTML5 Canvas JPEGs with default uncalibrated JFIF headers (units = 0, aspect ratio 1:1) or 96 DPI Windows system defaults. Certain legacy portals—notably older banking, state PSC, and PAN card validation scripts—open the uploaded JPEG binary stream, inspect bytes 11 through 15 inside the JFIF APP0 segment, and assert that Density Units equal 1 (pixels/inch) and X/Y Density equal 200 or 300.",
-            "If metadata stays untouched at 72 or 96 DPI, an otherwise sharp 213 x 213 px portrait can be rejected on strict validation scripts."
+            "If metadata stays untouched at 72 or 96 DPI, an otherwise sharp image can fail validation on portals that specifically check the DPI header field."
           ]
         },
         {
@@ -586,8 +586,8 @@
         {
           "heading": "Practical Scenarios: When to Use 200 DPI vs 300 DPI Metadata",
           "paragraphs": [
-            "Use 200 DPI JFIF metadata whenever Indian exam forms like TNPSC OTR, IBPS PO/Clerk, SBI, LIC, or PAN Protean/NSDL quote centimeter dimensions alongside 200 DPI rules. Selecting 200 DPI inside Formzilo writes units = 1 and X/Y density = 200 cleanly without modifying visual compression.",
-            "Choose 300 DPI when preparing UTIITSL PAN uploads, high-clarity passport studio prints, or Passport Photo Sheet Maker printouts where 3.5 x 4.5 cm prints cleanly at 413 x 531 pixels on photographic glossy paper without softness.",
+            "Use 200 DPI metadata only when your active official notification explicitly specifies 200 DPI (always confirm on the official portal rather than copying an earlier year). Selecting 200 DPI inside Formzilo updates the JFIF density tags without modifying the compressed pixel image.",
+            "Choose 300 DPI when a specific active notice asks for 300 DPI or when printing physical sheets via Passport Photo Sheet Maker (mathematically, 3.5 × 4.5 cm at 300 DPI is approximately 413 × 531 pixels).",
             "Record both the pixel dimensions and the DPI value in a small text note beside each exported photo, because a file that passes today’s portal may be rejected next cycle if either number drifts. Need exact pixel equivalents for 3.5x4.5 cm or 2x2 inch prints? See our [passport photo size chart in pixels and cm](/blog/passport-photo-size-pixels-and-cm)."
           ]
         }
@@ -734,7 +734,7 @@
         {
           "heading": "How Border-Seeded Local Segmentation Works",
           "paragraphs": [
-            "Formzilo Photo Background Tools inspects pixel colors along the upper and side edges of your frame directly inside Canvas ImageData, computes backdrop uniformity, and runs a border-seeded soft-feathered flood fill inward only across contiguous backdrop regions—meaning bright highlights on white shirts, teeth, or eye whites inside your silhouette stay untouched unless physically connected to the outer border.",
+            "Formzilo Photo Background Tools inspects pixel colors along the upper and side edges of your frame directly inside your browser, computes backdrop uniformity, and runs a border-seeded soft-feathered flood fill inward only across contiguous backdrop regions—meaning bright highlights on white shirts, teeth, or eye whites inside your silhouette stay untouched unless physically connected to the outer border.",
             "Just as importantly, Formzilo evaluates backdrop color variance honestly: if a photograph was captured against busy floral curtains, bookshelves, or heavy outdoor shadows, it shows a clear confidence warning rather than pretending jagged edge cutouts are studio-grade."
           ]
         },
@@ -749,13 +749,13 @@
           "heading": "Refining Hair Edges With Tolerance, Feathering & Touch-Up Brush",
           "paragraphs": [
             "Start with Tolerance around 30–38 and Edge Feather around 40–50. If stray grey pockets remain near shoulders or ears, nudge Tolerance gently higher while inspecting Preview Split mode. If the fill starts creeping slightly into pale hair highlights or light clothing, lower Tolerance and select the Manual Restore / Erase touch-up brush right over the preview canvas to paint back crisp foreground pixels or erase isolated backdrop patches.",
-            "Choose Pure White (#FFFFFF) for Indian NEET/UPSC/GATE/PAN portals, Light Grey (#E2E8F0) for Schengen visa rules, Studio Sky Blue (#DBEAFE / #93C5FD) if requested by institutional ID cards, or export Transparent PNG."
+            "Choose Pure White (#FFFFFF), Light Grey (#E2E8F0), Studio Sky Blue (#DBEAFE / #93C5FD), or Transparent PNG to match whatever background color your active official notification or visa checklist requests."
           ]
         },
         {
           "heading": "Final Resizing & KB Compression After Cleanup",
           "paragraphs": [
-            "Once your backdrop looks evenly clean without ragged haloes around your hair or shoulders, download the cleaned image and open it immediately in your target Exam Kit or Custom KB Resizer to crop exact 3.5 x 4.5 cm or 200 x 230 px dimensions and verify it hits 20–50 KB cleanly."
+            "Once your backdrop looks evenly clean without ragged haloes around your hair or shoulders, download the cleaned image and open it immediately in your target Exam Kit or Custom KB Resizer to crop to the exact dimensions and KB range listed in your active official notification (never assume an illustrative 3.5 × 4.5 cm or 20–50 KB target applies to every form)."
           ]
         },
         {
@@ -765,7 +765,7 @@
             "For any stubborn grey corner spots far behind your elbows or a dark plug socket along the wall border, switch cleanly to the Manual Erase Brush mode directly on the canvas and swipe smoothly across those background patches—leaving your collar, ears, and glasses completely crisp without touching cloud upload queues.",
             "Once satisfied, always test uploading your final resized JPG inside a calm draft form well ahead of closing deadlines so every facial proportion and white margin looks spotless under official portal thumbnail previews.",
             "After downloading your cleaned white-backdrop photo, check the top hairline corners and collar edges carefully against both dark mode and bright backgrounds in Chrome or your phone gallery viewer to catch any overlooked stray grey pixels.",
-            "If you are applying to portals like Schengen Visa or UK Passport that explicitly warn against pure artificial bright-white cutbacks or halo rings, pick our Soft Off-White or Light Grey (Schengen) backdrop option and keep feathering moderate so natural shoulder edges remain authentic and compliant with ICAO facial inspection rules.",
+            "If a visa or passport office asks for a soft neutral background instead of stark pure white—or warns against edited halos—choose Soft Off-White or Light Grey with moderate feathering, and check the official country guidance before submitting (edited cutouts may still be rejected by strict photo checks).",
             "Remember that pixel-based background cleanup works best on photos taken in soft frontal light without harsh overhead shadows behind the ears; shooting cleanly near an open window gives crisp edges without aggressive eraser touch-ups.",
             "After replacing the background, zoom to 200% around the hairline and shoulders; a clean white wall should not leave a grey halo or erase stray hair strands. Once your backdrop is clean, compress the output into portal limits using our [20–50 KB photo compression guide](/blog/reduce-photo-to-50kb)."
           ]
@@ -833,7 +833,7 @@
           "heading": "Dragging Pages Into Exact Order Inside Formzilo PDF Merger",
           "paragraphs": [
             "Open Formzilo PDF Merger, drop your local PDF files together (up to 50 MB each), check per-file page counts immediately, and drag rows smoothly into the exact order needed—or use accessible Move Up and Move Down controls on touch devices.",
-            "Click Merge PDF and lazy-loaded `pdf-lib` copies every page tree locally in device RAM, outputs the combined PDF, and automatically re-parses the finished bytes to verify total page count and valid `%PDF` structure before download."
+            "Click Merge PDF and Formzilo combines every page locally in your browser memory, builds the merged PDF, and checks the finished file to verify total page count and valid `%PDF` structure before download."
           ]
         },
         {
@@ -848,7 +848,7 @@
             "Always click your finished merged PDF locally in Chrome, Edge, or Preview to page through every single sheet sequentially from Page 1 to the end before submitting on a government recruitment portal. Confirm there are zero blank pages, rotated degrees, or unreadable fuzzy barcodes.",
             "If merging two existing PDFs throws a warning because one file came encrypted with a mandatory opening password from a bank or university portal, open that single PDF with its password first, choose Print → Save as PDF locally on your device, and drop the freshly saved unlocked PDF straight into Formzilo PDF Merger safely offline.",
             "Remember to label combined documents neatly (for example, degree-sem1-to-8-merged.pdf and community-cert-front-back.pdf) so choosing the matching file inside timed portal forms takes two seconds without hesitation.",
-            "Because PDF-Lib executes strictly inside your device JavaScript runtime without server queues, merging even a 20-page mark-sheet bundle completes in under a second on modern laptops and mid-range Android devices without burning mobile cellular upload data.",
+            "Because merging runs inside your browser without upload queues, multi-page mark-sheet bundles finish quickly on most modern laptops and phones without using cellular upload data.",
             "Once downloaded, keep an archival folder on local storage containing both original single-page scans and the verified final merged PDF so you never waste time re-scanning certificates for subsequent state PSC, banking, or university counselling rounds.",
             "Finally, verify each merged PDF opens cleanly without missing fonts or rotated portrait tables on both desktop and phone PDF viewers so official upload scripts validate your submission on the very first attempt.",
             "Keep the merged PDF under the same file name as your application number, and reopen it from the Downloads folder to confirm every page and bookmark survived the merge. If your merged certificate PDF exceeds portal size limits, follow our [200 KB PDF compression guide](/blog/make-pdf-under-200kb)."
@@ -1143,7 +1143,7 @@
       "slug": "convert-word-to-pdf-without-losing-formatting",
       "aliases": [],
       "title": "How to Convert Word (DOCX) to PDF Without Losing Formatting",
-      "summary": "Practical guide to preparing clean .docx files, understanding browser-local conversion limits, and exporting selectable-text PDFs without uploads.",
+      "summary": "Practical guide to preparing clean .docx files, understanding English vector vs Tamil/Hindi visual PDF limits, and converting locally without uploads.",
       "category": "Document Tools",
       "author": "Bala S",
       "publishedAt": "2026-12-08",
@@ -1173,7 +1173,7 @@
         {
           "heading": "How Browser-Local Word to PDF Conversion Works",
           "paragraphs": [
-            "Formzilo converts .docx files locally in your browser by parsing the document XML with Mammoth (preserving headings, bold/italic emphasis, lists, simple tables, and embedded PNG/JPEG images) and drawing crisp vector text pages via jsPDF. Unlike screenshot-based converters that rasterize every page into a heavy blurry image, vector PDF text remains sharp at any zoom level and fully selectable for ATS resume scanners.",
+            "Formzilo converts .docx files locally in your browser by parsing the document structure with Mammoth (headings, bold/italic emphasis, lists, simple tables, and embedded PNG/JPEG images) and building pages with jsPDF. For English and Latin-script pages, jsPDF writes vector text that stays sharp and selectable. For pages containing Tamil, Hindi (Devanagari), or the rupee symbol (₹), Formzilo renders shaped visual page images using bundled Noto Sans fonts on browser Canvas (~180 DPI) so vowel signs and conjuncts stay intact—note that text on those visual pages is not selectable, copyable, searchable, or directly readable by screen readers without OCR.",
             "Because everything runs inside browser RAM, confidential resumes, salary offer letters, and legal drafts never leave your phone or laptop."
           ]
         },
@@ -1181,7 +1181,7 @@
           "heading": "Formatting Habits That Keep Conversions Clean",
           "paragraphs": [
             "First, use real Word Heading styles (Heading 1, Heading 2) and standard bulleted/numbered lists instead of pressing Spacebar ten times or drawing manual ASCII lines. Second, avoid floating text boxes, overlapping WordArt shapes, and deeply nested merged-cell tables when preparing documents you plan to convert across platforms—simple linear paragraphs and clean tables convert predictably everywhere.",
-            "Third, pick standard cross-platform fonts such as Helvetica/Arial, Times New Roman, or Courier when maximum consistency matters. If a document uses complex desktop publishing layouts or custom regional fonts, open it in desktop LibreOffice Writer or Microsoft Word's built-in Export to PDF for pixel-exact desktop rendering."
+            "Third, pick standard cross-platform fonts such as Helvetica/Arial, Times New Roman, or Courier when maximum consistency matters. If a document uses complex desktop publishing layouts, headers/footers, deeply nested tables, or scripts outside English/Latin, Tamil, and Hindi—currently 18 scripts including Telugu, Kannada, Malayalam, Bengali, Gujarati, and Arabic are stopped cleanly rather than exported garbled—use desktop LibreOffice Writer, Google Docs, or Microsoft Word's Export to PDF for full script shaping and selectable text."
           ]
         },
         {
@@ -1189,9 +1189,9 @@
           "paragraphs": [
             "In India and Europe, A4 (210 x 297 mm) is the standard paper size for universities and government offices, whereas US Letter (8.5 x 11 in) is wider and slightly shorter. Matching your PDF page size to A4 prevents awkward printer scaling and keeps resume margins balanced.",
             "Before clicking Download PDF, scan the live content preview inside Formzilo to confirm that headings, bullet lists, and embedded signature or passport photos appear in the right order. If your .docx contains an old legacy .doc extension from Word 97–2003, open it once in Google Docs, Word, or LibreOffice and save as modern .docx first, since binary .doc containers are not XML-based.",
-            "Once converted, test selecting a line of text in your PDF viewer: because Formzilo renders vector text with jsPDF rather than taking a flat screenshot, Applicant Tracking Systems (ATS) and scholarship portals can parse every keyword on your resume accurately while keeping your personal contact details 100% private inside your own browser.",
+            "Once converted, test selecting and copying a line of text in your PDF viewer. On English/Latin pages, vector text is selectable, which generally helps applicant tracking systems and search tools read content more reliably than flat scans—though parsing still varies across vendors, so review auto-filled fields before submitting. On Tamil, Hindi, or ₹ pages, keep your original .docx file for accessible editing, copying, and screen-reader use since those PDF pages are visual images rather than selectable text.",
             "What if your resume or assignment runs slightly over one page? Switch Margins from Standard (1.0 in) to Normal (0.75 in) or Narrow (0.5 in) right inside the Word to PDF options panel and re-convert in one tap—no need to re-edit your .docx file just to tighten page margins. Similarly, if your document contains wide comparison tables, switching Orientation from Portrait to Landscape gives columns generous breathing room so text wraps cleanly without cramped cells.",
-            "Finally, remember that browser-side conversion relies on built-in PDF core fonts (Helvetica, Times, Courier). For English resumes, letters, and standard academic essays, those fonts render identically on every PDF reader on Earth; for heavy regional scripts like Tamil or Hindi or complex multi-column magazine layouts, desktop LibreOffice or Word desktop export remains the gold standard.",
+            "Finally, remember that English/Latin pages rely on built-in PDF core fonts (Helvetica, Times, Courier), which are widely supported across PDF readers though line metrics and spacing can still differ slightly from Microsoft Word or Google Docs. Tamil and Hindi pages use bundled Noto Sans Tamil and Noto Sans Devanagari fonts rendered as ~180 DPI Canvas images embedded in the PDF, which increases file size compared with vector text and removes direct text selection. Complex multi-column layouts, floating shapes, and unsupported scripts are still best exported directly from Word, Google Docs, or LibreOffice.",
             "Another helpful habit before sending any converted PDF to a recruiter or university portal is checking file size alongside visual layout. If your resume includes a high-resolution headshot photo inside the .docx header, the exported PDF may exceed a 200 KB or 500 KB job-portal attachment cap. In that situation, pass the newly converted PDF through Formzilo's Light PDF Compressor first to strip redundant metadata without sacrificing selectable text, or use Strong mode only if the portal strictly refuses anything larger than 200 KB.",
             "Finally, keep a clean workflow order when preparing job applications or college submissions: write and proofread your draft in Word or Google Docs, standardize typography and justified spacing in our Word Document Formatter if needed, convert to PDF locally in Word to PDF, and verify every page in a PDF viewer before uploading. Preparing college coursework? See [how to format an assignment in Word](/blog/how-to-format-an-assignment-in-word)."
           ]
@@ -1317,7 +1317,7 @@
         {
           "heading": "Why In-Place DOCX XML Formatting Preserves Your Work",
           "paragraphs": [
-            "If you copy an entire document into a plain text editor to reset styles, you lose all your inserted diagrams, cover logos, and bold emphasis. Formzilo's Word Document Formatter opens your .docx archive locally with JSZip and updates paragraph alignment, spacing, margins, and run fonts directly inside word/document.xml while keeping embedded images inside word/media/ untouched.",
+            "If you copy an entire document into a plain text editor to reset styles, you lose all your inserted diagrams, cover logos, and bold emphasis. Formzilo's Word Document Formatter opens your .docx file locally in your browser and updates paragraph alignment, spacing, margins, and fonts while keeping embedded images untouched.",
             "At the same time, it can strip redundant double spaces and blank paragraphs so justified lines look balanced rather than stretched by accidental extra spaces."
           ]
         },
@@ -1328,11 +1328,11 @@
             "Once formatted, you can save your own department's custom rule locally in your browser and download both the clean .docx and a submission-ready .pdf.",
             "Before submitting an academic assignment or project thesis, always check three small details that reviewers notice immediately: first, enable Remove Extra Spaces so justified lines do not show awkward wide gaps caused by accidental double spaces; second, add bottom-center page numbers for any report longer than three pages; and third, review the Before/After preview carefully.",
             "If you are starting from raw research notes pasted out of a browser or PDF, running Word Counter & Text Cleaner first to fix mid-sentence PDF line breaks before formatting into .docx saves huge manual editing time on mobile and desktop alike.",
-            "What if your college department mandates specific rules—such as 1.25-inch left margins for spiral binding, Arial 11 pt font, or zero first-line indent? Simply adjust the controls once, type your department name into the Custom Preset box, and click Save Preset. Your custom rule stays saved in your browser's localStorage so every future lab report and semester assignment formats identically in a single click.",
-            "Even better, because Formzilo edits the .docx XML package in place via JSZip whenever you upload an existing Word file, your cover logo, embedded charts, and bold section titles stay intact while every body paragraph receives consistent typography, margins, and clean justified alignment.",
+            "What if your college department mandates specific rules—such as 1.25-inch left margins for spiral binding, Arial 11 pt font, or zero first-line indent? Simply adjust the controls once, type your department name into the Custom Preset box, and click Save Preset. Your custom rule stays saved in your browser's local storage so future lab reports and assignments can reuse those same settings quickly.",
+            "Even better, because Formzilo updates the .docx document structure in place whenever you upload an existing Word file, your cover logo, embedded charts, and bold section titles stay intact while every body paragraph receives consistent typography, margins, and clean justified alignment.",
             "When formatting long college reports or dissertations, pay special attention to paragraph spacing versus manual blank lines. Students frequently press the Enter key twice between every paragraph to create visual breathing room, which causes awkward empty gaps at the top of new pages whenever text reflows. Instead, enable Remove Blank Lines in Formzilo and set Paragraph After spacing to 6 pt or 8 pt—Word automatically suppresses trailing space at page breaks while keeping every section evenly spaced.",
             "Similarly, if your department requires a 0.5-inch first-line indent on every body paragraph (common in humanities and literature essays), set First-Line Indent to 0.5 in directly in the formatter rather than pressing Tab or Spacebar manually on every paragraph. Bulleted and numbered lists automatically stay unindented so your formatting stays clean from page one to the bibliography.",
-            "When you are ready to submit digitally, click Download as PDF right inside the formatter to generate a clean, selectable-text A4 PDF with your exact margins and line spacing—ensuring your professor or plagiarism checker sees the exact layout you intended without font substitution surprises.",
+            "When you are ready to submit digitally, click Download as PDF right inside the formatter to generate a clean, selectable-text A4 PDF with your exact margins and line spacing—note that complex layouts or custom fonts can still shift slightly across PDF viewers, so always open and check every page before submitting.",
             "Finally, remember that Formzilo formats your document strictly inside your local browser tab without uploading your research paper, thesis draft, or personal cover page to any remote cloud server—making it safe even for confidential project work and unpublished academic manuscripts.",
             "Save the final assignment as both .docx for your records and PDF for submission, then reopen the PDF to confirm page numbers, margins, and Tamil glyphs survived the export. When submitting final PDFs, follow [how to convert Word to PDF without losing formatting](/blog/convert-word-to-pdf-without-losing-formatting)."
           ]
@@ -1523,13 +1523,13 @@
           "heading": "Why Windows, Android Portals, and Govt Forms Reject .HEIC Files",
           "paragraphs": [
             "Modern iPhones shoot photographs in High Efficiency Image Format (.heic / .heif) by default because it stores crisp photos in roughly half the storage space of JPEG. However, when someone AirDrops, emails, or shares an original iPhone document photo to an Android phone or Windows PC for an exam application, almost every Indian recruitment portal, college admission form, and KYC website rejects the file immediately.",
-            "A common trap is simply renaming 'photo.heic' to 'photo.jpg' in a file manager. That never works because government and banking upload validators inspect the internal binary magic bytes (`FF D8 FF`) rather than just the filename extension. Batch-convert iPhone .heic photos into standard JFIF .jpg files locally using [HEIC to JPG Converter](/heic-to-jpg), then adjust KB bounds in [Custom KB Resizer](/custom-kb-resizer)."
+            "A common trap is simply renaming 'photo.heic' to 'photo.jpg' in a file manager. That never works because government and banking upload validators inspect the internal file signature bytes (`FF D8 FF`) that identify a genuine JPEG rather than just the filename extension. Batch-convert iPhone .heic photos into standard JFIF .jpg files locally using [HEIC to JPG Converter](/heic-to-jpg), then adjust KB bounds in [Custom KB Resizer](/custom-kb-resizer)."
           ]
         },
         {
           "heading": "How Client-Side Browser HEIC-to-JPG Conversion Works",
           "paragraphs": [
-            "Formzilo lazy-loads the `heic2any` decoder directly inside your browser tab whenever you drop a `.heic` or `.heif` file. It decodes the HEVC image frame locally into browser memory, draws it onto an HTML5 Canvas with a clean background, strips hidden GPS location and camera EXIF metadata, and encodes a genuine JFIF `.jpg` file.",
+            "Formzilo loads a browser-side HEIC decoder on demand whenever you drop a `.heic` or `.heif` file. It decodes the image frame locally in your browser memory, draws it onto an HTML5 Canvas with a clean background, strips hidden GPS location and camera EXIF metadata, and encodes a genuine JFIF `.jpg` file.",
             "Because the entire decode-and-encode pipeline executes locally on your Android phone, iPhone, or laptop, personal passport portraits, mark sheet snaps, and identity proofs are never transmitted to any external conversion server."
           ]
         },
@@ -1537,7 +1537,7 @@
           "heading": "Batch Conversion, Quality Settings, and Exam KB Limits",
           "paragraphs": [
             "If you received ten scanned certificate pages as `.heic` files from a friend's iPhone, drop all ten together into Formzilo's HEIC to JPG Converter. Set JPEG quality around 85%–90%, optionally cap maximum width (such as 1600 px for clean A4 documents) to shrink multi-megabyte originals dramatically, and click Download All (ZIP) to save every converted `.jpg` in one package.",
-            "Need a strict 20–50 KB passport photo or 100 KB certificate PDF next? Pass your converted JPG directly into Formzilo's Resize Photo to 50 KB or JPG to PDF Under 100 KB tool—all offline inside the same browser session."
+            "Need a smaller passport photo or certificate PDF next (for example, an illustrative 20–50 KB photo or 100 KB PDF)? Pass your converted JPG directly into Formzilo's Resize Photo to 50 KB or JPG to PDF Under 100 KB tool—all offline inside the same browser session."
           ]
         },
         {
@@ -1546,7 +1546,7 @@
             "Apple 48-megapixel ProRAW or high-res HEIC frames require noticeable RAM to decode in JavaScript. If you are converting on a budget Android phone, convert 5 to 10 photos per batch rather than 50 at once, and keep other heavy browser tabs closed so decoding finishes smoothly in a couple of seconds per image.",
             "Additionally, if you are an iPhone user who frequently uploads passport portraits, signatures, or mark sheets to Indian government portals directly from Safari, you can save time permanently by changing your iPhone Camera settings: open Settings -> Camera -> Formats and pick 'Most Compatible' when shooting official documents, or keep 'High Efficiency' for everyday photography and convert only the needed exam photos locally in Formzilo whenever required.",
             "Remember the privacy benefit of browser-local conversion as well: original iPhone photos embed precise GPS latitude/longitude coordinates, device model identifiers, and capture timestamps inside EXIF headers. Re-encoding through HTML5 Canvas inside Formzilo strips those hidden EXIF tags while producing a standard baseline JFIF `.jpg` widely accepted across exam and KYC portals (always confirm active notification instructions).",
-            "Once your batch finishes, inspect the before-and-after byte sizes in the preview grid: if a converted JPG still weighs 1.8 MB and your exam form caps photos at 50 KB, open it directly in Formzilo's Resize Photo to 50 KB or Custom KB Resizer to crop and binary-search it to exact portal compliance.",
+            "Once your batch finishes, inspect the before-and-after byte sizes in the preview grid: if a converted JPG still weighs 1.8 MB and your exam form caps photos at 50 KB, open it directly in Formzilo's Resize Photo to 50 KB or Custom KB Resizer to crop and compress it toward the limits listed in your active official notification.",
             "What if your original iPhone photo is a transparent graphic or screenshot you actually want as PNG or WebP instead of JPG? Switch the Target Format selector inside the same converter suite to PNG (keeping transparency intact) or WebP (for fast web publishing). Every conversion—HEIC to JPG, WebP to JPG, PNG to JPG, JPG to PNG, Image to WebP, and BMP to JPG—runs in the same private browser engine without uploading a single pixel to any external server.",
             "Before submitting any converted photograph to a recruitment portal, always open the downloaded JPG once on your phone or laptop and inspect it at full zoom to confirm facial features, signature strokes, and printed certificate numbers remain crisp and upright, and verify pixel and KB limits against the official notification.",
             "Convert a single test photo first, check that the JPG opens in your gallery and a portal upload box, then batch-convert the rest. After converting to JPG, follow [how to reduce a passport photo to 20–50 KB](/blog/reduce-photo-to-50kb)."
@@ -1683,9 +1683,9 @@
         {
           "heading": "Step 3: Track Weekly Progress Locally Without Distractions",
           "paragraphs": [
-            "Formzilo automatically disables ads while a typing timer is actively running so nothing distracts your focus, saves your recent WPM and accuracy history locally in browser `localStorage`, and lets you export a PNG or PDF result card after every completed drill.",
+            "Formzilo keeps typing timers free of advertising so nothing distracts your focus, saves your recent WPM and accuracy history in your browser's local storage, and lets you export a PNG or PDF result card after every completed drill.",
             "To build steady week-over-week improvement before an examination skill test, split each 20-minute practice session into three focused blocks: start with a 3-minute warm-up on a familiar paragraph concentrating purely on 99% accuracy, follow with one 10-minute timed exam-mode drill using your target WPM/KDPH benchmark and Backspace OFF, and finish by pasting a challenging passage full of numbers, hyphens, and capitals into the Custom Text box.",
-            "Notice also how Formzilo handles composed characters in Tamil and Hindi Unicode typing tests: using `Intl.Segmenter` ensures that combined uyirmei letters and Devanagari matras are evaluated as whole visible characters rather than splitting base consonants from vowel signs. Whether you practice English, Tamil, or Hindi, checking your Net WPM alongside your Accuracy percentage gives an honest picture of exam readiness—and remember to always verify official mistake formulas and keyboard layouts in your exam's official notification.",
+            "Notice also how Formzilo handles composed characters in Tamil and Hindi Unicode typing tests: character-aware counting ensures that combined uyirmei letters and Devanagari matras are evaluated as whole visible characters rather than splitting base consonants from vowel signs. Whether you practice English, Tamil, or Hindi, checking your Net WPM alongside your Accuracy percentage gives an honest picture of exam readiness—and remember to always verify official mistake formulas and keyboard layouts in your exam's official notification.",
             "Pay attention to posture and keyboard ergonomics during daily drills as well: keep your elbows near ninety degrees, rest wrists lightly without bending upward sharply, and place your phone or laptop screen at eye level so you can focus comfortably for full 10-minute and 15-minute skill-test simulations. Consistent 15-minute daily practice beats cramming two hours once a week.",
             "Also practice on a physical external USB or laptop keyboard rather than solely on a phone touchscreen if your upcoming government exam skill test is conducted on desktop PCs at a test center. Familiarizing yourself with full-size Shift, Enter, Backspace, and punctuation key spacing weeks ahead of exam day prevents awkward slowdowns when sitting in front of unfamiliar test-center hardware. Keep saving your weekly PNG/PDF result cards locally so you can watch both Net WPM and Accuracy climb steadily. Finally, remember to check your posture, rest your eyes every twenty minutes during long study days, and combine timed typing drills with regular mock-test reading so speed and comprehension improve together. When you reach 98% accuracy consistently across three consecutive 10-minute sessions, you know your finger rhythm is genuinely ready for exam-day pressure.",
             "Keep a simple log of WPM, accuracy, and error count after each practice session; trends over two weeks are more useful than a single lucky score. Note which passage type caused the most errors, because correcting a repeated key or punctuation habit raises net speed faster than simply typing longer. Preparing Tamil typing assignments? Learn [how to convert Bamini and TAM fonts to Unicode](/blog/how-to-convert-bamini-to-unicode)."
@@ -1748,7 +1748,7 @@
           "heading": "Typing Fresh Tamil Unicode Online (Phonetic & Tamil99)",
           "paragraphs": [
             "Need to compose fresh Tamil text without installing an OS keyboard? Switch to Formzilo's Tamil Typing Online pad: type romanized Tamil phonetically (`vanakkam thamizh` -> `வணக்கம் தமிழ்`) or tap Tamil99 keys, then copy or download directly as `.txt` or `.docx` styled with `Nirmala UI`.",
-            "Why should students and office clerks prefer Tamil Unicode for all new documents while reserving Bamini/TAM only for legacy print templates? Tamil Unicode is an international standard built into Android, iOS, Windows, macOS, and every modern web browser. A Unicode `.docx` or `.pdf` file opens identically on a recruiter's laptop, a smartphone WhatsApp preview, and a government recruitment portal without requiring anyone to install custom `.ttf` font files.",
+            "Why should students and office clerks prefer Tamil Unicode for all new documents while reserving Bamini/TAM only for legacy print templates? Tamil Unicode is an international standard built into Android, iOS, Windows, macOS, and every modern web browser. A Unicode `.docx` or `.pdf` file opens consistently across most laptops, phones, and web portals without requiring anyone to install custom `.ttf` font files.",
             "When converting old Bamini or TAM documents back to Unicode, keep a few practical checks in mind: first, run our built-in sample phrases (`வணக்கம்`, `தமிழ்`, `சென்னை கைபேசி தேநீர்`, `கொடைக்கானல் கோவில்`, `ஜெயலலிதா ஸ்ரீ`) to see how prefix vowels (`ெ`, `ே`, `ை`) and grantha characters map; second, if your original Word file mixed English headings inside Bamini paragraphs, separate English words after conversion so they are not altered; and third, always proofread critical legal or official circulars carefully against a trusted reference because legacy DTP font vendors occasionally used non-standard glyph slots.",
             "Finally, once your Tamil text is cleanly in Unicode, you can paste it into Formzilo's Word Document Formatter with the Tamil Document preset (`Nirmala UI` / `Latha` 12pt, 1.5 line spacing) to produce a clean, submission-ready `.docx` or `.pdf` assignment—all without installing legacy fonts or uploading regional documents to unknown websites.",
             "Similarly, if you are preparing for a Tamil typing skill test or drafting a Tamil petition, switch between Formzilo's Tamil Typing Online pad (supporting both Phonetic romanized input and Tamil99 layout) and our Tamil Unicode Typing Test. Keeping legacy font conversion, online Tamil typing, and Unicode formatting inside one privacy-first browser suite saves students, teachers, and office staff hours of manual retyping. Whether you need to rescue an old PageMaker brochure, clean a Tamil thesis draft, or verify prefix-vowel ordering on a circular, running conversion locally keeps every document private and ready for modern portals. Remember to also bookmark the Unicode-to-Bamini tab if your local print shop still requests Bamini `.docx` files for wedding invitations or DTP proofs.",
@@ -1815,11 +1815,11 @@
         {
           "heading": "Step 3: Export to .ICS Calendar or Printable PDF and Track Locally",
           "paragraphs": [
-            "Check off completed daily blocks right inside Formzilo (saved locally in browser `localStorage`), download a clean printable PDF wall chart, or export an `.ics` calendar file to import your study schedule directly into Google Calendar, Apple Calendar, or Outlook—all without any AI API or account sign-up.",
+            "Check off completed daily blocks right inside Formzilo (saved in your browser's local storage), download a clean printable PDF wall chart, or export an `.ics` calendar file to import your study schedule directly into Google Calendar, Apple Calendar, or Outlook—all without any AI service or account sign-up.",
             "How should you handle an unexpected missed study day without falling behind permanently? That is exactly why Formzilo lets you mark Sunday (or any weekday) as a Rest & Light Catch-Up day. Instead of packing Sunday with new syllabus chapters, use half of your catch-up block to finish any unchecked topic from Monday through Saturday, and take the rest of the day off to recharge.",
-            "As your exam approaches within the final 10 to 14 days, pair your Study Timetable with Formzilo's Countdown to Exam tracker and Exam Document Checklist. Checking off your admit card printout, original photo ID, and portal-ready passport photographs alongside your daily revision blocks eliminates last-minute stress on exam morning—while keeping every personal target date and progress checkbox 100% private inside your own browser.",
+            "As your exam approaches within the final 10 to 14 days, pair your Study Timetable with Formzilo's Countdown to Exam tracker and Exam Document Checklist. Checking off your admit card printout, original photo ID, and portal-ready passport photographs alongside your daily revision blocks eliminates last-minute stress on exam morning—while keeping every personal target date and progress checkbox privately inside your own browser.",
             "Remember also to review your subject weights every Sunday evening: if a mock test reveals that General Studies is scoring strongly while Mathematics needs extra timed problem sets, bump Mathematics priority to High, regenerate your remaining weeks in one click, and export a fresh `.ics` calendar file so your daily routine stays aligned with real exam progress.",
-            "Another helpful habit is pairing every 50-minute study block with a 10-minute short break and keeping your phone notifications muted during scheduled slots. Because Formzilo's Study Timetable Maker runs 100% locally in your browser without requiring login or cloud sync, you can print an A4 wall copy for your study desk and import the `.ics` schedule into your phone calendar for gentle daily reminders—giving you structure without distraction.",
+            "Another helpful habit is pairing every 50-minute study block with a 10-minute short break and keeping your phone notifications muted during scheduled slots. Because Formzilo's Study Timetable Maker runs locally in your browser without requiring login or cloud sync, you can print an A4 wall copy for your study desk and import the `.ics` schedule into your phone calendar for gentle daily reminders—giving you structure without distraction.",
             "Whether you have 14 days left for a semester exam or 90 days left for a competitive civil service prelims paper, consistent daily execution on a realistic, revision-first timetable always beats last-minute all-nighters. Keep your weekly study plan visible beside your desk, check off completed blocks each evening to stay motivated, and adjust subject priorities calmly whenever a practice test highlights a weaker chapter—knowing every schedule and checkbox remains safely inside your own browser. Pair your timetable with weekly mock tests and our Percentage & Average Marks Calculators to measure your score trend objectively as exam day approaches.",
             "Save the generated timetable as both a PDF and an .ics file, and keep a printed copy where you can tick off completed blocks without unlocking your phone. Review the plan at the end of each week and move unfinished blocks deliberately rather than letting them pile onto the final revision days.",
             "Name each calendar block after the exact topic, not just the subject. “Polity — Fundamental Rights” is easier to act on at 7 a.m. than a generic “Study” block that you can talk yourself out of. Combine your weekly plan with [setting Indian exam deadline reminders](/blog/set-exam-deadline-reminders)."
@@ -1932,7 +1932,7 @@
           "heading": "Why You Must Never Upload e-Aadhaar PDFs to Online Compression Websites",
           "paragraphs": [
             "Your Aadhaar PDF contains your 12-digit identity number, full address, date of birth, photograph, and scannable QR code. Uploading that PDF—especially together with its opening password—to an unknown cloud server exposes sensitive personal identity records outside your control.",
-            "Instead, modern browsers can decrypt, inspect, watermark, and compress PDFs 100% locally in device RAM using pdf.js and pdf-lib, ensuring zero bytes ever cross the internet. Use [Unlock PDF](/unlock-pdf) only with the correct password and permission to make a copy, then shrink e-Aadhaar pages under 200 KB locally in [Compress Aadhaar PDF](/compress-aadhaar-pdf) or [Watermark PDF](/watermark-pdf)."
+            "Instead, modern browsers can decrypt, inspect, watermark, and compress PDFs locally in your browser memory using pdf.js and pdf-lib, ensuring zero bytes ever cross the internet. Use [Unlock PDF](/unlock-pdf) only with the correct password and permission to make a copy, then shrink e-Aadhaar pages under 200 KB locally in [Compress Aadhaar PDF](/compress-aadhaar-pdf) or [Watermark PDF](/watermark-pdf)."
           ]
         },
         {
@@ -1944,7 +1944,7 @@
         {
           "heading": "Step 2: Compress Under 200 KB While Keeping the QR Code Scannable",
           "paragraphs": [
-            "Drop your unlocked Aadhaar PDF into Formzilo's Compress Aadhaar PDF tool (pre-set to 200 KB, or verify your portal's exact KB cap in the official notification). Use Light mode if your digital PDF is already near the limit and you want selectable text, or Strong mode to hit strict 100 KB / 200 KB portal caps cleanly.",
+            "Drop your unlocked Aadhaar PDF into Formzilo's Compress Aadhaar PDF tool (which starts at a 200 KB tool default—not an official UIDAI mandate, so verify your target portal's exact KB cap first). Use Light mode if your digital PDF is already near the limit and you want selectable text, or Strong mode to hit strict 100 KB / 200 KB portal caps cleanly.",
             "Before submitting to a bank, landlord, or portal, consider downloading a Masked Aadhaar from UIDAI or stamping a light diagonal purpose watermark (`FOR KYC ONLY - DEC 2026`) locally using Formzilo's Watermark PDF tool.",
             "After downloading your compressed Aadhaar PDF, always inspect two critical details at 100% zoom: first, check that your 12-digit (or masked) Aadhaar number, date of birth, and address are sharp and unmistakable; second, test scanning the printed QR code on the PDF with the official mAadhaar or QR scanner app if your portal performs automated QR verification.",
             "If you are scanning a physical plastic PVC Aadhaar card or laminated printout with your smartphone camera instead of using an e-Aadhaar PDF, shoot both front and back in bright indirect daylight, crop away surrounding desk wood, and use Formzilo's Image to PDF Under 100 KB or Compress Aadhaar PDF tool. Doing every step—unlocking, watermarking, and compressing—inside your own browser avoids sending identity document bytes to external servers.",
@@ -2011,9 +2011,9 @@
         {
           "heading": "Official Domain Allowlist & Evidence Hashing",
           "paragraphs": [
-            "A rule on Formzilo can only be marked Verified if its source URL belongs to our curated allowlist of government and exam-board domains (such as gov.in, nic.in, tnpsc.gov.in, upsc.gov.in, ssc.gov.in, ibps.in, nta.ac.in, and sbi.co.in).",
-            "Every verified rule stores structured evidence: document type (official-page or official-pdf), section or page number, reviewer name, verification date, and a SHA-256 content hash. Our build pipeline runs npm run check:rules and automatically downgrades any verified rule older than 90 days to Needs re-check.",
-            "Our optional Cloudflare monitor Worker checks public announcement pages twice daily to detect updates, but it never auto-publishes rule edits. Only human verification against the official notification marks a rule verified."
+            "A rule on Formzilo can only be marked Verified if its source URL belongs to our approved list of official government and exam-board domains (such as gov.in, nic.in, tnpsc.gov.in, upsc.gov.in, ssc.gov.in, ibps.in, nta.ac.in, and sbi.co.in).",
+            "Every verified rule stores structured evidence: whether the source is an official web page or official PDF notice, its section or page number, reviewer name, verification date, and a digital content fingerprint (SHA-256 checksum) so later edits can be spotted. Our automated rule check verifies these fields before publishing and moves any verified rule older than 90 days back to Needs re-check.",
+            "Our optional automated background monitor checks public announcement pages on a schedule to detect updates, but it never auto-publishes rule edits. Only human verification against the official notification marks a rule verified."
           ]
         },
         {
@@ -2086,7 +2086,7 @@
           "paragraphs": [
             "A photograph that looks sharp on a 6-inch phone screen can still fail an exam portal because of oversized megabytes, wrong aspect ratio, subtle motion blur, or uneven wall shadows.",
             "Before uploading, run your image through Formzilo’s Smart Photo Checker to test seven technical signals locally in browser memory.",
-            "The most common failure is not an ugly photo—it is a technically valid photo saved in the wrong wrapper. A HEIC file, a PNG screenshot with a transparent corner, or a JPG re-shared through a chat app can fail before a reviewer ever looks at your face. Inspect sharpness, lighting, and pixel ratios locally using [Smart Exam Photo Checker](/photo-checker) or launch [TNPSC Photo Resizer](/tnpsc-photo-resizer)."
+            "The most common failure is not an ugly photo—it is a technically valid photo saved in the wrong wrapper. A HEIC file, a PNG screenshot with a transparent corner, or a JPG re-shared through a chat app can fail before a reviewer ever looks at your face. Inspect sharpness, lighting, and pixel ratios locally using [Smart Exam Photo Checker](/photo-checker) or open [TNPSC Photo Resizer](/tnpsc-photo-resizer) to enter the requirements from your active notice."
           ]
         },
         {
@@ -2102,7 +2102,7 @@
           "heading": "Format, Pixel Box, and KB Limits: A Quick Reference",
           "paragraphs": [
             "Format: JPG or JPEG is accepted by almost every Indian recruitment portal; HEIC, PNG, WebP, and GIF are frequently blocked. Convert first, then check dimensions.",
-            "Pixel box: match the notification exactly. Common examples include 200 × 230 px for some banking annexures, 276 × 354 px for 3.5 × 4.5 cm at 200 DPI, and 350 × 450 px for several NTA forms.",
+            "Pixel box: match the notification exactly. Illustrative pixel examples include 200 × 230 px, 276 × 354 px (mathematically 3.5 × 4.5 cm at 200 DPI), or 350 × 450 px—always confirm your actual required box in the active notice rather than assuming any exam uses these figures.",
             "KB range: respect both the floor and the ceiling. A file below the minimum can be rejected as unreadable, while a file above the maximum will not upload at all.",
             "DPI metadata: set 200 or 300 DPI only when the notice asks for it; DPI changes the print interpretation, not the pixel dimensions.",
             "When two documents disagree, treat the newer official annexure as the starting point and the portal’s live upload hint as a second check. If they still conflict, keep a screenshot of the upload error and ask the help desk before paying the fee."
@@ -2358,10 +2358,10 @@
       ],
       "sections": [
         {
-          "heading": "Local WebAssembly OCR With Offline Caching",
+          "heading": "Local Browser OCR With Offline Caching",
           "paragraphs": [
             "Scanned government circulars, study notes, and question papers often lock Tamil or Hindi text inside flat images where you cannot copy or search words.",
-            "Formzilo’s OCR tool runs Tesseract.js inside your browser. The first time you pick English, Tamil, or Hindi, the language pack downloads once and stays cached locally in IndexedDB for offline reuse.",
+            "Formzilo’s OCR tool runs Tesseract.js inside your browser. The first time you pick English, Tamil, or Hindi, the language pack downloads once and stays cached locally in your browser storage for offline reuse.",
             "Because the language pack is cached, a second scan of the same language works without a network connection. That is useful in exam halls, hostels, or offices where connectivity is unreliable.",
             "The first run is slower because the language model must download and initialise. If the progress indicator pauses, leave the tab open rather than reloading, which would discard the partial download and start again. Extract regional script offline in [Tamil OCR](/tamil-ocr), [Hindi OCR](/hindi-ocr), or [Image to Text OCR](/image-to-text)."
           ]
@@ -2370,7 +2370,7 @@
           "heading": "Improving Tamil & Devanagari Recognition Accuracy",
           "paragraphs": [
             "Use bright, flat, high-contrast scans and select the matching language pack—including bilingual English + Tamil or English + Hindi modes for mixed exam circulars.",
-            "For scanned PDFs, Formzilo renders pages locally via pdf.js (up to 10 pages per run) and combines the recognized text into an editable textarea where you can fix any minor vowel-sign errors before downloading as .txt or .docx.",
+            "For scanned PDFs, Formzilo renders pages locally inside your browser (up to 10 pages per run) and combines the recognized text into an editable textarea where you can fix any minor vowel-sign errors before downloading as .txt or .docx.",
             "If your source document already has selectable digital text in a legacy font like Bamini or TAM rather than an image scan, use Formzilo’s Tamil Font Converter for instant deterministic Unicode conversion.",
             "Crop to the text column and remove dark borders before OCR. Tesseract reads a clean rectangular block of text far more accurately than a full page photographed on a wooden desk."
           ]
@@ -2928,8 +2928,8 @@
         {
           "heading": "Preparing Physical Prints and Digital Portal Copies Together",
           "paragraphs": [
-            "Many Indian examinations—especially medical, engineering, and public-sector banking recruitments—require you to bring physical passport-size or postcard-size prints of the exact same photograph you uploaded online when you appear at the examination center. Once you crop and adjust your portrait locally in Formzilo, save one high-resolution master copy before compressing down to 20–50 KB for the web form. You can then arrange multiple copies of that crisp master portrait onto an A4 or 4x6 layout in Formzilo’s Passport Photo Sheet Maker for clean, inexpensive studio printing.",
-            "Checking both digital portal previews and printed edges ensures consistent facial verification from application day through final document scrutiny. Need exact 200 DPI / 300 DPI pixel dimensions before cropping? Check our [passport photo size reference guide](/blog/passport-photo-size-pixels-and-cm)."
+            "Many Indian examinations—especially medical, engineering, and public-sector banking recruitments—require you to bring physical passport-size or postcard-size prints of the exact same photograph you uploaded online when you appear at the examination center. Once you crop and adjust your portrait locally in Formzilo, save one high-resolution master copy before compressing down to your portal's stated KB range (for example, an illustrative 20–50 KB target). You can then arrange multiple copies of that crisp master portrait onto an A4 or 4x6 layout in Formzilo’s Passport Photo Sheet Maker for clean, inexpensive studio printing.",
+            "Checking both digital portal previews and printed edges ensures consistent facial verification from application day through final document scrutiny. Need arithmetic cm-to-pixel conversions at 200 or 300 DPI before cropping? Check our [passport photo size reference guide](/blog/passport-photo-size-pixels-and-cm)."
           ]
         }
       ],

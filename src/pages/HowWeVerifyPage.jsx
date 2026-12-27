@@ -59,7 +59,7 @@ export default function HowWeVerifyPage() {
                 Verified from official notice
               </div>
               <p className="text-xs leading-relaxed text-emerald-900/90 dark:text-emerald-200/90">
-                A human reviewer checked the active notification PDF or official portal page on an allowlisted domain, recorded the notification number, section/page, content hash, and review date within the past {REVIEW_DAYS} days.
+                A human reviewer checked the active notification PDF or official portal page on an allowlisted domain, recorded the notification number, section/page, digital content fingerprint, and review date within the past {REVIEW_DAYS} days.
               </p>
             </article>
 
@@ -90,10 +90,10 @@ export default function HowWeVerifyPage() {
             2. Official Sources &amp; Domain Allowlist
           </h2>
           <p>
-            Formzilo never marks a rule as verified using third-party blogs, coaching websites, or hearsay. Our build-time rule validator (`npm run check:rules`) enforces that every verified rule cites an official URL from our curated allowlist of government and examination bodies (including <code>gov.in</code>, <code>nic.in</code>, and official portals such as <code>tnpsc.gov.in</code>, <code>upsc.gov.in</code>, <code>ssc.gov.in</code>, <code>ibps.in</code>, <code>nta.ac.in</code>, and <code>sbi.co.in</code>). Currently, {OFFICIAL_DOMAINS.length} official domain patterns are allowlisted.
+            Formzilo never marks a rule as verified using third-party blogs, coaching websites, or hearsay. Our automated rule check confirms that every verified rule cites an official URL from our curated list of government and examination bodies (including <code>gov.in</code>, <code>nic.in</code>, and official portals such as <code>tnpsc.gov.in</code>, <code>upsc.gov.in</code>, <code>ssc.gov.in</code>, <code>ibps.in</code>, <code>nta.ac.in</code>, and <code>sbi.co.in</code>). Currently, {OFFICIAL_DOMAINS.length} official domain patterns are approved.
           </p>
           <p>
-            Every verified entry must also store an evidence object containing the document type (`official-page` or `official-pdf`), page or section reference, SHA-256 content hash, reviewer name, and verification date. If any field is missing, the production build stops automatically.
+            Every verified entry must also record whether the source is an official web page or an official PDF notice, its page or section reference, a digital content fingerprint (SHA-256 checksum) so later edits can be spotted, the reviewer name, and the verification date. If any required detail is missing, publishing stops automatically.
           </p>
         </section>
 
@@ -102,13 +102,13 @@ export default function HowWeVerifyPage() {
             3. Semi-Automatic Public Monitor &amp; 90-Day Review Cycle
           </h2>
           <p>
-            Examination boards regularly publish corrigenda, revised photo instructions, or date extensions. To catch changes quickly, our optional Cloudflare monitor Worker checks public official announcement pages on a scheduled interval using polite rate limits and `robots.txt` checks.
+            Examination boards regularly publish corrigenda, revised photo instructions, or date extensions. To catch changes quickly, our optional automated background monitor checks public official announcement pages on a polite schedule while respecting website crawling rules.
           </p>
           <p>
             <strong>Important distinction:</strong> When the monitor checks a page, it only updates the <em>&ldquo;Source last checked by our monitor&rdquo;</em> timestamp. It never marks a rule as verified and never auto-edits public presets. If the monitor detects a page change, it flags the related rule as <em>Needs re-check</em> so a human reviewer can inspect the new official PDF.
           </p>
           <p>
-            Additionally, our build script automatically downgrades any rule whose verification date is older than {REVIEW_DAYS} days to <em>Needs re-check</em>.
+            Additionally, our publishing process automatically moves any rule whose verification date is older than {REVIEW_DAYS} days back to <em>Needs re-check</em>.
           </p>
         </section>
 
@@ -117,14 +117,14 @@ export default function HowWeVerifyPage() {
             4. Privacy Boundary &amp; Limitations
           </h2>
           <p>
-            Our rule verification and public-page monitor never touch user files, photos, PDFs, or calculator inputs. All file processing continues to execute 100% locally in your browser. Learn how to verify zero uploads yourself on our{' '}
+            Our rule verification and public-page monitor never touch user files, photos, PDFs, or calculator inputs. All file processing runs directly in your browser. Learn how to check for zero uploads yourself on our{' '}
             <Link to="/how-it-works-privacy" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
               How Privacy Works
             </Link>{' '}
             page.
           </p>
           <p>
-            Because state and central portals sometimes update rules inside login-only application forms or publish PDFs on third-party CDNs, Formzilo presets cannot guarantee acceptance on every portal. If you spot an outdated rule, please use the <strong>Report a wrong rule</strong> form on any exam page or write to us via{' '}
+            Because state and central portals sometimes update rules inside login-only application forms or host PDFs on external file servers, Formzilo presets cannot guarantee acceptance on every portal. If you spot an outdated rule, please use the <strong>Report a wrong rule</strong> form on any exam page or write to us via{' '}
             <Link to="/contact" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
               Contact Us
             </Link>

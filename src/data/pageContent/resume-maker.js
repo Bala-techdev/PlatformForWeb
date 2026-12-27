@@ -12,12 +12,12 @@ export default {
     {
       reason: 'Multi-column tables, graphics, or skill progress bars break ATS parsers.',
       detail:
-        'Applicant Tracking Systems read top-to-bottom single-column text. Formzilo uses clean single-column layouts with standard section headings so parsers extract every field accurately.',
+        'Applicant Tracking Systems often read top-to-bottom text more predictably when a resume uses a single column and standard headings. Formzilo uses single-column layouts and standard headings to help avoid layout confusion, though parsing results vary across ATS vendors—dates, special characters, custom labels, or embedded images can still be misread, so check the exported PDF with the text-extraction preview and review any auto-filled fields on job portals.',
     },
     {
       reason: 'Missing keywords from the target job description.',
       detail:
-        'Even qualified freshers get filtered out if they omit exact tool names or skills mentioned in the JD. Run the built-in keyword analyzer before exporting.',
+        'Some screening tools and recruiters search for exact tool names or skills mentioned in the JD. Run the built-in keyword analyzer to spot missing terms you genuinely have experience with before exporting.',
     },
     {
       reason: 'Submitting a private-sector ATS resume with an unnecessary photo or full family bio-data.',
@@ -77,7 +77,7 @@ export default {
       intro:
         'Suppose a junior software or analyst JD asks for: “React, REST APIs, SQL, Excel reporting, unit testing, Git.” Paste that JD into Formzilo’s Keyword Analyzer to see which terms already appear in your bullets and which ones are missing, then weave authentic skills into your projects.',
       bullets: [
-        'Campus Placement Example: Highlight final-year capstone project, 2–3 core technical skills, CGPA (converted accurately via CGPA Calculator), and coding/club leadership.',
+        'Campus Placement Example: Highlight final-year capstone project, 2–3 core technical skills, CGPA (converted using your university’s official formula via the CGPA Calculator), and coding/club leadership.',
         'Internship Example: Emphasize coursework, GitHub/portfolio links, mini-projects with real metrics, and availability window.',
         'Government / PSU Application Example: Enable the passport photo toggle if requested, list exact degree specialization, year of passing, and verified percentage.',
       ],
@@ -102,24 +102,24 @@ export default {
         'For most private-sector and international ATS applications, omit photos so parsers and reviewers focus on skills. Use Formzilo’s optional photo toggle only for Indian PSU, campus, or bio-data formats that explicitly ask for one.',
     },
     {
-      question: 'Can I export a DOCX that opens correctly in Microsoft Word and Google Docs?',
+      question: 'Can I export a DOCX that opens cleanly in Microsoft Word and Google Docs?',
       answer:
-        'Yes. Formzilo generates standard .docx files locally using clean paragraph and heading styles that open reliably in Microsoft Word, LibreOffice, and Google Docs.',
+        'Yes. Formzilo generates standard .docx files locally using clean paragraph and heading styles. They generally open cleanly in Microsoft Word, LibreOffice, and Google Docs, though line spacing and page breaks can vary slightly between editors—always check before sending.',
     },
     {
       question: 'How does the completeness score work?',
       answer:
-        'The completeness score checks locally in your browser whether essential sections—contact details, summary, education, skills, and projects/experience—are filled in so nothing critical is left blank.',
+        'The completeness score runs locally in your browser and checks whether essential sections—contact details, summary, education, skills, and projects/experience—are filled in so nothing critical is left blank. It is a deterministic checklist, not a guarantee of ATS acceptance or shortlisting.',
     },
     {
       question: 'Are my resume details uploaded to any server?',
       answer:
-        'No. Everything is edited, scored, and exported 100% locally in your browser. Saved drafts live only in your device’s localStorage and can be cleared anytime.',
+        'No. Everything is edited, scored, and exported locally in your browser without server uploads. Saved drafts live only in your device’s browser storage and can be cleared anytime.',
     },
     {
       question: 'Can I fit my fresher resume onto one page?',
       answer:
-        'Yes. Use the built-in one-page fit helper and concise 2–3 line project bullets to keep your PDF cleanly on a single page.',
+        'Yes, for concise fresher profiles. Use the built-in one-page fit helper and short 2–3 line project bullets to trim extra height, though extensive experience may still span two pages.',
     },
   ],
 };

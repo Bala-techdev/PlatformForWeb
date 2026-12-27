@@ -4,7 +4,7 @@ export const GUIDES_META = [
     "slug": "reduce-photo-to-50kb",
     "title": "How to Reduce a Passport Photo to 20–50 KB Without Losing Facial Clarity",
     "category": "Image Compression",
-    "summary": "Step-by-step guide to hitting strict 20–50 KB Indian exam photo limits using pixel resizing and adaptive JPEG binary search without blurry faces."
+    "summary": "Step-by-step guide to illustrative 20–50 KB passport photo sizing using pixel dimensions and adaptive JPEG search—always confirm active notice limits."
   },
   {
     "slug": "ssc-signature-size-rules",
@@ -22,7 +22,7 @@ export const GUIDES_META = [
     "slug": "scan-signature-on-phone",
     "title": "How to Photograph & Clean a Signature on Your Phone Without Gray Shadows",
     "category": "Mobile Workflow",
-    "summary": "Turn a dim mobile camera snapshot of pen ink on paper into a bright #FFFFFF white background exam signature scan completely in your browser."
+    "summary": "Turn a dim smartphone photo of pen ink on paper into a clean white-background signature image locally in your browser, with notice-first sizing tips."
   },
   {
     "slug": "make-pdf-under-200kb",
@@ -37,7 +37,7 @@ export const GUIDES_META = [
     "slug": "difference-between-dpi-and-pixels",
     "title": "Difference Between DPI and Pixels Explained (What Exam Portals Actually Check)",
     "category": "Technical Fundamentals",
-    "summary": "Demystifying 200 DPI, 300 DPI, pixel dimensions, and JFIF APP0 headers so you never stretch or distort photos when notifications mention DPI.",
+    "summary": "Explaining DPI metadata, pixel dimensions, and arithmetic print conversions without guessing portal rules or stretching photographs.",
     "aliases": [
       "pixels-vs-dpi-explained"
     ]
@@ -85,7 +85,7 @@ export const GUIDES_META = [
     "slug": "convert-word-to-pdf-without-losing-formatting",
     "title": "How to Convert Word (DOCX) to PDF Without Losing Formatting",
     "category": "Document Tools",
-    "summary": "Practical guide to preparing clean .docx files, understanding browser-local conversion limits, and exporting selectable-text PDFs without uploads."
+    "summary": "Practical guide to preparing clean .docx files, understanding English vector vs Tamil/Hindi visual PDF limits, and converting locally without uploads."
   },
   {
     "slug": "clean-messy-data-before-importing-to-excel",

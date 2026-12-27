@@ -28,7 +28,7 @@ export default function HowItWorksPrivacyPage() {
     <>
       <SeoHead
         title="How Browser-Local Privacy Works | Formzilo"
-        description="Learn how Formzilo processes photos, signatures, resumes, and PDFs 100% locally on your device—and verify zero uploads yourself in Chrome DevTools."
+        description="Learn how Formzilo processes photos, signatures, resumes, and PDFs directly on your device—and verify zero uploads yourself in your browser."
         path="/how-it-works-privacy"
         structuredData={{
           '@context': 'https://schema.org',
@@ -55,7 +55,7 @@ export default function HowItWorksPrivacyPage() {
             How Formzilo Processes Your Files Privately on Your Device
           </h1>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            Most online photo resizers and PDF tools upload your Aadhaar card, passport photograph, signature, or mark sheet to a remote cloud server, process it there, and send back a download link. Formzilo works the exact opposite way: the application code downloads to your browser once, and your files stay inside your own phone or computer RAM from start to finish.
+            Most online photo resizers and PDF tools upload your Aadhaar card, passport photograph, signature, or mark sheet to a remote cloud server, process it there, and send back a download link. Formzilo works the exact opposite way: the tool loads in your browser once, and your files stay inside your own phone or computer memory from start to finish.
           </p>
         </header>
 
@@ -82,10 +82,10 @@ export default function HowItWorksPrivacyPage() {
               <h2>Try the Offline Demonstration</h2>
             </div>
             <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Because Formzilo registers a Service Worker and caches tool chunks after your first visit, you can even prove local execution by disconnecting from the internet:
+              Because Formzilo caches tool files in your browser for offline use after your first visit, you can even prove local execution by disconnecting from the internet:
             </p>
             <ol className="list-decimal space-y-2 pl-5 text-sm text-slate-700 dark:text-slate-300">
-              <li>Open a tool page while online so its script chunk loads once.</li>
+              <li>Open a tool page while online so its files finish loading once.</li>
               <li>Turn on <strong>Airplane Mode</strong> (or switch DevTools Network to <strong>Offline</strong>).</li>
               <li>Select an image or PDF and compress, crop, or convert it—it still completes normally because no server is involved.</li>
             </ol>
@@ -103,15 +103,15 @@ export default function HowItWorksPrivacyPage() {
           <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-300">
             <li className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-              <span><strong>EXIF Metadata Stripping:</strong> Re-encoding images through HTML5 Canvas automatically strips GPS location, camera model, and capture timestamps before you download.</span>
+              <span><strong>Location &amp; Camera Data Removal:</strong> Re-encoding images through your browser removes embedded GPS location, camera model, and capture timestamps before you download.</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-              <span><strong>Memory Cleanup:</strong> Temporary in-browser <code>ObjectURL</code> previews are revoked immediately when you clear a file or navigate away.</span>
+              <span><strong>Memory Cleanup:</strong> Temporary in-browser preview links are cleared immediately when you reset a file or leave the page.</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-              <span><strong>One-Click Wipe:</strong> Resume drafts, typing history, checklists, and theme preferences saved in <code>localStorage</code> stay only on your device and can be wiped below anytime.</span>
+              <span><strong>One-Click Wipe:</strong> Resume drafts, typing history, checklists, and theme preferences saved in your browser storage stay only on your device and can be wiped below anytime.</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
@@ -133,7 +133,7 @@ export default function HowItWorksPrivacyPage() {
             </button>
             {cleared ? (
               <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                Cleared all Formzilo localStorage entries on this browser.
+                Cleared all Formzilo saved entries on this browser.
               </span>
             ) : null}
             <Link

@@ -445,29 +445,29 @@ export const DOCUMENT_TOOL_CONTENT = {
 
   'word-to-pdf': {
     whatItDoes:
-      'The Word to PDF Converter turns `.docx` documents into clean, selectable-text PDF files entirely inside your browser. It parses your `.docx` structure locally with Mammoth (preserving headings, paragraphs, bold/italic styles, lists, simple tables, and embedded images) and renders crisp vector PDF pages using jsPDF with your chosen page size (A4 or Letter), margins, orientation, and font family.',
+      'The Word to PDF Converter turns `.docx` documents into PDF files inside your browser. It parses `.docx` structure locally with Mammoth (headings, paragraphs, bold/italic styles, lists, simple tables, and embedded PNG/JPEG images). English/Latin pages are drawn as selectable vector text via jsPDF using built-in core fonts (Helvetica, Times, or Courier); pages containing Tamil, Hindi (Devanagari), or ₹ use locally bundled Noto Sans fonts rendered via browser Canvas at ~180 DPI as visual page images to preserve accurate shaping.',
     howToTitle: 'How to Convert Word (DOCX) to PDF Locally',
     steps: [
       'Drop or select a `.docx` file from your phone or computer.',
-      'Choose page size (A4 or US Letter), orientation (Portrait or Landscape), margins, and fallback font (Helvetica, Times, or Courier).',
-      'Click Convert to PDF and review the live preview and page count.',
-      'Download your selectable-text `.pdf` or click Process Another File.',
+      'Choose page size (A4 or US Letter), orientation (Portrait or Landscape), margins, and Latin font (Helvetica, Times, or Courier).',
+      'Click Convert to PDF and review the live preview, page count, and any script warning.',
+      'Download your `.pdf` and verify line breaks in a viewer (keep the `.docx` for accessible editing if your file contains Tamil or Hindi).',
     ],
     limitationsTitle: 'Best for Simple Documents (Honest Limits)',
     limitations: [
       'Best for text documents, resumes, cover letters, assignments, and reports with standard headings, paragraphs, lists, and simple tables.',
-      'Complex Word layouts—such as floating text boxes, SmartArt diagrams, multi-column newspaper grids, merged-cell tables, or custom proprietary fonts—may reflow or look different.',
-      'Legacy binary `.doc` (Word 97-2003) files are not supported; save as `.docx` first. Embedded non-ASCII scripts (like Tamil/Hindi) fall back to standard fonts unless a Unicode font is available.',
+      'Complex Word layouts—such as floating text boxes, SmartArt diagrams, multi-column grids, headers/footers, merged-cell tables, or custom proprietary fonts—may reflow or look different.',
+      'Legacy binary `.doc` (Word 97-2003) files are not supported; save as `.docx` first. Tamil, Hindi (Devanagari), and ₹ pages export as ~180 DPI visual page images (not selectable, searchable, or directly screen-reader readable without OCR). Eighteen other scripts (including Telugu, Kannada, Malayalam, Bengali, and Arabic) are stopped cleanly to prevent garbled characters.',
     ],
     modeComparison: [
       {
-        mode: 'Browser Vector PDF (Mammoth + jsPDF)',
-        bestFor: 'Resumes, letters, essays, and text reports requiring selectable text and 100% privacy.',
-        tradeoff: 'Complex Word positioning (floating shapes/text boxes) simplifies into clean linear flow.',
+        mode: 'Browser PDF (Mammoth + jsPDF)',
+        bestFor: 'English/Latin resumes and letters needing selectable text, plus shaped Tamil/Hindi visual export without uploads.',
+        tradeoff: 'Complex Word positioning simplifies to linear flow; Tamil/Hindi/₹ pages are rasterized (~180 DPI) and non-selectable.',
       },
       {
         mode: 'Desktop Word / LibreOffice Print',
-        bestFor: 'Complex brochures, merged-cell legal forms, and custom regional fonts.',
+        bestFor: 'Complex brochures, merged-cell legal forms, selectable Indic PDFs, and unsupported scripts.',
         tradeoff: 'Requires desktop software installed locally.',
       },
     ],
@@ -482,7 +482,7 @@ export const DOCUMENT_TOOL_CONTENT = {
       {
         question: 'Is the text inside the converted PDF selectable and searchable?',
         answer:
-          'Yes. Unlike screenshot-based converters, Formzilo renders vector text directly via jsPDF so you can highlight, copy, and search text in the resulting PDF.',
+          'For English and Latin-script pages, yes—jsPDF renders vector text that you can highlight, copy, and search. Pages containing Tamil, Hindi (Devanagari), or ₹ are exported as ~180 DPI visual page images to preserve shaping, so text on those pages is not selectable, searchable, or directly readable by screen readers without OCR.',
       },
       {
         question: 'Are images inside my DOCX included in the PDF?',
@@ -561,7 +561,7 @@ export const DOCUMENT_TOOL_CONTENT = {
           'Yes! Formzilo displays an editable preview of the extracted paragraphs per page so you can fix typos before exporting `.docx`.',
       },
       {
-        question: 'Will my exact PDF layout and fonts stay 100% identical?',
+        question: 'Will my exact PDF layout and fonts stay identical?',
         answer:
           'No browser converter replicates complex desktop publishing layouts identically. Formzilo focuses on clean editable paragraphs, headings, lists, and simple tables.',
       },
@@ -821,7 +821,7 @@ export const DOCUMENT_TOOL_CONTENT = {
       {
         question: 'Is my contact or student list private?',
         answer:
-          '100% private—processing happens locally inside your browser.',
+          'Private—processing happens locally inside your browser without uploading your list.',
       },
     ],
   },
@@ -1257,7 +1257,7 @@ export const DOCUMENT_TOOL_CONTENT = {
       {
         question: 'Are my assignment drafts private?',
         answer:
-          '100% private—zero server upload.',
+          'Private—files stay inside your browser with no server upload.',
       },
     ],
   },

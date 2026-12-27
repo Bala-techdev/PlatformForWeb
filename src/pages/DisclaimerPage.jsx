@@ -37,7 +37,7 @@ export default function DisclaimerPage() {
             2. Notification Verification Disclaimer
           </h2>
           <p>
-            Examination boards and government portals frequently revise photo, signature, live webcam capture, DPI, naming, and PDF size rules between recruitment cycles or sessions. Every preset in Formzilo displays its official source URL, notification year, and last checked date.
+            Examination boards and government portals frequently revise photo, signature, live webcam capture, DPI, naming, and PDF size rules between recruitment cycles or sessions. Available official source links and current verification status are displayed alongside Formzilo exam tools.
           </p>
           <p>
             Where an exact pixel requirement could not be confirmed from an official notification PDF, where portals specify physical centimeter bounds without fixed pixels, or where portals mandate live webcam capture, Formzilo clearly asks you to confirm in the latest official notification rather than guessing. Always verify your final files against the official notification PDF on the authority&apos;s website before submitting your application.
@@ -49,7 +49,7 @@ export default function DisclaimerPage() {
             3. Output Verification, Calculators &amp; Educational Content
           </h2>
           <p>
-            Formzilo tools are provided strictly &ldquo;as-is&rdquo; and measure generated image dimensions, JFIF DPI metadata, EXIF stripping, and final JPG/PDF byte sizes directly on the exported files. You must inspect every downloaded file yourself before uploading it to any official portal, as automated validators can also enforce subjective visual checks (such as facial lighting, plain background uniformity, live webcam capture, or handwriting clarity). Similarly, all student calculators, study planners, and Tamil font converters are provided for convenience and educational guidance only.
+            Formzilo tools are provided strictly &ldquo;as-is&rdquo; and measure generated image dimensions, resolution (DPI) details, camera/location metadata removal, and final JPG/PDF byte sizes directly on the exported files. You must inspect every downloaded file yourself before uploading it to any official portal, as automated validators can also enforce subjective visual checks (such as facial lighting, plain background uniformity, live webcam capture, or handwriting clarity). Similarly, all student calculators, study planners, and Tamil font converters are provided for convenience and educational guidance only.
           </p>
         </section>
 

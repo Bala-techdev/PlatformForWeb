@@ -1,11 +1,11 @@
 export default {
   path: '/word-to-pdf',
   intro:
-    'Convert Microsoft Word (.docx) resumes, college assignments, bio-data, and bonafide letters into selectable-text A4 or Letter PDFs locally in your browser without uploading files. Built with Mammoth and jsPDF for fast, private conversion on phones and laptops.',
+    'Convert Microsoft Word (.docx) resumes, college assignments, bio-data, and formal letters into A4 or Letter PDFs locally in your browser without uploading files. English/Latin pages export as selectable vector text via Mammoth and jsPDF; Tamil, Hindi (Devanagari), and ₹ pages export as shaped visual page images using bundled Noto Sans fonts so vowel signs and conjuncts render properly.',
   steps: [
     'Select or drop your .docx file (resumes, assignments, or application letters) into the browser workspace.',
     'Choose A4 or Letter page size, margin width, and portrait or landscape orientation.',
-    'Click Convert to PDF to parse paragraphs, headings, and lists locally into selectable vector text.',
+    'Click Convert to PDF: English/Latin pages render as selectable vector text, while Tamil/Hindi/₹ pages render as high-resolution shaped page images (non-selectable).',
     'Inspect the page count and downloaded PDF in a viewer to confirm clean margins and readable fonts.',
   ],
   whyRejected: [
@@ -20,15 +20,15 @@ export default {
         'Browser-local DOCX-to-PDF conversion works best on clean single-column documents. Simplify floating shapes into standard paragraphs before exporting.',
     },
     {
-      reason: 'Regional Tamil or Hindi fonts turn garbled when non-Unicode legacy fonts are used.',
+      reason: 'Unsupported scripts or legacy non-Unicode Tamil/Hindi fonts.',
       detail:
-        'Legacy fonts like Bamini or Kruti Dev do not map to standard Unicode PDF glyphs. Convert Tamil text to Unicode first or use clean system Unicode fonts.',
+        'Legacy fonts like Bamini or Kruti Dev do not map to Unicode glyphs—convert Tamil text to Unicode first. Tamil and Hindi (Devanagari) are supported via bundled Noto Sans visual rendering; 18 other scripts (including Telugu, Kannada, Malayalam, Bengali, and Arabic) are stopped cleanly to prevent garbled output.',
     },
   ],
   beforeUpload: [
     'Confirm your source file ends in .docx and uses single-column paragraphs/headings.',
     'Check that Tamil or Hindi text is stored in Unicode rather than legacy 8-bit fonts.',
-    'Open the exported PDF to verify page breaks and overall KB size before portal upload.',
+    'For Tamil, Hindi, or ₹ pages, note that text is rendered as visual images (not selectable or searchable); keep the .docx for editing.',
   ],
   mistakes: [
     {
@@ -59,7 +59,7 @@ export default {
     asset: '/samples/formzilo-compression-sample.pdf',
     alt: 'Synthetic Formzilo sample PDF illustrating selectable vector A4 conversion',
     caption:
-      'Formzilo parses .docx structure locally via Mammoth and renders selectable-text A4/Letter PDFs without sending your document to any server.',
+      'Formzilo parses .docx structure locally via Mammoth. English/Latin pages export as selectable vector text, while Tamil/Hindi/₹ pages export as ~180 DPI visual page images to preserve script shaping.',
   },
   visualGuide: {
     type: 'word-to-pdf-preview',
@@ -107,7 +107,7 @@ export default {
     {
       question: 'Is the exported PDF searchable and selectable?',
       answer:
-        'Yes. Unlike screenshot-based converters, Formzilo writes real selectable text into the PDF for English and supported fonts.',
+        'For English and Latin-script pages, yes—jsPDF writes real selectable vector text. Pages containing Tamil, Hindi (Devanagari), or the ₹ symbol are rendered via browser Canvas at ~180 DPI as visual page images to preserve accurate shaping, so text on those pages cannot be selected, copied, searched (Ctrl+F), or read directly by screen readers without OCR.',
     },
     {
       question: 'Can I convert a scanned image pasted inside a Word document?',
@@ -117,7 +117,7 @@ export default {
     {
       question: 'Are my Word files uploaded to a server?',
       answer:
-        'No. Mammoth parsing and jsPDF generation run 100% inside your browser.',
+        'No. Document parsing, font loading (from this site when Tamil/Hindi text is detected), and PDF generation run locally inside your browser.',
     },
   ],
 };

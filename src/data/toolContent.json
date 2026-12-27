@@ -553,12 +553,12 @@
     ]
   },
   "thumbImpressionCleaner": {
-    "whatItDoes": "Thumb Impression Cleaner & Resizer prepares crisp Left or Right Thumb Impression uploads for IBPS PO, IBPS Clerk, SBI, LIC, NEET UG, and state applications by whitening paper backgrounds while protecting fingerprint ridge contrast and resizing cleanly into 240 x 240 px (20–50 KB) JPG files.",
+    "whatItDoes": "Thumb Impression Cleaner & Resizer prepares clean thumb impression images locally in your browser by whitening paper backgrounds while protecting ridge contrast. Enter exact pixel and KB limits from your active official notification (sizes vary by exam and cycle).",
     "howToTitle": "How to Clean & Resize Left Thumb Impressions Without Smudging Ridges",
     "steps": [
       "Roll your left thumb lightly once across unruled clean white paper using an unsmudged black or blue ink pad and snap in soft daylight.",
       "Upload or paste here, tune Paper Cleanup Strength and Ridge Preservation so ink ridges remain crisp black/blue lines on bright #FFFFFF paper.",
-      "Pick your target preset (e.g. IBPS/SBI 240x240 px, 20–50 KB or NTA 10–200 KB), crop square cleanly, verify KB output, and download JPG."
+      "Enter the exact pixel dimensions and KB range from your active official notification (for example, illustrative 240×240 px or custom square/rectangular limits), crop cleanly, verify KB output, and download JPG."
     ],
     "guidanceTitle": "Tips & Privacy Guarantee",
     "guidancePoints": [
@@ -575,8 +575,8 @@
         "answer": "Notifications commonly accept clear black or blue stamp-pad ink on unruled white paper; crisp black or deep blue gives strong digital ridge contrast."
       },
       {
-        "question": "What if my thumb scan compresses under 20 KB after whitening paper?",
-        "answer": "Keep moderate cleanup strength and slightly larger framing inside 240x240 px, or confirm the actual verified KB readout meets your portal minimum."
+        "question": "What if my thumb scan compresses below my portal minimum KB?",
+        "answer": "Try moderate cleanup strength, slightly wider framing within the allowed pixel box from your active official notice, and recheck the actual KB readout before uploading."
       },
       {
         "question": "Is a thumbprint safe to upload anywhere online?",
