@@ -41,6 +41,10 @@ import averageMarksCalculatorContent from './average-marks-calculator.js';
 import hindiOcrContent from './hindi-ocr.js';
 import tamilOcrContent from './tamil-ocr.js';
 import imageToTextContent from './image-to-text.js';
+import compressPdf50kbContent from './compress-pdf-to-50kb.js';
+import compressPdf100kbContent from './compress-pdf-to-100kb.js';
+import { INTERNATIONAL_KIT_CONTENT } from './international-kits.js';
+import { INDIAN_EXAM_KIT_CONTENT } from './indian-exam-kits.js';
 
 export const PAGE_CONTENT_BY_PATH = Object.fromEntries(
   [
@@ -83,6 +87,10 @@ export const PAGE_CONTENT_BY_PATH = Object.fromEntries(
     hindiOcrContent,
     tamilOcrContent,
     imageToTextContent,
+    compressPdf50kbContent,
+    compressPdf100kbContent,
+    ...INTERNATIONAL_KIT_CONTENT,
+    ...INDIAN_EXAM_KIT_CONTENT,
   ].map((content) => [
     content.path,
     content,

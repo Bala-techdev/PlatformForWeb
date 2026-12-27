@@ -143,6 +143,24 @@ export default function OfficialPortalsPage() {
           <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
             Understanding OTR vs. Exam-Cycle Portals: commissions such as TNPSC, UPSC, and SSC separate One-Time Registration (OTR) profiles from individual examination forms, meaning your photo and signature uploaded during OTR may carry forward across cycles unless you update them. Before starting an application, check whether your target body expects you to log into an OTR dashboard or a dedicated exam-cycle portal (such as NTA NEET/JEE or IBPS CRPs), then open the matching <Link to="/exam-kits" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Exam Kit</Link> or <Link to="/exam-checklist" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Document Checklist</Link> to prepare your files offline.
           </p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-xl border border-rose-200 bg-rose-50/50 p-4 dark:border-rose-900/50 dark:bg-rose-950/20">
+              <h3 className="text-sm font-bold text-rose-900 dark:text-rose-200">Common Lookalike / Phishing Red Flags</h3>
+              <ul className="mt-2 list-disc space-y-1 pl-4 text-xs leading-relaxed text-rose-950/90 dark:text-rose-200/90">
+                <li>Domains ending in <code>.com</code>, <code>.co</code>, or <code>.info</code> imitating government recruitment boards.</li>
+                <li>Messages asking you to pay fees through personal UPI IDs instead of an official portal payment gateway.</li>
+                <li>Forms requesting your OTR password, Aadhaar OTP, or card CVV through email or chat links.</li>
+              </ul>
+            </div>
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 dark:border-emerald-900/50 dark:bg-emerald-950/20">
+              <h3 className="text-sm font-bold text-emerald-900 dark:text-emerald-200">Safe Application Habits</h3>
+              <ul className="mt-2 list-disc space-y-1 pl-4 text-xs leading-relaxed text-emerald-950/90 dark:text-emerald-200/90">
+                <li>Type or bookmark the official domain from the table above and check for HTTPS before signing in.</li>
+                <li>Download notification PDFs directly from the authority’s Notice Board and save a copy locally.</li>
+                <li>Note the exact Verified On date in the table—if a board announces a new portal migration, double-check the latest press release.</li>
+              </ul>
+            </div>
+          </div>
           <div className="grid gap-3 pt-2 sm:grid-cols-2">
             <Link
               to="/blog/how-we-verify-exam-rules"

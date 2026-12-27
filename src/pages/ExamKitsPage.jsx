@@ -17,17 +17,17 @@ const HUB_FAQS = [
   {
     question: 'How accurate are these exam and visa photo presets?',
     answer:
-      'Every preset is built from standard official portal baseline guidelines (pixel dimensions, KB ranges, and DPI/JPG rules) and links directly to the official portal. Because recruitment boards and consulates can revise rules between cycles, always verify final values on the active official notice before submitting.',
+      'Because recruitment boards, ID agencies, and consulates revise rules between cycles, Formzilo withholds unverified specifications as official defaults. Each kit links directly to its primary authority portal and provides a manual workspace where you enter the active notification values yourself.',
   },
   {
     question: 'Which image format should I export for Indian exam portals?',
     answer:
-      'Most Indian portals (including TNPSC, SSC, IBPS, SBI, and NTA) expect genuine JPEG (.jpg) files rather than PNG or renamed WebP screenshots.',
+      'Check the active official notification for your portal’s required format. When a form asks for JPEG (.jpg), use Formzilo to genuinely re-encode the image rather than renaming a PNG or WebP screenshot.',
   },
   {
-    question: 'Can I use these presets for international passport and visa photos?',
+    question: 'Can I use these kits for international passport and visa photos?',
     answer:
-      'Yes. Switch to the International tab above for US DS-160, UK Passport, Schengen Visa, Canada IRCC, Australia, and UAE photo presets, and confirm final upload specs on the official government site.',
+      'Yes. Switch to the International tab above for US DS-160, UK Passport, Schengen Visa, Canada IRCC, Australia, and UAE preparation guides with direct links to each official government authority. Enter current requirements from the official site manually.',
   },
   {
     question: 'What if my exam or state recruitment board is not listed here?',
@@ -112,10 +112,10 @@ export default function ExamKitsPage() {
               How Exam &amp; Visa Kits Work — And How to Verify Presets
             </h2>
             <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Each Formzilo Exam Kit pre-loads the standard baseline pixel dimensions, JPEG format rules, and minimum–maximum KB range for a specific Indian recruitment portal, government ID service, or international visa system. Instead of manually calculating centimetre-to-pixel ratios or guessing JPEG compression quality, you crop, clean, and export compliant files in one browser-local workspace.
+              Each Formzilo Exam Kit gives you a manual browser-local workspace paired with direct links to the conducting authority’s official portal. Currently, zero of the 231 tracked exam rules are marked officially verified, so kits do not prefill unverified dimensions or file-size limits as authoritative defaults—you always confirm exact requirements in your active notification PDF and enter them directly.
             </p>
             <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Because commissions and embassies occasionally revise upload specifications in a new cycle notification, every kit displays its source status clearly alongside a direct link to the official portal. How to choose between tools: pick a dedicated Exam Kit above when your exam is listed (such as TNPSC, UPSC, SSC, IBPS, or NEET); use <Link to="/custom-kb-resizer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Custom KB Resizer</Link> when your state board or university specifies custom pixel dimensions; use <Link to="/photo-background" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Photo Background Tools</Link> if a home wall looks grey or shadowed; and use <Link to="/photo-signature-joiner" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Photo + Signature Joiner</Link> when a portal asks for both merged into one image.
+              How to choose between tools: open a dedicated Exam Kit above for authority-specific portal checklists (TNPSC, UPSC, SSC, IBPS, NEET, and more); use <Link to="/custom-kb-resizer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Custom KB Resizer</Link> for any unlisted recruitment board or university form; use <Link to="/photo-background" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Photo Background Tools</Link> if a home wall shows grey shadows; and use <Link to="/photo-signature-joiner" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Photo + Signature Joiner</Link> only when an active notice requests a combined image.
             </p>
           </div>
 
@@ -152,19 +152,19 @@ export default function ExamKitsPage() {
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">TNPSC Candidate Workflow</h3>
               <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                Open the <Link to="/tnpsc-photo-resizer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">TNPSC Kit</Link>, enable the Name &amp; Date strip if required by the notice, export a 200 DPI JPG within 20–50 KB, and clean your signature on white paper.
+                Open the <Link to="/tnpsc-photo-resizer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">TNPSC Kit</Link>, verify current OTR requirements on tnpsc.gov.in, enter the active notice limits manually, and enable the optional Name &amp; Date strip only if your notice requests it.
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">UPSC Candidate Workflow</h3>
               <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                Open the <Link to="/upsc-photo-resizer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">UPSC Kit</Link>, frame your portrait inside the 350–1000 px square guide, and verify your triple-signature scan stays sharp under the portal KB limit.
+                Open the <Link to="/upsc-photo-resizer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">UPSC Kit</Link>, check whether your active cycle uses live capture or uploaded files on upsconline.nic.in, enter verified bounds manually, and inspect legibility at full zoom.
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">Passport &amp; Visa Workflow</h3>
               <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                Switch to the International tab above for <Link to="/exam-kits/us-ds-160" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">US DS-160</Link>, UK Passport, Schengen, or Canada IRCC presets, then flatten studio lighting onto pure white if needed.
+                Switch to the International tab above for <Link to="/exam-kits/us-ds-160" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">US DS-160</Link>, UK Passport, Schengen, Canada IRCC, Australia, or UAE authority links, then prepare unedited captures with manual settings.
               </p>
             </div>
           </div>

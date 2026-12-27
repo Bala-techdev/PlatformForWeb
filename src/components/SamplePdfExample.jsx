@@ -3,7 +3,7 @@ function formatSize(bytes) {
   return `${(bytes / 1024).toFixed(2)} KB (${bytes.toLocaleString()} bytes)`;
 }
 
-export function SamplePdfExample({ asset, alt, caption, labels = null }) {
+export function SamplePdfExample({ asset, alt, caption, labels = null, targetKb = 200 }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [processing, setProcessing] = useState(false);
@@ -20,7 +20,7 @@ export function SamplePdfExample({ asset, alt, caption, labels = null }) {
       const source = await response.arrayBuffer();
       const { compressPdfStrong } = await import('../utils/pdfCompressorEngine.js');
       const output = await compressPdfStrong(new Uint8Array(source), {
-        targetKb: 200,
+        targetKb,
       });
       setResult({
         inputBytes: source.byteLength,
@@ -74,8 +74,8 @@ export function SamplePdfExample({ asset, alt, caption, labels = null }) {
           <dt className="font-semibold text-slate-700 dark:text-slate-200">{labels?.demoTarget || 'Demo target'}</dt>
           <dd>
             {result.reachable
-              ? labels?.reached || '200 KB reached (demo only)'
-              : labels?.notReached || '200 KB not reachable for this sample'}
+              ? labels?.reached || `${targetKb} KB reached (demo only)`
+              : labels?.notReached || `${targetKb} KB not reachable for this sample`}
           </dd>
         </dl>
       ) : null}

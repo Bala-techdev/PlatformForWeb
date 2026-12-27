@@ -184,7 +184,7 @@ export default function ExamNotificationsPage() {
           </h2>
           {closingSoonItems.length === 0 ? (
             <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-              No verified notification deadlines are closing within the next 10 days yet. Because Formzilo never invents unconfirmed dates, click <strong>Save Exam</strong> below and enter your target cycle&apos;s official last date inside{' '}
+              No verified notification deadlines are closing within the next 10 days yet. An empty list does <strong>not</strong> mean no exams are currently open—Formzilo is independent and never invents unconfirmed dates. Check the official commission links below directly, or click <strong>Save Exam</strong> and enter your cycle&apos;s verified last date inside{' '}
               <Link to="/my-exams" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
                 My Exams Tracker
               </Link>{' '}
