@@ -5,7 +5,7 @@
 
 export const CHECKLIST_EXTRAS_META = {
   source: 'General Indian exam portal checklists (illustrative). Verify with the official notification.',
-  lastVerified: '2026-12-08',
+  status: 'unverified',
 };
 
 export const EXAM_DAY_DEFAULT_ITEMS = [
@@ -27,7 +27,6 @@ export const EXAM_APPLICATION_DEFAULT_ITEMS = [
 export const EXAM_SPECIFIC_CHECKLISTS = {
   tnpsc: {
     source: 'https://www.tnpsc.gov.in/',
-    lastVerified: '2026-12-08',
     examDay: [
       'TNPSC Hall Ticket printout (verify photo/signature visibility)',
       'Original Aadhaar Card or Government Photo ID matching OTR details',
@@ -43,7 +42,6 @@ export const EXAM_SPECIFIC_CHECKLISTS = {
   },
   upsc: {
     source: 'https://upsconline.nic.in/',
-    lastVerified: '2026-12-08',
     examDay: [
       'UPSC e-Admit Card printout (all pages + instructions)',
       'Original Photo ID card whose number is printed on the e-Admit Card',

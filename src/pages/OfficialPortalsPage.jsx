@@ -13,7 +13,7 @@ export default function OfficialPortalsPage() {
       name: 'Official Indian Exam & Application Portals Directory | Formzilo',
       url: `${SITE_ORIGIN}/official-portals`,
       description:
-        'Verified directory of official Indian government recruitment, entrance exam, and passport application portals with direct external links.',
+        'Directory of official Indian government recruitment, entrance exam, and passport application portal URLs with direct external links.',
     },
     {
       '@context': 'https://schema.org',
@@ -30,7 +30,7 @@ export default function OfficialPortalsPage() {
     <>
       <SeoHead
         title="Official Exam & Government Portals Directory | Formzilo"
-        description="Verified directory of official Indian exam websites and application portals (TNPSC, UPSC, SSC, IBPS, NTA NEET/JEE, SBI, GATE, Passport Seva)."
+        description="Directory of official Indian exam websites and application portal URLs (TNPSC, UPSC, SSC, IBPS, NTA NEET/JEE, SBI, GATE, Passport Seva)."
         path="/official-portals"
         structuredData={structuredData}
       />
@@ -53,7 +53,7 @@ export default function OfficialPortalsPage() {
             Official Indian Exam &amp; Application Portals Directory
           </h1>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            Formzilo is an independent browser-local document tool and is not affiliated with any commission or testing agency. Use this verified directory to confirm authentic `.gov.in`, `.nic.in`, `.ac.in`, and official exam domains before entering personal details or paying application fees.
+            Formzilo is an independent browser-local document tool and is not affiliated with any commission or testing agency. Use this directory to confirm authentic <code>.gov.in</code>, <code>.nic.in</code>, <code>.ac.in</code>, and official exam domains before entering personal details or paying application fees. Checking a listed portal URL does not verify current exam photo, signature, size, deadline, or eligibility rules.
           </p>
         </header>
 
@@ -61,9 +61,12 @@ export default function OfficialPortalsPage() {
           <div className="flex items-center gap-2">
             <Globe className="h-5 w-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-              Verified Official Websites &amp; Application Links
+              Official Portal URLs &amp; Application Links
             </h2>
           </div>
+          <p className="mt-2 text-xs leading-relaxed text-amber-800 dark:text-amber-200">
+            Note: The &ldquo;URL Checked On&rdquo; date confirms only when the listed web address was last reviewed—it does not verify examination photo, signature, file-size, DPI, deadline, or eligibility requirements. Always read the active official notification.
+          </p>
 
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[640px] border-collapse text-left text-xs sm:text-sm">
@@ -73,7 +76,7 @@ export default function OfficialPortalsPage() {
                   <th className="px-3 py-2.5 font-semibold">Examinations Covered</th>
                   <th className="px-3 py-2.5 font-semibold">Official Website</th>
                   <th className="px-3 py-2.5 font-semibold">Apply / OTR Portal</th>
-                  <th className="px-3 py-2.5 font-semibold">Verified On</th>
+                  <th className="px-3 py-2.5 font-semibold">URL Checked On</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-slate-700 dark:divide-slate-800 dark:text-slate-300">
@@ -135,10 +138,10 @@ export default function OfficialPortalsPage() {
             How to Verify an Official Exam Domain Before Logging In
           </h2>
           <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-            Fake lookalike recruitment websites often imitate commission logos or use similar-sounding `.com` and `.org` addresses. Before entering your One-Time Registration (OTR) password, Aadhaar details, or application fee, check the browser address bar for the authentic government or testing-agency domain such as `.gov.in`, `.nic.in`, `.ac.in`, or an explicitly announced official recruitment portal listed in the printed press notice.
+            Fake lookalike recruitment websites often imitate commission logos or use similar-sounding <code>.com</code> and <code>.org</code> addresses. Before entering your One-Time Registration (OTR) password, Aadhaar details, or application fee, check the browser address bar for the authentic government or testing-agency domain such as <code>.gov.in</code>, <code>.nic.in</code>, <code>.ac.in</code>, or an explicitly announced official recruitment portal listed in the printed press notice.
           </p>
           <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-            Always download the active notification PDF directly from the official site’s Notice Board or Recruitment page, confirm the closing date and upload specifications there, and prepare your photographs, signatures, and certificate PDFs locally inside your browser with Formzilo before uploading to the official portal. Never share your OTR password or Aadhaar OTP on third-party websites, and bookmark the exact verified authority homepage from the table above so you return directly to the authentic government portal on admit-card and result days.
+            Always download the active notification PDF directly from the official site’s Notice Board or Recruitment page, confirm the closing date and upload specifications there, and prepare your photographs, signatures, and certificate PDFs locally inside your browser with Formzilo before uploading to the official portal. Never share your OTR password or Aadhaar OTP on third-party websites, and bookmark the official authority homepage from the table above so you return directly to the authentic government portal on admit-card and result days.
           </p>
           <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
             Understanding OTR vs. Exam-Cycle Portals: commissions such as TNPSC, UPSC, and SSC separate One-Time Registration (OTR) profiles from individual examination forms, meaning your photo and signature uploaded during OTR may carry forward across cycles unless you update them. Before starting an application, check whether your target body expects you to log into an OTR dashboard or a dedicated exam-cycle portal (such as NTA NEET/JEE or IBPS CRPs), then open the matching <Link to="/exam-kits" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Exam Kit</Link> or <Link to="/exam-checklist" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Document Checklist</Link> to prepare your files offline.
@@ -157,7 +160,7 @@ export default function OfficialPortalsPage() {
               <ul className="mt-2 list-disc space-y-1 pl-4 text-xs leading-relaxed text-emerald-950/90 dark:text-emerald-200/90">
                 <li>Type or bookmark the official domain from the table above and check for HTTPS before signing in.</li>
                 <li>Download notification PDFs directly from the authority’s Notice Board and save a copy locally.</li>
-                <li>Note the exact Verified On date in the table—if a board announces a new portal migration, double-check the latest press release.</li>
+                <li>Note the URL Checked On date in the table—if a board announces a new portal migration, double-check the latest press release. Confirm exam requirements separately in the active notice.</li>
               </ul>
             </div>
           </div>
@@ -188,7 +191,7 @@ export default function OfficialPortalsPage() {
                 How often are official portal links checked?
               </summary>
               <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-                Each entry lists its last verification date. Formzilo checks authentic <code>.gov.in</code>, <code>.nic.in</code>, and <code>.ac.in</code> domains periodically and updates migrated OTR portals once confirmed.
+                Each entry lists when its website URL was last checked—this does not verify individual exam rules or deadlines. Formzilo checks authentic <code>.gov.in</code>, <code>.nic.in</code>, and <code>.ac.in</code> domains periodically and updates migrated OTR portals once confirmed.
               </p>
             </details>
             <details className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">

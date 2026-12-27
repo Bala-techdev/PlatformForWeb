@@ -59,7 +59,7 @@ export default {
     asset: '/samples/formzilo-compression-sample.pdf',
     alt: 'Synthetic Formzilo sample PDF illustrating printable A4 checklist export',
     caption:
-      'Checklist ticks stay 100% in your browser’s localStorage, and the A4 checklist PDF is generated locally with zero server tracking.',
+      'Checklist ticks stay in your browser storage, and the A4 checklist PDF is generated locally with zero server tracking.',
   },
   visualGuide: {
     type: 'exam-checklist-sample',
@@ -101,7 +101,7 @@ export default {
     {
       question: 'Is my checklist progress uploaded to any server?',
       answer:
-        'No. All ticks and notes are stored strictly inside your device’s localStorage.',
+        'No. All ticks and notes are stored only inside your device’s browser storage.',
     },
     {
       question: 'Can I print the checklist cleanly without menus or ads?',

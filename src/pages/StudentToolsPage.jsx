@@ -30,7 +30,7 @@ const STUDENT_HUB_FAQS = [
   {
     question: 'Does Formzilo store my resume, Aadhaar, or PAN documents?',
     answer:
-      'No. All files and resume inputs stay in your own browser memory and optional localStorage on your device. Nothing is uploaded to any Formzilo server.',
+      'No. All files and resume inputs stay in your own browser memory and saved browser storage on your device. Nothing is uploaded to any Formzilo server.',
   },
   {
     question: 'Which student tools work offline?',
@@ -201,7 +201,7 @@ export default function StudentToolsPage() {
               Built for Indian Students Preparing for TNPSC, UPSC, SSC, NEET, JEE &amp; Campus Placements
             </h2>
             <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-              Whether you are filling out a TNPSC OTR profile, uploading an NTA NEET UG postcard photo, submitting a college scholarship Aadhaar PDF, or applying for your first campus placement, small formatting mismatches cause avoidable rejections. iPhone `.heic` photos fail extension checks, e-PAN PDFs exceed 200 KB caps, and multi-column resumes get garbled by ATS parsers.
+              Whether you are filling out a TNPSC OTR profile, uploading an NTA NEET UG postcard photo, submitting a college scholarship Aadhaar PDF, or applying for your first campus placement, small formatting mismatches cause avoidable rejections. iPhone <code>.heic</code> photos fail extension checks, e-PAN PDFs exceed 200 KB caps, and multi-column resumes get garbled by ATS parsers.
             </p>
             <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
               Formzilo’s Student Tools solve these everyday problems privately in your browser—combining exam-ready image converters, KYC PDF compressors, Tamil/Hindi typing and font tools, ATS resume building, and academic calculators in one zero-upload workspace.
