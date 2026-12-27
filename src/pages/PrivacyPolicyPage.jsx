@@ -16,7 +16,8 @@ import {
 
 export default function PrivacyPolicyPage() {
   const { openManage } = useConsent();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
+  const disclosure = t.privacyDisclosure;
   const [clearedLocal, setClearedLocal] = useState(false);
   const [confirmClearData, setConfirmClearData] = useState(false);
   const [cacheMessage, setCacheMessage] = useState('');
@@ -36,11 +37,7 @@ export default function PrivacyPolicyPage() {
     if (typeof navigator !== 'undefined' && navigator.serviceWorker?.controller) {
       navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_CACHES' });
     }
-    setCacheMessage(
-      result.ok
-        ? `Cleared ${result.deleted} offline application cache(s). Saved preferences were kept.`
-        : 'Unable to clear offline caches in this browser context.'
-    );
+    setCacheMessage(result.ok ? disclosure.cacheCleared : disclosure.cacheError);
     await refreshStorageEstimate();
   };
 
@@ -51,7 +48,7 @@ export default function PrivacyPolicyPage() {
       window.dispatchEvent(new Event('formzilo:consent-cleared'));
       setClearedLocal(true);
       setConfirmClearData(false);
-      setCacheMessage(`Cleared ${res.removedKeys} Formzilo storage key(s) and ${res.deletedCaches} offline cache(s).`);
+      setCacheMessage(disclosure.dataCleared);
       await refreshStorageEstimate();
     }
   };
@@ -73,7 +70,7 @@ export default function PrivacyPolicyPage() {
             Privacy Policy
           </h1>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Last updated: 2026-12-17
+            Last updated: 2026-12-27
           </p>
         </header>
 
@@ -108,94 +105,45 @@ export default function PrivacyPolicyPage() {
           </p>
         </section>
 
-        <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-            3. Google AdSense, DoubleClick &amp; Third-Party Cookies
-          </h2>
+        <section className="space-y-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">3. {disclosure.heading}</h2>
+          <p>{disclosure.files}</p>
+          <p>{disclosure.storage}</p>
           <p>
-            Advertising is disabled. A local preference alone cannot enable it. If approved placements are introduced on the guides index with the required consent:
-          </p>
-          <ul className="list-disc space-y-1.5 pl-5">
-            <li>
-              Third-party vendors, including Google, use cookies (such as the DoubleClick / advertising cookie) to serve ads based on a user&apos;s prior visits to Formzilo or other websites on the Internet.
-            </li>
-            <li>
-              Google&apos;s use of advertising cookies (including the DoubleClick cookie) enables it and its partners to serve personalized or non-personalized ads to users based on their visit to this site and/or other sites on the Internet.
-            </li>
-            <li>
-              Third-party ad servers or ad networks may also use web beacons, pixels, or similar technologies to measure ad effectiveness and personalize advertising content when ad consent is granted.
-            </li>
-            <li>
-              Users may opt out of personalized advertising by visiting{' '}
-              <a
-                href="https://adssettings.google.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
-              >
-                Google Ads Settings
-              </a>{' '}
-              or the Digital Advertising Alliance opt-out page at{' '}
-              <a
-                href="https://www.aboutads.info/choices/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
-              >
-                aboutads.info/choices
-              </a>
-              .
-            </li>
-            <li>
-              You can update or withdraw your consent choice anytime via{' '}
-              <button
-                type="button"
-                onClick={openManage}
-                className="font-semibold text-indigo-600 underline dark:text-indigo-400"
-              >
-                Cookie Preferences
-              </button>
-              . Advertising scripts are never loaded without consent and never access local files.
-            </li>
-          </ul>
-        </section>
-
-        <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-            4. Data Retention, Analytics &amp; EEA / UK / Switzerland Consent
-          </h2>
-          <p>
-            <strong>Data Retention:</strong> Because Formzilo does not upload or store your photographs, signatures, PDFs, resumes, or calculator inputs on any server, our server retention period for user documents is zero. Saved browser preferences, drafts, and checklists remain strictly on your device until you clear them.
-          </p>
-          <p>
-            <strong>Analytics &amp; Hosting Logs:</strong> When configured and opted in, Plausible receives selected tool IDs and actions, such as processing outcomes or language changes. Requests expose normal network metadata including IP address and browser type. We send no file contents, filenames, search terms, current URLs or personal inputs. Customer sessions are excluded. Cloudflare may process routine request metadata for delivery and security.
-          </p>
-          <p>
-            <strong>Your Choices &amp; Controls:</strong> You may stop using the tools at any time, clear all Formzilo saved data on this device using the button below, update or withdraw advertising/analytics consent anytime via Cookie Preferences, opt out of personalized Google ads via{' '}
-            <a
-              href="https://adssettings.google.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
-            >
-              Google Ads Settings
+            {disclosure.ads}{' '}
+            <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+              {disclosure.googleData}
             </a>
-            , or contact us with privacy questions.
+          </p>
+          <p>{disclosure.analytics}</p>
+          <p>
+            {disclosure.hosting}{' '}
+            <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+              {disclosure.cloudflareLink}
+            </a>
           </p>
           <p>
-            <strong>EEA, UK &amp; Switzerland Visitors:</strong> Our preferences banner is not a Google-certified CMP. Google consent signals remain denied. Advertising requires owner approval and a separate compliant consent integration.
+            {disclosure.choices}{' '}
+            <button type="button" onClick={openManage} className="font-semibold text-indigo-600 underline dark:text-indigo-400">
+              {t.consent?.manage || 'Cookie Preferences'}
+            </button>{' '}
+            <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+              {disclosure.googleAdsSettings}
+            </a>
           </p>
+          <p>{disclosure.regions}</p>
+          <p>{disclosure.retention}</p>
           <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs dark:border-slate-700 dark:bg-slate-800/50">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Offline Cache &amp; Local Storage Controls
+              {disclosure.storageHeading}
             </h3>
             <p className="text-slate-600 dark:text-slate-300">
               {storageEst.supported
                 ? `Estimated browser storage used: ${formatLocaleBytes(storageEst.usageBytes, language)} of ${formatLocaleBytes(storageEst.quotaBytes, language)} (${storageEst.percentUsed}%).`
-                : 'Browser storage estimate unavailable in this context.'}
+                : disclosure.storageUnavailable}
             </p>
             <p className="text-slate-600 dark:text-slate-300">
-              OCR language packs ({OCR_PACK_INFO.map((p) => p.label).join(', ')}) are loaded on demand from this website&apos;s own server and never contain uploaded files.
+              {disclosure.ocrAssets} ({OCR_PACK_INFO.map((p) => p.label).join(', ')}).
             </p>
             <div className="flex flex-wrap gap-2">
               <button
@@ -203,7 +151,7 @@ export default function PrivacyPolicyPage() {
                 onClick={handleClearCachesOnly}
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-800 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
               >
-                Clear application cache
+                {disclosure.clearCache}
               </button>
               {inCustomerMode() ? (
                 <button
@@ -217,21 +165,21 @@ export default function PrivacyPolicyPage() {
               ) : confirmClearData ? (
                 <div role="group" aria-label="Confirm clearing local data" className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold text-rose-800 dark:text-rose-200">
-                    Clear all Formzilo data on this device?
+                    {disclosure.clearPrompt}
                   </span>
                   <button
                     type="button"
                     onClick={handleClearAllLocalData}
                     className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-rose-700 px-3 py-1.5 font-semibold text-white hover:bg-rose-800"
                   >
-                    Confirm clear
+                    {disclosure.confirm}
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmClearData(false)}
                     className="inline-flex min-h-[40px] items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
                   >
-                    Cancel
+                    {disclosure.cancel}
                   </button>
                 </div>
               ) : (
@@ -241,7 +189,7 @@ export default function PrivacyPolicyPage() {
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 font-semibold text-rose-800 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
-                  Clear all local data on this device
+                  {disclosure.clearAll}
                 </button>
               )}
             </div>
@@ -252,7 +200,7 @@ export default function PrivacyPolicyPage() {
             ) : null}
             {clearedLocal ? (
               <p role="status" className="font-semibold text-emerald-700 dark:text-emerald-300">
-                All Formzilo saved browser data cleared. Unrelated browser data was preserved.
+                {disclosure.dataCleared}
               </p>
             ) : null}
           </div>
@@ -260,16 +208,16 @@ export default function PrivacyPolicyPage() {
 
         <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
           <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-            5. Children&apos;s Privacy
+            4. Children&apos;s Privacy
           </h2>
           <p>
-            Formzilo does not require user registration, accounts, or personal profiles and knowingly collects zero personal data from children or students.
+            {disclosure.children}
           </p>
         </section>
 
         <section className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
           <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-            6. Contact Details &amp; Updates
+            5. Contact Details &amp; Updates
           </h2>
           <p>
             We may update this Privacy Policy as features or legal requirements change. For privacy questions or correction requests, please visit our{' '}

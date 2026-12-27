@@ -15,7 +15,7 @@ export function SamplePdfExample({ asset, alt, caption, labels = null, targetKb 
     try {
       const response = await fetch(asset);
       if (!response.ok) {
-        throw new Error(`Unable to load the sample PDF (HTTP ${response.status}).`);
+        throw new Error(labels?.loadError || `Unable to load the sample PDF (HTTP ${response.status}).`);
       }
       const source = await response.arrayBuffer();
       const { compressPdfStrong } = await import('../utils/pdfCompressorEngine.js');
@@ -29,7 +29,7 @@ export function SamplePdfExample({ asset, alt, caption, labels = null, targetKb 
         reachable: output.reachable,
       });
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Unable to compress the local sample PDF.');
+      setError(labels?.error || (caught instanceof Error ? caught.message : 'Unable to compress the local sample PDF.'));
     } finally {
       setProcessing(false);
     }

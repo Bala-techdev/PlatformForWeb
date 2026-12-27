@@ -1,3 +1,4 @@
+import { useCopy } from '../locales/useCopy.js';
 import { DiscoveryLink as Link } from './DiscoveryLink.jsx';
 import {
   ArrowUpRight, Calculator, FileDown, FileUser, GraduationCap, Image,
@@ -25,15 +26,13 @@ const shortcuts = {
 };
 
 export function TopToolsGrid() {
+  const tr = useCopy();
   return (
     <section aria-labelledby="top-15-heading" className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="top-15-heading" className="text-2xl font-bold tracking-tight">
-          <span className="sr-only">Quick Access — </span>Editor’s picks
-        </h2>
-        <Link to="/all-tools" className="text-sm font-semibold text-indigo-700 hover:underline dark:text-indigo-300">
-          View all {TOOL_COUNT} tools &rarr;
-        </Link>
+          <span className="sr-only">{tr("Quick Access —")} </span>{tr("Editor’s picks")}</h2>
+        <Link to="/all-tools" className="text-sm font-semibold text-indigo-700 hover:underline dark:text-indigo-300">{tr("View all")} {TOOL_COUNT} {tr("tools →")}</Link>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {getTop15Tools().map((tool) => {
@@ -44,16 +43,16 @@ export function TopToolsGrid() {
                 <Icon size={24} aria-hidden="true" />
               </span>
               <ArrowUpRight size={18} aria-hidden="true" />
-              <h3>{title}</h3>
-              <p>{description}</p>
+              <h3>{tr.route(tool.route, title)}</h3>
+              <p>{tr.hint(tool, description)}</p>
             </Link>
           );
         })}
         <Link to="/all-tools" className="popular-card browse-card">
           <span className="category-mark"><BookOpen aria-hidden="true" /></span>
           <ArrowUpRight size={18} aria-hidden="true" />
-          <h3>All tools</h3>
-          <p>Explore the full directory</p>
+          <h3>{tr("All tools")}</h3>
+          <p>{tr("Explore the full directory")}</p>
         </Link>
       </div>
     </section>

@@ -1,3 +1,4 @@
+import { useCopy } from '../locales/useCopy.js';
 import { UploadArt, BrowseAction } from './ToolWorkspace.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ClipboardPaste } from 'lucide-react';
@@ -17,6 +18,7 @@ export function FileDropZone({
   enablePaste = true,
   className = '',
 }) {
+  const tr = useCopy();
   const inputId = useId();
   const inputRef = useRef(null);
   const [dragging, setDragging] = useState(false);
@@ -112,10 +114,10 @@ export function FileDropZone({
         className="flex min-h-[44px] cursor-pointer flex-col items-center justify-center gap-2"
       >
         <UploadArt />
-        <span id={inputId + '-label'} className="text-sm font-semibold text-slate-900 dark:text-white">{label}</span>
+        <span id={inputId + '-label'} className="text-sm font-semibold text-slate-900 dark:text-white">{tr(label)}</span>
         <span id={inputId + '-hint'} className="flex items-center justify-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
           {enablePaste && <ClipboardPaste className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-          <span>{hint}</span>
+          <span>{tr(hint)}</span>
         </span>
         <BrowseAction multiple={multiple} />
       </label>

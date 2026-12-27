@@ -10,6 +10,7 @@ const mk = (cfg) => ({
   beforeUpload: cfg.beforeUpload,
   mistakes: cfg.mistakes,
   deviceTips: cfg.deviceTips,
+  deepDiveSections: cfg.deepDiveSections,
   featuredGuides: cfg.featuredGuides,
   faqs: cfg.faqs,
 });
@@ -289,9 +290,35 @@ export const INDIAN_EXAM_KIT_CONTENT = [
       phone: ['Ensure your mobile browser allows camera access for rrbapply.gov.in if live capture is requested.', 'Place paper sheets flat away from direct lamp glare before capturing supporting scans.'],
       laptop: ['Keep the active CEN PDF open beside Formzilo to double-check every manual parameter.', 'Inspect downloaded certificates thoroughly before attaching them to the portal.'],
     },
+    deepDiveSections: [
+      {
+        title: 'Group D preparation: keep the Level 1 CEN as the source of truth',
+        intro: 'This workspace is for a Railway Recruitment Board Level 1 / Group D application. Keep it separate from an NTPC application: use the active Level 1 CEN and its own portal screens when you make a checklist. Formzilo only prepares permitted files; it does not decide zone, category, scribe, or certificate eligibility.',
+        bullets: [
+          'Make a short list from the active notice: portal capture or manual upload for each slot, documents the notice asks you to keep ready, and any screen that must be reviewed before final submission.',
+          'For a manual upload, compare the selected local file with the exact slot shown in the live application preview. Do not substitute a saved picture if that slot requires camera capture.',
+          'Keep the application summary and supporting certificate files in a separate local folder so the selected zone and application record can be checked again.',
+        ],
+        templateBox: {
+          label: 'Practical example — Level 1 file check',
+          text: 'Active Level 1 CEN → verify the slot instruction → prepare only permitted files → inspect the preview and application summary. Do not copy NTPC settings or infer a value from an older notice.',
+        },
+      },
+      {
+        title: 'If a Group D upload or preview does not match your checklist',
+        intro: 'Treat the active RRB page as authoritative. A missing manual-file control can mean the portal is asking for an in-portal capture or a different step; it is not a reason to bypass the instruction.',
+        bullets: [
+          'Reopen the Level 1 CEN and match the notice cycle and slot label to the current portal screen before preparing another copy.',
+          'If a certificate preview is hard to read, check its orientation and legibility in the original file, then use the relevant PDF or image tool only if the notice permits an edited copy.',
+          'If zone, community, or scribe information is unclear, resolve it from the active notice or official RRB channel; image processing cannot validate those claims.',
+        ],
+      },
+    ],
     featuredGuides: [
       { to: '/blog/what-to-do-when-portal-rejects-upload', label: 'Fixing Rejected Portal Uploads', description: 'Quick diagnostic checklist for format, clarity, and size issues.' },
       { to: '/blog/government-job-application-document-checklist', label: 'Exam Document Preparation Checklist', description: 'Organize certificates and IDs calmly ahead of closing day.' },
+      { to: '/exam-notifications', label: 'Exam Notifications', description: 'Open the notice source before preparing a cycle-specific checklist.' },
+      { to: '/official-portals', label: 'Official Portals', description: 'Use the listed official RRB links to reach the active recruitment page.' },
     ],
     faqs: [
       { question: 'Why doesn’t this Group D page show a static upload box when live capture applies?', answer: 'When an active RRB notice requires live camera capture inside rrbapply.gov.in, Formzilo respects that restriction instead of prompting a static upload.' },
@@ -299,6 +326,8 @@ export const INDIAN_EXAM_KIT_CONTENT = [
       { question: 'Does Formzilo store my railway application documents?', answer: 'No. Every permitted local file operation runs solely in your browser memory.' },
       { question: 'Should I use a different guide for RRB NTPC?', answer: 'Each CEN has its own annexure. Always check the specific CEN PDF matching the post you are applying for.' },
       { question: 'How do I check certificate readability before uploading?', answer: 'Zoom into serial numbers, dates, and issuing stamps at 2× in Page Review or your PDF viewer.' },
+      { question: 'Can this page decide whether a Group D certificate or category claim is valid?', answer: 'No. It helps you prepare permitted files and check readability only. Verify certificate requirements and claims against the active Level 1 CEN and official RRB guidance.' },
+      { question: 'What should I check in the final Group D application summary?', answer: 'Compare the selected Level 1 CEN, zone and other choices shown on the portal, certificate details, and every file preview with your own records before confirming.' },
     ],
   }),
 
@@ -330,9 +359,35 @@ export const INDIAN_EXAM_KIT_CONTENT = [
       phone: ['Verify typing-test and camera settings carefully before submitting via the mobile portal.', 'Keep lighting flat and bright across paper sheets when preparing manual scans.'],
       laptop: ['Use a desktop screen to verify CHSL preview thumbnails and double-check board percentages.', 'Bookmark ssc.gov.in directly to avoid lookalike websites.'],
     },
+    deepDiveSections: [
+      {
+        title: 'CHSL application review: profile, post choice, and skill-test fields',
+        intro: 'CHSL is the Combined Higher Secondary Level application flow. Review its active notice and the specific post options shown in the portal. Keep personal and qualification entries grounded in the applicant’s records; do not copy CGL or GD values just because the SSC sign-in is shared.',
+        bullets: [
+          'Before uploading, compare the OTR profile preview with the applicant’s identity and education documents. Correct discrepancies through the official SSC flow before proceeding.',
+          'When the current application presents a post preference or typing/skill-test choice, read the help text on that screen and the CHSL notice before selecting it.',
+          'At final review, check the selected CHSL post code and each preview thumbnail independently; a correct file does not confirm the correctness of an application field.',
+        ],
+        templateBox: {
+          label: 'Practical example — CHSL review note',
+          text: 'CHSL notice and cycle → applicant’s certificate details → only the post/skill fields shown in the active form → final preview. Leave no choice to an old CGL/GD checklist.',
+        },
+      },
+      {
+        title: 'Troubleshooting a CHSL profile or preview mismatch',
+        intro: 'When an OTR value or saved image appears different from the current application, stop before final submission and identify which screen owns that information.',
+        bullets: [
+          'Compare the value with the source document and the official OTR/application instructions; do not try to fix a profile mismatch by changing an image file.',
+          'If a preview crops an edge on a phone, inspect the same preview at a larger size and return to the portal’s crop step if the portal allows adjustment.',
+          'If a field or preference is not shown, follow the active portal and notice rather than assuming a previous CHSL cycle used the same option.',
+        ],
+      },
+    ],
     featuredGuides: [
       { to: '/blog/ssc-signature-size-rules', label: 'SSC Signature Preparation Guide (Notice-First)', description: 'Lighting, cleaning, and manual notice verification tips.' },
       { to: '/typing-test', label: 'English Typing Speed Practice', description: 'Offline WPM and accuracy practice for skill-test preparation.' },
+      { to: '/age-eligibility-calculator', label: 'Age Eligibility Calculator', description: 'Check a date against the cut-off stated by the active CHSL notice.' },
+      { to: '/official-portals', label: 'Official Portals', description: 'Open the official SSC destination before signing in.' },
     ],
     faqs: [
       { question: 'Does SSC CHSL share the same OTR portal as other SSC exams?', answer: 'Yes, SSC manages One-Time Registration at ssc.gov.in, yet each exam publishes its own Notice of Examination with specific eligibility and cycle dates.' },
@@ -340,6 +395,8 @@ export const INDIAN_EXAM_KIT_CONTENT = [
       { question: 'Where do I verify active CHSL upload specifications?', answer: 'Read the current CHSL Notice of Examination PDF published on ssc.gov.in.' },
       { question: 'Can I practice CHSL typing speed locally on Formzilo?', answer: 'Yes. Open Typing Test (/typing-test) or Hindi Typing Test (/hindi-typing-test) to practice offline.' },
       { question: 'Are my CHSL scans uploaded to Formzilo?', answer: 'No. Processing happens entirely inside your local browser memory.' },
+      { question: 'What should I verify on the CHSL final preview?', answer: 'Check the current CHSL cycle, the post choice shown in the application, applicant details against source records, and each uploaded-file preview. A technically valid image does not verify the other application fields.' },
+      { question: 'Does a resized file confirm that SSC CHSL will accept it?', answer: 'No. Formzilo can inspect file properties, but only the active SSC notice and portal can establish the applicable requirements and accept the submission.' },
     ],
   }),
 
@@ -371,9 +428,35 @@ export const INDIAN_EXAM_KIT_CONTENT = [
       phone: ['Ensure your phone camera lens is wiped clean before completing live capture or scanning paper sheets.', 'Avoid last-hour uploads on unstable mobile data connections.'],
       laptop: ['Keep your force-preference draft list written down beside the SSC portal before entering codes.', 'Inspect every preview thumbnail carefully on a full monitor.'],
     },
+    deepDiveSections: [
+      {
+        title: 'GD application preparation: separate image work from eligibility claims',
+        intro: 'The Constable (GD) flow can present application choices and certificate-related details that are not image settings. Use the current GD notice to understand each field. Formzilo can prepare a permitted file but cannot validate domicile, area, category, NCC, age-relaxation, or physical-standard claims.',
+        bullets: [
+          'Keep the notice, the applicant’s original records, and any certificate being entered available together; reconcile names and dates before typing portal fields.',
+          'If the active screen asks for force preferences, record the shown choices in order and review the final portal summary before locking them.',
+          'Handle a live-capture step only in the official SSC portal. Use the image workspace only for a slot that the current notice and screen allow to be uploaded as a file.',
+        ],
+        templateBox: {
+          label: 'Practical example — GD application checklist',
+          text: 'Current GD notice → record only the displayed preference and certificate tasks → prepare a permitted image if requested → compare portal preview and saved confirmation.',
+        },
+      },
+      {
+        title: 'Troubleshooting GD certificate or preference questions',
+        intro: 'GD-related area, certificate, or preference questions must be answered from the applicable notice and official application. A file tool cannot establish whether a certificate supports a claim.',
+        bullets: [
+          'If a certificate label or required evidence is unclear, check the GD notice annexure and official SSC guidance before uploading anything.',
+          'If the preference summary differs from the list you prepared, revisit the portal’s own review step; do not rely on a local note as proof that a selection was saved.',
+          'If capture is mandatory, complete it on the portal. A previously saved crop is not a substitute for a live-capture instruction.',
+        ],
+      },
+    ],
     featuredGuides: [
       { to: '/blog/ssc-signature-size-rules', label: 'SSC Signature Preparation Guide (Notice-First)', description: 'Shadow cleanup and manual active-notice verification.' },
       { to: '/age-eligibility-calculator', label: 'Exam Age Eligibility Calculator', description: 'Check exact years, months, and days against your notice cut-off.' },
+      { to: '/exam-notifications', label: 'Exam Notifications', description: 'Locate the current SSC GD notice before planning uploads.' },
+      { to: '/official-portals', label: 'Official Portals', description: 'Open SSC from the official portal directory.' },
     ],
     faqs: [
       { question: 'What makes SSC GD preparation different from SSC CHSL?', answer: 'GD Constable forms involve force-preference ordering, domicile/area categories, and physical-standard clauses in addition to SSC OTR verification.' },
@@ -381,6 +464,8 @@ export const INDIAN_EXAM_KIT_CONTENT = [
       { question: 'Does Formzilo store my GD application documents?', answer: 'No. Everything runs locally in your browser without server uploads.' },
       { question: 'Should I save my payment acknowledgement for SSC GD?', answer: 'Yes. Verify payment succeeded inside the SSC dashboard and keep the confirmation PDF offline.' },
       { question: 'Why does Formzilo require manual limits on this page?', answer: 'Zero tracked rules are formally verified yet; manual entry keeps your file faithful to the active notice.' },
+      { question: 'Can Formzilo verify domicile, NCC, or physical-standard eligibility?', answer: 'No. This workspace does not assess eligibility claims. Check the active Constable (GD) notice and official SSC instructions for the evidence and conditions that apply to your application.' },
+      { question: 'Can a previously saved photo replace a live-capture step?', answer: 'No. When the active portal requires live capture, complete that step on ssc.gov.in. Use a prepared image only for a slot that the current instructions permit you to upload.' },
     ],
   }),
 
@@ -576,9 +661,35 @@ export const INDIAN_EXAM_KIT_CONTENT = [
       phone: ['Grant browser camera permission only to rrbapply.gov.in if live capture is requested.', 'Scan supporting documents flat in shaded daylight without flash glare.'],
       laptop: ['Keep the active NTPC CEN PDF open beside Formzilo for easy cross-checking.', 'Verify uploaded preview thumbnails cleanly on a full screen.'],
     },
+    deepDiveSections: [
+      {
+        title: 'NTPC preparation: keep the selected post tied to its own CEN',
+        intro: 'RRB NTPC can include graduate and undergraduate post groups. The applicable eligibility wording, post choices, and upload instructions come from the exact active CEN and portal screen, so this guide does not provide a shared numeric preset.',
+        bullets: [
+          'Record the CEN and post group you are applying under before preparing documents. Keep this checklist separate from an RRB Level 1 / Group D application.',
+          'Match education and other application entries to the applicant’s records and the active CEN cut-off wording; do not infer eligibility from a post title alone.',
+          'Review zone, exam-language, and post selections in the official summary. For any later stage named by the notice, follow the instructions for that specific post and cycle.',
+        ],
+        templateBox: {
+          label: 'Practical example — NTPC post cross-check',
+          text: 'Active NTPC CEN → chosen graduate/undergraduate post → compare each portal field with the notice and applicant record → prepare only permitted upload slots → save the final summary.',
+        },
+      },
+      {
+        title: 'Troubleshooting an NTPC post or document mismatch',
+        intro: 'A document or post option from one NTPC CEN should not be assumed to apply to another. Recheck the active notice whenever the portal screen and your saved checklist disagree.',
+        bullets: [
+          'If the post group, qualification field, or upload slot is unexpected, verify the CEN title and post selection at the official portal before continuing.',
+          'If a scan is difficult to read, review the source at full zoom and use a suitable local document tool only when a file upload is permitted.',
+          'If live capture is requested, complete it in the official portal and do not substitute a previously prepared image.',
+        ],
+      },
+    ],
     featuredGuides: [
       { to: '/blog/avoid-common-application-rejections', label: 'Avoiding Common Exam Rejections', description: 'Check clarity, orientation, and data accuracy before submitting.' },
       { to: '/age-eligibility-calculator', label: 'Age Eligibility Calculator', description: 'Check exact age against any active notice cut-off date.' },
+      { to: '/exam-notifications', label: 'Exam Notifications', description: 'Find the active NTPC CEN and cycle notice.' },
+      { to: '/official-portals', label: 'Official Portals', description: 'Use official RRB links for the active application.' },
     ],
     faqs: [
       { question: 'Where are official RRB NTPC notices published?', answer: 'Check rrbapply.gov.in and your regional official RRB website exclusively.' },
@@ -586,6 +697,8 @@ export const INDIAN_EXAM_KIT_CONTENT = [
       { question: 'Does Formzilo store my NTPC application files?', answer: 'No. Local browser processing keeps all files on your device.' },
       { question: 'What if the RRB portal mandates live camera capture?', answer: 'Complete that capture directly inside rrbapply.gov.in using bright, even front lighting.' },
       { question: 'Why must I type dimensions manually here?', answer: 'Formzilo withholds unverified numeric rules until checked against archived official notices.' },
+      { question: 'Can I use my Group D checklist for an NTPC application?', answer: 'Keep them separate. Group D and NTPC have different CENs and application contexts; check the exact active NTPC notice and selected post before preparing a file list.' },
+      { question: 'Does this tool determine whether I qualify for a Graduate or Undergraduate NTPC post?', answer: 'No. Compare your records with the active NTPC CEN and official application guidance. The image workspace does not assess educational or other eligibility.' },
     ],
   }),
 

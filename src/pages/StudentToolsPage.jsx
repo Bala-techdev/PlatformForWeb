@@ -9,6 +9,7 @@ import {
   STUDENT_TOOL_CATEGORIES,
 } from '../data/studentTools.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
+import { useCopy } from '../locales/useCopy.js';
 
 const POPULAR_PATHS = [
   '/resume-maker',
@@ -45,6 +46,7 @@ const STUDENT_HUB_FAQS = [
 ];
 
 export default function StudentToolsPage() {
+  const tr = useCopy();
   const [category, setCategory] = useState('all');
   const [query, setQuery] = useState('');
 
@@ -99,20 +101,20 @@ export default function StudentToolsPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-300">
               <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{STUDENT_TOOLS.length} Student &amp; Everyday Utilities</span>
+              <span>{tr('{count} Student & Everyday Utilities', { count: STUDENT_TOOLS.length })}</span>
             </span>
 
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>100% Browser-Local • Verified {STUDENT_TOOLS_LAST_VERIFIED}</span>
+              <span>{tr('100% Browser-Local • Verified {date}', { date: STUDENT_TOOLS_LAST_VERIFIED })}</span>
             </span>
           </div>
 
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
-            Student &amp; Everyday Tools — Resume, QR, Typing &amp; Study Planners
+            {tr('Student & Everyday Tools — Resume, QR, Typing & Study Planners')}
           </h1>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            Build ATS resumes, convert iPhone HEIC photos, generate UPI &amp; WiFi QR codes, practice English/Tamil/Hindi typing, convert Bamini to Unicode, calculate 75% attendance or semester GPA, and plan your exam timetable—all offline in your browser.
+            {tr('Build ATS resumes, convert iPhone HEIC photos, generate UPI & WiFi QR codes, practice English/Tamil/Hindi typing, convert Bamini to Unicode, calculate 75% attendance or semester GPA, and plan your exam timetable—all offline in your browser.')}
           </p>
 
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -120,10 +122,10 @@ export default function StudentToolsPage() {
               <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-slate-400" aria-hidden="true" />
               <input
                 type="search"
-                aria-label="Search student tools"
+                aria-label={tr('Search student tools')}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search resume, heic, upi qr, bamini, attendance, timetable..."
+                placeholder={tr('Search resume, heic, upi qr, bamini, attendance, timetable...')}
                 className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm dark:border-slate-700 dark:bg-slate-950"
               />
             </div>
@@ -141,7 +143,7 @@ export default function StudentToolsPage() {
                     : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
                 }`}
               >
-                {cat.label}
+              {tr(cat.label)}
               </button>
             ))}
           </div>
@@ -151,7 +153,7 @@ export default function StudentToolsPage() {
         {!query && category === 'all' ? (
           <section aria-labelledby="popular-student-tools" className="space-y-3">
             <h2 id="popular-student-tools" className="text-lg font-bold text-slate-900 dark:text-white">
-              Featured Student Tools
+              {tr('Featured Student Tools')}
             </h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {popularTools.map((tool) => (
@@ -160,7 +162,7 @@ export default function StudentToolsPage() {
                   to={tool.path}
                   className="flex items-center justify-between rounded-xl border border-indigo-200 bg-indigo-50/50 px-4 py-3 text-xs font-semibold text-indigo-900 hover:border-indigo-400 dark:border-indigo-900/60 dark:bg-indigo-950/30 dark:text-indigo-200"
                 >
-                  <span>{tool.name}</span>
+                  <span>{tr.route(tool.path, tool.name)}</span>
                   <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 </Link>
               ))}
@@ -181,14 +183,14 @@ export default function StudentToolsPage() {
                   {tool.badge}
                 </span>
                 <h2 className="mt-3 text-base font-bold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
-                  {tool.name}
+                  {tr.route(tool.path, tool.name)}
                 </h2>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                  {tool.subtitle}
+                  {tr.hint({ route: tool.path, shortDescription: tool.subtitle })}
                 </p>
               </div>
               <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                <span>Open Tool</span>
+                <span>{tr('Open Tool')}</span>
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </div>
             </Link>
@@ -198,22 +200,22 @@ export default function StudentToolsPage() {
         <section className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
           <div className="space-y-3">
             <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-              Built for Indian Students Preparing for TNPSC, UPSC, SSC, NEET, JEE &amp; Campus Placements
+              {tr('Built for Indian Students Preparing for TNPSC, UPSC, SSC, NEET, JEE & Campus Placements')}
             </h2>
             <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-              Whether you are filling out a TNPSC OTR profile, uploading an NTA NEET UG postcard photo, submitting a college scholarship Aadhaar PDF, or applying for your first campus placement, small formatting mismatches cause avoidable rejections. iPhone <code>.heic</code> photos fail extension checks, e-PAN PDFs exceed 200 KB caps, and multi-column resumes get garbled by ATS parsers.
+              {tr('Whether you are filling out a TNPSC OTR profile, uploading an NTA NEET UG postcard photo, submitting a college scholarship Aadhaar PDF, or applying for your first campus placement, small formatting mismatches cause avoidable rejections. iPhone')} <code>.heic</code> {tr('photos fail extension checks, e-PAN PDFs exceed 200 KB caps, and multi-column resumes get garbled by ATS parsers.')}
             </p>
             <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-              Formzilo’s Student Tools solve these everyday problems privately in your browser—combining exam-ready image converters, KYC PDF compressors, Tamil/Hindi typing and font tools, ATS resume building, and academic calculators in one zero-upload workspace.
+              {tr('Formzilo’s Student Tools solve these everyday problems privately in your browser—combining exam-ready image converters, KYC PDF compressors, Tamil/Hindi typing and font tools, ATS resume building, and academic calculators in one zero-upload workspace.')}
             </p>
             <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-              How to choose the right tool: start with format conversion if your source file is incompatible—for example, <Link to="/heic-to-jpg" className="font-semibold text-indigo-600 underline dark:text-indigo-400">HEIC to JPG</Link> for iPhone portraits or <Link to="/tamil-font-converter" className="font-semibold text-indigo-600 underline dark:text-indigo-400">Tamil Font Converter</Link> for legacy Bamini/TAM circulars. Next, use <Link to="/custom-kb-resizer" className="font-semibold text-indigo-600 underline dark:text-indigo-400">Custom KB Resizer</Link> for exact pixel and KB limits, or <Link to="/compress-aadhaar-pdf" className="font-semibold text-indigo-600 underline dark:text-indigo-400">Compress Aadhaar PDF</Link> for KYC documents. For placements and semester planning, build clean single-column CVs in <Link to="/resume-maker" className="font-semibold text-indigo-600 underline dark:text-indigo-400">ATS Resume Maker</Link>, track your 75% threshold in <Link to="/attendance-calculator" className="font-semibold text-indigo-600 underline dark:text-indigo-400">Attendance Calculator</Link>, and schedule revision blocks in <Link to="/study-timetable-maker" className="font-semibold text-indigo-600 underline dark:text-indigo-400">Study Timetable Maker</Link>.
+              {tr('How to choose the right tool: start with format conversion if your source file is incompatible—for example,')} <Link to="/heic-to-jpg" className="font-semibold text-indigo-600 underline dark:text-indigo-400">{tr.route('/heic-to-jpg', 'HEIC to JPG')}</Link> {tr('for iPhone portraits or')} <Link to="/tamil-font-converter" className="font-semibold text-indigo-600 underline dark:text-indigo-400">{tr.route('/tamil-font-converter', 'Tamil Font Converter')}</Link> {tr('for legacy Bamini/TAM circulars. Next, use')} <Link to="/custom-kb-resizer" className="font-semibold text-indigo-600 underline dark:text-indigo-400">{tr.route('/custom-kb-resizer', 'Custom KB Resizer')}</Link> {tr('for exact pixel and KB limits, or')} <Link to="/compress-aadhaar-pdf" className="font-semibold text-indigo-600 underline dark:text-indigo-400">{tr.route('/compress-aadhaar-pdf', 'Compress Aadhaar PDF')}</Link> {tr('for KYC documents. For placements and semester planning, build clean single-column CVs in')} <Link to="/resume-maker" className="font-semibold text-indigo-600 underline dark:text-indigo-400">{tr.route('/resume-maker', 'ATS Resume Maker')}</Link>, {tr('track your 75% threshold in')} <Link to="/attendance-calculator" className="font-semibold text-indigo-600 underline dark:text-indigo-400">{tr.route('/attendance-calculator', 'Attendance Calculator')}</Link>, {tr('and schedule revision blocks in')} <Link to="/study-timetable-maker" className="font-semibold text-indigo-600 underline dark:text-indigo-400">{tr.route('/study-timetable-maker', 'Study Timetable Maker')}</Link>.
             </p>
           </div>
 
           <div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Best Student &amp; Career Guides
+              {tr('Best Student & Career Guides')}
             </h3>
             <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {[
@@ -238,8 +240,8 @@ export default function StudentToolsPage() {
                   to={g.to}
                   className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-800/40"
                 >
-                  <p className="text-xs font-bold text-indigo-700 dark:text-indigo-300">{g.title}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{g.desc}</p>
+                  <p className="text-xs font-bold text-indigo-700 dark:text-indigo-300">{tr.route(g.to, g.title)}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{tr.hint({ route: g.to, shortDescription: g.desc })}</p>
                 </Link>
               ))}
             </div>
@@ -247,7 +249,7 @@ export default function StudentToolsPage() {
 
           <div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Student &amp; Applicant Workflows
+              {tr('Student & Applicant Workflows')}
             </h3>
             <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {[
@@ -285,11 +287,11 @@ export default function StudentToolsPage() {
                 },
               ].map((wf) => (
                 <div key={wf.title} className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/60">
-                  <h4 className="text-sm font-bold text-slate-900 dark:text-white">{wf.title}</h4>
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-white">{tr(wf.title)}</h4>
                   <div className="mt-2.5 flex flex-col gap-1.5">
                     {wf.links.map((l) => (
                       <Link key={l.to} to={l.to} className="text-xs font-semibold text-indigo-700 hover:underline dark:text-indigo-300">
-                        {l.label} &rarr;
+                        {tr(l.label)} &rarr;
                       </Link>
                     ))}
                   </div>
@@ -299,14 +301,14 @@ export default function StudentToolsPage() {
           </div>
 
           <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">Student Tools FAQ</h3>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">{tr('Student Tools FAQ')}</h3>
             <div className="mt-3 divide-y divide-slate-200 dark:divide-slate-800">
               {STUDENT_HUB_FAQS.map((faq) => (
                 <details key={faq.question} className="py-3">
                   <summary className="cursor-pointer text-sm font-semibold text-slate-900 dark:text-white">
-                    {faq.question}
+                    {tr(faq.question)}
                   </summary>
-                  <p className="pt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">{faq.answer}</p>
+                  <p className="pt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">{tr(faq.answer)}</p>
                 </details>
               ))}
             </div>

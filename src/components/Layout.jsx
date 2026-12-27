@@ -1,3 +1,4 @@
+import { useCopy } from '../locales/useCopy.js';
 import { trackTool } from '../utils/analytics.js';
 import { activeCustomer, changeCustomer, inCustomerMode } from '../utils/customerSession.js';
 import { lazy, useEffect, useState } from 'react';
@@ -17,6 +18,7 @@ const FormziloAssistant = lazy(() =>
 );
 
 export function Layout({ children }) {
+  const tr = useCopy();
   const { pathname, search } = useLocation();
   const { consent } = useConsent();
   useEffect(() => {
@@ -114,14 +116,12 @@ export function Layout({ children }) {
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-indigo-700 focus:shadow-lg dark:focus:bg-slate-900 dark:focus:text-indigo-300"
-      >
-        Skip to main content
-      </a>
+      >{tr("Skip to main content")}</a>
       <Navbar />
       {shared && (
         <aside className="flex flex-wrap items-center justify-center gap-3 bg-indigo-900 px-3 text-sm text-white">
-          <span>{activeCustomer() ? 'Customer session · Temporary drafts only' : 'Shared device · Personal drafts hidden'}</span>
-          <button className="min-h-11 font-semibold underline" onClick={() => changeCustomer(false)}>End Session</button>
+          <span>{activeCustomer() ? tr("Customer session · Temporary drafts only") : tr("Shared device · Personal drafts hidden")}</span>
+          <button className="min-h-11 font-semibold underline" onClick={() => changeCustomer(false)}>{tr("End Session")}</button>
         </aside>
       )}
       <DeadlineBanner />

@@ -6,5 +6,6 @@ import { LanguageContext, withLangPrefix } from '../context/LanguageContext.jsx'
 export function DiscoveryLink({ to, ...props }) {
   const language = useContext(LanguageContext)?.language || 'en';
   const local = typeof to === 'string' && /^\/(?!\/)/.test(to);
-  return <Link {...props} to={local ? withLangPrefix(to, language) : to} />;
+  const explicitLocale = typeof to === 'string' && /^\/(?:ta|hi)(?=\/|$)/.test(to);
+  return <Link {...props} to={local && !explicitLocale ? withLangPrefix(to, language) : to} />;
 }

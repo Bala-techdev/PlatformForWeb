@@ -1,3 +1,4 @@
+import { useCopy } from '../locales/useCopy.js';
 import { useMemo, useState } from 'react';
 import { DiscoveryLink as Link } from './DiscoveryLink.jsx';
 import {
@@ -47,6 +48,7 @@ const CAT_ICON = {
 const INITIAL_LIMIT = 6;
 
 export function HomeToolsDirectory() {
+  const tr = useCopy();
   const [query, setQuery] = useState('');
   const [collapsed, setCollapsed] = useState([]);
   const [activeTab, setActiveTab] = useState('all');
@@ -58,10 +60,10 @@ export function HomeToolsDirectory() {
   }, []);
 
   const filtered = useMemo(() => {
-    const matches = query.trim() ? searchRegistry(query) : directoryItems;
+    const matches = query.trim() ? searchRegistry(query, { tr }) : directoryItems;
     return matches.filter(item => item.category !== 'Learn' &&
       (activeTab === 'all' || TAB_CATEGORY_MAP[activeTab]?.includes(item.category)));
-  }, [directoryItems, activeTab, query]);
+  }, [tr, directoryItems, activeTab, query]);
 
   const grouped = useMemo(() => {
     const map = new Map();
@@ -96,11 +98,8 @@ export function HomeToolsDirectory() {
         <h2
           id="directory-heading"
           className="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl"
-        >
-          All Tools &amp; Exam Presets Directory
-        </h2>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-          Browse by category or search across {directoryItems.length} browser-local tools.
+        >{tr("All Tools & Exam Presets Directory")}</h2>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{tr('Browse by category or search across {count} browser-local tools.', { count: directoryItems.length })}
         </p>
       </div>
 
@@ -115,13 +114,13 @@ export function HomeToolsDirectory() {
             type="search"
             value={query}
             onChange={(e) => { setQuery(e.target.value); setCollapsed([]); }}
-            placeholder="Filter tools by name, exam, or task (e.g. TNPSC, PDF 200KB, signature, GPA)..."
-            aria-label="Filter all tools directory"
+            placeholder={tr("Filter tools by name, exam, or task (e.g. TNPSC, PDF 200KB, signature, GPA)...")}
+            aria-label={tr("Filter all tools directory")}
             className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-white"
           />
         </div>
 
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Directory categories">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label={tr("Directory categories")}>
           {DIRECTORY_TABS.map((tab) => (
             <button
               key={tab.id}
@@ -134,16 +133,14 @@ export function HomeToolsDirectory() {
                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
               }`}
             >
-              {tab.label}
+              {tr(tab.label)}
             </button>
           ))}
         </div>
       </div>
 
       {grouped.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
-          No tools matched &ldquo;{query}&rdquo;. Try another keyword or clear the filter.
-        </div>
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">{tr("No tools matched “")}{query}{tr("”. Try another keyword or clear the filter.")}</div>
       ) : (
         <div className="space-y-4">
           {grouped.map(([categoryName, items]) => {
@@ -171,7 +168,7 @@ export function HomeToolsDirectory() {
                       <CatIcon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <span className="text-sm font-bold text-slate-900 dark:text-white sm:text-base">
-                      {categoryName}{' '}
+                      {tr(categoryName)}{' '}
                       <span className="font-medium text-slate-500 dark:text-slate-400">
                         ({items.length})
                       </span>
@@ -196,10 +193,10 @@ export function HomeToolsDirectory() {
                         >
                           <div className="min-w-0 space-y-1">
                             <p className="text-sm font-semibold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400 sm:text-[15px]">
-                              {item.title}
+                              {tr.route(item.route, item.title)}
                             </p>
                             <p className="line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300 sm:text-[13px]">
-                              {item.shortDescription}
+                              {tr.hint(item)}
                             </p>
                           </div>
                           <ChevronRight
@@ -218,8 +215,8 @@ export function HomeToolsDirectory() {
                           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-slate-700 dark:bg-slate-800 dark:text-indigo-300"
                         >
                           {showAll
-                            ? `Show top ${INITIAL_LIMIT} only`
-                            : `View all ${items.length} tools in this category`}
+                            ? tr('Show top {count} only', { count: INITIAL_LIMIT })
+                            : tr('View all {count} tools in this category', { count: items.length })}
                         </button>
                       </div>
                     ) : null}
@@ -236,7 +233,7 @@ export function HomeToolsDirectory() {
           to="/all-tools"
           className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700"
         >
-          <span>Browse Full Directory</span>
+          <span>{tr("Browse Full Directory")}</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>

@@ -34,7 +34,10 @@ const QUICK_ACTIONS = [
   { label: 'Report a problem', query: 'contact report wrong rule' },
 ];
 
+import { useCopy } from '../locales/useCopy.js';
+
 export function FormziloAssistant() {
+  const tr = useCopy();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState('guided'); // guided | ai
   const [query, setQuery] = useState('');
@@ -146,8 +149,8 @@ export function FormziloAssistant() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="Open Formzilo Assistant"
-          title="Formzilo Assistant"
+          aria-label={tr("Open Formzilo Assistant")}
+          title={tr("Formzilo Assistant")}
           className="fixed bottom-5 right-5 z-[44] hidden h-12 w-12 items-center justify-center rounded-full border border-indigo-200 bg-indigo-600 text-white shadow-lg transition-transform hover:scale-105 hover:bg-indigo-700 md:inline-flex"
         >
           <Sparkles className="h-5 w-5" aria-hidden="true" />
@@ -158,7 +161,7 @@ export function FormziloAssistant() {
         <div
           role="dialog"
           aria-modal="false"
-          aria-label="Formzilo Assistant"
+          aria-label={tr("Formzilo Assistant")}
           className="fixed inset-x-0 bottom-0 z-[55] max-h-[82vh] overflow-y-auto rounded-t-3xl border border-slate-200 bg-white p-4 shadow-2xl dark:border-slate-800 dark:bg-slate-900 md:inset-x-auto md:bottom-5 md:right-5 md:w-[400px] md:rounded-2xl"
         >
           <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5 dark:border-slate-800">
@@ -166,10 +169,10 @@ export function FormziloAssistant() {
               <Bot className="h-5 w-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
               <div>
                 <p className="text-sm font-bold text-slate-900 dark:text-white">
-                  Formzilo Assistant
+                  {tr("Formzilo Assistant")}
                 </p>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  {mode === 'ai' ? 'AI-assisted (verified context only)' : 'Guided Mode · Works Offline'}
+                  {mode === 'ai' ? tr('AI-assisted (verified context only)') : tr('Guided Mode · Works Offline')}
                 </p>
               </div>
             </div>
@@ -180,13 +183,13 @@ export function FormziloAssistant() {
                   onClick={() => setMode((m) => (m === 'guided' ? 'ai' : 'guided'))}
                   className="rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
                 >
-                  {mode === 'ai' ? 'Switch to Guided' : 'Try AI Mode'}
+                  {mode === 'ai' ? tr('Switch to Guided') : tr('Try AI Mode')}
                 </button>
               ) : null}
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Close Formzilo Assistant"
+                aria-label={tr("Close Formzilo Assistant")}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -204,7 +207,7 @@ export function FormziloAssistant() {
                   onClick={() => askGuided(qa.query)}
                   className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                 >
-                  {qa.label}
+                  {tr(qa.label)}
                 </button>
               ))}
             </div>
@@ -216,8 +219,8 @@ export function FormziloAssistant() {
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Ask in English, Tamil, Hindi, Tanglish..."
-                  aria-label="Ask Formzilo Assistant"
+                  placeholder={tr("Ask in English, Tamil, Hindi, Tanglish...")}
+                  aria-label={tr("Ask Formzilo Assistant")}
                   className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-slate-50 pl-9 pr-3 text-xs text-slate-900 focus:border-indigo-500 focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 />
               </div>
@@ -226,31 +229,31 @@ export function FormziloAssistant() {
                 disabled={aiLoading}
                 className="min-h-[42px] rounded-xl bg-indigo-600 px-3.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
               >
-                {aiLoading ? '...' : 'Ask'}
+                {aiLoading ? '...' : tr('Ask')}
               </button>
             </form>
 
             {mode === 'ai' ? (
               <p className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-                AI can make mistakes. Never type Aadhaar, phone, or personal data. Always confirm on the official site.
+                {tr("AI can make mistakes. Never type Aadhaar, phone, or personal data. Always confirm on the official site.")}
               </p>
             ) : null}
-            {aiError ? <p className="text-[11px] font-medium text-amber-700 dark:text-amber-300">{aiError}</p> : null}
+            {aiError ? <p className="text-[11px] font-medium text-amber-700 dark:text-amber-300">{tr(aiError)}</p> : null}
 
             {/* Response Card */}
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-800/40 space-y-2.5">
               {response.mode === 'ai' ? (
                 <span className="inline-block rounded bg-indigo-100 px-2 py-0.5 text-[10px] font-bold uppercase text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200">
-                  AI-generated
+                  {tr("AI-generated")}
                 </span>
               ) : null}
 
               {response.title ? (
-                <p className="text-xs font-bold text-slate-900 dark:text-white">{response.title}</p>
+                <p className="text-xs font-bold text-slate-900 dark:text-white">{tr(response.title)}</p>
               ) : null}
 
               <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
-                {response.reply}
+                {response.mode === 'ai' ? response.reply : tr(response.reply)}
               </p>
 
               {response.verification ? (
@@ -273,7 +276,7 @@ export function FormziloAssistant() {
                       onClick={() => setOpen(false)}
                       className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-indigo-700"
                     >
-                      <span>{act.label}</span>
+                      <span>{tr.route(act.to, act.label)}</span>
                       <ArrowRight className="h-3 w-3" aria-hidden="true" />
                     </Link>
                   ))}
@@ -282,7 +285,7 @@ export function FormziloAssistant() {
 
               {response.guides?.length > 0 ? (
                 <div className="border-t border-slate-200 pt-2 text-[11px] dark:border-slate-700">
-                  <span className="font-semibold text-slate-500 dark:text-slate-400">Related: </span>
+                  <span className="font-semibold text-slate-500 dark:text-slate-400">{tr('Related:')} </span>
                   {response.guides.map((g, idx) => (
                     <span key={g.to}>
                       {idx > 0 ? ' • ' : ''}
@@ -291,7 +294,7 @@ export function FormziloAssistant() {
                         onClick={() => setOpen(false)}
                         className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
                       >
-                        {g.label}
+                        {tr.route(g.to, g.label)}
                       </Link>
                     </span>
                   ))}
@@ -299,12 +302,12 @@ export function FormziloAssistant() {
               ) : null}
 
               <div className="flex items-center justify-between border-t border-slate-200 pt-2 text-[11px] text-slate-500 dark:border-slate-700 dark:text-slate-400">
-                <span>Was this helpful?</span>
+                <span>{tr('Was this helpful?')}</span>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => handleFeedback('up')}
-                    aria-label="Thumbs up"
+                    aria-label={tr("Thumbs up")}
                     className={`rounded p-1 hover:bg-slate-200 dark:hover:bg-slate-700 ${
                       feedbackSent === 'up' ? 'text-emerald-600' : ''
                     }`}
@@ -314,7 +317,7 @@ export function FormziloAssistant() {
                   <button
                     type="button"
                     onClick={() => handleFeedback('down')}
-                    aria-label="Thumbs down"
+                    aria-label={tr("Thumbs down")}
                     className={`rounded p-1 hover:bg-slate-200 dark:hover:bg-slate-700 ${
                       feedbackSent === 'down' ? 'text-rose-600' : ''
                     }`}

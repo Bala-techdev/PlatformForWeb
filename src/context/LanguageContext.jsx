@@ -1,6 +1,9 @@
 import { trackTool } from '../utils/analytics.js';
 import { createContext, startTransition, useCallback, useEffect, useMemo, useState } from 'react';
-import translations from '../data/translations.json';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { prepare, getMessages, isDirectory } from '../locales/runtime.js';
+import english from '../data/translations.json?locale=en';
+import { createCopy } from '../locales/runtime.js';
 import { readCompatStorage, writeCompatStorage } from '../utils/localStorageCompat.js';
 
 const STORAGE_KEY = 'formzilo.language';
@@ -36,46 +39,45 @@ function getInitialLanguage(initialLanguage) {
   return 'en';
 }
 
-export function LanguageProvider({ children, initialLanguage }) {
-  const [language, setLanguageState] = useState(() => getInitialLanguage(initialLanguage));
-
+// URL changes (including back/forward) select the same catalogue as the SSG.
+export function RoutedLanguageProvider({ children }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const language = extractLangFromPathname(location.pathname) || 'en';
+  const directory = isDirectory(location.pathname);
   useEffect(() => {
-    if (initialLanguage || typeof window === 'undefined') return;
-    if (extractLangFromPathname(window.location.pathname)) return;
-    try {
-      const saved = readCompatStorage(STORAGE_KEY, LEGACY_STORAGE_KEY);
-      if (saved && SUPPORTED_LANGUAGES.includes(saved) && saved !== language) {
-        startTransition(() => setLanguageState(saved));
-      }
-    } catch {
-      // Ignore storage errors in restricted browser contexts.
+    if (location.pathname !== '/' || location.key !== 'default') return;
+    const saved = readCompatStorage(STORAGE_KEY, LEGACY_STORAGE_KEY);
+    if (saved === 'ta' || saved === 'hi') {
+      navigate('/' + saved + location.search + location.hash, { replace: true });
     }
-  }, [initialLanguage]);
+  }, []);
+  return <LanguageProvider initialLanguage={language} directory={directory}
+    onSelect={lang => navigate(withLangPrefix(location.pathname, lang) + location.search + location.hash)}>
+    {children}
+  </LanguageProvider>;
+}
+
+const fallback = { t: english, ...createCopy('en', {}) };
+
+export function LanguageProvider({ children, initialLanguage, directory = true, onSelect }) {
+  const [selected, setSelected] = useState(() => getInitialLanguage(initialLanguage));
+  const language = initialLanguage || selected;
+  const messages = useMemo(() => getMessages(language, directory), [language, directory]);
 
   const setLanguage = useCallback((nextLang) => {
-    if (!SUPPORTED_LANGUAGES.includes(nextLang)) {
-      return;
-    }
+    if (!SUPPORTED_LANGUAGES.includes(nextLang) || nextLang === language) return;
     trackTool('language_changed', window.location.pathname, { language: nextLang });
-    setLanguageState(nextLang);
     writeCompatStorage(STORAGE_KEY, nextLang, LEGACY_STORAGE_KEY);
-  }, []);
+    startTransition(() => onSelect ? onSelect(nextLang) : setSelected(nextLang));
+  }, [onSelect, language]);
 
   useEffect(() => {
-    if (typeof document !== 'undefined') {
-      document.documentElement.lang = language;
-    }
+    document.documentElement.lang = language;
   }, [language]);
 
-  const value = useMemo(
-    () => ({
-      language,
-      setLanguage,
-      supportedLanguages: SUPPORTED_LANGUAGES,
-      t: translations[language] || translations.en,
-    }),
-    [language, setLanguage]
-  );
-
-  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
+  if (!messages && onSelect) throw prepare(language, directory);
+  return <LanguageContext.Provider value={{
+    ...(messages || fallback), language, setLanguage, supportedLanguages: SUPPORTED_LANGUAGES,
+  }}>{children}</LanguageContext.Provider>;
 }

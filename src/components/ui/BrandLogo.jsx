@@ -1,9 +1,11 @@
+import { useCopy } from '../../locales/useCopy.js';
 import { useId } from 'react';
 
 /**
  * Original SVG brand mark & wordmark for Formzilo.
  */
 export function BrandLogo({ compact = false }) {
+  const tr = useCopy();
   const gradientId = `formzilo_grad_${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
   return (
@@ -39,9 +41,7 @@ export function BrandLogo({ compact = false }) {
           <span className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
             Form<span className="text-indigo-600 dark:text-indigo-400">zilo</span>
           </span>
-          <span className="text-[10px] font-medium tracking-wide text-slate-500 dark:text-slate-400">
-            100% Browser-Local
-          </span>
+          <span className="text-[10px] font-medium tracking-wide text-slate-500 dark:text-slate-400">{tr("100% Browser-Local")}</span>
         </span>
       ) : null}
     </span>

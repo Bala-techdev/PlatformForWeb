@@ -121,6 +121,9 @@ export default function DocumentToolRoutePage({ toolPath }) {
     description: effectiveSeoDescription,
     path: isTamil100KbPilot ? `/ta${canonicalPath}` : canonicalPath,
     breadcrumbName: effectiveTitle,
+    ...(isTamil100KbPilot
+      ? { homePath: '/ta', homeName: 'முகப்பு', parentPath: '/ta/document-tools', parentName: 'ஆவணக் கருவிகள்' }
+      : {}),
   });
   const faqList = pageContent?.faqs?.length ? pageContent.faqs : editorial?.faqs || [];
   if (faqList.length) {
@@ -183,6 +186,7 @@ export default function DocumentToolRoutePage({ toolPath }) {
   const taLayoutLabels = isTamil100KbPilot
     ? {
         home: 'முகப்பு',
+        badgeCategory: '100 KB PDF கருவி',
         trustPill: '100% சாதனத்திலேயே — கோப்புகள் உலாவியை விட்டு வெளியேறாது',
         relatedInCategory: 'இந்தப் பிரிவின் பிற கருவிகள்',
         hide: 'மறை',

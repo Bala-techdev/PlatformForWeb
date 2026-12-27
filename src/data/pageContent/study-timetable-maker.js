@@ -26,7 +26,7 @@ export default {
     },
   ],
   beforeUpload: [
-    'Confirm your exact exam date from the official notification or university timetable (TODO: confirm official exam dates on your commission portal).',
+    'Confirm your exam date with the current official notification, exam portal, or university timetable before building your study plan.',
     'Set realistic daily study hours that fit around classes or work rather than aspirational 14-hour blocks.',
     'Back up your .ics or PDF schedule if you switch browsers, because checkboxes are stored in localStorage.',
   ],

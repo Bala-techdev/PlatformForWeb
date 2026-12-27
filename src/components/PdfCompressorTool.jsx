@@ -40,6 +40,31 @@ const TARGET_PRESETS_KB = [
   { label: '2 MB', kb: 2048 },
 ];
 
+function tamilProgress(message = '') {
+  const page = message.match(/^Rendering page (\d+) of (\d+)\.\.\.$/);
+  if (page) return `பக்கம் ${page[1]} / ${page[2]} படமாக்கப்படுகிறது…`;
+  const scale = message.match(/^Testing scale ([\d.]+)x for (\d+) KB target\.\.\.$/);
+  if (scale) return `${scale[1]}× அளவில் ${scale[2]} KB இலக்கு சோதிக்கப்படுகிறது…`;
+  if (/loading pdf structure/i.test(message)) return 'PDF கட்டமைப்பு ஏற்றப்படுகிறது…';
+  if (/rebuilding object streams/i.test(message)) return 'PDF தரவு மறுசீரமைக்கப்பட்டு தேவையற்ற விவரங்கள் நீக்கப்படுகின்றன…';
+  if (/saving optimized pdf/i.test(message)) return 'சுருக்கப்பட்ட PDF சேமிக்கப்படுகிறது…';
+  if (/compression complete/i.test(message)) return 'PDF சுருக்கம் முடிந்தது.';
+  if (/done/i.test(message)) return 'முடிந்தது.';
+  return 'PDF சுருக்கப்படுகிறது…';
+}
+
+function tamilCompressionError(message = '') {
+  if (/[\u0B80-\u0BFF]/.test(message)) return message;
+  if (/valid pdf|pdf header/i.test(message)) return 'செல்லுபடியாகும் PDF கோப்பைத் தேர்ந்தெடுத்து மீண்டும் முயலவும்.';
+  if (/at least one page must remain/i.test(message)) return 'PDF-இல் குறைந்தது ஒரு பக்கமாவது இருக்க வேண்டும்.';
+  if (/password|encrypted|permitted copy|authorized copy/i.test(message)) return 'இந்த PDF கடவுச்சொல் பாதுகாப்பில் உள்ளது. அனுமதி உள்ள கோப்பின் சரியான கடவுச்சொல்லைப் பயன்படுத்தவும்.';
+  if (/safe rendering limit|too much memory/i.test(message)) return 'இந்த PDF-ஐச் செயலாக்க அதிக நினைவகம் தேவை. பக்கங்களைப் பிரிக்கவும் அல்லது Light முறையைத் தேர்ந்தெடுக்கவும்.';
+  if (/page numbers|page number|range token/i.test(message)) return 'பக்க எண்களையும் வரம்புகளையும் சரிபார்த்து மீண்டும் முயலவும்.';
+  if (/page too small/i.test(message)) return 'இந்தப் பக்கத்தில் தேர்ந்தெடுத்த அமைப்புக்குப் போதிய இடமில்லை.';
+  if (/invalid pdf|malformed|unreadable/i.test(message)) return 'PDF கோப்பைப் படிக்க முடியவில்லை. மூலக் கோப்பிலிருந்து மீண்டும் ஏற்றுமதி செய்து முயலவும்.';
+  return 'PDF-ஐச் செயலாக்க முடியவில்லை. கோப்பு திறக்கக்கூடியதா எனச் சரிபார்த்து மீண்டும் முயலவும்.';
+}
+
 export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
   const {pathname}=useLocation();
   const marksheet=pathname.includes('marksheet');
@@ -112,7 +137,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
         })));
       }
     } catch (err) {
-      if (!signal.aborted) setError(err.message || (tamil ? 'PDF கோப்புகளைப் படிக்க முடியவில்லை.' : 'Unable to read PDF files.'));
+      if (!signal.aborted) setError(tamil ? tamilCompressionError(err.message || '') : err.message || 'Unable to read PDF files.');
     } finally {
       if (abortRef.current === controller) {
         setLoadingThumbs(false);
@@ -182,7 +207,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
           onProgress: batch ? undefined : (percent, message) => {
             if (signal.aborted || percent >= 100) return;
             setProgress(percent);
-            if (message) setStatusText(message);
+            if (message) setStatusText(tamil ? tamilProgress(message) : message);
           },
         };
         const res = mode === 'light'
@@ -220,7 +245,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
         });
       }
     } catch (err) {
-      if (!signal.aborted) setError(err.message || (tamil ? 'PDF சுருக்கம் தோல்வியடைந்தது.' : 'PDF compression failed.'));
+      if (!signal.aborted) setError(tamil ? tamilCompressionError(err.message || '') : err.message || 'PDF compression failed.');
     } finally {
       if (abortRef.current === controller) {
         if (signal.aborted) setError(tamil ? 'சுருக்கம் ரத்து செய்யப்பட்டது.' : 'Compression cancelled.');
@@ -245,7 +270,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
           label={tamil ? 'PDF கோப்புகளை இங்கே இழுத்துப் போடவும் அல்லது தேர்ந்தெடுக்கவும்' : 'Drop PDF file(s) here or tap to select'}
           hint={
             tamil
-              ? 'ஒற்றை PDF (பக்க முன்னோட்டம், சுழற்றுதல் & நீக்குதல்) அல்லது பல PDF கோப்புகளுக்கு batch ZIP சுருக்கம்'
+              ? 'ஒற்றை PDF-க்கு பக்க முன்னோட்டம், சுழற்றுதல், நீக்குதல்; பல PDF கோப்புகளை ஒரே ZIP கோப்பாகச் சுருக்கலாம்'
               : 'Single PDF (with page thumbnails & rotate/delete) or multiple PDFs for batch ZIP compression'
           }
         />
@@ -253,7 +278,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
         <DocumentPrivacyBanner
           text={tamil ? 'உங்கள் சாதனத்திலேயே செயலாக்கப்படும் — கோப்பு உலாவியை விட்டு வெளியேறாது (எப்படிச் சரிபார்ப்பது →)' : undefined}
         />
-        {sensitive && <p role="note">Identity document privacy · Keep your Aadhaar or PAN number, QR code and password private. Share only with an authorized recipient. Compression does not redact personal details.</p>}
+        {sensitive && <p role="note">{tamil ? 'அடையாள ஆவணத் தனியுரிமை · ஆதார் அல்லது PAN எண், QR குறியீடு, கடவுச்சொல் ஆகியவற்றைப் பாதுகாப்பாக வைத்திருங்கள். அனுமதி உள்ளவர்களுடன் மட்டுமே பகிரவும். சுருக்கம் தனிப்பட்ட விவரங்களை மறைக்காது.' : 'Identity document privacy · Keep your Aadhaar or PAN number, QR code and password private. Share only with an authorized recipient. Compression does not redact personal details.'}</p>}
         <PdfReview files={files.map(item=>item.file)} marksheet={marksheet} tamil={tamil}/>
         <DiscoveryLink className="smart-fix-entry" to={tamil ? '/ta/smart-fix' : '/smart-fix'}>
           {tamil ? 'Smart Fix மூலம் PDF அளவு மற்றும் பக்க வரம்புகளைச் சரிபார்க்கவும்' : 'Check PDF size and page limits in Smart Fix'}
@@ -342,8 +367,8 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
                                 />
                               </div>
                               <div className="mt-2 flex w-full items-center justify-between gap-1">
-                                <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-                                  P.{thumb.pageNumber}
+                          <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                                  {tamil ? `பக்கம் ${thumb.pageNumber}` : `P.${thumb.pageNumber}`}
                                 </span>
                                 <div className="flex items-center gap-1">
                                   <button

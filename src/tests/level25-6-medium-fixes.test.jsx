@@ -32,8 +32,8 @@ describe('Level 25.6: Tool Entry Modes, Accessibility, Localization & Offline Co
     const navbar = fs.readFileSync(path.join(ROOT, 'src/components/Navbar.jsx'), 'utf8');
     const resume = fs.readFileSync(path.join(ROOT, 'src/components/ResumeMakerTool.jsx'), 'utf8');
 
-    expect(navbar).toContain('aria-label="Search tools and exams"');
-    expect(navbar).toContain('Search tools and exams');
+    expect(navbar).toContain('aria-label={tr("Search tools and exams")}');
+    expect(navbar).toContain('>{tr("Search tools and exams")}</span>');
     expect(resume).toContain('<h2 className="text-lg font-bold">{resume.name || \'Your Name\'}</h2>');
     expect(resume).toContain('<h3 className="border-b border-slate-200');
   });

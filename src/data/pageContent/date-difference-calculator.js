@@ -27,7 +27,7 @@ export default {
   ],
   beforeUpload: [
     'Confirm whether your target form counts the end date inclusively or exclusively.',
-    'Verify the exact crucial cut-off date in the active official notification (TODO: check crucial date on the official exam portal).',
+    'Check the active official notification or exam portal for the applicable cut-off date. This calculator compares dates but does not determine exam eligibility.',
     'Double-check YYYY-MM-DD formatting when typing dates manually.',
   ],
   mistakes: [

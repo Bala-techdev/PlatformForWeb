@@ -25,6 +25,11 @@ describe('Production SSR -> CSR Hydration Parity', () => {
     ['/pdf-compressor', 'dist/pdf-compressor/index.html'],
     ['/image-to-text', 'dist/image-to-text/index.html'],
     ['/tnpsc-photo-resizer', 'dist/tnpsc-photo-resizer/index.html'],
+    ['/all-tools', 'dist/all-tools/index.html'],
+    ['/ta/all-tools', 'dist/ta/all-tools/index.html'],
+    ['/hi/all-tools', 'dist/hi/all-tools/index.html'],
+    ['/hi/', 'dist/hi/index.html'],
+    ['/ta/compress-pdf-to-100kb', 'dist/ta/compress-pdf-to-100kb/index.html'],
   ])('hydrates %s without React hydration mismatch errors', async (routePath, distRelPath) => {
     const distFile = path.resolve(process.cwd(), distRelPath);
     if (!fs.existsSync(distFile)) return;

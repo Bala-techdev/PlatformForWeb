@@ -32,6 +32,8 @@ import { triggerBlobDownload } from '../utils/download.js';
 import { formatBytesToKb } from '../utils/validation.js';
 import { NameDateStampControls } from './NameDateStampControls.jsx';
 import { recordRecentHistory } from '../utils/historyStore.js';
+import { useCopy } from '../locales/useCopy.js';
+import { translateImageMessage } from '../locales/imageMessages.js';
 
 export function createInitialSlotState(slot) {
   return {
@@ -79,6 +81,7 @@ export function ImageEditorPanel({
   onStateChange,
   onDimensionsDetected,
 }) {
+  const tr = useCopy();
   const inputId = useId();
   const fileInputRef = useRef(null);
   const captureInputRef = useRef(null);
@@ -122,7 +125,7 @@ export function ImageEditorPanel({
       const generation = ++loadRef.current;
       const isHeic = /\.(heic|heif)$/i.test(file.name) || /image\/hei[cf]/i.test(file.type || '');
       setDecodingHint(
-        isHeic ? 'Loading local HEIC decoder & converting...' : 'Decoding image locally...'
+        isHeic ? tr('Loading local HEIC decoder & converting…') : tr('Decoding image locally…')
       );
       setLocalBusy(true);
       onStateChange({ error: '' });
@@ -157,7 +160,7 @@ export function ImageEditorPanel({
       } catch (err) {
         if (generation !== loadRef.current) return;
         onStateChange({
-          error: err instanceof Error ? err.message : 'Could not load the selected image.',
+          error: translateImageMessage(err instanceof Error ? err.message : 'Could not load the selected image.', tr),
         });
       } finally {
         if (generation === loadRef.current) setLocalBusy(false);
@@ -302,7 +305,7 @@ export function ImageEditorPanel({
     setCameraError('');
     const request = ++requestRef.current;
     if (document.featurePolicy?.allowsFeature('camera') === false || !navigator.mediaDevices?.getUserMedia) {
-      setCameraError('In-page camera unavailable. Choose a file or use Mobile Camera on supported devices.');
+      setCameraError(tr('In-page camera unavailable. Choose a file or use Mobile Camera on supported devices.'));
       captureInputRef.current?.click();
       return;
     }
@@ -322,7 +325,7 @@ export function ImageEditorPanel({
       }, 40);
     } catch {
       if (request !== requestRef.current) return;
-      setCameraError('Camera unavailable or permission denied. Choose a file or use Mobile Camera.');
+      setCameraError(tr('Camera unavailable or permission denied. Choose a file or use Mobile Camera.'));
       captureInputRef.current?.click();
     }
   };
@@ -358,23 +361,23 @@ export function ImageEditorPanel({
       return;
     }
     if (typeof maxKB !== 'number' || maxKB <= 0 || minKB < 0 || minKB > maxKB) {
-      onStateChange({ error: 'Target KB range is invalid. Ensure 0 <= minKB <= maxKB.' });
+      onStateChange({ error: tr('Target KB range is invalid. Ensure 0 <= minKB <= maxKB.') });
       return;
     }
 
     const measure = beginMeasurement('processing_started', window.location.pathname);
     const token = opTokenRef.current + 1;
     opTokenRef.current = token;
-    setStageLabel('Validating parameters...');
+    setStageLabel(tr('Validating parameters…'));
     onStateChange({ processing: true, error: '' });
     try {
-      setStageLabel('Preparing & resizing image...');
+      setStageLabel(tr('Preparing & resizing image…'));
       await new Promise((r) => setTimeout(r, 0));
       const processor = normalizedFormat === 'PNG' ? processImageToPng : processImageToTargetJpg;
       setStageLabel(
         normalizedFormat === 'PNG'
-          ? 'Encoding PNG output...'
-          : `Compressing to ${minKB}–${maxKB} KB...`
+          ? tr('Encoding PNG output…')
+          : tr('Compressing to {min}–{max} KB…', { min: minKB, max: maxKB })
       );
       const result = await processor({
         imageSrc: state.source.previewUrl,
@@ -401,7 +404,7 @@ export function ImageEditorPanel({
         return;
       }
 
-      setStageLabel('Verifying dimensions & output size...');
+      setStageLabel(tr('Verifying dimensions & output size…'));
       await verifyImage(result.blob,fileExt === 'jpg'?'jpeg':'png',Math.round(targetWidthPx),Math.round(targetHeightPx));
       if (opTokenRef.current !== token) return;
       revokeOutputUrl(state.output);
@@ -444,7 +447,7 @@ export function ImageEditorPanel({
       measure('processing_failed', { errorCode: 'processing' });
       onStateChange({
         processing: false,
-        error: err instanceof Error ? err.message : 'Image processing failed.',
+        error: translateImageMessage(err instanceof Error ? err.message : 'Image processing failed.', tr),
       });
     }
   };
@@ -468,14 +471,14 @@ export function ImageEditorPanel({
         <div>
           <h3 className="text-base font-semibold text-slate-900">{title}</h3>
           <p className="mt-1 text-xs text-slate-600">
-            Target: <span className="font-semibold text-slate-800">{targetWidthPx} &times; {targetHeightPx} px</span>
+            {tr('Target:')} <span className="font-semibold text-slate-800">{targetWidthPx} &times; {targetHeightPx} px</span>
             {' '}&bull;{' '}
             <span className="font-semibold text-slate-800">{minKB}&ndash;{maxKB} KB</span>
             {' '}&bull;{' '}
             <span>{dpi} DPI &bull; Output .{fileExt}</span>
           </p>
           {cameraError && !cameraOpen && <p role="status">{cameraError}</p>}
-          {examSlug && documentType==='photo' && <p className="text-xs">File uploads only. Complete any required live capture on the official portal.</p>}
+          {examSlug && documentType==='photo' && <p className="text-xs">{tr('File uploads only. Complete any required live capture on the official portal.')}</p>}
           {notes ? <p className="mt-1 text-xs text-slate-500">{notes}</p> : null}
         </div>
 
@@ -487,7 +490,7 @@ export function ImageEditorPanel({
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-              Replace
+              {tr('Replace')}
             </button>
             <button
               type="button"
@@ -495,7 +498,7 @@ export function ImageEditorPanel({
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Clear
+              {tr('Clear')}
             </button>
           </div>
         ) : null}
@@ -504,7 +507,7 @@ export function ImageEditorPanel({
       <input
         ref={captureInputRef}
         tabIndex={-1}
-        aria-label="Mobile Camera"
+        aria-label={tr('Mobile Camera')}
         type="file"
         accept="image/*"
         capture="user"
@@ -513,7 +516,7 @@ export function ImageEditorPanel({
       />
       <input
         ref={fileInputRef}
-        aria-label={`Upload ${documentType} image`}
+        aria-label={tr('Upload {type} image', { type: tr(documentType) })}
         id={inputId}
         type="file"
         accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif"
@@ -528,14 +531,14 @@ export function ImageEditorPanel({
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
           <div className="space-y-1.5">
-            <span>{state.error}</span>
+            <span>{translateImageMessage(state.error, tr)}</span>
             {/heic|heif/i.test(state.error) ? (
               <div>
                 <Link
                   to="/heic-to-jpg"
                   className="inline-flex min-h-[36px] items-center rounded-lg border border-indigo-300 bg-white px-3 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-700 dark:bg-slate-900 dark:text-indigo-300"
                 >
-                  Open HEIC to JPG Converter &rarr;
+                  {tr('Open HEIC to JPG Converter')} &rarr;
                 </Link>
               </div>
             ) : null}
@@ -552,14 +555,14 @@ export function ImageEditorPanel({
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
           <span>
-            Large image detected ({formatBytesToKb(state.source.fileSize)}, {state.source.width}&times;{state.source.height} px). Processing stays local in your browser and speed depends on your device&apos;s available memory and CPU.
+            {tr('Large image detected ({size}, {width}×{height} px). Processing stays local in your browser and speed depends on your device’s available memory and CPU.', { size: formatBytesToKb(state.source.fileSize), width: state.source.width, height: state.source.height })}
           </span>
         </div>
       ) : null}
 
       {state.processing && stageLabel ? (
         <p role="status" aria-live="polite" className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
-          Stage: {stageLabel}
+          {tr('Stage:')} {stageLabel}
         </p>
       ) : null}
 
@@ -585,11 +588,11 @@ export function ImageEditorPanel({
         >
           <UploadArt />
           <p className="mt-3 text-sm font-semibold text-slate-900 dark:text-white">
-            {localBusy ? decodingHint || 'Decoding image locally...' : `Upload ${documentType} image`}
+            {localBusy ? decodingHint || tr('Decoding image locally…') : tr('Upload {type} image', { type: tr(documentType) })}
           </p>
           <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
             <ClipboardPaste className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Drop, choose file, or paste (Ctrl+V) • JPG, PNG, WebP, HEIC/HEIF</span>
+            <span>{tr('Drop, choose file, or paste (Ctrl+V) • JPG, PNG, WebP, HEIC/HEIF')}</span>
           </p>
           <BrowseAction />
           <div className="mt-4 flex flex-wrap justify-center gap-2">
@@ -603,7 +606,7 @@ export function ImageEditorPanel({
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-300"
             >
               <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-              Take Photo (Camera Guide)
+              {tr('Take Photo (Camera Guide)')}
             </button>
             <button
               type="button"
@@ -614,7 +617,7 @@ export function ImageEditorPanel({
               }}
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
             >
-              Mobile Camera
+              {tr('Mobile Camera')}
             </button>
           </div>
         </label>
@@ -651,7 +654,7 @@ export function ImageEditorPanel({
                   onClick={handleUndoEdit}
                   className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 font-semibold text-slate-700 disabled:opacity-40"
                 >
-                  <Undo2 className="h-3.5 w-3.5" aria-hidden="true" /> Undo
+                  <Undo2 className="h-3.5 w-3.5" aria-hidden="true" /> {tr('Undo')}
                 </button>
                 <button
                   type="button"
@@ -659,7 +662,7 @@ export function ImageEditorPanel({
                   onClick={handleRedoEdit}
                   className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 font-semibold text-slate-700 disabled:opacity-40"
                 >
-                  <Redo2 className="h-3.5 w-3.5" aria-hidden="true" /> Redo
+                  <Redo2 className="h-3.5 w-3.5" aria-hidden="true" /> {tr('Redo')}
                 </button>
               </div>
               <button
@@ -677,7 +680,7 @@ export function ImageEditorPanel({
                 }
                 className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 font-semibold text-slate-600 hover:text-indigo-600"
               >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Reset Edits
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> {tr('Reset Edits')}
               </button>
             </div>
 
@@ -685,7 +688,7 @@ export function ImageEditorPanel({
               <div>
                 <div className="flex items-center justify-between text-xs text-slate-700">
                   <label htmlFor={`${inputId}-zoom`} className="font-medium">
-                    Zoom
+                    {tr('Zoom')}
                   </label>
                   <span className="font-mono">{state.zoom.toFixed(2)}x</span>
                 </div>
@@ -704,14 +707,14 @@ export function ImageEditorPanel({
               <div>
                 <div className="flex items-center justify-between text-xs text-slate-700">
                   <label htmlFor={`${inputId}-rotate`} className="font-medium">
-                    Rotation
+                    {tr('Rotation')}
                   </label>
                   <span className="font-mono">{state.rotation}&deg;</span>
                 </div>
                 <div className="mt-1.5 flex items-center gap-2">
                   <button
                     type="button"
-                    aria-label="Rotate left 90 degrees"
+                    aria-label={tr('Rotate left 90 degrees')}
                     onClick={() => onStateChange({ rotation: (state.rotation - 90 + 360) % 360 })}
                     className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
                   >
@@ -729,7 +732,7 @@ export function ImageEditorPanel({
                   />
                   <button
                     type="button"
-                    aria-label="Rotate right 90 degrees"
+                    aria-label={tr('Rotate right 90 degrees')}
                     onClick={() => pushEdit({ rotation: (state.rotation + 90) % 360 })}
                     className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
                   >
@@ -741,7 +744,7 @@ export function ImageEditorPanel({
               <div>
                 <div className="flex items-center justify-between text-xs text-slate-700">
                   <label htmlFor={`${inputId}-straighten`} className="font-medium">
-                    Fine Straighten
+                    {tr('Fine Straighten')}
                   </label>
                   <span className="font-mono">{state.straightenDeg || 0}&deg;</span>
                 </div>
@@ -760,7 +763,7 @@ export function ImageEditorPanel({
               <div>
                 <div className="flex items-center justify-between text-xs text-slate-700">
                   <label htmlFor={`${inputId}-brightness`} className="font-medium">
-                    Brightness / Contrast
+                    {tr('Brightness / Contrast')}
                   </label>
                   <span className="font-mono">
                     {state.brightnessPct || 100}% / {state.contrastPct || 100}%
@@ -769,7 +772,7 @@ export function ImageEditorPanel({
                 <div className="mt-1.5 grid grid-cols-2 gap-2">
                   <input
                     id={`${inputId}-brightness`}
-                    aria-label="Brightness"
+                    aria-label={tr('Brightness')}
                     type="range"
                     min={70}
                     max={130}
@@ -779,7 +782,7 @@ export function ImageEditorPanel({
                     className="min-w-0 w-full accent-indigo-600"
                   />
                   <input
-                    aria-label="Contrast"
+                    aria-label={tr('Contrast')}
                     type="range"
                     min={70}
                     max={130}
@@ -854,8 +857,8 @@ export function ImageEditorPanel({
                 className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {state.processing
-                  ? 'Compressing & Verifying...'
-                  : `Generate & Preview ${normalizedFormat}`}
+                  ? tr('Compressing & Verifying…')
+                  : tr('Generate & Preview {format}', { format: normalizedFormat })}
               </button>
 
               {state.output ? (
@@ -863,7 +866,7 @@ export function ImageEditorPanel({
                   <div className="flex items-center justify-center rounded-xl border border-slate-200 bg-white p-3">
                     <img
                       src={state.output.previewUrl}
-                      alt={`${title} output preview`}
+                      alt={tr('{title} output preview', { title })}
                       className="max-h-56 w-auto rounded border border-slate-200 object-contain"
                     />
                   </div>
@@ -879,45 +882,45 @@ export function ImageEditorPanel({
                       {fullyVerified ? (
                         <>
                           <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-                          <span>Technical Check Passed</span>
+                          <span>{tr('Technical Check Passed')}</span>
                         </>
                       ) : (
                         <>
                           <AlertTriangle className="h-4 w-4 text-amber-600" aria-hidden="true" />
-                          <span>Outside Requested Range</span>
+                          <span>{tr('Outside Requested Range')}</span>
                         </>
                       )}
                     </div>
                     <p className="mt-1 text-[11px] opacity-85">
-                      Technical file check only — does not verify official eligibility or guarantee portal acceptance.
+                      {tr('Technical file check only — does not verify official eligibility or guarantee portal acceptance.')}
                     </p>
-                    <p className="mt-1.5 leading-relaxed">{state.output.message}</p>
+                    <p className="mt-1.5 leading-relaxed">{translateImageMessage(state.output.message, tr)}</p>
                     <dl className="mt-2.5 grid grid-cols-2 gap-2 border-t border-black/10 pt-2">
                       <div>
-                        <dt className="text-[11px] opacity-75">Original Size</dt>
+                        <dt className="text-[11px] opacity-75">{tr('Original Size')}</dt>
                         <dd className="font-semibold">
                           {formatBytesToKb(state.source.fileSize)} ({state.source.width}&times;{state.source.height})
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[11px] opacity-75">Actual Size</dt>
+                        <dt className="text-[11px] opacity-75">{tr('Actual Size')}</dt>
                         <dd className="font-semibold">{state.output.actualKB} KB</dd>
                       </div>
                       <div>
-                        <dt className="text-[11px] opacity-75">Output Pixels</dt>
+                        <dt className="text-[11px] opacity-75">{tr('Output Pixels')}</dt>
                         <dd className="font-semibold">
                           {state.output.width} &times; {state.output.height} px
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[11px] opacity-75">Format &amp; DPI</dt>
+                        <dt className="text-[11px] opacity-75">{tr('Format & DPI')}</dt>
                         <dd className="font-semibold">
                           {state.output.formatLabel || 'JPG'}
                           {state.output.dpi ? ` • ${state.output.dpi} DPI` : ''}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[11px] opacity-75">Quality Used</dt>
+                        <dt className="text-[11px] opacity-75">{tr('Quality Used')}</dt>
                         <dd className="font-semibold">{Math.round(state.output.qualityUsed * 100)}%</dd>
                       </div>
                     </dl>
@@ -952,18 +955,18 @@ export function ImageEditorPanel({
                       </li>
                       <li className="flex items-center gap-1.5">
                         <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                        <span>Metadata removed (EXIF / GPS / device tags stripped)</span>
+                        <span>{tr('Metadata removed (EXIF / GPS / device tags stripped)')}</span>
                       </li>
                     </ul>
                   </div>
                 </div>
               ) : (
                 <div className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-10 text-center text-xs text-slate-500 dark:bg-slate-900">
-                  Adjust crop, zoom, rotation, or Name &amp; Date strip, then click{' '}
+                  {tr('Adjust crop, zoom, rotation, or Name & Date strip, then click')}{' '}
                   <span className="font-semibold text-slate-700">
-                    Generate &amp; Preview {normalizedFormat}
+                    {tr('Generate & Preview {format}', { format: normalizedFormat })}
                   </span>{' '}
-                  to check technical file size and dimensions before downloading.
+                  {tr('to check technical file size and dimensions before downloading.')}
                 </div>
               )}
             </div>
@@ -976,7 +979,7 @@ export function ImageEditorPanel({
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 <span>
-                  {fullyVerified ? 'Download' : 'Download outside target'} {filePrefix}.{state.output.formatLabel === 'PNG' ? 'png' : 'jpg'}
+                  {fullyVerified ? tr('Download') : tr('Download outside target')} {filePrefix}.{state.output.formatLabel === 'PNG' ? 'png' : 'jpg'}
                 </span>
               </button>
             ) : null}
@@ -987,17 +990,17 @@ export function ImageEditorPanel({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Camera Capture with Face Framing Guide"
+          aria-label={tr('Camera Capture with Face Framing Guide')}
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4"
         >
           <div className="w-full max-w-md space-y-3 rounded-2xl bg-white p-4 dark:bg-slate-900">
             <div className="flex items-center justify-between">
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                Align Face Inside Oval Guide
+                {tr('Align Face Inside Oval Guide')}
               </h4>
               <button
                 type="button"
-                aria-label="Close camera"
+                aria-label={tr('Close camera')}
                 onClick={stopCameraStream}
                 className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200"
               >
@@ -1016,7 +1019,7 @@ export function ImageEditorPanel({
               onClick={captureFromLiveCamera}
               className="min-h-[44px] w-full rounded-xl bg-indigo-600 text-sm font-semibold text-white hover:bg-indigo-700"
             >
-              Capture Photo
+              {tr('Capture Photo')}
             </button>
           </div>
         </div>

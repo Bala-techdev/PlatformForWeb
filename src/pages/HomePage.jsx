@@ -1,3 +1,4 @@
+import { useCopy } from '../locales/useCopy.js';
 import { useState } from 'react';
 import { DiscoveryLink as Link } from '../components/DiscoveryLink.jsx';
 import {
@@ -20,32 +21,10 @@ import { CONTACT_EMAIL, SITE_ORIGIN } from '../config/siteConfig.js';
 
 const PILLAR_ICONS = [Lock, ShieldCheck, Smartphone];
 
-const HOME_FAQS = [
-  {
-    question: 'Are my photos, signatures, or PDFs uploaded to any server?',
-    answer:
-      'No. Formzilo runs 100% locally inside your browser using HTML5 Canvas, ImageData, PDF-Lib, and JSZip. Your files remain in your device memory and are never transmitted over the network.',
-  },
-  {
-    question: 'Does Formzilo really set 200 or 300 DPI metadata in JPG files?',
-    answer:
-      'Yes. Both the JPEG DPI Changer and Exam Kits patch the JPEG JFIF APP0 header (units = pixels/inch, X/Y density = 200 or 300) and verify the output bytes directly without changing pixel dimensions.',
-  },
-  {
-    question: 'Why do TNPSC, UPSC, or IBPS forms reject photos below the minimum KB?',
-    answer:
-      'Examination portals validate both minimum and maximum file size bounds to reject low-detail or corrupted scans. Formzilo uses adaptive binary search and reports honestly if a dimension or photo cannot reach the minimum KB.',
-  },
-  {
-    question: 'Can I use Formzilo on my Android or iPhone mobile browser?',
-    answer:
-      'Yes. Every workspace is built mobile-first with touch-friendly crop/zoom controls, sequential memory-safe batch processing, PWA offline support, and local HEIC/HEIF decoding for iPhone photos.',
-  },
-];
-
 const FEATURED_GUIDES = FEATURED_HOME_GUIDES;
 
 export default function HomePage() {
+  const tr = useCopy();
   const { t, language } = useLanguage();
   const page = t.pages.home;
   const [headline, nextLine] = page.heroTitle.split(/(?<=\.) /);
@@ -87,7 +66,7 @@ export default function HomePage() {
     {
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
-      mainEntity: HOME_FAQS.map((faq) => ({
+      mainEntity: page.faqs.map((faq) => ({
         '@type': 'Question',
         name: faq.question,
         acceptedAnswer: {
@@ -112,18 +91,18 @@ export default function HomePage() {
           <div>
             <span className="local-badge">
               <ShieldCheck size={16} aria-hidden="true" />
-              {language === 'en' ? 'Files stay on your device' : t.privacy.badge}
+              {language === 'en' ? tr("Files stay on your device") : t.privacy.badge}
             </span>
             <h1>
               {headline}{nextLine && <> <em>{nextLine}</em></>}
             </h1>
             <p>{language === 'en'
-              ? 'Compress PDFs, resize photos and signatures, or build a résumé. Your files stay in your browser.'
+              ? tr("Compress PDFs, resize photos and signatures, or build a résumé. Your files stay in your browser.")
               : page.heroSubtitle}</p>
             <button type="button" className="tool-search" aria-haspopup="dialog"
               onClick={() => document.dispatchEvent(new Event('formzilo:search'))}>
               <Search size={22} aria-hidden="true" />
-              <span>{language === 'en' ? 'Search tasks or tools…' : t.nav.searchButton.replace(" (Ctrl+K)", "")}</span>
+              <span>{language === 'en' ? tr("Search tasks or tools…") : t.nav.searchButton.replace(" (Ctrl+K)", "")}</span>
               <kbd aria-hidden="true">Ctrl K</kbd>
               <ArrowRight aria-hidden="true" />
             </button>
@@ -161,18 +140,15 @@ export default function HomePage() {
                 className="flex items-center gap-2 text-xl font-semibold text-slate-900 dark:text-white"
               >
                 <BookOpen className="h-5 w-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-                <span>Exam Document Preparation Guides</span>
+                <span>{tr("Exam Document Preparation Guides")}</span>
               </h2>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                {TOTAL_GUIDES_COUNT} practical articles written by the Formzilo Team.
-              </p>
+                {TOTAL_GUIDES_COUNT} {tr("practical articles written by the Formzilo Team.")}</p>
             </div>
             <Link
               to="/blog"
               className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
-            >
-              Read all {TOTAL_GUIDES_COUNT} guides &rarr;
-            </Link>
+            >{tr("Read all")} {TOTAL_GUIDES_COUNT} {tr("guides →")}</Link>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
@@ -184,18 +160,16 @@ export default function HomePage() {
               >
                 <div>
                   <span className="text-[11px] font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">
-                    {guide.category} &bull; {guide.readingTime}
+                    {tr(guide.category)} &bull; {tr(guide.readingTime)}
                   </span>
                   <h3 className="mt-1.5 text-sm font-bold text-slate-900 dark:text-white">
-                    {guide.title}
+                    {tr.route('/blog/' + guide.slug, guide.title)}
                   </h3>
                   <p className="mt-1.5 line-clamp-2 text-xs text-slate-600 dark:text-slate-300">
-                    {guide.summary}
+                    {tr('hint:/blog/' + guide.slug)}
                   </p>
                 </div>
-                <span className="mt-3 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                  Read guide &rarr;
-                </span>
+                <span className="mt-3 text-xs font-semibold text-indigo-600 dark:text-indigo-400">{tr("Read guide →")}</span>
               </Link>
             ))}
           </div>
@@ -211,19 +185,11 @@ export default function HomePage() {
               <ShieldCheck className="h-6 w-6" aria-hidden="true" />
             </div>
             <div className="space-y-1">
-              <h2 id="privacy-band-heading" className="text-lg font-bold text-slate-900 dark:text-white">
-                Your Documents Stay Yours.
-              </h2>
-              <p className="max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                Every crop, KB compression, Name &amp; Date stamp, JFIF DPI update, and PDF merge runs locally inside your browser using HTML5 Canvas and client-side JavaScript. Zero server uploads, zero file tracking, and instant results even on slow mobile networks.
-              </p>
+              <h2 id="privacy-band-heading" className="text-lg font-bold text-slate-900 dark:text-white">{tr("Your Documents Stay Yours.")}</h2>
+              <p className="max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">{tr("Every crop, KB compression, Name & Date stamp, JFIF DPI update, and PDF merge runs locally inside your browser using HTML5 Canvas and client-side JavaScript. Zero server uploads, zero file tracking, and instant results even on slow mobile networks.")}</p>
               <div className="flex flex-wrap gap-4 pt-2 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
-                <Link to="/blog" className="hover:underline">
-                  Read Photo, DPI &amp; PDF Guides &rarr;
-                </Link>
-                <Link to="/about" className="hover:underline">
-                  About Verification &amp; Privacy &rarr;
-                </Link>
+                <Link to="/blog" className="hover:underline">{tr("Read Photo, DPI & PDF Guides →")}</Link>
+                <Link to="/about" className="hover:underline">{tr("About Verification & Privacy →")}</Link>
               </div>
             </div>
           </div>
@@ -235,10 +201,10 @@ export default function HomePage() {
             id="home-faq-heading"
             className="text-center text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl"
           >
-            Frequently Asked Questions
+            {tr('Frequently Asked Questions')}
           </h2>
           <div className="space-y-3">
-            {HOME_FAQS.map((faq, idx) => {
+            {page.faqs.map((faq, idx) => {
               const isOpen = openFaqIndex === idx;
               return (
                 <div

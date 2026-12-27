@@ -11,6 +11,7 @@ import { Layout } from './components/Layout.jsx';
 import { AppRoutes } from './routes/AppRoutes.jsx';
 import { EXAMS, TOP_LEVEL_EXAM_ROUTES } from './data/exams.js';
 
+export { prepare } from './locales/runtime.js';
 export { EXAMS, TOP_LEVEL_EXAM_ROUTES };
 
 import HomePage from './pages/HomePage.jsx';

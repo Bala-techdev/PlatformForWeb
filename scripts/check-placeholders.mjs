@@ -3,15 +3,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const rootDir = path.resolve(__dirname, '..');
-const distDir = path.join(rootDir, 'dist');
 
-if (!fs.existsSync(distDir)) {
-  console.error('dist/ directory not found. Run `npm run build` first.');
-  process.exit(1);
-}
-
-function collectHtmlFiles(dir, files = []) {
+export function collectHtmlFiles(dir, files = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
@@ -23,7 +16,7 @@ function collectHtmlFiles(dir, files = []) {
   return files;
 }
 
-function stripNonVisible(html) {
+export function stripNonVisible(html) {
   return html
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
@@ -34,7 +27,7 @@ function stripNonVisible(html) {
     .trim();
 }
 
-const PLACEHOLDER_PATTERNS = [
+export const PLACEHOLDER_PATTERNS = [
   { name: 'Bracketed [Insert ...]', regex: /\[Insert\b[^\]]*\]/i },
   { name: 'Bracketed [Coming soon]', regex: /\[Coming\s+soon\]/i },
   { name: 'TODO marker', regex: /\bTODO\s*:/i },
@@ -43,35 +36,43 @@ const PLACEHOLDER_PATTERNS = [
   { name: 'TBD marker', regex: /\bTBD\b/ },
 ];
 
-const htmlFiles = collectHtmlFiles(distDir);
-const failures = [];
-let checkedCount = 0;
+export function checkPlaceholderHtmlFiles(distDir) {
+  if (!fs.existsSync(distDir)) throw new Error('dist/ directory not found. Run `npm run build` first.');
+  const failures = [];
+  const htmlFiles = collectHtmlFiles(distDir);
 
-for (const filePath of htmlFiles) {
-  const html = fs.readFileSync(filePath, 'utf8');
-  if (/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(html)) {
-    continue;
-  }
-  checkedCount += 1;
-  const rel = path.relative(distDir, filePath);
-  const routePath =
-    rel === 'index.html' ? '/' : `/${rel.replace(/\/index\.html$/, '').replace(/\\/g, '/')}`;
+  for (const filePath of htmlFiles) {
+    const html = fs.readFileSync(filePath, 'utf8');
+    const rel = path.relative(distDir, filePath);
+    const routePath =
+      rel === 'index.html' ? '/' : `/${rel.replace(/\/index\.html$/, '').replace(/\\/g, '/')}`;
 
-  const bodyMatch = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
-  const visibleText = stripNonVisible(bodyMatch ? bodyMatch[1] : html);
+    const bodyMatch = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+    const visibleText = stripNonVisible(bodyMatch ? bodyMatch[1] : html);
 
-  for (const pattern of PLACEHOLDER_PATTERNS) {
-    const match = visibleText.match(pattern.regex);
-    if (match) {
-      failures.push(`[${routePath}] Found ${pattern.name}: "${match[0]}"`);
+    for (const pattern of PLACEHOLDER_PATTERNS) {
+      const match = visibleText.match(pattern.regex);
+      if (match) failures.push(`[${routePath}] Found ${pattern.name}: "${match[0]}"`);
     }
   }
+
+  return { checkedCount: htmlFiles.length, failures };
 }
 
-console.log(`Checked ${checkedCount} indexable pre-rendered HTML pages for placeholders.`);
-if (failures.length > 0) {
-  console.error(`Placeholder check FAILED (${failures.length} issue(s)):`);
-  failures.forEach((f) => console.error(`  FAIL  ${f}`));
-  process.exit(1);
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const distDir = path.resolve(__dirname, '..', 'dist');
+  try {
+    const { checkedCount, failures } = checkPlaceholderHtmlFiles(distDir);
+    console.log(`Checked ${checkedCount} pre-rendered HTML pages, including noindex routes, for placeholders.`);
+    if (failures.length > 0) {
+      console.error(`Placeholder check FAILED (${failures.length} issue(s)):`);
+      failures.forEach((failure) => console.error(`  FAIL  ${failure}`));
+      process.exitCode = 1;
+    } else {
+      console.log('Placeholder check PASSED with 0 issues.');
+    }
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
 }
-console.log('Placeholder check PASSED with 0 issues.');

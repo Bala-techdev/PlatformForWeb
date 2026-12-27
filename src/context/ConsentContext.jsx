@@ -20,6 +20,7 @@ export const ConsentContext = createContext({
   consent: DEFAULT_PREFS,
   isBannerOpen: false,
   isManageOpen: false,
+  storageError: false,
   openManage: () => {},
   closeManage: () => {},
   acceptAll: () => {},
@@ -100,7 +101,7 @@ export function ConsentProvider({ children }) {
       setStorageError(false);
     } catch {
       setAnalyticsConsent(false);
-      record = { ...DEFAULT_PREFS, decided: true };
+      record = { ...DEFAULT_PREFS };
       setStorageError(true);
     }
     // A first choice can arrive while the lazy OCR route is still hydrating.
@@ -130,18 +131,18 @@ export function ConsentProvider({ children }) {
       consent,
       isBannerOpen: !consent.decided,
       isManageOpen,
+      storageError,
       openManage: () => setIsManageOpen(true),
       closeManage: () => setIsManageOpen(false),
       acceptAll,
       acceptEssentialOnly,
       saveCustomConsent,
     }),
-    [consent, isManageOpen, acceptAll, acceptEssentialOnly, saveCustomConsent]
+    [consent, isManageOpen, storageError, acceptAll, acceptEssentialOnly, saveCustomConsent]
   );
 
   return (
     <ConsentContext.Provider value={value}>
-      {storageError && <p role="alert">Preferences could not be saved. Optional services are off for this page. Clear site data before reloading.</p>}
       {children}
     </ConsentContext.Provider>
   );

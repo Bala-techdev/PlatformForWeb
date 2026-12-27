@@ -1,5 +1,6 @@
 import { Calendar, Type } from 'lucide-react';
 import { formatDateToDdMmYyyy, isValidDdMmYyyy } from '../utils/validation.js';
+import { useCopy } from '../locales/useCopy.js';
 
 /**
  * Reusable Name & Date Stamper controls.
@@ -11,6 +12,7 @@ export function NameDateStampControls({
   recommended = false,
   outputHeightPx = 354,
 }) {
+  const tr = useCopy();
   const defaultFontSize = Math.max(10, Math.round(outputHeightPx * 0.055));
   const currentFontSize = stamp.fontSizePx || defaultFontSize;
   const dateValid = !stamp.dateText || isValidDdMmYyyy(stamp.dateText);
@@ -42,15 +44,15 @@ export function NameDateStampControls({
             className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
           />
           <Type className="h-4 w-4 text-indigo-600" aria-hidden="true" />
-          <span>Name &amp; Date Strip</span>
+          <span>{tr('Name & Date Strip')}</span>
         </label>
 
         {recommended ? (
           <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-medium text-indigo-700 border border-indigo-200">
-            Recommended for this portal
+            {tr('Recommended for this portal')}
           </span>
         ) : (
-          <span className="text-xs text-slate-500">Optional white bottom strip</span>
+          <span className="text-xs text-slate-500">{tr('Optional white bottom strip')}</span>
         )}
       </div>
 
@@ -61,8 +63,8 @@ export function NameDateStampControls({
               htmlFor="stamp-candidate-name"
               className="block text-xs font-medium text-slate-700"
             >
-              Candidate Name (Auto-Uppercase)
-              <span id="stamp-fit-hint" className="block text-xs">The full line scales to fit. Increase dimensions if the lettering becomes too small.</span>
+              {tr('Candidate Name (Auto-Uppercase)')}
+              <span id="stamp-fit-hint" className="block text-xs">{tr('The full line scales to fit. Increase dimensions if the lettering becomes too small.')}</span>
             </label>
             <input
               id="stamp-candidate-name"
@@ -71,7 +73,7 @@ export function NameDateStampControls({
               onChange={(e) =>
                 onChange({ ...stamp, candidateName: e.target.value.toUpperCase() })
               }
-              placeholder="E.G. ARJUN KUMAR S"
+              placeholder={tr('E.G. ARJUN KUMAR S')}
               aria-describedby="stamp-fit-hint"
               className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm uppercase text-slate-900 placeholder:normal-case placeholder:text-slate-400 focus:border-indigo-500"
             />
@@ -83,14 +85,14 @@ export function NameDateStampControls({
                 htmlFor="stamp-date-text"
                 className="block text-xs font-medium text-slate-700"
               >
-                Photo Date (DD-MM-YYYY)
+                {tr('Photo Date (DD-MM-YYYY)')}
               </label>
               <button
                 type="button"
                 onClick={setTodayDate}
                 className="text-[11px] font-medium text-indigo-600 hover:text-indigo-700"
               >
-                Use Today
+                {tr('Use Today')}
               </button>
             </div>
             <div className="mt-1 flex gap-2">
@@ -99,7 +101,7 @@ export function NameDateStampControls({
                 type="text"
                 value={stamp.dateText || ''}
                 onChange={(e) => onChange({ ...stamp, dateText: e.target.value })}
-                placeholder="DD-MM-YYYY"
+                placeholder={tr('DD-MM-YYYY')}
                 maxLength={10}
                 className={`w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 ${
                   dateValid ? 'border-slate-300' : 'border-amber-400'
@@ -107,10 +109,10 @@ export function NameDateStampControls({
               />
               <label className="relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-300 bg-white px-2.5 text-slate-600 hover:bg-slate-50">
                 <Calendar className="h-4 w-4" aria-hidden="true" />
-                <span className="sr-only">Pick date from calendar</span>
+                <span className="sr-only">{tr('Pick date from calendar')}</span>
                 <input
                   type="date"
-                  aria-label="Pick date from calendar"
+                  aria-label={tr('Pick date from calendar')}
                   onChange={(e) => {
                     if (e.target.value) {
                       onChange({ ...stamp, dateText: formatDateToDdMmYyyy(e.target.value) });
@@ -122,7 +124,7 @@ export function NameDateStampControls({
             </div>
             {!dateValid ? (
               <p className="mt-1 text-[11px] text-amber-700">
-                Use DD-MM-YYYY format (e.g. 07-12-2026).
+                {tr('Use DD-MM-YYYY format (e.g. 07-12-2026).')}
               </p>
             ) : null}
           </div>
@@ -130,7 +132,7 @@ export function NameDateStampControls({
           <div className="sm:col-span-2">
             <div className="flex items-center justify-between text-xs text-slate-700">
               <label htmlFor="stamp-font-size" className="font-medium">
-                Text Size
+                {tr('Text Size')}
               </label>
               <span className="font-mono text-slate-600">{currentFontSize}px</span>
             </div>

@@ -3,8 +3,10 @@
  * Used across exam kit, PDF, signature, and calculator pages to illustrate framing,
  * proportion, clarity, and date-reckoning concepts visually.
  */
+import { useCopy } from '../locales/useCopy.js';
 
 function DiagramSvg({ type }) {
+  const tr = useCopy();
   switch (type) {
     case 'tnpsc-photo-examples':
       return (
@@ -426,48 +428,48 @@ function DiagramSvg({ type }) {
 
     case 'batch-resizer-workflow':
       return (
-        <svg viewBox="0 0 600 175" width="600" height="175" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label="Batch resizer queue diagram showing 20 TNPSC photos with per-file override, error isolation, and ZIP output">
+        <svg viewBox="0 0 600 175" width="600" height="175" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label={tr('Batch resizer queue diagram showing 20 TNPSC photos with per-file override, error isolation, and ZIP output')}>
           <g transform="translate(18,14)">
             <rect x="0" y="0" width="215" height="146" rx="10" fill="#ffffff" stroke="#6366f1" strokeWidth="1.5" />
-            <text x="16" y="26" fontSize="9.5" fontWeight="700" fill="#3730a3">Batch Queue (20 Photos)</text>
+            <text x="16" y="26" fontSize="9.5" fontWeight="700" fill="#3730a3">{tr('Batch Queue (20 Photos)')}</text>
             <rect x="14" y="38" width="187" height="24" rx="5" fill="#ecfdf5" />
             <text x="22" y="53" fontSize="8" fill="#065f46">photo_01.jpg • 276×354 • 38 KB</text>
             <rect x="14" y="68" width="187" height="24" rx="5" fill="#eef2ff" />
-            <text x="22" y="83" fontSize="8" fill="#3730a3">photo_02.jpg • Override 42 KB</text>
+            <text x="22" y="83" fontSize="8" fill="#3730a3">{tr('photo_02.jpg • Override 42 KB')}</text>
             <rect x="14" y="98" width="187" height="24" rx="5" fill="#fef2f2" />
-            <text x="22" y="113" fontSize="8" fill="#991b1b">corrupt.jpg • Isolated (others OK)</text>
+            <text x="22" y="113" fontSize="8" fill="#991b1b">{tr('corrupt.jpg • Isolated (others OK)')}</text>
           </g>
           <path d="M244 87 L282 87" stroke="#4f46e5" strokeWidth="2.5" />
           <g transform="translate(290,14)">
             <rect x="0" y="0" width="290" height="146" rx="10" fill="#ffffff" stroke="#10b981" strokeWidth="2" />
-            <text x="145" y="32" textAnchor="middle" fontSize="10" fontWeight="700" fill="#047857">Single ZIP Export (Zero Uploads)</text>
+            <text x="145" y="32" textAnchor="middle" fontSize="10" fontWeight="700" fill="#047857">{tr('Single ZIP Export (Zero Uploads)')}</text>
             <text x="145" y="58" textAnchor="middle" fontSize="8.5" fill="#334155">formzilo-batch-2026.zip</text>
-            <text x="145" y="80" textAnchor="middle" fontSize="8" fill="#475569">├── photo_01.jpg (verified 20–50 KB)</text>
-            <text x="145" y="98" textAnchor="middle" fontSize="8" fill="#475569">├── photo_02.jpg (custom override)</text>
-            <text x="145" y="124" textAnchor="middle" fontSize="8" fill="#047857">Individual previews + per-file downloads</text>
+            <text x="145" y="80" textAnchor="middle" fontSize="8" fill="#475569">{tr('├── photo_01.jpg (verified 20–50 KB)')}</text>
+            <text x="145" y="98" textAnchor="middle" fontSize="8" fill="#475569">{tr('├── photo_02.jpg (custom override)')}</text>
+            <text x="145" y="124" textAnchor="middle" fontSize="8" fill="#047857">{tr('Individual previews + per-file downloads')}</text>
           </g>
         </svg>
       );
 
     case 'dpi-changer-properties':
       return (
-        <svg viewBox="0 0 600 170" width="600" height="170" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label="JPEG Properties Details comparison showing 72 DPI phone default before and 300 DPI patched JFIF header after">
+        <svg viewBox="0 0 600 170" width="600" height="170" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label={tr('JPEG Properties Details comparison showing 72 DPI phone default before and 300 DPI patched JFIF header after')}>
           <g transform="translate(20,12)">
             <rect x="0" y="0" width="255" height="145" rx="10" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.5" />
-            <text x="18" y="28" fontSize="9.5" fontWeight="700" fill="#475569">Before (Phone Default)</text>
-            <text x="18" y="52" fontSize="8.5" fill="#334155">Dimensions: 413 × 531 px</text>
-            <text x="18" y="72" fontSize="8.5" fontWeight="700" fill="#b91c1c">Horizontal / Vertical: 72 DPI</text>
-            <text x="18" y="92" fontSize="8.5" fill="#334155">File Size: 42.1 KB</text>
-            <text x="18" y="122" fontSize="8" fill="#b91c1c">Rejected by portals checking DPI tag</text>
+            <text x="18" y="28" fontSize="9.5" fontWeight="700" fill="#475569">{tr('Before (Phone Default)')}</text>
+            <text x="18" y="52" fontSize="8.5" fill="#334155">{tr('Dimensions: 413 × 531 px')}</text>
+            <text x="18" y="72" fontSize="8.5" fontWeight="700" fill="#b91c1c">{tr('Horizontal / Vertical: 72 DPI')}</text>
+            <text x="18" y="92" fontSize="8.5" fill="#334155">{tr('File Size: 42.1 KB')}</text>
+            <text x="18" y="122" fontSize="8" fill="#b91c1c">{tr('Rejected by portals checking DPI tag')}</text>
           </g>
           <path d="M284 84 L314 84" stroke="#4f46e5" strokeWidth="2.5" />
           <g transform="translate(324,12)">
             <rect x="0" y="0" width="255" height="145" rx="10" fill="#ffffff" stroke="#10b981" strokeWidth="2" />
-            <text x="18" y="28" fontSize="9.5" fontWeight="700" fill="#047857">After (JFIF APP0 Patched)</text>
-            <text x="18" y="52" fontSize="8.5" fill="#334155">Dimensions: 413 × 531 px (unchanged)</text>
-            <text x="18" y="72" fontSize="8.5" fontWeight="700" fill="#047857">Horizontal / Vertical: 300 DPI</text>
-            <text x="18" y="92" fontSize="8.5" fill="#334155">File Size: 42.1 KB (zero pixel loss)</text>
-            <text x="18" y="122" fontSize="8" fill="#047857">Passes Windows/Portal DPI checks</text>
+            <text x="18" y="28" fontSize="9.5" fontWeight="700" fill="#047857">{tr('After (JFIF APP0 Patched)')}</text>
+            <text x="18" y="52" fontSize="8.5" fill="#334155">{tr('Dimensions: 413 × 531 px (unchanged)')}</text>
+            <text x="18" y="72" fontSize="8.5" fontWeight="700" fill="#047857">{tr('Horizontal / Vertical: 300 DPI')}</text>
+            <text x="18" y="92" fontSize="8.5" fill="#334155">{tr('File Size: 42.1 KB (zero pixel loss)')}</text>
+            <text x="18" y="122" fontSize="8" fill="#047857">{tr('Passes Windows/Portal DPI checks')}</text>
           </g>
         </svg>
       );
@@ -639,41 +641,41 @@ function DiagramSvg({ type }) {
 
     case 'custom-kb-comparison':
       return (
-        <svg viewBox="0 0 600 175" className="w-full h-auto rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/60" role="img" aria-label="Comparison of 20 KB vs 45 KB portrait clarity and transparent PNG vs white-flattened JPG signature">
+        <svg viewBox="0 0 600 175" className="w-full h-auto rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/60" role="img" aria-label={tr('Comparison of 20 KB vs 45 KB portrait clarity and transparent PNG vs white-flattened JPG signature')}>
           <rect x="0" y="0" width="600" height="175" fill="#f8fafc" rx="10" />
           <g transform="translate(18,18)">
             <rect x="0" y="0" width="132" height="139" rx="8" fill="#ffffff" stroke="#f59e0b" strokeWidth="1.5" />
-            <text x="66" y="18" textAnchor="middle" fontSize="9" fontWeight="700" fill="#92400e">Over-Compressed (19 KB)</text>
+            <text x="66" y="18" textAnchor="middle" fontSize="9" fontWeight="700" fill="#92400e">{tr('Over-Compressed (19 KB)')}</text>
             <rect x="34" y="28" width="64" height="72" rx="4" fill="#e2e8f0" stroke="#cbd5e1" />
             <circle cx="66" cy="52" r="13" fill="#94a3b8" />
             <path d="M44 92 C44 74 88 74 88 92 Z" fill="#94a3b8" />
-            <text x="66" y="114" textAnchor="middle" fontSize="8" fill="#b45309">Blocky artifacts / Under 20 KB</text>
-            <text x="66" y="128" textAnchor="middle" fontSize="8" fontWeight="700" fill="#d97706">Risk of rejection</text>
+            <text x="66" y="114" textAnchor="middle" fontSize="8" fill="#b45309">{tr('Blocky artifacts / Under 20 KB')}</text>
+            <text x="66" y="128" textAnchor="middle" fontSize="8" fontWeight="700" fill="#d97706">{tr('Risk of rejection')}</text>
           </g>
           <g transform="translate(164,18)">
             <rect x="0" y="0" width="132" height="139" rx="8" fill="#ecfdf5" stroke="#10b981" strokeWidth="1.5" />
-            <text x="66" y="18" textAnchor="middle" fontSize="9" fontWeight="700" fill="#065f46">Sweet Spot (38–45 KB)</text>
+            <text x="66" y="18" textAnchor="middle" fontSize="9" fontWeight="700" fill="#065f46">{tr('Sweet Spot (38–45 KB)')}</text>
             <rect x="34" y="28" width="64" height="72" rx="4" fill="#ffffff" stroke="#a7f3d0" />
             <circle cx="66" cy="52" r="13" fill="#334155" />
             <path d="M44 92 C44 74 88 74 88 92 Z" fill="#334155" />
-            <text x="66" y="114" textAnchor="middle" fontSize="8" fill="#047857">Sharp eyes &amp; edges</text>
-            <text x="66" y="128" textAnchor="middle" fontSize="8" fontWeight="700" fill="#059669">Inside 20–50 KB</text>
+            <text x="66" y="114" textAnchor="middle" fontSize="8" fill="#047857">{tr('Sharp eyes & edges')}</text>
+            <text x="66" y="128" textAnchor="middle" fontSize="8" fontWeight="700" fill="#059669">{tr('Inside 20–50 KB')}</text>
           </g>
           <g transform="translate(310,18)">
             <rect x="0" y="0" width="132" height="139" rx="8" fill="#fef2f2" stroke="#ef4444" strokeWidth="1.5" />
-            <text x="66" y="18" textAnchor="middle" fontSize="9" fontWeight="700" fill="#991b1b">Unflattened PNG → JPG</text>
+            <text x="66" y="18" textAnchor="middle" fontSize="9" fontWeight="700" fill="#991b1b">{tr('Unflattened PNG → JPG')}</text>
             <rect x="20" y="38" width="92" height="50" rx="4" fill="#0f172a" />
             <path d="M30 68 Q45 52 60 66 T95 62" fill="none" stroke="#1e293b" strokeWidth="2.5" />
-            <text x="66" y="108" textAnchor="middle" fontSize="8" fill="#dc2626">Alpha turns solid black</text>
-            <text x="66" y="122" textAnchor="middle" fontSize="8" fontWeight="700" fill="#b91c1c">REJECTED</text>
+            <text x="66" y="108" textAnchor="middle" fontSize="8" fill="#dc2626">{tr('Alpha turns solid black')}</text>
+            <text x="66" y="122" textAnchor="middle" fontSize="8" fontWeight="700" fill="#b91c1c">{tr('REJECTED')}</text>
           </g>
           <g transform="translate(456,18)">
             <rect x="0" y="0" width="126" height="139" rx="8" fill="#ecfdf5" stroke="#10b981" strokeWidth="1.5" />
-            <text x="63" y="18" textAnchor="middle" fontSize="9" fontWeight="700" fill="#065f46">White-Flattened JPG</text>
+            <text x="63" y="18" textAnchor="middle" fontSize="9" fontWeight="700" fill="#065f46">{tr('White-Flattened JPG')}</text>
             <rect x="18" y="38" width="90" height="50" rx="4" fill="#ffffff" stroke="#a7f3d0" />
             <path d="M28 68 Q42 52 57 66 T92 62" fill="none" stroke="#0f172a" strokeWidth="2.5" />
-            <text x="63" y="108" textAnchor="middle" fontSize="8" fill="#047857">Crisp ink on #FFFFFF</text>
-            <text x="63" y="122" textAnchor="middle" fontSize="8" fontWeight="700" fill="#059669">ACCEPTED</text>
+            <text x="63" y="108" textAnchor="middle" fontSize="8" fill="#047857">{tr('Crisp ink on #FFFFFF')}</text>
+            <text x="63" y="122" textAnchor="middle" fontSize="8" fontWeight="700" fill="#059669">{tr('ACCEPTED')}</text>
           </g>
         </svg>
       );

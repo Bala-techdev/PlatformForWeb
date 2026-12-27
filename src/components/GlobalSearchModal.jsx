@@ -1,3 +1,4 @@
+import { useCopy } from '../locales/useCopy.js';
 import { trackTool } from '../utils/analytics.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -6,6 +7,7 @@ import { withLangPrefix } from '../context/LanguageContext.jsx';
 import { featureKind, searchRegistry } from '../data/featureRegistry.js';
 
 export function GlobalSearchModal({ isOpen, onClose, language = 'en' }) {
+  const tr = useCopy();
   const [query, setQuery] = useState('');
   const inputRef = useRef(null);
   const navigate = useNavigate();
@@ -29,15 +31,15 @@ export function GlobalSearchModal({ isOpen, onClose, language = 'en' }) {
   }, [isOpen, onClose]);
 
   const items = useMemo(() => {
-    return searchRegistry(query, { sort: 'popular' })
+    return searchRegistry(query, { sort: 'popular', tr })
       .slice(0, 14)
       .map((item) => ({
         to: withLangPrefix(item.href || item.route, language),
-        title: item.title,
-        subtitle: item.shortDescription,
+        title: tr.route(item.route, item.title),
+        subtitle: tr.hint(item),
         kind: featureKind(item),
       }));
-  }, [query, language]);
+  }, [query, language, tr]);
 
   if (!isOpen) return null;
 
@@ -76,7 +78,7 @@ export function GlobalSearchModal({ isOpen, onClose, language = 'en' }) {
           inputRef.current?.focus();
         }
       }}
-      aria-label="Search Formzilo exams, tools, and guides"
+      aria-label={tr("Search Formzilo exams, tools, and guides")}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -96,25 +98,24 @@ export function GlobalSearchModal({ isOpen, onClose, language = 'en' }) {
               }
             }}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={language === 'ta' ? 'கருவி அல்லது பணியைத் தேடுங்கள்' : language === 'hi' ? 'टूल या काम खोजें' : 'Try “Resize image to 50 KB”'}
-            aria-label="Search exams, tools, or guides"
+            placeholder={language === 'ta' ? 'கருவி அல்லது பணியைத் தேடுங்கள்' : language === 'hi' ? 'टूल या काम खोजें' : tr("Try “Resize image to 50 KB”")}
+            aria-label={tr("Search exams, tools, or guides")}
             className="w-full bg-transparent text-base text-slate-900 placeholder:text-slate-500 focus:outline-none dark:text-white"
           />
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close search"
+            aria-label={tr("Close search")}
             className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <p role="status" className="sr-only">{items.length} results. Use up and down arrows to navigate.</p>
+        <p role="status" className="sr-only">{tr('{count} result', { count: items.length })}. {tr('Use up and down arrows to navigate.')}</p>
         <div className="max-h-[min(62vh,calc(100dvh-11rem))] overflow-y-auto p-2">
           {items.length === 0 ? (
-            <p className="p-6 text-center text-sm text-slate-600 dark:text-slate-300">
-              No matching exam, tool, or guide found for &ldquo;{query}&rdquo;.
+            <p className="p-6 text-center text-sm text-slate-600 dark:text-slate-300">{tr("No matching exam, tool, or guide found for “")}{query}&rdquo;.
             </p>
           ) : (
             <ul className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -146,7 +147,7 @@ export function GlobalSearchModal({ isOpen, onClose, language = 'en' }) {
                       </span>
                       <span className="flex shrink-0 items-center gap-2">
                         <span className="inline rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                          {item.kind}
+                          {tr(item.kind)}
                         </span>
                         <ArrowRight className="h-4 w-4 text-slate-400" aria-hidden="true" />
                       </span>
