@@ -82,7 +82,7 @@ function PageFallback() {
 
 export default function App() {
   return (
-    <ErrorBoundary>
+    <ErrorBoundary fullPage>
       <HelmetProvider>
         <ThemeProvider>
           <ConsentProvider>

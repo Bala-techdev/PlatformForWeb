@@ -2,6 +2,7 @@ import { useCopy } from '../locales/useCopy.js';
 import { trackTool } from '../utils/analytics.js';
 import { activeCustomer, changeCustomer, inCustomerMode } from '../utils/customerSession.js';
 import { lazy, useEffect, useState } from 'react';
+import { ErrorBoundary } from './ErrorBoundary.jsx';
 import { ClientSuspense } from './ClientSuspense.jsx';
 import { flushSync } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -132,7 +133,10 @@ export function Layout({ children }) {
       <Footer />
       <MobileBottomNav />
       <ClientSuspense>
-        <FormziloAssistant />
+        {/* A failed optional chunk must not unmount the page or active tools. */}
+        <ErrorBoundary fallback={null}>
+          <FormziloAssistant />
+        </ErrorBoundary>
       </ClientSuspense>
       <ConsentBanner />
     </div>
