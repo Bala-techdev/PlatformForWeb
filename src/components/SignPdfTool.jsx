@@ -5,11 +5,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Download, Eraser, PenTool, RotateCw, Trash2, Upload } from 'lucide-react';
 import { destroyPdfJsDocument, loadPdfJs } from '../utils/pdfJsLoader.js';
 import { customerStorage } from '../utils/customerSession.js';
+import { useCopy } from '../locales/useCopy.js';
+import { translatePdfMessage } from '../locales/pdfMessages.js';
 
 const SAVED_SIG_KEY = 'formzilo.savedSignature.v1';
 const LEGACY_SAVED_SIG_KEY = 'examsnap.savedSignature.v1';
 
 export function SignPdfTool() {
+  const tr = useCopy();
   const [pdfBytes, setPdfBytes] = useState(null);
   const [pdfName, setPdfName] = useState('');
   const [pageCount, setPageCount] = useState(0);
@@ -41,7 +44,7 @@ export function SignPdfTool() {
       const storage = customerStorage(SAVED_SIG_KEY);
       return storage.getItem(SAVED_SIG_KEY) || storage.getItem(LEGACY_SAVED_SIG_KEY);
     } catch {
-      setStorageError('Cannot check saved signatures. Check browser storage permissions.');
+      setStorageError(tr('Cannot check saved signatures. Check browser storage permissions.'));
       return '';
     }
   }
@@ -60,7 +63,7 @@ export function SignPdfTool() {
       setHasSaved(false);
       setStorageError('');
     } catch {
-      setStorageError('Could not delete the saved signature. Retry or clear site data in your browser.');
+      setStorageError(tr('Could not delete the saved signature. Retry or clear site data in your browser.'));
     }
   }
 
@@ -93,7 +96,7 @@ export function SignPdfTool() {
       setPdfName(file.name);
       setCurrentPage(1);
     } catch {
-      setError('Could not open this PDF. Make sure it is not password-locked or corrupted.');
+      setError(tr('Could not open this PDF. Make sure it is not password-locked or corrupted.'));
     }
   };
 
@@ -241,7 +244,7 @@ export function SignPdfTool() {
       await assertPdfCopy(outBytes,pages.length);
       triggerBlobDownload(blob,pdfName ? pdfName.replace(/\.pdf$/i, '-signed.pdf') : 'signed-document.pdf');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to embed signature into PDF.');
+      setError(translatePdfMessage(err instanceof Error ? err.message : 'Failed to embed signature into PDF.', tr));
     } finally {
       setProcessing(false);
     }
@@ -252,15 +255,15 @@ export function SignPdfTool() {
       <SignatureNotice bytes={pdfBytes}/>
       {storageError && <p role="alert">{storageError}</p>}
       {hasSaved && <div className="flex flex-wrap gap-4">
-        <button type="button" className="min-h-11 underline" onClick={()=>setSigDataUrl(readSavedSignature()||'')}>Use previously saved signature</button>
-        <button type="button" className="min-h-11 underline" onClick={deleteSavedSignature}>Delete saved signature</button>
+        <button type="button" className="min-h-11 underline" onClick={()=>setSigDataUrl(readSavedSignature()||'')}>{tr('Use previously saved signature')}</button>
+        <button type="button" className="min-h-11 underline" onClick={deleteSavedSignature}>{tr('Delete saved signature')}</button>
       </div>}
-      <p className="text-sm">A visible signature image does not provide certificate-based digital signing.</p>
+      <p className="text-sm">{tr('A visible signature image does not provide certificate-based digital signing.')}</p>
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">
             <Upload className="h-4 w-4" aria-hidden="true" />
-            <span>{pdfName ? `Change PDF (${pdfName})` : 'Select PDF to Sign'}</span>
+            <span>{pdfName ? tr('Change PDF ({name})', { name: pdfName }) : tr('Select PDF to Sign')}</span>
             <input
               type="file"
               accept="application/pdf"
@@ -277,10 +280,10 @@ export function SignPdfTool() {
                 disabled={currentPage <= 1}
                 className="rounded-lg border border-slate-200 px-2.5 py-1.5 disabled:opacity-50 dark:border-slate-700"
               >
-                Prev
+                {tr('Prev')}
               </button>
               <span>
-                Page {currentPage} of {pageCount}
+                {tr('Page {current} of {total}', { current: currentPage, total: pageCount })}
               </span>
               <button
                 type="button"
@@ -288,7 +291,7 @@ export function SignPdfTool() {
                 disabled={currentPage >= pageCount}
                 className="rounded-lg border border-slate-200 px-2.5 py-1.5 disabled:opacity-50 dark:border-slate-700"
               >
-                Next
+                {tr('Next')}
               </button>
             </div>
           ) : null}
@@ -314,7 +317,7 @@ export function SignPdfTool() {
                     : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
                 }`}
               >
-                {m.label}
+                {tr(m.label)}
               </button>
             ))}
           </div>
@@ -340,7 +343,7 @@ export function SignPdfTool() {
                 className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-rose-600 dark:text-slate-300"
               >
                 <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
-                Clear Pad
+                {tr('Clear Pad')}
               </button>
             </div>
           ) : sigMode === 'type' ? (
@@ -349,7 +352,7 @@ export function SignPdfTool() {
                 type="text"
                 value={typedName}
                 onChange={(e) => generateTypedSignature(e.target.value)}
-                placeholder="Type your name"
+                placeholder={tr('Type your name')}
                 className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
               />
               <button
@@ -357,7 +360,7 @@ export function SignPdfTool() {
                 onClick={() => generateTypedSignature(typedName)}
                 className="min-h-[38px] rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white"
               >
-                Apply Typed Signature
+                {tr('Apply Typed Signature')}
               </button>
             </div>
           ) : (
@@ -381,7 +384,7 @@ export function SignPdfTool() {
                 setPosY(Math.round(((e.clientY - rect.top) / rect.height) * 100));
               }}
             >
-              <img src={pagePreviewUrl} alt={`PDF page ${currentPage}`} className="w-full select-none" />
+              <img src={pagePreviewUrl} alt={tr('PDF page {page}', { page: currentPage })} className="w-full select-none" />
               {sigDataUrl ? (
                 <div
                   style={{
@@ -392,7 +395,7 @@ export function SignPdfTool() {
                   }}
                   className="pointer-events-none absolute rounded border border-dashed border-indigo-600 bg-white/40 p-1"
                 >
-                  <img src={sigDataUrl} alt="Placed signature overlay" className="w-full" />
+                  <img src={sigDataUrl} alt={tr('Placed signature overlay')} className="w-full" />
                   {includeDate ? (
                     <p className="text-center text-[10px] font-semibold text-slate-900">{dateStamp}</p>
                   ) : null}
@@ -402,12 +405,12 @@ export function SignPdfTool() {
 
             <div className="space-y-4 text-xs">
               <p className="font-semibold text-slate-800 dark:text-slate-100">
-                Click anywhere on the PDF preview to position your signature
+                {tr('Click anywhere on the PDF preview to position your signature')}
               </p>
 
               <div>
                 <label className="block font-medium text-slate-600 dark:text-slate-300">
-                  Size ({sigWidthPct}% width)
+                  {tr('Size ({percent}% width)', { percent: sigWidthPct })}
                 </label>
                 <input
                   type="range"
@@ -421,7 +424,7 @@ export function SignPdfTool() {
 
               <div>
                 <label className="block font-medium text-slate-600 dark:text-slate-300">
-                  Rotate ({rotationDeg}&deg;)
+                  {tr('Rotate ({deg}°)', { deg: rotationDeg })}
                 </label>
                 <input
                   type="range"
@@ -439,7 +442,7 @@ export function SignPdfTool() {
                   checked={includeDate}
                   onChange={(e) => setIncludeDate(e.target.checked)}
                 />
-                <span>Stamp Date Below Signature</span>
+                <span>{tr('Stamp Date Below Signature')}</span>
               </label>
               {includeDate ? (
                 <input
@@ -452,15 +455,15 @@ export function SignPdfTool() {
 
               <div>
                 <label className="block font-medium text-slate-600 dark:text-slate-300">
-                  Apply To
+                  {tr('Apply To')}
                 </label>
                 <select
                   value={applyScope}
                   onChange={(e) => setApplyScope(e.target.value)}
                   className="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 dark:border-slate-700 dark:bg-slate-800"
                 >
-                  <option value="current">Current Page ({currentPage})</option>
-                  <option value="all">All Pages ({pageCount})</option>
+                  <option value="current">{tr('Current Page ({page})', { page: currentPage })}</option>
+                  <option value="all">{tr('All Pages ({count})', { count: pageCount })}</option>
                 </select>
               </div>
 
@@ -471,7 +474,7 @@ export function SignPdfTool() {
                 className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
-                <span>{processing ? 'Signing PDF...' : 'Download Signed PDF'}</span>
+                <span>{tr(processing ? 'Signing PDF...' : 'Download Signed PDF')}</span>
               </button>
 
               {sigDataUrl ? (
@@ -485,7 +488,7 @@ export function SignPdfTool() {
                   className="flex items-center gap-1 text-rose-600 hover:underline"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  Clear current signature
+                  {tr('Clear current signature')}
                 </button>
               ) : null}
             </div>
@@ -493,7 +496,7 @@ export function SignPdfTool() {
         ) : (
           <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-xs text-slate-500 dark:border-slate-700">
             <PenTool className="mx-auto mb-2 h-6 w-6 text-slate-400" aria-hidden="true" />
-            Select a PDF above to preview pages and place your signature locally.
+            {tr('Select a PDF above to preview pages and place your signature locally.')}
           </div>
         )}
       </section>

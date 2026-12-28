@@ -22,6 +22,7 @@ import {
 } from '../utils/customPresets.js';
 import { triggerBlobDownload } from '../utils/download.js';
 import { ImageEditorPanel, createInitialSlotState } from './ImageEditorPanel.jsx';
+import { useCopy } from '../locales/useCopy.js';
 
 const EMPTY_FORM = {
   id: '',
@@ -42,6 +43,7 @@ const EMPTY_FORM = {
  * without ever storing uploaded photographs or certificates.
  */
 export function PresetBuilderTool() {
+  const tr = useCopy();
   const importInputId = useId();
   const importInputRef = useRef(null);
 
@@ -66,7 +68,7 @@ export function PresetBuilderTool() {
       setActivePreset(decoded.preset);
       setForm({ ...decoded.preset });
       setStatusMessage(
-        `Loaded shared rule preset "${decoded.preset.name}" from URL (review and Save Locally if desired).`
+        tr('Loaded shared rule preset "{name}" from URL (review and Save Locally if desired).', { name: decoded.preset.name })
       );
     }
   }, []);
@@ -77,10 +79,10 @@ export function PresetBuilderTool() {
       const url = `${window.location.origin}/preset-builder?preset=${encodeURIComponent(token)}`;
       await navigator.clipboard.writeText(url);
       setCopiedId(preset.id);
-      setStatusMessage(`Copied shareable rule URL for "${preset.name}" (contains zero images).`);
+      setStatusMessage(tr('Copied shareable rule URL for "{name}" (contains zero images).', { name: preset.name }));
       setTimeout(() => setCopiedId(''), 1800);
     } catch {
-      setError('Could not copy share URL in this browser.');
+      setError(tr('Could not copy share URL in this browser.'));
     }
   };
 
@@ -105,7 +107,7 @@ export function PresetBuilderTool() {
 
     const check = sanitizeCustomPreset(form);
     if (!check.valid) {
-      setError(check.error);
+      setError(tr(check.error));
       return;
     }
 
@@ -119,15 +121,15 @@ export function PresetBuilderTool() {
     setForm(EMPTY_FORM);
     setStatusMessage(
       exists
-        ? `Updated preset "${check.preset.name}" locally.`
-        : `Saved preset "${check.preset.name}" locally (no images stored).`
+        ? tr('Updated preset "{name}" locally.', { name: check.preset.name })
+        : tr('Saved preset "{name}" locally (no images stored).', { name: check.preset.name })
     );
   };
 
   const handleEdit = (preset) => {
     setForm({ ...preset });
     setError('');
-    setStatusMessage(`Editing "${preset.name}".`);
+    setStatusMessage(tr('Editing "{name}".', { name: preset.name }));
   };
 
   const handleDelete = (id) => {
@@ -136,7 +138,7 @@ export function PresetBuilderTool() {
     if (activePreset?.id === id) {
       setActivePreset(null);
     }
-    setStatusMessage('Deleted custom preset.');
+    setStatusMessage(tr('Deleted custom preset.'));
   };
 
   const handleUsePreset = (preset) => {
@@ -151,7 +153,7 @@ export function PresetBuilderTool() {
 
   const handleExportAll = () => {
     if (presets.length === 0) {
-      setError('Save at least one custom preset before exporting.');
+      setError(tr('Save at least one custom preset before exporting.'));
       return;
     }
     const json = exportCustomPresetsJson(presets);
@@ -170,7 +172,8 @@ export function PresetBuilderTool() {
       const text = await file.text();
       const parsed = parseImportedPresetsJson(text);
       if (!parsed.valid) {
-        setError(parsed.error);
+        const match = parsed.error?.match(/^Preset #(\d+): (.+)$/);
+        setError(match ? tr('Preset #{index}: {error}', { index: match[1], error: tr(match[2]) }) : tr(parsed.error));
         return;
       }
 
@@ -178,9 +181,9 @@ export function PresetBuilderTool() {
       parsed.presets.forEach((p) => byId.set(p.id, p));
       const saved = persistCustomPresets(Array.from(byId.values()));
       setPresets(saved);
-      setStatusMessage(`Imported ${parsed.presets.length} custom preset(s) cleanly.`);
+      setStatusMessage(tr('Imported {count} custom preset(s) cleanly.', { count: parsed.presets.length }));
     } catch {
-      setError('Could not read imported preset file.');
+      setError(tr('Could not read imported preset file.'));
     }
   };
 
@@ -194,7 +197,7 @@ export function PresetBuilderTool() {
         >
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-slate-900">
-              {form.id ? 'Edit Custom Preset' : 'Create Custom Preset'}
+              {tr(form.id ? 'Edit Custom Preset' : 'Create Custom Preset')}
             </h2>
             {form.id ? (
               <button
@@ -202,7 +205,7 @@ export function PresetBuilderTool() {
                 onClick={() => setForm(EMPTY_FORM)}
                 className="text-xs font-medium text-slate-500 hover:text-slate-800"
               >
-                Cancel Edit
+                {tr('Cancel Edit')}
               </button>
             ) : null}
           </div>
@@ -229,8 +232,8 @@ export function PresetBuilderTool() {
 
           <div>
             <label htmlFor="pb-name" className="block text-xs font-medium text-slate-700">
-              Preset Name
-              <span className="block text-xs">Shared links include this label and the settings. Leave out personal details. Photos and stamp text stay out of the link.</span>
+              {tr('Preset Name')}
+              <span className="block text-xs">{tr('Shared links include this label and the settings. Leave out personal details. Photos and stamp text stay out of the link.')}</span>
             </label>
             <input
               id="pb-name"
@@ -238,7 +241,7 @@ export function PresetBuilderTool() {
               required
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="e.g. State Scholarship Photo"
+              placeholder={tr('e.g. State Scholarship Photo')}
               className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
             />
           </div>
@@ -246,7 +249,7 @@ export function PresetBuilderTool() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="pb-w" className="block text-xs font-medium text-slate-700">
-                Width (px)
+                {tr('Width (px)')}
               </label>
               <input
                 id="pb-w"
@@ -260,7 +263,7 @@ export function PresetBuilderTool() {
             </div>
             <div>
               <label htmlFor="pb-h" className="block text-xs font-medium text-slate-700">
-                Height (px)
+                {tr('Height (px)')}
               </label>
               <input
                 id="pb-h"
@@ -274,7 +277,7 @@ export function PresetBuilderTool() {
             </div>
             <div>
               <label htmlFor="pb-min-kb" className="block text-xs font-medium text-slate-700">
-                Min KB
+                {tr('Min KB')}
               </label>
               <input
                 id="pb-min-kb"
@@ -288,7 +291,7 @@ export function PresetBuilderTool() {
             </div>
             <div>
               <label htmlFor="pb-max-kb" className="block text-xs font-medium text-slate-700">
-                Max KB
+                {tr('Max KB')}
               </label>
               <input
                 id="pb-max-kb"
@@ -316,7 +319,7 @@ export function PresetBuilderTool() {
             </div>
             <div>
               <label htmlFor="pb-format" className="block text-xs font-medium text-slate-700">
-                Output Format
+                {tr('Output Format')}
               </label>
               <select
                 id="pb-format"
@@ -332,14 +335,14 @@ export function PresetBuilderTool() {
 
           <div>
             <label htmlFor="pb-bg" className="block text-xs font-medium text-slate-700">
-              Background Requirement
+              {tr('Background Requirement')}
             </label>
             <input
               id="pb-bg"
               type="text"
               value={form.backgroundRequirement}
               onChange={(e) => setForm({ ...form, backgroundRequirement: e.target.value })}
-              placeholder="Plain White / Light Grey / Blue"
+              placeholder={tr('Plain White / Light Grey / Blue')}
               className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
             />
           </div>
@@ -351,7 +354,7 @@ export function PresetBuilderTool() {
               onChange={(e) => setForm({ ...form, requiresNameDate: e.target.checked })}
               className="h-4 w-4 rounded border-slate-300 text-indigo-600"
             />
-            <span>Require Name &amp; Date Strip on photo</span>
+            <span>{tr('Require Name & Date Strip on photo')}</span>
           </label>
 
           <button
@@ -359,7 +362,7 @@ export function PresetBuilderTool() {
             className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
-            <span>{form.id ? 'Save Changes' : 'Save Preset Locally'}</span>
+            <span>{tr(form.id ? 'Save Changes' : 'Save Preset Locally')}</span>
           </button>
         </form>
 
@@ -368,10 +371,10 @@ export function PresetBuilderTool() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-semibold text-slate-900">
-                Saved Custom Presets ({presets.length})
+                {tr('Saved Custom Presets ({count})', { count: presets.length })}
               </h2>
               <p className="text-xs text-slate-500">
-                Stored only in your browser settings. Images are never saved.
+                {tr('Stored only in your browser settings. Images are never saved.')}
               </p>
             </div>
 
@@ -390,7 +393,7 @@ export function PresetBuilderTool() {
                 className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                Import JSON
+                {tr('Import JSON')}
               </button>
               <button
                 type="button"
@@ -399,14 +402,14 @@ export function PresetBuilderTool() {
                 className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                Export JSON
+                {tr('Export JSON')}
               </button>
             </div>
           </div>
 
           {presets.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-8 text-center text-xs text-slate-500">
-              No saved custom presets yet. Create one on the left or import a preset JSON file.
+              {tr('No saved custom presets yet. Create one on the left or import a preset JSON file.')}
             </div>
           ) : (
             <ul className="space-y-3">
@@ -423,8 +426,8 @@ export function PresetBuilderTool() {
                         {preset.dpi} DPI &bull; {preset.outputFormat}
                       </p>
                       <p className="mt-0.5 text-[11px] text-slate-500">
-                        Background: {preset.backgroundRequirement}
-                        {preset.requiresNameDate ? ' • Name & Date Strip' : ''}
+                        {tr('Background: {background}', { background: tr(preset.backgroundRequirement) })}
+                        {preset.requiresNameDate ? ` • ${tr('Name & Date Strip')}` : ''}
                       </p>
                     </div>
                   </div>
@@ -436,7 +439,7 @@ export function PresetBuilderTool() {
                       className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-indigo-600 px-3 text-xs font-semibold text-white hover:bg-indigo-700"
                     >
                       <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                      Use Preset
+                      {tr('Use Preset')}
                     </button>
                     <button
                       type="button"
@@ -444,7 +447,7 @@ export function PresetBuilderTool() {
                       className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
                     >
                       <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
-                      Edit
+                      {tr('Edit')}
                     </button>
                     <button
                       type="button"
@@ -454,12 +457,12 @@ export function PresetBuilderTool() {
                       {copiedId === preset.id ? (
                         <>
                           <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                          <span>Copied URL</span>
+                          <span>{tr('Copied URL')}</span>
                         </>
                       ) : (
                         <>
                           <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Share URL</span>
+                          <span>{tr('Share URL')}</span>
                         </>
                       )}
                     </button>
@@ -469,7 +472,7 @@ export function PresetBuilderTool() {
                       className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-rose-600 hover:bg-rose-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      Delete
+                      {tr('Delete')}
                     </button>
                   </div>
                 </li>
@@ -482,7 +485,7 @@ export function PresetBuilderTool() {
       {activePreset ? (
         <section className="rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm sm:p-6">
           <ImageEditorPanel
-            title={`Active Custom Preset: ${activePreset.name}`}
+            title={tr('Active Custom Preset: {name}', { name: activePreset.name })}
             documentType="photo"
             targetWidthPx={activePreset.widthPx}
             targetHeightPx={activePreset.heightPx}
@@ -492,7 +495,7 @@ export function PresetBuilderTool() {
             outputFormat={activePreset.outputFormat}
             requiresNameDate={activePreset.requiresNameDate}
             allowStamp
-            notes={`Background rule: ${activePreset.backgroundRequirement} (Configured format: ${activePreset.outputFormat})`}
+            notes={tr('Background rule: {background} (Configured format: {format})', { background: tr(activePreset.backgroundRequirement), format: activePreset.outputFormat })}
             filePrefix={`custom-${activePreset.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
             state={editorState}
             onStateChange={(patch) => setEditorState((prev) => ({ ...prev, ...patch }))}

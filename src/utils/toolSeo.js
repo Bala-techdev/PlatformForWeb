@@ -8,6 +8,7 @@ export function buildToolJsonLd({
   parentPath = null,
   parentName = null,
   faqs = [],
+  translate = text => text,
 }) {
   const cleanPath = path.startsWith('/') ? path : `/${path}`;
   const url = `${SITE_ORIGIN}${cleanPath}`;
@@ -20,7 +21,7 @@ export function buildToolJsonLd({
       description,
       applicationCategory: 'UtilitiesApplication',
       operatingSystem: 'Any',
-      browserRequirements: 'Requires JavaScript and HTML5 Canvas',
+      browserRequirements: translate('Requires JavaScript and HTML5 Canvas'),
       isAccessibleForFree: true,
       offers: {
         '@type': 'Offer',
@@ -28,18 +29,18 @@ export function buildToolJsonLd({
         priceCurrency: 'INR',
       },
       featureList: [
-        'Browser-local file processing',
-        'No account required',
-        'No server upload for supported document operations',
+        translate('Browser-local file processing'),
+        translate('No account required'),
+        translate('No server upload for supported document operations'),
       ],
     },
     {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+        { '@type': 'ListItem', position: 1, name: translate('Home'), item: `${SITE_ORIGIN}/` },
         ...(parentPath
-          ? [{ '@type': 'ListItem', position: 2, name: parentName || 'Tools', item: `${SITE_ORIGIN}${parentPath}` }]
+          ? [{ '@type': 'ListItem', position: 2, name: parentName || translate('Tools'), item: `${SITE_ORIGIN}${parentPath}` }]
           : []),
         {
           '@type': 'ListItem',

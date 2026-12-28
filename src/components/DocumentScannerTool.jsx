@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Camera, Download, Trash2, Upload } from 'lucide-react';
 import { rectifyScan, applyScanFilterToImageData } from '../utils/documentScanner.js';
 import { triggerBlobDownload } from '../utils/download.js';
+import { useCopy } from '../locales/useCopy.js';
+import { translatePdfMessage } from '../locales/pdfMessages.js';
 
 const corners=[{x:0,y:0},{x:1,y:0},{x:1,y:1},{x:0,y:1}];
 const FILTERS = [
@@ -16,6 +18,7 @@ const FILTERS = [
 ];
 
 export function DocumentScannerTool() {
+  const tr = useCopy();
   const send = useSendFile();
   const [workspace] = useState(createLocalWorkspace);
   useEffect(() => workspace.reset, [workspace]);
@@ -131,7 +134,7 @@ export function DocumentScannerTool() {
         if (!signal.aborted) send(file, 'flow');
       } else triggerBlobDownload(file, file.name);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to export scanned PDF.');
+      setError(translatePdfMessage(err instanceof Error ? err.message : 'Failed to export scanned PDF.', tr));
     } finally {
       setExporting(false);
     }
@@ -148,7 +151,7 @@ export function DocumentScannerTool() {
           ) : null}
           <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">
             <Upload className="h-4 w-4" aria-hidden="true" />
-            <span>Add Pages (Upload)</span>
+            <span>{tr('Add Pages (Upload)')}</span>
             <input
               type="file"
               multiple
@@ -160,7 +163,7 @@ export function DocumentScannerTool() {
 
           <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
             <Camera className="h-4 w-4" aria-hidden="true" />
-            <span>Scan with Camera</span>
+            <span>{tr('Scan with Camera')}</span>
             <input
               type="file"
               accept="image/*"
@@ -174,7 +177,7 @@ export function DocumentScannerTool() {
         <div className="grid gap-4 sm:grid-cols-3 text-xs">
           <div>
             <label className="block font-semibold text-slate-700 dark:text-slate-200">
-              Scan Filter
+              {tr('Scan Filter')}
             </label>
             <select
               value={filterMode}
@@ -183,7 +186,7 @@ export function DocumentScannerTool() {
             >
               {FILTERS.map((f) => (
                 <option key={f.id} value={f.id}>
-                  {f.label}
+                  {tr(f.label)}
                 </option>
               ))}
             </select>
@@ -191,7 +194,7 @@ export function DocumentScannerTool() {
 
           <div>
             <label className="block font-semibold text-slate-700 dark:text-slate-200">
-              Edge Trim Margin ({trimMarginPct}%)
+              {tr('Edge Trim Margin ({percent}%)', { percent: trimMarginPct })}
             </label>
             <input
               type="range"
@@ -205,7 +208,7 @@ export function DocumentScannerTool() {
 
           <div>
             <label className="block font-semibold text-slate-700 dark:text-slate-200">
-              PDF Compression Quality ({jpegQuality}%)
+              {tr('PDF Compression Quality ({quality}%)', { quality: jpegQuality })}
             </label>
             <input
               type="range"
@@ -229,7 +232,7 @@ export function DocumentScannerTool() {
                   <div className="relative">
                   <img
                     src={p.url}
-                    alt={`Scanned page ${idx + 1}`}
+                    alt={tr('Scanned page {page}', { page: idx + 1 })}
                     className={p.corners?'w-full':'h-40 w-full rounded-lg object-contain bg-white'}
                   />
                   {p.corners && <svg aria-hidden="true" className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -237,28 +240,28 @@ export function DocumentScannerTool() {
                   </svg>}
                   </div>
                   <label className="my-2 block text-sm"><input type="checkbox" checked={!!p.corners} disabled={exporting}
-                    onChange={e=>setPages(pages.map(item=>item===p?{...p,corners:e.target.checked?corners:null}:item))}/> Correct perspective</label>
+                    onChange={e=>setPages(pages.map(item=>item===p?{...p,corners:e.target.checked?corners:null}:item))}/> {tr('Correct perspective')}</label>
                   {p.corners && <fieldset className="min-w-0 text-xs">
-                    <legend>Align the outline to the paper. Replaces margin trim.</legend>
+                    <legend>{tr('Align the outline to the paper. Replaces margin trim.')}</legend>
                     {p.corners.map((point,i)=><div key={i}>
-                      {['Top left','Top right','Bottom right','Bottom left'][i]}
+                      {tr(['Top left','Top right','Bottom right','Bottom left'][i])}
                       {['x','y'].map(axis=><label key={axis} className="flex min-h-9 items-center gap-1">
                         {axis} <input type="range" min="0" max="100" value={Math.round(point[axis]*100)} disabled={exporting}
-                          className="min-w-0 flex-1" aria-label={'Page '+(idx+1)+' corner '+(i+1)+' '+axis}
+                          className="min-w-0 flex-1" aria-label={tr('Page {page} corner {corner} {axis}', { page: idx+1, corner: i+1, axis })}
                           onChange={e=>setPages(pages.map(item=>item===p?{...p,corners:p.corners.map((c,k)=>k===i?{...c,[axis]:Number(e.target.value)/100}:c)}:item))}/>
                         {Math.round(point[axis]*100)}%
                       </label>)}
                     </div>)}
                   </fieldset>}
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold">Page {idx + 1}</span>
+                    <span className="font-semibold">{tr('Page {page}', { page: idx + 1 })}</span>
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => movePage(idx, -1)}
                         disabled={idx === 0}
                         className="rounded p-1 hover:bg-slate-200 disabled:opacity-40 dark:hover:bg-slate-700"
-                        aria-label="Move page up"
+                        aria-label={tr('Move page up')}
                       >
                         <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -267,7 +270,7 @@ export function DocumentScannerTool() {
                         onClick={() => movePage(idx, 1)}
                         disabled={idx === pages.length - 1}
                         className="rounded p-1 hover:bg-slate-200 disabled:opacity-40 dark:hover:bg-slate-700"
-                        aria-label="Move page down"
+                        aria-label={tr('Move page down')}
                       >
                         <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -275,7 +278,7 @@ export function DocumentScannerTool() {
                         type="button"
                         onClick={() => removePage(p.id)}
                         className="rounded p-1 text-rose-600 hover:bg-rose-100"
-                        aria-label="Remove page"
+                        aria-label={tr('Remove page')}
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -292,11 +295,11 @@ export function DocumentScannerTool() {
               className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
-              <span>{exporting ? 'Building Scanned PDF...' : `Export ${pages.length}-Page PDF`}</span>
+              <span>{exporting ? tr('Building Scanned PDF...') : tr('Export {count}-Page PDF', { count: pages.length })}</span>
             </button>
             <button type="button" disabled={exporting} onClick={() => exportPdf(true)}
               className="min-h-11 px-3 font-semibold underline">
-              Send scanned PDF to Flow (leaves scanner)
+              {tr('Send scanned PDF to Flow (leaves scanner)')}
             </button>
           </>
         ) : null}

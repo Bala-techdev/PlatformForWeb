@@ -1,3 +1,5 @@
+import { useCopy } from '../locales/useCopy.js';
+import { translateImageMessage } from '../locales/imageMessages.js';
 import {LocalImage} from './ImageReview.jsx';
 import { DownloadButton } from './ui/ToolControls.jsx';
 import { buildOutputZip } from '../utils/batchExport.js';
@@ -17,6 +19,7 @@ import { convertImageFile } from '../utils/imageConverterEngine.js';
 import { triggerBlobDownload } from '../utils/download.js';
 
 export function ImageConverterTool({ defaultToFormat = 'jpeg' }) {
+  const tr = useCopy();
   const [files, setFiles] = useState([]);
   const [targetFormat, setTargetFormat] = useState(defaultToFormat);
   const [quality, setQuality] = useState(88);
@@ -89,7 +92,7 @@ export function ImageConverterTool({ defaultToFormat = 'jpeg' }) {
       const zipBlob = await buildOutputZip(valid);
       if (!signal.aborted) triggerBlobDownload(zipBlob, `formzilo-converted-${targetFormat}.zip`);
     } catch (err) {
-      if (!signal.aborted) setError(err.message || 'Unable to export converted images.');
+      if (!signal.aborted) setError(err.message || tr('Unable to export converted images.'));
     }
   };
 
@@ -126,17 +129,17 @@ export function ImageConverterTool({ defaultToFormat = 'jpeg' }) {
             <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-800/50">
               <span className="flex items-center gap-2 font-medium">
                 <ImageIcon className="h-4 w-4 text-indigo-600" aria-hidden="true" />
-                {files.length} file(s) ready ({formatBytesCompact(files.reduce((s, f) => s + f.size, 0))})
+                {tr('{count} file(s) ready ({size})', { count: files.length, size: formatBytesCompact(files.reduce((s, f) => s + f.size, 0)) })}
               </span>
               <button type="button" onClick={resetAll} className="font-semibold text-rose-600">
-                Reset
+                {tr('Reset')}
               </button>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div>
                 <label htmlFor="ic-format" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Target Format
+                  {tr('Target Format')}
                 </label>
                 <select
                   id="ic-format"
@@ -144,15 +147,15 @@ export function ImageConverterTool({ defaultToFormat = 'jpeg' }) {
                   onChange={(e) => { clearOutputs(); setTargetFormat(e.target.value); }}
                   className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-900"
                 >
-                  <option value="jpeg">JPG (.jpg)</option>
-                  <option value="png">PNG (.png • Transparency kept)</option>
-                  <option value="webp">WebP (.webp)</option>
+                  <option value="jpeg">{tr('JPG (.jpg)')}</option>
+                  <option value="png">{tr('PNG (.png • Transparency kept)')}</option>
+                  <option value="webp">{tr('WebP (.webp)')}</option>
                 </select>
               </div>
 
               <div>
                 <label htmlFor="ic-quality" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Quality ({quality}%)
+                  {tr('Quality ({quality}%)', { quality })}
                 </label>
                 <input
                   id="ic-quality"
@@ -168,7 +171,7 @@ export function ImageConverterTool({ defaultToFormat = 'jpeg' }) {
 
               <div>
                 <label htmlFor="ic-width" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Max Width px (0 = keep)
+                  {tr('Max Width px (0 = keep)')}
                 </label>
                 <input
                   id="ic-width"
@@ -184,7 +187,7 @@ export function ImageConverterTool({ defaultToFormat = 'jpeg' }) {
               {targetFormat === 'jpeg' ? (
                 <div>
                   <label htmlFor="ic-bg" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    JPG Background Fill
+                    {tr('JPG Background Fill')}
                   </label>
                   <input
                     id="ic-bg"
@@ -198,11 +201,11 @@ export function ImageConverterTool({ defaultToFormat = 'jpeg' }) {
             </div>
 
             {targetFormat==='jpeg' && files.map((file,i)=>
-              /heic|heif/i.test(file.type+file.name) ? <p key={i}>HEIC preview available after decoding.</p> :
+              /heic|heif/i.test(file.type+file.name) ? <p key={i}>{tr('HEIC preview available after decoding.')}</p> :
               <figure key={i} className="grid grid-cols-2 gap-2 text-xs">
-                <LocalImage blob={file} backgroundColor="#94a3b8" alt="Source over grey"/>
-                <LocalImage blob={file} backgroundColor={backgroundColor} alt="JPG fill preview"/>
-                <figcaption className="col-span-2">{file.name} · Original over grey / JPG fill. JPG flattens transparency.</figcaption>
+                <LocalImage blob={file} backgroundColor="#94a3b8" alt={tr('Source over grey')}/>
+                <LocalImage blob={file} backgroundColor={backgroundColor} alt={tr('JPG fill preview')}/>
+                <figcaption className="col-span-2">{tr('{name} · Original over grey / JPG fill. JPG flattens transparency.', { name: file.name })}</figcaption>
               </figure>)}
             {!processing ? (
               <button
@@ -210,23 +213,23 @@ export function ImageConverterTool({ defaultToFormat = 'jpeg' }) {
                 onClick={handleConvert}
                 className="inline-flex min-h-[44px] items-center rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
               >
-                Convert {files.length} Image{files.length > 1 ? 's' : ''}
+                {tr(files.length > 1 ? 'Convert {count} Images' : 'Convert {count} Image', { count: files.length })}
               </button>
             ) : (
-              <ProcessingProgressBar progress={progress} statusText="Converting images locally..." />
+              <ProcessingProgressBar progress={progress} statusText={tr('Converting images locally...')} />
             )}
           </div>
         ) : null}
 
-        <ToolErrorAlert error={error} />
+        <ToolErrorAlert error={error ? translateImageMessage(error, tr) : ''} />
 
         {outputs.length > 0 ? (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                 {outputs.some(o => o.blob)
-                  ? `Converted ${outputs.filter(o => o.blob).length} of ${outputs.length}`
-                  : 'No images were converted.'}
+                  ? tr('Converted {done} of {total}', { done: outputs.filter(o => o.blob).length, total: outputs.length })
+                  : tr('No images were converted.')}
               </span>
               <div className="flex flex-wrap gap-2">
                 {outputs.filter((o) => o.blob).length > 1 ? (
@@ -236,7 +239,7 @@ export function ImageConverterTool({ defaultToFormat = 'jpeg' }) {
                     className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-4 text-xs font-semibold text-white hover:bg-emerald-700"
                   >
                     <Archive className="h-4 w-4" aria-hidden="true" />
-                    Download All (ZIP)
+                    {tr('Download All (ZIP)')}
                   </button>
                 ) : null}
                 <button
@@ -244,7 +247,7 @@ export function ImageConverterTool({ defaultToFormat = 'jpeg' }) {
                   onClick={resetAll}
                   className="inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                 >
-                  Process another
+                  {tr('Process another')}
                 </button>
               </div>
             </div>
@@ -256,7 +259,7 @@ export function ImageConverterTool({ defaultToFormat = 'jpeg' }) {
                   className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-800 dark:bg-slate-950"
                 >
                   {item.error ? (
-                    <p role="alert" className="text-rose-600">{item.filename}: {item.error}</p>
+                    <p role="alert" className="text-rose-600">{item.filename}: {translateImageMessage(item.error, tr)}</p>
                   ) : (
                     <>
                       <img src={item.url} alt={item.filename} className="h-36 w-full rounded-lg bg-white object-contain" />

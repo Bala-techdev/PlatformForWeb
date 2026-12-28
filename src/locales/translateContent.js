@@ -1,4 +1,4 @@
-const STRUCTURAL_PATH_KEYS = new Set(['to', 'href', 'path', 'canonicalPath', 'route', 'sourceUrl', 'asset', 'verbatimText']);
+const STRUCTURAL_PATH_KEYS = new Set(['to', 'href', 'path', 'canonicalPath', 'route', 'sourceUrl', 'asset', 'type', 'verbatimText']);
 
 export function translateContent(value, tr, key = null) {
   if (typeof value === 'string') return STRUCTURAL_PATH_KEYS.has(key) ? value : tr(value);

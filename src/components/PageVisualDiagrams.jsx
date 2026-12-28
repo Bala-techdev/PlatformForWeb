@@ -168,20 +168,20 @@ function DiagramSvg({ type }) {
 
     case 'signature-cleaner-before-after':
       return (
-        <svg viewBox="0 0 600 175" width="600" height="175" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label="Signature cleaner before and after showing grey shadowed phone scan converted to pure white background with crisp ink">
+        <svg viewBox="0 0 600 175" width="600" height="175" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label={tr("Signature cleaner before and after showing grey shadowed phone scan converted to pure white background with crisp ink")}>
           <g transform="translate(20,12)">
             <rect x="0" y="0" width="265" height="150" rx="10" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.5" />
             <rect x="28" y="20" width="208" height="76" rx="4" fill="#cbd5e1" />
             <path d="M54 64 Q88 38 118 62 T184 52 Q200 46 212 64" fill="none" stroke="#334155" strokeWidth="2.2" strokeLinecap="round" />
-            <text x="132" y="116" textAnchor="middle" fontSize="10" fontWeight="700" fill="#475569">Before: Grey Phone Shadow</text>
-            <text x="132" y="132" textAnchor="middle" fontSize="8" fill="#64748b">Uneven paper tone under indoor light</text>
+            <text x="132" y="116" textAnchor="middle" fontSize="10" fontWeight="700" fill="#475569">{tr("Before: Grey Phone Shadow")}</text>
+            <text x="132" y="132" textAnchor="middle" fontSize="8" fill="#64748b">{tr("Uneven paper tone under indoor light")}</text>
           </g>
           <g transform="translate(315,12)">
             <rect x="0" y="0" width="265" height="150" rx="10" fill="#ffffff" stroke="#10b981" strokeWidth="2" />
             <rect x="28" y="20" width="208" height="76" rx="4" fill="#ffffff" stroke="#e2e8f0" />
             <path d="M54 64 Q88 38 118 62 T184 52 Q200 46 212 64" fill="none" stroke="#0f172a" strokeWidth="2.6" strokeLinecap="round" />
-            <text x="132" y="116" textAnchor="middle" fontSize="10" fontWeight="700" fill="#047857">After: Pure #FFFFFF / Transparent</text>
-            <text x="132" y="132" textAnchor="middle" fontSize="8" fill="#475569">Crisp cursive strokes, zero grey haze</text>
+            <text x="132" y="116" textAnchor="middle" fontSize="10" fontWeight="700" fill="#047857">{tr("After: Pure #FFFFFF / Transparent")}</text>
+            <text x="132" y="132" textAnchor="middle" fontSize="8" fill="#475569">{tr("Crisp cursive strokes, zero grey haze")}</text>
           </g>
         </svg>
       );
@@ -206,35 +206,35 @@ function DiagramSvg({ type }) {
 
     case 'name-date-strip-examples':
       return (
-        <svg viewBox="0 0 600 185" width="600" height="185" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label="Name and date strip comparison showing crisp bottom band vs tiny text or chin overlap">
+        <svg viewBox="0 0 600 185" width="600" height="185" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label={tr("Name and date strip comparison showing crisp bottom band vs tiny text or chin overlap")}>
           <g transform="translate(15,12)">
             <rect x="0" y="0" width="175" height="160" rx="10" fill="#ffffff" stroke="#10b981" strokeWidth="2" />
             <rect x="47" y="12" width="80" height="102" rx="4" fill="#f8fafc" stroke="#cbd5e1" />
             <circle cx="87" cy="44" r="15" fill="#94a3b8" />
             <path d="M62 90 C62 70 112 70 112 90 Z" fill="#64748b" />
             <rect x="47" y="92" width="80" height="22" fill="#ffffff" stroke="#94a3b8" strokeWidth="0.75" />
-            <text x="87" y="102" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#0f172a">PRIYA DEVI R</text>
+            <text x="87" y="102" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#0f172a">{tr("PRIYA DEVI R")}</text>
             <text x="87" y="110" textAnchor="middle" fontSize="6" fill="#334155">15-12-2026</text>
-            <text x="87" y="134" textAnchor="middle" fontSize="10" fontWeight="700" fill="#047857">Accepted Strip</text>
-            <text x="87" y="148" textAnchor="middle" fontSize="8" fill="#475569">Crisp uppercase below collar</text>
+            <text x="87" y="134" textAnchor="middle" fontSize="10" fontWeight="700" fill="#047857">{tr("Accepted Strip")}</text>
+            <text x="87" y="148" textAnchor="middle" fontSize="8" fill="#475569">{tr("Crisp uppercase below collar")}</text>
           </g>
           <g transform="translate(212,12)">
             <rect x="0" y="0" width="175" height="160" rx="10" fill="#ffffff" stroke="#ef4444" strokeWidth="2" />
             <rect x="47" y="12" width="80" height="102" rx="4" fill="#f8fafc" stroke="#cbd5e1" />
             <circle cx="87" cy="48" r="16" fill="#94a3b8" />
             <rect x="47" y="56" width="80" height="22" fill="#ffffff" opacity="0.9" />
-            <text x="87" y="69" textAnchor="middle" fontSize="6" fontWeight="700" fill="#ef4444">COVERS CHIN</text>
-            <text x="87" y="134" textAnchor="middle" fontSize="10" fontWeight="700" fill="#b91c1c">Rejected: Overlap</text>
-            <text x="87" y="148" textAnchor="middle" fontSize="8" fill="#475569">Text floats over face/chin</text>
+            <text x="87" y="69" textAnchor="middle" fontSize="6" fontWeight="700" fill="#ef4444">{tr("COVERS CHIN")}</text>
+            <text x="87" y="134" textAnchor="middle" fontSize="10" fontWeight="700" fill="#b91c1c">{tr("Rejected: Overlap")}</text>
+            <text x="87" y="148" textAnchor="middle" fontSize="8" fill="#475569">{tr("Text floats over face/chin")}</text>
           </g>
           <g transform="translate(410,12)">
             <rect x="0" y="0" width="175" height="160" rx="10" fill="#ffffff" stroke="#ef4444" strokeWidth="2" />
             <rect x="47" y="12" width="80" height="102" rx="4" fill="#f1f5f9" stroke="#cbd5e1" />
             <circle cx="87" cy="44" r="15" fill="#94a3b8" />
             <rect x="47" y="96" width="80" height="18" fill="#ffffff" />
-            <text x="87" y="107" textAnchor="middle" fontSize="4.2" fill="#94a3b8">blurry 12-12-2026</text>
-            <text x="87" y="134" textAnchor="middle" fontSize="10" fontWeight="700" fill="#b91c1c">Rejected: Blurry</text>
-            <text x="87" y="148" textAnchor="middle" fontSize="8" fill="#475569">Over-compressed tiny font</text>
+            <text x="87" y="107" textAnchor="middle" fontSize="4.2" fill="#94a3b8">{tr("blurry 12-12-2026")}</text>
+            <text x="87" y="134" textAnchor="middle" fontSize="10" fontWeight="700" fill="#b91c1c">{tr("Rejected: Blurry")}</text>
+            <text x="87" y="148" textAnchor="middle" fontSize="8" fill="#475569">{tr("Over-compressed tiny font")}</text>
           </g>
         </svg>
       );
@@ -476,37 +476,37 @@ function DiagramSvg({ type }) {
 
     case 'photo-background-examples':
       return (
-        <svg viewBox="0 0 600 180" width="600" height="180" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label="Before and after portrait background cleanup to Pure White, Light Grey, and Studio Blue">
+        <svg viewBox="0 0 600 180" width="600" height="180" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label={tr("Before and after portrait background cleanup to Pure White, Light Grey, and Studio Blue")}>
           <g transform="translate(15,12)">
             <rect x="0" y="0" width="175" height="155" rx="10" fill="#ffffff" stroke="#94a3b8" />
             <rect x="47" y="14" width="80" height="98" rx="4" fill="#fef3c7" stroke="#cbd5e1" />
             <circle cx="87" cy="48" r="16" fill="#64748b" />
             <path d="M60 112 C60 82 114 82 114 112 Z" fill="#475569" />
-            <text x="87" y="132" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#475569">Before: Cream Wall</text>
-            <text x="87" y="146" textAnchor="middle" fontSize="8" fill="#64748b">Uneven indoor tint</text>
+            <text x="87" y="132" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#475569">{tr("Before: Cream Wall")}</text>
+            <text x="87" y="146" textAnchor="middle" fontSize="8" fill="#64748b">{tr("Uneven indoor tint")}</text>
           </g>
           <g transform="translate(212,12)">
             <rect x="0" y="0" width="175" height="155" rx="10" fill="#ffffff" stroke="#10b981" strokeWidth="2" />
             <rect x="47" y="14" width="80" height="98" rx="4" fill="#ffffff" stroke="#cbd5e1" />
             <circle cx="87" cy="48" r="16" fill="#64748b" />
             <path d="M60 112 C60 82 114 82 114 112 Z" fill="#475569" />
-            <text x="87" y="132" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#047857">Pure White (#FFFFFF)</text>
-            <text x="87" y="146" textAnchor="middle" fontSize="8" fill="#475569">NEET, UPSC, Passport, Visa</text>
+            <text x="87" y="132" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#047857">{tr("Pure White (#FFFFFF)")}</text>
+            <text x="87" y="146" textAnchor="middle" fontSize="8" fill="#475569">{tr("NEET, UPSC, Passport, Visa")}</text>
           </g>
           <g transform="translate(410,12)">
             <rect x="0" y="0" width="175" height="155" rx="10" fill="#ffffff" stroke="#0284c7" strokeWidth="2" />
             <rect x="47" y="14" width="80" height="98" rx="4" fill="#e0f2fe" stroke="#cbd5e1" />
             <circle cx="87" cy="48" r="16" fill="#64748b" />
             <path d="M60 112 C60 82 114 82 114 112 Z" fill="#475569" />
-            <text x="87" y="132" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#0369a1">Studio Blue / Light Grey</text>
-            <text x="87" y="146" textAnchor="middle" fontSize="8" fill="#475569">Manual touch-up brush</text>
+            <text x="87" y="132" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#0369a1">{tr("Studio Blue / Light Grey")}</text>
+            <text x="87" y="146" textAnchor="middle" fontSize="8" fill="#475569">{tr("Manual touch-up brush")}</text>
           </g>
         </svg>
       );
 
     case 'passport-sheet-layout':
       return (
-        <svg viewBox="0 0 600 175" width="600" height="175" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label="4x6 inch passport photo sheet layout showing 8 evenly spaced 35x45mm photos with thin cut guides">
+        <svg viewBox="0 0 600 175" width="600" height="175" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label={tr("4x6 inch passport photo sheet layout showing 8 evenly spaced 35x45mm photos with thin cut guides")}>
           <g transform="translate(115,12)">
             <rect x="0" y="0" width="370" height="150" rx="10" fill="#ffffff" stroke="#4f46e5" strokeWidth="2" />
             {[0, 1, 2, 3].map((c) =>
@@ -518,14 +518,14 @@ function DiagramSvg({ type }) {
                 </g>
               ))
             )}
-            <text x="185" y="140" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#3730a3">4×6 in Sheet (8 Copies • 35×45 mm • Cut Guides • 100% Actual Size)</text>
+            <text x="185" y="140" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#3730a3">{tr("4×6 in Sheet (8 Copies • 35×45 mm • Cut Guides • 100% Actual Size)")}</text>
           </g>
         </svg>
       );
 
     case 'photo-signature-joiner':
       return (
-        <svg viewBox="0 0 600 175" width="600" height="175" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label="Before and after diagram showing separate passport photo and signature joined vertically with margin and gap">
+        <svg viewBox="0 0 600 175" width="600" height="175" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label={tr("Before and after diagram showing separate passport photo and signature joined vertically with margin and gap")}>
           <g transform="translate(24,14)">
             <rect x="0" y="0" width="105" height="90" rx="8" fill="#ffffff" stroke="#94a3b8" />
             <circle cx="52" cy="36" r="14" fill="#94a3b8" />
@@ -541,8 +541,8 @@ function DiagramSvg({ type }) {
             <path d="M153 86 C153 64 197 64 197 86 Z" fill="#64748b" />
             <line x1="138" y1="95" x2="212" y2="95" stroke="#6366f1" strokeDasharray="2 2" />
             <path d="M148 118 Q166 106 180 118 T204 114" fill="none" stroke="#0f172a" strokeWidth="2" />
-            <text x="64" y="80" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#047857">Vertical Join</text>
-            <text x="286" y="80" textAnchor="middle" fontSize="8.5" fill="#475569">Custom gap &amp; margin</text>
+            <text x="64" y="80" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#047857">{tr("Vertical Join")}</text>
+            <text x="286" y="80" textAnchor="middle" fontSize="8.5" fill="#475569">{tr("Custom gap & margin")}</text>
           </g>
         </svg>
       );

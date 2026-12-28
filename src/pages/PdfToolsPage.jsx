@@ -5,28 +5,32 @@ import { useLanguage } from '../hooks/useLanguage.js';
 import toolContent from '../data/toolContent.json';
 import pdfToolsContent from '../data/pageContent/pdf-tools.js';
 import { buildToolJsonLd } from '../utils/toolSeo.js';
+import { useCopy } from '../locales/useCopy.js';
+import { translateContent } from '../locales/translateContent.js';
 
 export default function PdfToolsPage({ canonicalPath = '/pdf-tools' }) {
   const { t } = useLanguage();
+  const tr = useCopy();
   const page = t.pages.pdfTools;
   const title =
     canonicalPath === '/pdf-compressor'
-      ? 'PDF Compressor to Target KB | Formzilo'
-      : page.seoTitle;
+      ? tr('PDF Compressor to Target KB | Formzilo')
+      : tr(page.seoTitle);
   const structuredData = buildToolJsonLd({
-    name: canonicalPath === '/pdf-compressor' ? 'PDF Compressor' : 'PDF Tools',
-    description: page.seoDescription,
+    name: canonicalPath === '/pdf-compressor' ? tr('PDF Compressor') : tr('PDF Tools'),
+    description: tr(page.seoDescription),
     path: canonicalPath,
-    steps: pdfToolsContent.steps || toolContent.pdfTools?.steps,
-    faqs: pdfToolsContent.faqs || toolContent.pdfTools?.faqs,
-    breadcrumbName: canonicalPath === '/pdf-compressor' ? 'PDF Compressor' : 'PDF Tools',
+    steps: translateContent(pdfToolsContent.steps || toolContent.pdfTools?.steps, tr),
+    faqs: translateContent(pdfToolsContent.faqs || toolContent.pdfTools?.faqs, tr),
+    breadcrumbName: canonicalPath === '/pdf-compressor' ? tr('PDF Compressor') : tr('PDF Tools'),
+    homeName: tr('Home'),
   });
 
   return (
     <>
       <SeoHead
         title={title}
-        description={page.seoDescription}
+        description={tr(page.seoDescription)}
         path={canonicalPath}
         structuredData={structuredData}
       />
@@ -34,27 +38,28 @@ export default function PdfToolsPage({ canonicalPath = '/pdf-tools' }) {
         toolId="pdf-tools"
         canonicalPath={canonicalPath}
         backTo="/"
-        backLabel="Home"
-        badgeCategory="PDF Utilities"
-        title={canonicalPath === '/pdf-compressor' ? 'PDF Compressor & Image to PDF' : page.heading}
-        subtitle="Compress certificate scans to exact KB caps, split page ranges, rotate sideways scans, remove blank pages, or merge multiple PDFs completely offline."
+        backLabel={tr('Home')}
+        badgeCategory={tr('PDF Utilities')}
+        title={canonicalPath === '/pdf-compressor' ? tr('PDF Compressor & Image to PDF') : tr(page.heading)}
+        subtitle={tr('Compress certificate scans to exact KB caps, split page ranges, rotate sideways scans, remove blank pages, or merge multiple PDFs completely offline.')}
+        localizePageContent
         pageContent={pdfToolsContent}
-        toolEditorial={toolContent.pdfTools}
+        toolEditorial={translateContent(toolContent.pdfTools, tr)}
         relatedToolLinks={[
           {
             to: '/pdf-merger',
-            label: 'PDF Merger',
-            description: 'Drag-to-reorder and merge multiple existing PDF files',
+            label: tr('PDF Merger'),
+            description: tr('Drag-to-reorder and merge multiple existing PDF files'),
           },
           {
             to: '/passport-photo-sheet',
-            label: 'Passport Photo Sheet Maker',
-            description: 'Create printable A4 or 4x6 inch photo sheets with cut guides',
+            label: tr('Passport Photo Sheet Maker'),
+            description: tr('Create printable A4 or 4x6 inch photo sheets with cut guides'),
           },
           {
             to: '/image-to-pdf',
-            label: 'Image to PDF',
-            description: 'Convert certificate scans directly to compact A4 PDFs',
+            label: tr('Image to PDF'),
+            description: tr('Convert certificate scans directly to compact A4 PDFs'),
           },
         ]}
       >

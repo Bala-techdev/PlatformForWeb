@@ -1,6 +1,8 @@
 import { SeoHead } from '../components/SeoHead.jsx';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../hooks/useLanguage.js';
+import { useCopy } from '../locales/useCopy.js';
+import { translateContent } from '../locales/translateContent.js';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { getDocumentToolLink, DOCUMENT_TOOLS_BY_PATH } from '../data/documentTools.js';
 import { DOCUMENT_TOOL_CONTENT } from '../data/documentToolContent.js';
@@ -85,10 +87,23 @@ function renderWorkspace(tool, defaultTargetKb, isTamil100KbPilot = false) {
   }
 }
 
+const LOCALIZED_DOC_TOOL_IDS = new Set([
+  'pdf-compressor',
+  'compress-pdf-to-50kb',
+  'compress-pdf-to-100kb',
+  'word-to-pdf',
+  'pdf-to-word',
+  'pdf-to-jpg',
+  'add-page-numbers-pdf',
+  'watermark-pdf',
+  'unlock-pdf',
+]);
+
 export default function DocumentToolRoutePage({ toolPath }) {
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const { language } = useLanguage();
+  const tr = useCopy();
   const tool = DOCUMENT_TOOLS_BY_PATH[toolPath];
   if (!tool) return null;
   const hashParams = new URLSearchParams(String(location?.hash || '').replace(/^#/, ''));
@@ -101,6 +116,8 @@ export default function DocumentToolRoutePage({ toolPath }) {
 
   // TODO(human-review): Native Tamil speaker must review /ta/compress-pdf-to-100kb metadata, headings, and content.
   const isTamil100KbPilot = language === 'ta' && tool.id === 'compress-pdf-to-100kb';
+  const localizeDocRoute = !isTamil100KbPilot && LOCALIZED_DOC_TOOL_IDS.has(tool.id);
+  const tx = localizeDocRoute ? tr : (text) => text;
   const editorial = DOCUMENT_TOOL_CONTENT[tool.id] || null;
   const canonicalPath = tool.canonicalPath || tool.path;
   const pageContent = isTamil100KbPilot
@@ -108,14 +125,14 @@ export default function DocumentToolRoutePage({ toolPath }) {
     : PAGE_CONTENT_BY_PATH[canonicalPath] || null;
   const effectiveSeoTitle = isTamil100KbPilot
     ? '100 KB PDF சுருக்கி – இலவசம் (தமிழ்) | Formzilo'
-    : tool.seoTitle;
+    : tx(tool.seoTitle);
   const effectiveSeoDescription = isTamil100KbPilot
     ? 'உங்கள் உலாவியிலேயே PDF கோப்புகளை 100 KB-க்குள் இலவசமாக சுருக்கவும். சர்வர் பதிவேற்றம் இல்லை, QR மற்றும் எழுத்து தெளிவு சரிபார்ப்பு.'
-    : tool.seoDescription;
-  const effectiveTitle = isTamil100KbPilot ? '100 KB PDF சுருக்கி – இலவசம்' : tool.h1;
+    : tx(tool.seoDescription);
+  const effectiveTitle = isTamil100KbPilot ? '100 KB PDF சுருக்கி – இலவசம்' : tx(tool.h1);
   const effectiveSubtitle = isTamil100KbPilot
     ? '1–2 பக்க சான்றிதழ்கள், PAN/ஆதார் KYC மற்றும் உதவித்தொகை விண்ணப்பங்களுக்காக 100 KB இலக்கில் உங்கள் உலாவியிலேயே PDF கோப்புகளைச் சுருக்கலாம்.'
-    : tool.subtitle;
+    : tx(tool.subtitle);
   const schemas = buildDocumentToolJsonLd({
     name: effectiveTitle,
     description: effectiveSeoDescription,
@@ -123,7 +140,7 @@ export default function DocumentToolRoutePage({ toolPath }) {
     breadcrumbName: effectiveTitle,
     ...(isTamil100KbPilot
       ? { homePath: '/ta', homeName: 'முகப்பு', parentPath: '/ta/document-tools', parentName: 'ஆவணக் கருவிகள்' }
-      : {}),
+      : { homeName: tx('Home'), parentName: tx('Document Tools') }),
   });
   const faqList = pageContent?.faqs?.length ? pageContent.faqs : editorial?.faqs || [];
   if (faqList.length) {
@@ -132,8 +149,8 @@ export default function DocumentToolRoutePage({ toolPath }) {
       '@type': 'FAQPage',
       mainEntity: faqList.map((faq) => ({
         '@type': 'Question',
-        name: faq.question || faq.q,
-        acceptedAnswer: { '@type': 'Answer', text: faq.answer || faq.a },
+        name: tx(faq.question || faq.q),
+        acceptedAnswer: { '@type': 'Answer', text: tx(faq.answer || faq.a) },
       })),
     });
   }
@@ -167,9 +184,10 @@ export default function DocumentToolRoutePage({ toolPath }) {
         ...(tool.relatedPaths || [])
           .map((p) => {
             const docToolLink = getDocumentToolLink(p);
-            if (docToolLink) return docToolLink;
+            if (docToolLink) return { ...docToolLink, label: tx(docToolLink.label), description: tx(docToolLink.description) };
             const toolPath = p.split('?')[0];
-            return RELATED_LOOKUP[toolPath] || null;
+            const found = RELATED_LOOKUP[toolPath] || null;
+            return found ? { ...found, label: tx(found.label), description: tx(found.description) } : null;
           })
           .filter(Boolean),
         ...(tool.id === 'compress-pdf-to-100kb' && language !== 'ta'
@@ -177,7 +195,7 @@ export default function DocumentToolRoutePage({ toolPath }) {
               {
                 to: '/ta/compress-pdf-to-100kb',
                 label: '100 KB PDF சுருக்கி (தமிழ்)',
-                description: 'தமிழ் பதிப்பில் 100 KB PDF சுருக்கி கருவியைப் பயன்படுத்தவும்.',
+                description: tx('தமிழ் பதிப்பில் 100 KB PDF சுருக்கி கருவியைப் பயன்படுத்தவும்.'),
               },
             ]
           : []),
@@ -207,12 +225,13 @@ export default function DocumentToolRoutePage({ toolPath }) {
         toolId={tool.id}
         canonicalPath={canonicalPath}
         backTo="/document-tools"
-        backLabel={isTamil100KbPilot ? 'ஆவணக் கருவிகள்' : 'Document Tools'}
-        badgeCategory={tool.badge}
+        backLabel={isTamil100KbPilot ? 'ஆவணக் கருவிகள்' : tx('Document Tools')}
+        badgeCategory={tx(tool.badge)}
         title={effectiveTitle}
         subtitle={effectiveSubtitle}
         lastVerified={tool.lastVerified}
-        toolEditorial={editorial}
+        localizePageContent={localizeDocRoute}
+        toolEditorial={editorial && localizeDocRoute ? translateContent(editorial, tx) : editorial}
         pageContent={pageContent}
         relatedToolLinks={relatedLinks}
         layoutLabels={taLayoutLabels}

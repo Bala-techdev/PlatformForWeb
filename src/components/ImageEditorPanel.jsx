@@ -475,7 +475,7 @@ export function ImageEditorPanel({
             {' '}&bull;{' '}
             <span className="font-semibold text-slate-800">{minKB}&ndash;{maxKB} KB</span>
             {' '}&bull;{' '}
-            <span>{dpi} DPI &bull; Output .{fileExt}</span>
+            <span>{tr('{dpi} DPI • Output .{extension}', { dpi: String(dpi), extension: fileExt })}</span>
           </p>
           {cameraError && !cameraOpen && <p role="status">{cameraError}</p>}
           {examSlug && documentType==='photo' && <p className="text-xs">{tr('File uploads only. Complete any required live capture on the official portal.')}</p>}
@@ -798,10 +798,10 @@ export function ImageEditorPanel({
                 <div className="sm:col-span-2">
                   <div className="flex items-center justify-between text-xs text-slate-700">
                     <label htmlFor={`${inputId}-quality`} className="font-medium">
-                      JPG Quality Mode
+                      {tr('JPG Quality Mode')}
                     </label>
                     <span className="font-mono">
-                      {state.manualQuality ? `Manual ${Math.round(state.manualQuality * 100)}%` : 'Auto (Binary Search)'}
+                      {state.manualQuality ? tr('Manual {percent}%', { percent: Math.round(state.manualQuality * 100) }) : tr('Auto (Binary Search)')}
                     </span>
                   </div>
                   <div className="mt-1.5 flex items-center gap-2">
@@ -812,7 +812,7 @@ export function ImageEditorPanel({
                         !state.manualQuality ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-700'
                       }`}
                     >
-                      Auto
+                      {tr('Auto')}
                     </button>
                     <input
                       id={`${inputId}-quality`}
@@ -841,8 +841,13 @@ export function ImageEditorPanel({
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
               <span>
-                Source: {state.source.fileName} ({state.source.width}&times;{state.source.height} px,{' '}
-                {formatBytesToKb(state.source.fileSize)}, {state.source.detectedFormat.toUpperCase()})
+                {tr('Source: {name} ({width}×{height} px, {size}, {format})', {
+                  name: state.source.fileName,
+                  width: state.source.width,
+                  height: state.source.height,
+                  size: formatBytesToKb(state.source.fileSize),
+                  format: state.source.detectedFormat.toUpperCase(),
+                })}
               </span>
             </div>
           </div>
@@ -934,7 +939,7 @@ export function ImageEditorPanel({
                           <XCircle className="h-3.5 w-3.5 text-rose-600" aria-hidden="true" />
                         )}
                         <span>
-                          Dimensions match {Math.round(targetWidthPx)}&times;{Math.round(targetHeightPx)} px
+                          {tr('Dimensions match {width}×{height} px', { width: Math.round(targetWidthPx), height: Math.round(targetHeightPx) })}
                         </span>
                       </li>
                       <li className="flex items-center gap-1.5">
@@ -944,13 +949,13 @@ export function ImageEditorPanel({
                           <XCircle className="h-3.5 w-3.5 text-rose-600" aria-hidden="true" />
                         )}
                         <span>
-                          File weight {state.output.actualKB} KB within {minKB}&ndash;{maxKB} KB
+                          {tr('File weight {actual} KB within {min}–{max} KB', { actual: state.output.actualKB, min: minKB, max: maxKB })}
                         </span>
                       </li>
                       <li className="flex items-center gap-1.5">
                         <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
                         <span>
-                          Genuine .{fileExt} bytes &amp; {state.output.dpi || dpi} DPI metadata
+                          {tr('Genuine .{ext} bytes & {dpi} DPI metadata', { ext: fileExt, dpi: state.output.dpi || dpi })}
                         </span>
                       </li>
                       <li className="flex items-center gap-1.5">

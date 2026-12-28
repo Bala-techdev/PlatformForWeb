@@ -1,3 +1,5 @@
+import { useCopy } from '../locales/useCopy.js';
+import { translateImageMessage } from '../locales/imageMessages.js';
 import { verifyImage } from '../utils/imageReview.js';
 import { UploadArt, BrowseAction } from './ToolWorkspace.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -28,6 +30,7 @@ const BG_PRESETS = [
  * and honest confidence reporting on complex backgrounds.
  */
 export function PhotoBackgroundTool() {
+  const tr = useCopy();
   const inputId = useId();
   const fileInputRef = useRef(null);
   const afterCanvasRef = useRef(null);
@@ -242,9 +245,7 @@ export function PhotoBackgroundTool() {
       <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 text-xs text-slate-700">
         <div className="flex items-start gap-2.5">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" aria-hidden="true" />
-          <p>
-            Processed 100% locally via Canvas pixel segmentation. Works best when the original photo has a plain or evenly lit wall behind you; complex indoor/outdoor backgrounds cannot be cleanly separated without artifacts.
-          </p>
+          <p>{tr("Processed 100% locally via Canvas pixel segmentation. Works best when the original photo has a plain or evenly lit wall behind you; complex indoor/outdoor backgrounds cannot be cleanly separated without artifacts.") + " "}</p>
         </div>
       </div>
 
@@ -263,7 +264,7 @@ export function PhotoBackgroundTool() {
           className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
-          <span>{error}</span>
+          <span>{translateImageMessage(error, tr)}</span>
         </div>
       ) : null}
 
@@ -280,17 +281,15 @@ export function PhotoBackgroundTool() {
         >
           <UploadArt />
           <p className="mt-3 text-sm font-semibold text-slate-900">
-            {busy ? 'Reading photograph...' : 'Upload, drop, or paste photograph'}
+            {busy ? tr("Reading photograph...") : tr("Upload, drop, or paste photograph")}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
-            Original image remains untouched. Zero server uploads (Ctrl+V supported).
-          </p>
+          <p className="mt-1 text-xs text-slate-500">{tr("Original image remains untouched. Zero server uploads (Ctrl+V supported).") + " "}</p>
           <BrowseAction />
         </label>
       ) : (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex gap-1.5" role="tablist" aria-label="Preview view">
+            <div className="flex gap-1.5" role="tablist" aria-label={tr("Preview view")}>
               {[
                 { id: 'split', label: 'Before / After' },
                 { id: 'after', label: 'Processed Only' },
@@ -308,7 +307,7 @@ export function PhotoBackgroundTool() {
                       : 'border-slate-200 bg-white text-slate-700'
                   }`}
                 >
-                  {tab.label}
+                  {tr(tab.label)}
                 </button>
               ))}
             </div>
@@ -319,17 +318,13 @@ export function PhotoBackgroundTool() {
                 onClick={() => fileInputRef.current?.click()}
                 className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
               >
-                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                Replace
-              </button>
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />{tr("Replace") + " "}</button>
               <button
                 type="button"
                 onClick={handleClear}
                 className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-rose-600 hover:bg-rose-50"
               >
-                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Clear
-              </button>
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />{tr("Clear") + " "}</button>
             </div>
           </div>
 
@@ -341,12 +336,10 @@ export function PhotoBackgroundTool() {
             >
               {viewMode !== 'after' ? (
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                    Before (Original Unchanged)
-                  </p>
+                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">{tr("Before (Original Unchanged)") + " "}</p>
                   <img
                     src={source.previewUrl}
-                    alt="Original photograph"
+                    alt={tr("Original photograph")}
                     className="max-h-72 w-full rounded border border-slate-200 bg-white object-contain"
                   />
                 </div>
@@ -357,8 +350,7 @@ export function PhotoBackgroundTool() {
                   viewMode === 'before' ? 'hidden' : ''
                 }`}
               >
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-indigo-700">
-                  After ({isTransparent ? 'Transparent PNG' : activeColorHex})
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-indigo-700">{tr("After (")}{isTransparent ? tr("Transparent PNG") : activeColorHex})
                 </p>
                 <div
                   className="rounded border border-slate-200 p-1"
@@ -375,7 +367,7 @@ export function PhotoBackgroundTool() {
                 >
                   <canvas
                     ref={afterCanvasRef}
-                    aria-label="Background replaced photograph preview"
+                    aria-label={tr("Background replaced photograph preview")}
                     onMouseDown={(e) => {
                       if (brushMode !== 'none') {
                         drawingRef.current = true;
@@ -402,9 +394,7 @@ export function PhotoBackgroundTool() {
             <div className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 lg:col-span-5">
               <div className="space-y-4">
                 <div>
-                  <span className="block text-xs font-semibold text-slate-800">
-                    Replacement Background
-                  </span>
+                  <span className="block text-xs font-semibold text-slate-800">{tr("Replacement Background") + " "}</span>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {BG_PRESETS.map((opt) => (
                       <button
@@ -417,7 +407,7 @@ export function PhotoBackgroundTool() {
                             : 'border-slate-200 bg-white text-slate-700'
                         }`}
                       >
-                        {opt.label}
+                        {tr(opt.label)}
                       </button>
                     ))}
                     <button
@@ -428,16 +418,14 @@ export function PhotoBackgroundTool() {
                           ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
                           : 'border-slate-200 bg-white text-slate-700'
                       }`}
-                    >
-                      Custom Color
-                    </button>
+                    >{tr("Custom Color") + " "}</button>
                   </div>
 
                   {bgPreset === 'custom' ? (
                     <div className="mt-2 flex items-center gap-2">
                       <input
                         type="color"
-                        aria-label="Custom background color"
+                        aria-label={tr("Custom background color")}
                         value={customHex}
                         onChange={(e) => setCustomHex(e.target.value)}
                         className="h-9 w-12 rounded border border-slate-300 bg-white p-0.5"
@@ -451,9 +439,7 @@ export function PhotoBackgroundTool() {
 
                 <div>
                   <div className="flex justify-between text-xs text-slate-700">
-                    <label htmlFor="bg-tolerance" className="font-medium">
-                      Color Tolerance
-                    </label>
+                    <label htmlFor="bg-tolerance" className="font-medium">{tr("Color Tolerance") + " "}</label>
                     <span className="font-mono">{tolerance}</span>
                   </div>
                   <input
@@ -469,9 +455,7 @@ export function PhotoBackgroundTool() {
 
                 <div>
                   <div className="flex justify-between text-xs text-slate-700">
-                    <label htmlFor="bg-feather" className="font-medium">
-                      Edge Cleanup &amp; Feathering
-                    </label>
+                    <label htmlFor="bg-feather" className="font-medium">{tr("Edge Cleanup & Feathering") + " "}</label>
                     <span className="font-mono">{featherStrength}%</span>
                   </div>
                   <input
@@ -488,9 +472,7 @@ export function PhotoBackgroundTool() {
                 {/* Manual Touch-up Brush Fallback */}
                 <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-800">
-                      Manual Touch-Up Brush
-                    </span>
+                    <span className="text-xs font-semibold text-slate-800">{tr("Manual Touch-Up Brush") + " "}</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -500,9 +482,7 @@ export function PhotoBackgroundTool() {
                         }
                       }}
                       className="text-[11px] font-medium text-indigo-600 hover:underline"
-                    >
-                      Clear Strokes
-                    </button>
+                    >{tr("Clear Strokes") + " "}</button>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {[
@@ -520,14 +500,14 @@ export function PhotoBackgroundTool() {
                             : 'border-slate-200 bg-white text-slate-700'
                         }`}
                       >
-                        {b.label}
+                        {tr(b.label)}
                       </button>
                     ))}
                   </div>
                   {brushMode !== 'none' ? (
                     <div>
                       <div className="flex justify-between text-[11px] text-slate-600">
-                        <label htmlFor="bg-brush-size">Brush Radius</label>
+                        <label htmlFor="bg-brush-size">{tr("Brush Radius")}</label>
                         <span className="font-mono">{brushRadius} px</span>
                       </div>
                       <input
@@ -557,13 +537,11 @@ export function PhotoBackgroundTool() {
                       ) : (
                         <AlertTriangle className="h-4 w-4 text-amber-600" aria-hidden="true" />
                       )}
-                      <span>
-                        Separation Confidence: {stats.confidence.toUpperCase()} (
-                        {Math.round(stats.backgroundPixelRatio * 100)}% backdrop matched)
-                      </span>
+                      <span>{tr("Separation Confidence:") + " "}{tr(stats.confidence.toUpperCase())} (
+                        {Math.round(stats.backgroundPixelRatio * 100)}{tr("% backdrop matched)") + " "}</span>
                     </div>
                     {stats.warningMessage ? (
-                      <p className="mt-1.5 leading-relaxed">{stats.warningMessage}</p>
+                      <p className="mt-1.5 leading-relaxed">{tr(stats.warningMessage)}</p>
                     ) : null}
                   </div>
                 ) : null}
@@ -577,9 +555,7 @@ export function PhotoBackgroundTool() {
                     onClick={() => handleDownload('jpeg')}
                     className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
                   >
-                    <Download className="h-4 w-4" aria-hidden="true" />
-                    Download JPG
-                  </button>
+                    <Download className="h-4 w-4" aria-hidden="true" />{tr("Download JPG") + " "}</button>
                 ) : null}
                 <button
                   type="button"
@@ -591,8 +567,7 @@ export function PhotoBackgroundTool() {
                       : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
-                  <Download className="h-4 w-4" aria-hidden="true" />
-                  Download PNG {isTransparent ? '(Transparent)' : ''}
+                  <Download className="h-4 w-4" aria-hidden="true" />{tr("Download PNG") + " "}{isTransparent ? tr("(Transparent)") : ''}
                 </button>
               </div>
             </div>

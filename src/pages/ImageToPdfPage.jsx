@@ -5,27 +5,31 @@ import { useLanguage } from '../hooks/useLanguage.js';
 import toolContent from '../data/toolContent.json';
 import { PAGE_CONTENT_BY_PATH } from '../data/pageContent/index.js';
 import { buildToolJsonLd } from '../utils/toolSeo.js';
+import { useCopy } from '../locales/useCopy.js';
+import { translateContent } from '../locales/translateContent.js';
 
 export default function ImageToPdfPage() {
   const { t } = useLanguage();
+  const tr = useCopy();
   const page = t.pages.imageToPdf;
   const pageContent = PAGE_CONTENT_BY_PATH['/image-to-pdf'] || null;
   const structuredData = buildToolJsonLd({
-    name: 'Image to PDF',
-    description: page.seoDescription,
+    name: tr('Image to PDF'),
+    description: tr(page.seoDescription),
     path: '/image-to-pdf',
-    steps: pageContent?.steps || toolContent.imageToPdf?.steps,
-    faqs: pageContent?.faqs || toolContent.imageToPdf?.faqs,
-    breadcrumbName: 'Image to PDF',
+    steps: translateContent(pageContent?.steps || toolContent.imageToPdf?.steps, tr),
+    faqs: translateContent(pageContent?.faqs || toolContent.imageToPdf?.faqs, tr),
+    breadcrumbName: tr('Image to PDF'),
+    homeName: tr('Home'),
     parentPath: '/pdf-tools',
-    parentName: 'PDF Tools',
+    parentName: tr('PDF Tools'),
   });
 
   return (
     <>
       <SeoHead
-        title={page.seoTitle}
-        description={page.seoDescription}
+        title={tr(page.seoTitle)}
+        description={tr(page.seoDescription)}
         path="/image-to-pdf"
         structuredData={structuredData}
       />
@@ -33,27 +37,28 @@ export default function ImageToPdfPage() {
         toolId="image-to-pdf"
         canonicalPath="/image-to-pdf"
         backTo="/"
-        backLabel="Home"
-        badgeCategory="PDF Conversion"
-        title={page.heading}
-        subtitle={page.description}
-        toolEditorial={toolContent.imageToPdf}
+        backLabel={tr('Home')}
+        badgeCategory={tr('PDF Conversion')}
+        title={tr(page.heading)}
+        subtitle={tr(page.description)}
+        localizePageContent
+        toolEditorial={translateContent(toolContent.imageToPdf, tr)}
         pageContent={pageContent}
         relatedToolLinks={[
           {
             to: '/pdf-merger',
-            label: 'PDF Merger',
-            description: 'Combine multiple local PDF documents cleanly in order',
+            label: tr('PDF Merger'),
+            description: tr('Combine multiple local PDF documents cleanly in order'),
           },
           {
             to: '/pdf-tools',
-            label: 'PDF Tools & Split/Rotate',
-            description: 'Extract ranges, rotate sideways PDFs, or strip locks',
+            label: tr('PDF Tools & Split/Rotate'),
+            description: tr('Extract ranges, rotate sideways PDFs, or strip locks'),
           },
           {
             to: '/exam-checklist',
-            label: 'Exam Document Checklist',
-            description: 'Check required files and export an A4 checklist PDF',
+            label: tr('Exam Document Checklist'),
+            description: tr('Check required files and export an A4 checklist PDF'),
           },
         ]}
       >

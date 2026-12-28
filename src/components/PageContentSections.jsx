@@ -1,4 +1,3 @@
-import { LOCALIZED_EXAM_EDITORIAL_PATHS } from '../data/examRouteSlugs.js';
 import { Link } from 'react-router-dom';
 import { SampleImageExample } from './SampleImageExample.jsx';
 import { SamplePdfExample } from './SamplePdfExample.jsx';
@@ -46,9 +45,6 @@ export function PageContentSections({
   content = view;
   const labels = content.labels || {};
   const sampleLabels = labels.sample || null;
-  const examCopy = LOCALIZED_EXAM_EDITORIAL_PATHS.has(content.path)
-    ? tx
-    : (text) => text;
 
   return (
     <div data-seo-content className="space-y-6">
@@ -209,11 +205,12 @@ export function PageContentSections({
           caption={content.workedExample.caption}
           labels={sampleLabels}
           targetKb={content.workedExample.targetKb || 200}
+          translate={localize ? tx : undefined}
         />
       ) : content.workedExample ? (
         <SampleImageExample
           asset={content.workedExample.asset}
-          translate={LOCALIZED_EXAM_EDITORIAL_PATHS.has(content.path) ? tx : undefined}
+          translate={localize ? tx : undefined}
           alt={content.workedExample.alt}
           caption={content.workedExample.caption}
           width={content.workedExample.width}
@@ -271,7 +268,7 @@ export function PageContentSections({
             <p className="font-semibold text-slate-900 dark:text-white">
               {tx(labels.authorLabel || 'Reviewed by')} {AUTHOR_NAME}
             </p>
-            <p className="mt-1 text-slate-600 dark:text-slate-300">{examCopy(labels.authorBio || AUTHOR_BIO)}</p>
+            <p className="mt-1 text-slate-600 dark:text-slate-300">{tx(labels.authorBio || AUTHOR_BIO)}</p>
           </>
         ) : (
           <p className="font-medium text-slate-700 dark:text-slate-200">
@@ -282,7 +279,7 @@ export function PageContentSections({
           <p className="mt-2 text-slate-600 dark:text-slate-300">
             {rulesVerified && rulesLastVerified
               ? `Rules last verified: ${rulesLastVerified}.`
-              : examCopy('Standard OTR baseline guide — always confirm final requirements in your active official notification.')}
+              : tx('Standard OTR baseline guide — always confirm final requirements in your active official notification.')}
           </p>
         ) : null}
         <div className="mt-3 flex flex-wrap gap-4 font-semibold">

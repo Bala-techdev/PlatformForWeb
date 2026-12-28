@@ -10,7 +10,7 @@ Branch: `feat/v3-3-complete-multilingual`, based on `origin/main` at the start o
 - [x] P1-4B — Tamil/Hindi shared hub and collection pass complete in code. All Tools, Document Tools, Student Tools, Exam Kits, Exam Notifications, Official Portals, Resources, Calculators, and Blog/Guides index shared copy, data-driven labels, FAQs, guidance, and guide summaries were localized. Individual tool interfaces and full article bodies remain deferred; native editorial approval is pending.
 - [ ] Batch 2 — remaining shared-tool UI coverage and native review.
 - [ ] Batch 3 — high-traffic pilot tools.
-- [ ] Batch 4 — image tools, exam kits and checklist. P1-4C1 is in progress; shared image controls and selected tool copy are localized, with editorial sections still pending.
+- [ ] Batch 4 — image tools, exam kits and checklist. P1-4C1 image resizing, P1-4C2 exam kits, and P1-4C3 remaining image and signature tools are complete in code. Checklist work and native editorial review remain open.
 - [ ] Batch 5 — calculators and student hub.
 - [ ] Batch 6 — trust, legal and hub pages.
 - [ ] Batch 7 — Flow, DataLab and utilities.
@@ -69,6 +69,50 @@ The misleading Tamil verified-exam wording was corrected while preserving F4 saf
 - Node v24.21.0 verification passed the production build, `check:i18n`, 58 focused localization and F4 tests, `check:links`, `check:schema`, and `git diff --check`. The build retained 591 routes, 119 sitemap URLs, and 0/231 verified rules. Each of the seven routes had 0 Tamil and 0 Hindi unintended English fallbacks in the generated main content and labels, excluding official names, URLs, and technical terms. All fourteen pages retained canonical URLs, `noindex, follow`, and official links. Localized metadata, HowTo steps, and FAQ content were checked separately. Native review, browser checks, and manual owner actions remain deferred.
 - Completed distinct Tamil and Hindi editorial copy for US DS-160 (`/visa-photo-resizer`), UK Passport (`/exam-kits/uk-passport`), Schengen Visa (`/exam-kits/schengen-visa`), Canada IRCC (`/exam-kits/canada-ircc`), Australia (`/australia-photo-resizer`), and UAE (`/uae-photo-resizer`). The guides retain each route’s separate application process, digital and printed photo guidance where present, official links, and technical references. The two TNPSC secondary guides also received missing translations found during the all-kit inspection.
 - Final verification on Node v24.21.0 covered the production build, `check:i18n`, 77 localization and F4 regression tests, `check:links`, `check:schema`, `check:sitemap`, and `git diff --check`. All 58 generated Tamil and Hindi kit pages had zero unintended English fallback in rendered copy and accessibility labels. The inspection also confirmed localized titles, descriptions, social metadata, and visitor-facing JSON-LD, with existing canonical URLs and `noindex, follow`. Official names, technical terms, URLs, language choices, and the verbatim declaration were retained. The build generated 591 routes and 119 sitemap URLs. F4 manual safe mode remains in effect with 0/231 verified rules. Native editorial review, unavailable browser checks, and manual owner actions remain deferred.
+
+## P1-4C3 remaining image and signature tools
+
+- Localized the seven tool families in Tamil and Hindi across nine registered routes. This covers the existing workspace, upload and processing states, validation and technical results, original editorial guidance, diagrams, examples, FAQ copy, accessibility labels, metadata, and structured data.
+- Preserved browser-local processing, user-entered values and filenames, print geometry, and the existing image algorithms. Both checker routes still use F4 manual safe mode. Exam rule verification is 0/231. Existing canonical and indexing policies apply.
+
+| Route | Tamil fallback | Hindi fallback |
+| --- | ---: | ---: |
+| `/photo-name-date-strip` | 0 | 0 |
+| `/signature-cleaner` | 0 | 0 |
+| `/thumb-impression-cleaner` | 0 | 0 |
+| `/photo-signature-joiner` | 0 | 0 |
+| `/passport-photo-sheet` | 0 | 0 |
+| `/photo-background` | 0 | 0 |
+| `/background-tools` | 0 | 0 |
+| `/photo-checker` | 0 | 0 |
+| `/exam-photo-checker` | 0 | 0 |
+
+- The generated-page scan covered 18 pages, visible copy, accessibility attributes, metadata, and visitor-facing JSON-LD. Official names, brand names, file formats, units, color codes, and example names retain their original forms.
+- Verification on Node 24.21.0 passed the production build, `check:i18n`, 40 focused localization, image processing, and F4 tests, `check:links`, `check:schema`, `check:sitemap`, and `git diff --check`. The build retained 591 routes and 119 sitemap URLs. Native editorial review and unavailable visual browser checks remain pending.
+
+## P1-4C4 remaining image utilities and PDF tools (Phases 1–3)
+
+- Completed Tamil and Hindi localization across 27 additional canonical routes (54 generated pages) while preserving uncommitted P1-4C3 work, English functionality, and the existing Tamil 100 KB pilot path (`/ta/compress-pdf-to-100kb`).
+- Merged 2,218 new unique Tamil and 2,218 new unique Hindi translations into `src/locales/ta/catalog.json` and `src/locales/hi/catalog.json` (6,018 keys each, exact key parity, matching `{placeholders}`, clean UTF-8, glossary aligned).
+- Added dynamic message translators `src/locales/smartFixMessages.js` and `src/locales/pdfMessages.js` without altering underlying PDF/image processing algorithms, password protections, or download integrity.
+- Also finished remaining untranslated controls inside `src/components/ImageEditorPanel.jsx` (JPG Quality Mode, Source line, output checklist lines), `src/components/SampleImageExample.jsx`, `src/components/SamplePdfExample.jsx`, and `src/components/PdfReview.jsx` (for non-pilot Tamil and all Hindi routes).
+
+| Phase | Routes | TA fallback | HI fallback |
+| --- | --- | ---: | ---: |
+| Phase 1 — Remaining image utilities | `/heic-to-jpg`, `/webp-to-jpg`, `/png-to-jpg`, `/jpg-to-png`, `/image-to-webp`, `/bmp-to-jpg`, `/tnpsc-signature-resizer`, `/preset-builder`, `/smart-fix` (9 routes) | 0 | 0 |
+| Phase 2 — PDF compression & conversion | `/pdf-compressor`, `/compress-pdf-to-50kb`, `/compress-pdf-to-100kb` (pilot preserved), `/compress-aadhaar-pdf`, `/compress-pan-card-pdf`, `/compress-marksheet-pdf`, `/image-to-pdf`, `/pdf-to-jpg`, `/word-to-pdf`, `/pdf-to-word`, `/document-scanner` (11 routes) | 0 | 0 |
+| Phase 3 — PDF editing & productivity | `/pdf-tools`, `/pdf-merger`, `/add-page-numbers-pdf`, `/watermark-pdf`, `/unlock-pdf`, `/sign-pdf`, `/pdf-health-checker` (7 routes) | 0 | 0 |
+
+- Generated-page scan covered all 54 Tamil and Hindi HTML pages (visible `<main>` copy, `aria-label`/`placeholder`/`title`/`alt`, `<title>`, meta description, and visitor-facing JSON-LD): 0 suspicious English segments; 3,543–14,970 target-script characters per page.
+- Robots & canonical rules preserved: `/ta/compress-pdf-to-100kb` retains `index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1`; the other 53 pages retain `noindex, follow`.
+- Verification on Node v24.21.0:
+  - `npm run build` / `check:rules`: passed (591 routes, 119 sitemap URLs, 0/231 verified exam rules, F4 safe mode active).
+  - `check:i18n`, `check:links`, `check:schema` (1,656 JSON-LD blocks), `check:sitemap`, `check:placeholders`: passed (0 issues).
+  - `check:duplicates`: 0 duplicate titles/descriptions/H1s and 0 shingle pairs ≥70%; 2 pre-existing SEO-map title diffs (`/ibps-po-clerk-kit`, `/tnpsc-photo-resizer`).
+  - Targeted Vitest suite (17 files: image/PDF tools, Smart Fix, PDF health, Indic PDF, F4 safe mode, Tamil pilot, P1-4A/B/C1/C2/C3, hydration): 201/201 passed after build completed.
+  - Trailing whitespace check on all 30 modified/created files: 0 issues (`git diff --check` could not run inside sandbox because the worktree `.git` pointer resolves outside the mounted workspace).
+  - Browser visual/interactive verification: local preview server started (`http://127.0.0.1:4173/`), but Chrome DevTools remote debugging was unavailable (`DevToolsActivePort ENOENT`), so live desktop/mobile screenshots and synthetic upload/download browser checks remain pending.
+- Exact next unfinished localization task: Remaining non-PDF/non-image routes — OCR routes (`/image-to-text`, `/tamil-ocr`, `/hindi-ocr`), document/spreadsheet/Word utilities (`SpreadsheetCleanerTool`, `WordFormatterTool`, `WordCounterTool`), student tools (Resume Maker, QR, Typing, Tamil Font Converter, Study Timetable), calculators, exam checklist, trust/legal pages, Flow/DataLab, and selected blog guides. Native Tamil/Hindi editorial review remains pending.
 
 ## Review notes
 

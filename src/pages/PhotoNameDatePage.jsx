@@ -1,3 +1,4 @@
+import { useCopy } from '../locales/useCopy.js';
 import { SeoHead } from '../components/SeoHead.jsx';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { PhotoNameDateTool } from '../components/PhotoNameDateTool.jsx';
@@ -6,10 +7,11 @@ import { PAGE_CONTENT_BY_PATH } from '../data/pageContent/index.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
 
 export default function PhotoNameDatePage() {
+  const tr = useCopy();
   const pageContent = PAGE_CONTENT_BY_PATH['/photo-name-date-strip'] || null;
-  const title = 'Photo with Name & Date Strip | Formzilo';
+  const title = tr('Photo with Name & Date Strip | Formzilo');
   const description =
-    'Add uppercase candidate name and DD-MM-YYYY date on a white strip below passport photos locally in your browser with exact KB verification.';
+    tr('Add uppercase candidate name and DD-MM-YYYY date on a white strip below passport photos locally in your browser with exact KB verification.');
 
   const visibleFaqs = (pageContent?.faqs || toolContent.photoNameDateStrip?.faqs || [])
     .map((f) => ({
@@ -20,8 +22,8 @@ export default function PhotoNameDatePage() {
 
   const faqs = visibleFaqs.map((f) => ({
     '@type': 'Question',
-    name: f.question,
-    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    name: tr(f.question),
+    acceptedAnswer: { '@type': 'Answer', text: tr(f.answer) },
   }));
 
   return (
@@ -35,11 +37,11 @@ export default function PhotoNameDatePage() {
             '@context': 'https://schema.org',
             '@type': 'BreadcrumbList',
             itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+              { '@type': 'ListItem', position: 1, name: tr('Home'), item: `${SITE_ORIGIN}/` },
               {
                 '@type': 'ListItem',
                 position: 2,
-                name: 'Photo + Name & Date Strip',
+                name: tr('Photo + Name & Date Strip'),
                 item: `${SITE_ORIGIN}/photo-name-date-strip`,
               },
             ],
@@ -59,27 +61,28 @@ export default function PhotoNameDatePage() {
         toolId="photo-name-date-strip"
         canonicalPath="/photo-name-date-strip"
         backTo="/exam-kits"
-        backLabel="All Exam Kits"
-        badgeCategory="Stamp Utility"
-        title="Photo with Name & Date Strip Stamper"
-        subtitle="Add a clean white bottom band showing your uppercase name and photo date (DD-MM-YYYY) with exact pixel and KB verification."
+        backLabel={tr('All Exam Kits')}
+        badgeCategory={tr('Stamp Utility')}
+        title={tr('Photo with Name & Date Strip Stamper')}
+        subtitle={tr('Add a clean white bottom band showing your uppercase name and photo date (DD-MM-YYYY) with exact pixel and KB verification.')}
+        localizePageContent
         toolEditorial={toolContent.photoNameDateStrip}
         pageContent={pageContent}
         relatedToolLinks={[
           {
             to: '/tnpsc-photo-resizer',
             label: 'TNPSC Photo Resizer',
-            description: 'TNPSC OTR photo & signature preparation tool (manual safe mode)',
+            description: tr('TNPSC OTR photo & signature preparation tool (manual safe mode)'),
           },
           {
             to: '/photo-background',
             label: 'Photo Background Tools',
-            description: 'Clean bedroom wall backdrops to white before stamping',
+            description: tr('Clean bedroom wall backdrops to white before stamping'),
           },
           {
             to: '/custom-kb-resizer',
             label: 'Custom KB Resizer',
-            description: 'Set any custom dimension & target KB range',
+            description: tr('Set any custom dimension & target KB range'),
           },
         ]}
       >

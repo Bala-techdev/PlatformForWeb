@@ -13,8 +13,11 @@ import {
 } from './DocumentToolShell.jsx';
 import { addPageNumbersToPdf } from '../utils/pdfCompressorEngine.js';
 import { triggerBlobDownload } from '../utils/download.js';
+import { useCopy } from '../locales/useCopy.js';
+import { translatePdfMessage } from '../locales/pdfMessages.js';
 
 export function PdfPageNumbersTool() {
+  const tr = useCopy();
   const [file, setFile] = useState(null);
   const [position, setPosition] = useState('bottom-center');
   const [formatStyle, setFormatStyle] = useState('page-of-total');
@@ -46,7 +49,7 @@ export function PdfPageNumbersTool() {
     const chosen = incoming[0];
     if (!chosen) return;
     if (chosen.type !== 'application/pdf' && !chosen.name.toLowerCase().endsWith('.pdf')) {
-      setError('Please select a valid .pdf file.');
+      setError(tr('Please select a valid .pdf file.'));
       return;
     }
     setExclude('');
@@ -70,7 +73,7 @@ export function PdfPageNumbersTool() {
       await assertPdfCopy(outBytes);
       setResultBlob(new Blob([outBytes], { type: 'application/pdf' }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to add page numbers.');
+      setError(translatePdfMessage(err instanceof Error ? err.message : 'Failed to add page numbers.', tr));
     } finally {
       setProcessing(false);
     }
@@ -107,14 +110,14 @@ export function PdfPageNumbersTool() {
                 {file.name} ({formatBytesCompact(file.size)})
               </span>
               <button type="button" onClick={resetAll} className="font-semibold text-rose-600">
-                Clear
+                {tr('Clear')}
               </button>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div>
                 <label htmlFor="pn-pos" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Position
+                  {tr('Position')}
                 </label>
                 <select
                   id="pn-pos"
@@ -122,16 +125,16 @@ export function PdfPageNumbersTool() {
                   onChange={(e) => setPosition(e.target.value)}
                   className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-900"
                 >
-                  <option value="bottom-center">Bottom Center</option>
-                  <option value="bottom-right">Bottom Right</option>
-                  <option value="bottom-left">Bottom Left</option>
-                  <option value="top-right">Top Right</option>
-                  <option value="top-center">Top Center</option>
+                  <option value="bottom-center">{tr('Bottom Center')}</option>
+                  <option value="bottom-right">{tr('Bottom Right')}</option>
+                  <option value="bottom-left">{tr('Bottom Left')}</option>
+                  <option value="top-right">{tr('Top Right')}</option>
+                  <option value="top-center">{tr('Top Center')}</option>
                 </select>
               </div>
               <div>
                 <label htmlFor="pn-fmt" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Format
+                  {tr('Format')}
                 </label>
                 <select
                   id="pn-fmt"
@@ -139,14 +142,14 @@ export function PdfPageNumbersTool() {
                   onChange={(e) => setFormatStyle(e.target.value)}
                   className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-900"
                 >
-                  <option value="page-of-total">Page 1 of N</option>
-                  <option value="page-x">Page 1</option>
+                  <option value="page-of-total">{tr('Page 1 of N')}</option>
+                  <option value="page-x">{tr('Page 1')}</option>
                   <option value="number">1, 2, 3</option>
                 </select>
               </div>
               <div>
                 <label htmlFor="pn-start" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Start Number
+                  {tr('Start Number')}
                 </label>
                 <input
                   id="pn-start"
@@ -159,7 +162,7 @@ export function PdfPageNumbersTool() {
               </div>
               <div>
                 <label htmlFor="pn-size" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Font Size (pt)
+                  {tr('Font Size (pt)')}
                 </label>
                 <input
                   id="pn-size"
@@ -179,9 +182,9 @@ export function PdfPageNumbersTool() {
                 checked={skipFirstPage}
                 onChange={(e) => setSkipFirstPage(e.target.checked)}
               />
-              <span>Skip cover page (start numbering on page 2)</span>
+              <span>{tr('Skip cover page (start numbering on page 2)')}</span>
             </label>
-            <label className="block text-sm">Exclude original pages (remaining numbers run consecutively)
+            <label className="block text-sm">{tr('Exclude original pages (remaining numbers run consecutively)')}
               <input value={exclude} onChange={e=>setExclude(e.target.value)} placeholder="2, 4-6" className="block min-h-11 max-w-full rounded-lg border bg-transparent px-3"/>
             </label>
 
@@ -192,7 +195,7 @@ export function PdfPageNumbersTool() {
                 onClick={handleApply}
                 className="inline-flex min-h-[44px] items-center rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
               >
-                {processing ? 'Stamping...' : 'Add Page Numbers'}
+                {tr(processing ? 'Stamping...' : 'Add Page Numbers')}
               </button>
             </div>
           </div>
@@ -216,7 +219,7 @@ export function PdfPageNumbersTool() {
                   id="numbered-pdf-preview-heading"
                   className="text-sm font-semibold text-slate-900 dark:text-white"
                 >
-                  Preview numbered PDF
+                  {tr('Preview numbered PDF')}
                 </h2>
                 {resultPreviewUrl ? (
                   <a
@@ -225,19 +228,19 @@ export function PdfPageNumbersTool() {
                     rel="noopener noreferrer"
                     className="min-h-[40px] inline-flex items-center rounded-lg px-3 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-slate-700"
                   >
-                    Open preview in new tab
+                    {tr('Open preview in new tab')}
                   </a>
                 ) : null}
               </div>
               {resultPreviewUrl ? (
                 <iframe
                   src={resultPreviewUrl}
-                  title="Numbered PDF preview"
+                  title={tr('Numbered PDF preview')}
                   className="h-[70vh] min-h-[420px] w-full bg-slate-100 dark:bg-slate-950"
                 />
               ) : (
                 <p role="status" className="p-4 text-sm text-slate-600 dark:text-slate-300">
-                  Preparing PDF preview...
+                  {tr('Preparing PDF preview...')}
                 </p>
               )}
             </section>
@@ -250,7 +253,7 @@ export function PdfPageNumbersTool() {
               className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
-              Download Numbered PDF
+              {tr('Download Numbered PDF')}
             </button>
           </div>
         ) : null}

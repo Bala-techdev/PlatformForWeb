@@ -17,8 +17,11 @@ import {
   runPdfOcr,
 } from '../utils/pdfToWord.js';
 import { triggerBlobDownload } from '../utils/download.js';
+import { useCopy } from '../locales/useCopy.js';
+import { translatePdfMessage } from '../locales/pdfMessages.js';
 
 export function PdfToWordTool() {
+  const tr = useCopy();
   const [file, setFile] = useState(null);
   const [pdfBytes, setPdfBytes] = useState(null);
   const [extracted, setExtracted] = useState(null); // { pageCount, pages, isScanned }
@@ -41,7 +44,7 @@ export function PdfToWordTool() {
     const chosen = incoming[0];
     if (!chosen) return;
     if (chosen.type !== 'application/pdf' && !chosen.name.toLowerCase().endsWith('.pdf')) {
-      setError('Unsupported file type. Please choose a valid .pdf document.');
+      setError(tr('Unsupported file type. Please choose a valid .pdf document.'));
       return;
     }
 
@@ -52,7 +55,7 @@ export function PdfToWordTool() {
 
     setProcessing(true);
     setProgress(15);
-    setStatusText('Inspecting PDF text layer...');
+    setStatusText(tr('Inspecting PDF text layer...'));
     const controller = new AbortController();
     abortRef.current = controller;
 
@@ -61,7 +64,7 @@ export function PdfToWordTool() {
         signal: controller.signal,
         onProgress: (p, txt) => {
           setProgress(p);
-          if (txt) setStatusText(txt);
+          if (txt) setStatusText(translatePdfMessage(txt, tr));
         },
       });
       setExtracted({
@@ -70,14 +73,12 @@ export function PdfToWordTool() {
       });
     } catch (err) {
       if (controller.signal.aborted || err?.name === 'AbortError') {
-        setError('Extraction cancelled.');
+        setError(tr('Extraction cancelled.'));
       } else {
         setError(
           /password/i.test(err?.message)
-            ? 'This PDF is password-protected. Unlock it first using Unlock PDF.'
-            : err instanceof Error
-              ? err.message
-              : 'Could not read this PDF.'
+            ? tr('This PDF is password-protected. Unlock it first using Unlock PDF.')
+            : translatePdfMessage(err instanceof Error ? err.message : 'Could not read this PDF.', tr)
         );
       }
     } finally {
@@ -92,7 +93,7 @@ export function PdfToWordTool() {
     setDocxBlob(null);
     setProcessing(true);
     setProgress(5);
-    setStatusText(`Initializing OCR (${ocrLang})...`);
+    setStatusText(tr('Initializing OCR ({lang})...', { lang: ocrLang }));
     const controller = new AbortController();
     abortRef.current = controller;
 
@@ -103,7 +104,7 @@ export function PdfToWordTool() {
         signal: controller.signal,
         onProgress: (p, txt) => {
           setProgress(p);
-          if (txt) setStatusText(txt);
+          if (txt) setStatusText(translatePdfMessage(txt, tr));
         },
       });
       setExtracted({
@@ -112,9 +113,9 @@ export function PdfToWordTool() {
       });
     } catch (err) {
       if (controller.signal.aborted || err?.name === 'AbortError') {
-        setError('OCR cancelled.');
+        setError(tr('OCR cancelled.'));
       } else {
-        setError(err instanceof Error ? err.message : 'OCR failed.');
+        setError(translatePdfMessage(err instanceof Error ? err.message : 'OCR failed.', tr));
       }
     } finally {
       setProcessing(false);
@@ -146,7 +147,7 @@ export function PdfToWordTool() {
       const outName = `${file.name.replace(/\.pdf$/i, '')}.docx`;
       triggerBlobDownload(blob, outName);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to build .docx file.');
+      setError(translatePdfMessage(err instanceof Error ? err.message : 'Failed to build .docx file.', tr));
     }
   };
 
@@ -169,7 +170,7 @@ export function PdfToWordTool() {
         <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
           <span>
-            <strong>Best for text documents &amp; clear scans:</strong> Extracts headings, paragraphs, lists, and simple tables. Complex multi-column magazines or decorative layouts may require minor edits in the preview below.
+            <strong>{tr('Best for text documents & clear scans:')}</strong> {tr('Extracts headings, paragraphs, lists, and simple tables. Complex multi-column magazines or decorative layouts may require minor edits in the preview below.')}
           </span>
         </div>
 
@@ -197,7 +198,7 @@ export function PdfToWordTool() {
               onClick={resetAll}
               className="min-h-[36px] text-xs font-semibold text-slate-600 hover:text-rose-600 dark:text-slate-300"
             >
-              Clear
+              {tr('Clear')}
             </button>
           </div>
         ) : null}
@@ -227,13 +228,13 @@ export function PdfToWordTool() {
                   <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
                     <ScanText className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
                     <span>
-                      {extracted.isScanned
+                      {tr(extracted.isScanned
                         ? 'Scanned PDF Detected (No Text Layer)'
-                        : 'Optional OCR for Image-Based Pages'}
+                        : 'Optional OCR for Image-Based Pages')}
                     </span>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-300">
-                    Language packs (English, Tamil, Hindi) load from this site. Offline use requires a cached engine and language pack.
+                    {tr('Language packs (English, Tamil, Hindi) load from this site. Offline use requires a cached engine and language pack.')}
                   </p>
                 </div>
               </div>
@@ -241,7 +242,7 @@ export function PdfToWordTool() {
               <div className="mt-3 grid gap-3 sm:grid-cols-3">
                 <div>
                   <label htmlFor="ocr-lang" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    OCR Language
+                    {tr('OCR Language')}
                   </label>
                   <select
                     id="ocr-lang"
@@ -250,16 +251,16 @@ export function PdfToWordTool() {
                     className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                   >
                     <option value="eng">English (eng)</option>
-                    <option value="tam">Tamil (tam)</option>
-                    <option value="hin">Hindi (hin)</option>
-                    <option value="eng+tam">English + Tamil</option>
-                    <option value="eng+hin">English + Hindi</option>
+                    <option value="tam">{tr('Tamil (tam)')}</option>
+                    <option value="hin">{tr('Hindi (hin)')}</option>
+                    <option value="eng+tam">{tr('English + Tamil')}</option>
+                    <option value="eng+hin">{tr('English + Hindi')}</option>
                   </select>
                 </div>
 
                 <div>
                   <label htmlFor="ocr-mode" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Speed vs Accuracy
+                    {tr('Speed vs Accuracy')}
                   </label>
                   <select
                     id="ocr-mode"
@@ -267,8 +268,8 @@ export function PdfToWordTool() {
                     onChange={(e) => setOcrAccuracy(e.target.value)}
                     className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                   >
-                    <option value="fast">Fast (1.5x scale)</option>
-                    <option value="accurate">Accurate (2.2x scale)</option>
+                    <option value="fast">{tr('Fast (1.5x scale)')}</option>
+                    <option value="accurate">{tr('Accurate (2.2x scale)')}</option>
                   </select>
                 </div>
 
@@ -278,7 +279,7 @@ export function PdfToWordTool() {
                     onClick={handleRunOcr}
                     className="min-h-[44px] w-full rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
                   >
-                    Run Local OCR
+                    {tr('Run Local OCR')}
                   </button>
                 </div>
               </div>
@@ -288,10 +289,10 @@ export function PdfToWordTool() {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                  Editable Text Preview ({extracted.pageCount} page{extracted.pageCount > 1 ? 's' : ''})
+                  {tr(extracted.pageCount > 1 ? 'Editable Text Preview ({count} pages)' : 'Editable Text Preview ({count} page)', { count: extracted.pageCount })}
                 </h3>
                 <span className="text-xs text-slate-500 dark:text-slate-400">
-                  Fix any typos before downloading .docx
+                  {tr('Fix any typos before downloading .docx')}
                 </span>
               </div>
 
@@ -301,16 +302,16 @@ export function PdfToWordTool() {
                     htmlFor={`pdf-word-page-${p.pageNumber}`}
                     className="text-xs font-semibold text-slate-600 dark:text-slate-300"
                   >
-                    Page {p.pageNumber}
+                    {tr('Page {page}', { page: p.pageNumber })}
                   </label>
                   {(!p.editedText.trim() || p.ocr || extracted.isScanned || /[�□]|\S{40}/u.test(p.editedText)) &&
-                    <p><mark>Review page {p.pageNumber} · {p.ocr && Number.isFinite(p.confidence) && 'OCR confidence '+Math.round(p.confidence)+'%. '}{p.editedText.trim()?'Possible recognition or spacing errors. Compare names and numbers.':'No readable text. Check the scan.'}</mark></p>}
+                    <p><mark>{tr('Review page {page}', { page: p.pageNumber })} · {p.ocr && Number.isFinite(p.confidence) ? `${tr('OCR confidence {percent}%.', { percent: Math.round(p.confidence) })} ` : ''}{tr(p.editedText.trim() ? 'Possible recognition or spacing errors. Compare names and numbers.' : 'No readable text. Check the scan.')}</mark></p>}
                   <textarea
                     id={`pdf-word-page-${p.pageNumber}`}
                     rows={6}
                     value={p.editedText}
                     onChange={(e) => updatePageText(p.pageNumber, e.target.value)}
-                    placeholder="No text extracted on this page yet—run OCR above or type text manually."
+                    placeholder={tr('No text extracted on this page yet—run OCR above or type text manually.')}
                     className="w-full rounded-xl border border-slate-300 bg-white p-3 text-xs leading-relaxed text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
                   />
                 </div>
@@ -321,7 +322,7 @@ export function PdfToWordTool() {
               <BeforeAfterSizeBar
                 originalBytes={file?.size}
                 resultBytes={docxBlob.size}
-                extraLabel={`${extracted.pageCount} page(s) exported`}
+                extraLabel={tr('{count} page(s) exported', { count: extracted.pageCount })}
                 onReset={resetAll}
               />
             ) : null}
@@ -333,14 +334,14 @@ export function PdfToWordTool() {
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
-                Download Editable DOCX
+                {tr('Download Editable DOCX')}
               </button>
               <button
                 type="button"
                 onClick={resetAll}
                 className="inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
               >
-                Process another file
+                {tr('Process another file')}
               </button>
             </div>
           </div>

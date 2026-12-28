@@ -13,8 +13,11 @@ import {
 } from './DocumentToolShell.jsx';
 import { addWatermarkToPdf } from '../utils/pdfCompressorEngine.js';
 import { triggerBlobDownload } from '../utils/download.js';
+import { useCopy } from '../locales/useCopy.js';
+import { translatePdfMessage } from '../locales/pdfMessages.js';
 
 export function PdfWatermarkTool() {
+  const tr = useCopy();
   const [file, setFile] = useState(null);
   const [text, setText] = useState('SELF ATTESTED');
   const [placement, setPlacement] = useState('diagonal');
@@ -45,7 +48,7 @@ export function PdfWatermarkTool() {
     const chosen = incoming[0];
     if (!chosen) return;
     if (chosen.type !== 'application/pdf' && !chosen.name.toLowerCase().endsWith('.pdf')) {
-      setError('Please select a valid .pdf file.');
+      setError(tr('Please select a valid .pdf file.'));
       return;
     }
     setFile(chosen);
@@ -68,7 +71,7 @@ export function PdfWatermarkTool() {
       await assertPdfCopy(outBytes);
       setResultBlob(new Blob([outBytes], { type: 'application/pdf' }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to watermark PDF.');
+      setError(translatePdfMessage(err instanceof Error ? err.message : 'Failed to watermark PDF.', tr));
     } finally {
       setProcessing(false);
     }
@@ -85,18 +88,18 @@ export function PdfWatermarkTool() {
       <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
         <DocumentPrivacyBanner />
         <PdfReview files={file?[file]:[]}/>
-        {file && <label className="block text-sm">Watermark purpose
+        {file && <label className="block text-sm">{tr('Watermark purpose')}
           <select className="ml-2 min-h-11 max-w-full rounded-lg border bg-transparent px-3" value="" onChange={e=>{
             const value=e.target.value;
             setText(value);
             setPlacement(value==='FOR VERIFICATION ONLY'?'footer':'diagonal');
             setOpacity(.22);
           }}>
-            <option disabled value="">Choose an editable template</option>
-            <option value="DRAFT">Draft for review</option>
-            <option value="CONFIDENTIAL">Internal sharing</option>
-            <option value="FOR VERIFICATION ONLY">Identity verification copy</option>
-            <option value="SAMPLE">Sample document</option>
+            <option disabled value="">{tr('Choose an editable template')}</option>
+            <option value="DRAFT">{tr('Draft for review')}</option>
+            <option value="CONFIDENTIAL">{tr('Internal sharing')}</option>
+            <option value="FOR VERIFICATION ONLY">{tr('Identity verification copy')}</option>
+            <option value="SAMPLE">{tr('Sample document')}</option>
           </select>
         </label>}
 
@@ -119,14 +122,14 @@ export function PdfWatermarkTool() {
                 {file.name} ({formatBytesCompact(file.size)})
               </span>
               <button type="button" onClick={resetAll} className="font-semibold text-rose-600">
-                Clear
+                {tr('Clear')}
               </button>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div className="sm:col-span-2">
                 <label htmlFor="wm-text" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Watermark Text
+                  {tr('Watermark Text')}
                 </label>
                 <input
                   id="wm-text"
@@ -139,7 +142,7 @@ export function PdfWatermarkTool() {
 
               <div>
                 <label htmlFor="wm-place" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Placement
+                  {tr('Placement')}
                 </label>
                 <select
                   id="wm-place"
@@ -147,14 +150,14 @@ export function PdfWatermarkTool() {
                   onChange={(e) => setPlacement(e.target.value)}
                   className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-900"
                 >
-                  <option value="diagonal">Diagonal Center</option>
-                  <option value="footer">Bottom Footer</option>
+                  <option value="diagonal">{tr('Diagonal Center')}</option>
+                  <option value="footer">{tr('Bottom Footer')}</option>
                 </select>
               </div>
 
               <div>
                 <label htmlFor="wm-opacity" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Opacity ({Math.round(opacity * 100)}%)
+                  {tr('Opacity ({percent}%)', { percent: Math.round(opacity * 100) })}
                 </label>
                 <input
                   id="wm-opacity"
@@ -170,7 +173,7 @@ export function PdfWatermarkTool() {
 
               <div>
                 <label htmlFor="wm-size" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Font Size (pt)
+                  {tr('Font Size (pt)')}
                 </label>
                 <input
                   id="wm-size"
@@ -185,7 +188,7 @@ export function PdfWatermarkTool() {
 
               <div>
                 <label htmlFor="wm-color" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Color
+                  {tr('Color')}
                 </label>
                 <input
                   id="wm-color"
@@ -203,7 +206,7 @@ export function PdfWatermarkTool() {
               onClick={handleApply}
               className="inline-flex min-h-[44px] items-center rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
             >
-              {processing ? 'Applying Watermark...' : 'Add Watermark to PDF'}
+              {tr(processing ? 'Applying Watermark...' : 'Add Watermark to PDF')}
             </button>
           </div>
         ) : null}
@@ -226,7 +229,7 @@ export function PdfWatermarkTool() {
                   id="watermarked-pdf-preview-heading"
                   className="text-sm font-semibold text-slate-900 dark:text-white"
                 >
-                  Preview watermarked PDF
+                  {tr('Preview watermarked PDF')}
                 </h2>
                 {resultPreviewUrl ? (
                   <a
@@ -235,19 +238,19 @@ export function PdfWatermarkTool() {
                     rel="noopener noreferrer"
                     className="inline-flex min-h-[40px] items-center rounded-lg px-3 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-slate-700"
                   >
-                    Open preview in new tab
+                    {tr('Open preview in new tab')}
                   </a>
                 ) : null}
               </div>
               {resultPreviewUrl ? (
                 <iframe
                   src={resultPreviewUrl}
-                  title="Watermarked PDF preview"
+                  title={tr('Watermarked PDF preview')}
                   className="h-[70vh] min-h-[420px] w-full bg-slate-100 dark:bg-slate-950"
                 />
               ) : (
                 <p role="status" className="p-4 text-sm text-slate-600 dark:text-slate-300">
-                  Preparing PDF preview...
+                  {tr('Preparing PDF preview...')}
                 </p>
               )}
             </section>
@@ -260,7 +263,7 @@ export function PdfWatermarkTool() {
               className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
-              Download Watermarked PDF
+              {tr('Download Watermarked PDF')}
             </button>
           </div>
         ) : null}

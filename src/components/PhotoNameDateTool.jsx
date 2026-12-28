@@ -1,3 +1,4 @@
+import { useCopy } from '../locales/useCopy.js';
 import { useEffect, useRef, useState } from 'react';
 import { ImageEditorPanel, createInitialSlotState } from './ImageEditorPanel.jsx';
 
@@ -12,6 +13,7 @@ const STRIP_PRESETS = [
  * Automatically reserves a clean white lower band with uppercase name + DD-MM-YYYY date.
  */
 export function PhotoNameDateTool() {
+  const tr = useCopy();
   const [presetId, setPresetId] = useState('standard-200');
   const [widthPx, setWidthPx] = useState(276);
   const [heightPx, setHeightPx] = useState(354);
@@ -57,12 +59,8 @@ export function PhotoNameDateTool() {
     <div className="space-y-6">
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-            Stamp Dimensions Configuration
-          </h2>
-          <span className="text-xs text-slate-500 dark:text-slate-400">
-            Generic print-ratio helpers only — confirm official notice before stamping
-          </span>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-white">{tr("Stamp Dimensions Configuration") + " "}</h2>
+          <span className="text-xs text-slate-500 dark:text-slate-400">{tr("Generic print-ratio helpers only — confirm official notice before stamping") + " "}</span>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -77,16 +75,14 @@ export function PhotoNameDateTool() {
                   : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
               }`}
             >
-              {p.label}
+              {tr(p.label)}
             </button>
           ))}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <div>
-            <label htmlFor="nd-w" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-              Width (px)
-            </label>
+            <label htmlFor="nd-w" className="block text-xs font-medium text-slate-700 dark:text-slate-300">{tr("Width (px)") + " "}</label>
             <input
               id="nd-w"
               type="number"
@@ -101,9 +97,7 @@ export function PhotoNameDateTool() {
             />
           </div>
           <div>
-            <label htmlFor="nd-h" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-              Height (px)
-            </label>
+            <label htmlFor="nd-h" className="block text-xs font-medium text-slate-700 dark:text-slate-300">{tr("Height (px)") + " "}</label>
             <input
               id="nd-h"
               type="number"
@@ -118,9 +112,7 @@ export function PhotoNameDateTool() {
             />
           </div>
           <div>
-            <label htmlFor="nd-min" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-              Min KB
-            </label>
+            <label htmlFor="nd-min" className="block text-xs font-medium text-slate-700 dark:text-slate-300">{tr("Min KB") + " "}</label>
             <input
               id="nd-min"
               type="number"
@@ -132,9 +124,7 @@ export function PhotoNameDateTool() {
             />
           </div>
           <div>
-            <label htmlFor="nd-max" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-              Max KB
-            </label>
+            <label htmlFor="nd-max" className="block text-xs font-medium text-slate-700 dark:text-slate-300">{tr("Max KB") + " "}</label>
             <input
               id="nd-max"
               type="number"
@@ -146,17 +136,15 @@ export function PhotoNameDateTool() {
             />
           </div>
           <div>
-            <label htmlFor="nd-dpi" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-              DPI Header
-            </label>
+            <label htmlFor="nd-dpi" className="block text-xs font-medium text-slate-700 dark:text-slate-300">{tr("DPI Header") + " "}</label>
             <select
               id="nd-dpi"
               value={dpi}
               onChange={(e) => setDpi(Number(e.target.value))}
               className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
             >
-              <option value={200}>200 DPI</option>
-              <option value={300}>300 DPI</option>
+              <option value={200}>{tr("200 DPI")}</option>
+              <option value={300}>{tr("300 DPI")}</option>
             </select>
           </div>
         </div>
@@ -164,7 +152,7 @@ export function PhotoNameDateTool() {
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
         <ImageEditorPanel
-          title="Photo + Name & Date Strip Workspace"
+          title={tr("Photo + Name & Date Strip Workspace")}
           documentType="photo"
           targetWidthPx={widthPx}
           targetHeightPx={heightPx}
@@ -174,7 +162,7 @@ export function PhotoNameDateTool() {
           outputFormat="JPG"
           requiresNameDate={true}
           allowStamp={true}
-          notes="Reserves a crisp white lower strip with hairline border without compressing or stretching your portrait."
+          notes={tr('Reserves a crisp white lower strip with hairline border without compressing or stretching your portrait.')}
           filePrefix="formzilo-photo-name-date"
           state={editorState}
           onStateChange={(patch) => setEditorState((prev) => ({ ...prev, ...patch }))}

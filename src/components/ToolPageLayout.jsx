@@ -622,8 +622,8 @@ export function ToolPageLayout({
 
       {toolEditorial && !pageContent ? (
         <>
-          <ToolEditorialSection content={toolEditorial} />
-          {isPhotoOrSigTool ? <HomePhotoSvgGuide /> : null}
+          <ToolEditorialSection content={toolEditorial} localize={localizePageContent} />
+          {isPhotoOrSigTool ? <HomePhotoSvgGuide translate={localizePageContent ? tr : undefined} /> : null}
           {nextStepTools.length > 0 ? (
             <section className="rounded-2xl border border-slate-200 bg-indigo-50/50 p-5 shadow-sm dark:border-slate-800 dark:bg-indigo-950/20 sm:p-6">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">

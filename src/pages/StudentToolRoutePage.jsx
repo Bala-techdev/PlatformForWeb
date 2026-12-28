@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useCopy } from '../locales/useCopy.js';
+import { translateContent } from '../locales/translateContent.js';
 import { SeoHead } from '../components/SeoHead.jsx';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
 import { STUDENT_TOOLS_BY_PATH } from '../data/studentTools.js';
@@ -120,10 +122,19 @@ const EXTRA_TOOL_LOOKUP = {
 };
 
 export default function StudentToolRoutePage({ toolPath }) {
+  const tr = useCopy();
   const [typingRunning, setTypingRunning] = useState(false);
   const [searchParams] = useSearchParams();
   const tool = STUDENT_TOOLS_BY_PATH[toolPath];
   if (!tool) return null;
+
+  const isLocalizedRoute = Boolean(
+    tool.toFormat ||
+    tool.docKind === 'pdf-compress' ||
+    tool.docKind === 'image-kb' ||
+    tool.docKind === 'image-to-pdf'
+  );
+  const tx = isLocalizedRoute ? tr : (text) => text;
 
   const editorial = STUDENT_TOOL_CONTENT[tool.id] || null;
   const canonicalPath = tool.canonicalPath || tool.path;
@@ -133,14 +144,15 @@ export default function StudentToolRoutePage({ toolPath }) {
     ? requestedTargetKb
     : tool.defaultTargetKb || 200;
   const schemas = buildDocumentToolJsonLd({
-    name: tool.h1,
-    description: tool.seoDescription,
+    name: tx(tool.h1),
+    description: tx(tool.seoDescription),
     path: canonicalPath,
-    steps: pageContent?.steps || editorial?.steps || [],
-    faqs: pageContent?.faqs || editorial?.faqs || [],
-    breadcrumbName: tool.name,
+    steps: (pageContent?.steps || editorial?.steps || []).map((s) => (isLocalizedRoute ? translateContent(s, tx) : s)),
+    faqs: (pageContent?.faqs || editorial?.faqs || []).map((f) => (isLocalizedRoute ? translateContent(f, tx) : f)),
+    breadcrumbName: tx(tool.name),
+    homeName: tx('Home'),
     parentPath: '/student-tools',
-    parentName: 'Student Tools',
+    parentName: tx('Student Tools'),
   });
   const faqList = pageContent?.faqs?.length ? pageContent.faqs : editorial?.faqs || [];
   if (faqList.length) {
@@ -154,8 +166,8 @@ export default function StudentToolRoutePage({ toolPath }) {
           if (!question || !answer) return null;
           return {
             '@type': 'Question',
-            name: question,
-            acceptedAnswer: { '@type': 'Answer', text: answer },
+            name: tx(question),
+            acceptedAnswer: { '@type': 'Answer', text: tx(answer) },
           };
         })
         .filter(Boolean),
@@ -165,10 +177,13 @@ export default function StudentToolRoutePage({ toolPath }) {
   const relatedLinks = [...(tool.relatedPaths || []), ...(tool.relatedExamPaths || [])]
     .map((p) => {
       const st = STUDENT_TOOLS_BY_PATH[p];
-      if (st) return { to: st.path, label: st.name, description: st.subtitle };
+      if (st) return { to: st.path, label: tx(st.name), description: tx(st.subtitle) };
       const dtLink = getDocumentToolLink(p);
-      if (dtLink) return dtLink;
-      return EXAM_LINKS_LOOKUP[p] || EXTRA_TOOL_LOOKUP[p] || null;
+      if (dtLink) return isLocalizedRoute ? { ...dtLink, label: tx(dtLink.label), description: tx(dtLink.description) } : dtLink;
+      const fallbackLink = EXAM_LINKS_LOOKUP[p] || EXTRA_TOOL_LOOKUP[p] || null;
+      return fallbackLink && isLocalizedRoute
+        ? { ...fallbackLink, label: tx(fallbackLink.label), description: tx(fallbackLink.description) }
+        : fallbackLink;
     })
     .filter(Boolean);
 
@@ -244,8 +259,8 @@ export default function StudentToolRoutePage({ toolPath }) {
   return (
     <>
       <SeoHead
-        title={tool.seoTitle}
-        description={tool.seoDescription}
+        title={tx(tool.seoTitle)}
+        description={tx(tool.seoDescription)}
         path={canonicalPath}
         structuredData={schemas}
       />
@@ -253,12 +268,13 @@ export default function StudentToolRoutePage({ toolPath }) {
         toolId={tool.id}
         canonicalPath={canonicalPath}
         backTo="/student-tools"
-        backLabel="Student Tools"
-        badgeCategory={tool.badge}
-        title={tool.h1}
-        subtitle={tool.subtitle}
+        backLabel={tx('Student Tools')}
+        badgeCategory={tx(tool.badge)}
+        title={tx(tool.h1)}
+        subtitle={tx(tool.subtitle)}
         lastVerified={effectiveLastVerified}
-        toolEditorial={editorial}
+        localizePageContent={isLocalizedRoute}
+        toolEditorial={editorial && isLocalizedRoute ? translateContent(editorial, tx) : editorial}
         pageContent={pageContent}
         relatedToolLinks={relatedLinks}
         showAds={!typingRunning}

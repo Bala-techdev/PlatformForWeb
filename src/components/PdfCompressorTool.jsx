@@ -30,6 +30,8 @@ import {
 import { verifyPdfOutputIntegrity } from '../utils/pdfProcessor.js';
 import { createOutputZip } from '../utils/batchExport.js';
 import { detectFormatFromBytes, readBinaryBytes } from '../utils/validation.js';
+import { useCopy } from '../locales/useCopy.js';
+import { translatePdfMessage } from '../locales/pdfMessages.js';
 
 const TARGET_PRESETS_KB = [
   { label: '50 KB', kb: 50 },
@@ -66,6 +68,7 @@ function tamilCompressionError(message = '') {
 }
 
 export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
+  const tr = useCopy();
   const {pathname}=useLocation();
   const marksheet=pathname.includes('marksheet');
   const sensitive=/compress-(aadhaar|pan-card)-pdf/.test(pathname);
@@ -120,7 +123,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
         const bytes = await readBinaryBytes(file);
         if (signal.aborted) return;
         if (detectFormatFromBytes(bytes) !== 'pdf') {
-          throw new Error(tamil ? 'செல்லுபடியாகும் PDF கோப்புகளை மட்டும் தேர்ந்தெடுக்கவும்.' : 'Please select only valid PDF files.');
+          throw new Error(tamil ? 'செல்லுபடியாகும் PDF கோப்புகளை மட்டும் தேர்ந்தெடுக்கவும்.' : tr('Please select only valid PDF files.'));
         }
         loaded.push({ file, bytes, sizeBytes: file.size });
       }
@@ -137,7 +140,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
         })));
       }
     } catch (err) {
-      if (!signal.aborted) setError(tamil ? tamilCompressionError(err.message || '') : err.message || 'Unable to read PDF files.');
+      if (!signal.aborted) setError(tamil ? tamilCompressionError(err.message || '') : translatePdfMessage(err.message || 'Unable to read PDF files.', tr));
     } finally {
       if (abortRef.current === controller) {
         setLoadingThumbs(false);
@@ -177,13 +180,13 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
     setError('');
     setResult(null);
     if (mode === 'strong' && (!Number.isInteger(targetKb) || targetKb < 20 || targetKb > 10240)) {
-      setError(tamil ? '20 முதல் 10240 KB வரையிலான முழு எண்ணை உள்ளிடவும்.' : 'Enter a whole-number target between 20 and 10240 KB.');
+      setError(tamil ? '20 முதல் 10240 KB வரையிலான முழு எண்ணை உள்ளிடவும்.' : tr('Enter a whole-number target between 20 and 10240 KB.'));
       return;
     }
 
     setProcessing(true);
     setProgress(5);
-    setStatusText(tamil ? 'உள்ளூர் சுருக்கம் தொடங்குகிறது...' : 'Starting local compression...');
+    setStatusText(tamil ? 'உள்ளூர் சுருக்கம் தொடங்குகிறது...' : tr('Starting local compression...'));
     const controller = new AbortController();
     abortRef.current = controller;
     const { signal } = controller;
@@ -197,7 +200,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
           setStatusText(
             tamil
               ? `${item.file.name} சுருக்கப்படுகிறது (${index + 1}/${files.length})...`
-              : `Compressing ${item.file.name} (${index + 1}/${files.length})...`
+              : tr('Compressing {name} ({current}/{total})...', { name: item.file.name, current: index + 1, total: files.length })
           );
           setProgress(Math.round((index / files.length) * 90));
         }
@@ -207,7 +210,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
           onProgress: batch ? undefined : (percent, message) => {
             if (signal.aborted || percent >= 100) return;
             setProgress(percent);
-            if (message) setStatusText(tamil ? tamilProgress(message) : message);
+            if (message) setStatusText(tamil ? tamilProgress(message) : translatePdfMessage(message, tr));
           },
         };
         const res = mode === 'light'
@@ -235,7 +238,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
         }
       }
       if (batch) {
-        setStatusText(tamil ? 'சரிபார்க்கப்பட்ட PDF கோப்புகள் ZIP ஆக இணைக்கப்படுகின்றன...' : 'Packaging verified PDFs...');
+        setStatusText(tamil ? 'சரிபார்க்கப்பட்ட PDF கோப்புகள் ZIP ஆக இணைக்கப்படுகின்றன...' : tr('Packaging verified PDFs...'));
         const blob = await zip.finish();
         if (signal.aborted) return;
         setResult({
@@ -245,10 +248,10 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
         });
       }
     } catch (err) {
-      if (!signal.aborted) setError(tamil ? tamilCompressionError(err.message || '') : err.message || 'PDF compression failed.');
+      if (!signal.aborted) setError(tamil ? tamilCompressionError(err.message || '') : translatePdfMessage(err.message || 'PDF compression failed.', tr));
     } finally {
       if (abortRef.current === controller) {
-        if (signal.aborted) setError(tamil ? 'சுருக்கம் ரத்து செய்யப்பட்டது.' : 'Compression cancelled.');
+        if (signal.aborted) setError(tamil ? 'சுருக்கம் ரத்து செய்யப்பட்டது.' : tr('Compression cancelled.'));
         setProcessing(false);
         abortRef.current = null;
       }
@@ -278,10 +281,10 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
         <DocumentPrivacyBanner
           text={tamil ? 'உங்கள் சாதனத்திலேயே செயலாக்கப்படும் — கோப்பு உலாவியை விட்டு வெளியேறாது (எப்படிச் சரிபார்ப்பது →)' : undefined}
         />
-        {sensitive && <p role="note">{tamil ? 'அடையாள ஆவணத் தனியுரிமை · ஆதார் அல்லது PAN எண், QR குறியீடு, கடவுச்சொல் ஆகியவற்றைப் பாதுகாப்பாக வைத்திருங்கள். அனுமதி உள்ளவர்களுடன் மட்டுமே பகிரவும். சுருக்கம் தனிப்பட்ட விவரங்களை மறைக்காது.' : 'Identity document privacy · Keep your Aadhaar or PAN number, QR code and password private. Share only with an authorized recipient. Compression does not redact personal details.'}</p>}
+        {sensitive && <p role="note">{tamil ? 'அடையாள ஆவணத் தனியுரிமை · ஆதார் அல்லது PAN எண், QR குறியீடு, கடவுச்சொல் ஆகியவற்றைப் பாதுகாப்பாக வைத்திருங்கள். அனுமதி உள்ளவர்களுடன் மட்டுமே பகிரவும். சுருக்கம் தனிப்பட்ட விவரங்களை மறைக்காது.' : tr('Identity document privacy · Keep your Aadhaar or PAN number, QR code and password private. Share only with an authorized recipient. Compression does not redact personal details.')}</p>}
         <PdfReview files={files.map(item=>item.file)} marksheet={marksheet} tamil={tamil}/>
         <DiscoveryLink className="smart-fix-entry" to={tamil ? '/ta/smart-fix' : '/smart-fix'}>
-          {tamil ? 'Smart Fix மூலம் PDF அளவு மற்றும் பக்க வரம்புகளைச் சரிபார்க்கவும்' : 'Check PDF size and page limits in Smart Fix'}
+          {tamil ? 'Smart Fix மூலம் PDF அளவு மற்றும் பக்க வரம்புகளைச் சரிபார்க்கவும்' : tr('Check PDF size and page limits in Smart Fix')}
         </DiscoveryLink>
         <LargeFileWarning
           fileSizeBytes={maxFileBytes}
@@ -306,7 +309,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
                   <span>
                     {tamil
                       ? `${files.length} PDF கோப்புகள் வரிசையில் உள்ளன (${formatBytesCompact(files.reduce((s, f) => s + f.sizeBytes, 0))})`
-                      : `${files.length} PDFs queued (${formatBytesCompact(files.reduce((s, f) => s + f.sizeBytes, 0))})`}
+                      : tr('{count} PDFs queued ({size})', { count: files.length, size: formatBytesCompact(files.reduce((s, f) => s + f.sizeBytes, 0)) })}
                   </span>
                 )}
               </div>
@@ -315,7 +318,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
                 onClick={resetAll}
                 className="min-h-[36px] text-xs font-semibold text-slate-600 hover:text-rose-600 dark:text-slate-300"
               >
-                {tamil ? 'அழி' : 'Clear'}
+                {tamil ? 'அழி' : tr('Clear')}
               </button>
             </div>
 
@@ -325,7 +328,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
                   {/* Single-file page thumbnails */}
                   {loadingThumbs ? (
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {tamil ? 'பக்க முன்னோட்டப் படங்கள் உள்ளூரில் உருவாக்கப்படுகின்றன...' : 'Generating page thumbnails locally...'}
+                      {tamil ? 'பக்க முன்னோட்டப் படங்கள் உள்ளூரில் உருவாக்கப்படுகின்றன...' : tr('Generating page thumbnails locally...')}
                     </p>
                   ) : null}
 
@@ -336,10 +339,10 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
                           <Layers className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
                           {tamil
                             ? `பக்க முன்னோட்டம் (${pageOps.length}-இல் ${activePagesCount} வைக்கப்பட்டுள்ளன)`
-                            : `Page Preview (${activePagesCount} of ${pageOps.length} kept)`}
+                            : tr('Page Preview ({active} of {total} kept)', { active: activePagesCount, total: pageOps.length })}
                         </span>
                         <span className="text-slate-500 dark:text-slate-400">
-                          {tamil ? 'சுருக்குவதற்கு முன் பக்கங்களைச் சுழற்றவும் அல்லது நீக்கவும்' : 'Rotate or remove unnecessary pages before compressing'}
+                          {tamil ? 'சுருக்குவதற்கு முன் பக்கங்களைச் சுழற்றவும் அல்லது நீக்கவும்' : tr('Rotate or remove unnecessary pages before compressing')}
                         </span>
                       </div>
 
@@ -361,7 +364,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
                               <div className="page-tile flex h-28 w-full items-center justify-center overflow-hidden rounded-lg bg-slate-100 dark:bg-slate-900">
                                 <img
                                   src={thumb.dataUrl}
-                                  alt={tamil ? `பக்கம் ${thumb.pageNumber}` : `Page ${thumb.pageNumber}`}
+                                  alt={tamil ? `பக்கம் ${thumb.pageNumber}` : tr('Page {page}', { page: thumb.pageNumber })}
                                   style={{ transform: `rotate(${op.rotate}deg)` }}
                                   className="max-h-full max-w-full object-contain transition-transform"
                                 />
@@ -373,7 +376,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
                                 <div className="flex items-center gap-1">
                                   <button
                                     type="button"
-                                    aria-label={tamil ? `பக்கம் ${thumb.pageNumber} சுழற்று` : `Rotate page ${thumb.pageNumber}`}
+                                    aria-label={tamil ? `பக்கம் ${thumb.pageNumber} சுழற்று` : tr('Rotate page {page}', { page: thumb.pageNumber })}
                                     disabled={processing}
                                     onClick={() => rotatePage(thumb.pageNumber)}
                                     className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
@@ -387,9 +390,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
                                         ? op.deleted
                                           ? `பக்கம் ${thumb.pageNumber} மீட்டெடு`
                                           : `பக்கம் ${thumb.pageNumber} நீக்கு`
-                                        : op.deleted
-                                          ? `Restore page ${thumb.pageNumber}`
-                                          : `Remove page ${thumb.pageNumber}`
+                                        : tr(op.deleted ? 'Restore page {page}' : 'Remove page {page}', { page: thumb.pageNumber })
                                     }
                                     disabled={processing}
                                     onClick={() => togglePageDelete(thumb.pageNumber)}
@@ -425,12 +426,12 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
                     }`}
                   >
                     <div className="text-sm font-semibold text-slate-900 dark:text-white">
-                      {tamil ? 'Strong பயன்முறை (இலக்கு KB)' : 'Strong Mode (Target KB Search)'}
+                      {tamil ? 'Strong பயன்முறை (இலக்கு KB)' : tr('Strong Mode (Target KB Search)')}
                     </div>
                     <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
                       {tamil
                         ? '50 KB, 100 KB, அல்லது 200 KB போர்ட்டல் வரம்புகளை அடையப் பொருத்தமானது. பக்கங்களை JPEG ஆக மாற்றும் (எழுத்து தேர்ந்தெடுக்க முடியாது).'
-                        : 'Best for hitting strict 50 KB, 100 KB, or 200 KB portal limits. Re-encodes pages as compressed JPEGs (text becomes unselectable).'}
+                        : tr('Best for hitting strict 50 KB, 100 KB, or 200 KB portal limits. Re-encodes pages as compressed JPEGs (text becomes unselectable).')}
                     </p>
                   </button>
 
@@ -445,12 +446,12 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
                     }`}
                   >
                     <div className="text-sm font-semibold text-slate-900 dark:text-white">
-                      {tamil ? 'Light பயன்முறை (எழுத்து பாதுகாக்கப்படும்)' : 'Light Mode (Keep Selectable Text)'}
+                      {tamil ? 'Light பயன்முறை (எழுத்து பாதுகாக்கப்படும்)' : tr('Light Mode (Keep Selectable Text)')}
                     </div>
                     <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
                       {tamil
                         ? 'pdf-lib மூலம் கட்டமைப்புச் சுருக்கம்: தேவையற்ற தரவை மட்டும் நீக்கி வெக்டர் எழுத்தைத் தெளிவாகவும் தேடக்கூடியதாகவும் வைத்திருக்கும்.'
-                        : 'Lossless structural rewrite via pdf-lib: strips metadata & unused objects while keeping vector text crisp and searchable.'}
+                        : tr('Lossless structural rewrite via pdf-lib: strips metadata & unused objects while keeping vector text crisp and searchable.')}
                     </p>
                   </button>
                 </div>
@@ -459,11 +460,11 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
                   <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                        {tamil ? 'இலக்கு கோப்பு அளவு' : 'Target File Size Preset'}
+                        {tamil ? 'இலக்கு கோப்பு அளவு' : tr('Target File Size Preset')}
                       </span>
                       <div className="flex items-center gap-2">
                         <label htmlFor="custom-pdf-target-kb" className="text-xs text-slate-600 dark:text-slate-300">
-                          {tamil ? 'தனிப்பயன் KB:' : 'Custom KB:'}
+                          {tamil ? 'தனிப்பயன் KB:' : tr('Custom KB:')}
                         </label>
                         <input
                           id="custom-pdf-target-kb"
@@ -503,7 +504,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
                       <span>
                         {tamil
                           ? 'குறிப்பு: Strong பயன்முறை பக்கங்களை JPEG படங்களாக மாற்றும்; எனவே சுருக்கப்பட்ட PDF-இல் உள்ள எழுத்துகளைத் தேர்ந்தெடுக்க முடியாது.'
-                          : 'Note: Strong mode rasterizes pages to JPEG so text inside the compressed PDF will not be selectable.'}
+                          : tr('Note: Strong mode rasterizes pages to JPEG so text inside the compressed PDF will not be selectable.')}
                       </span>
                     </p>
                   </div>
@@ -518,14 +519,14 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
                   >
                     {tamil
                       ? files.length > 1 ? `${files.length} PDF கோப்புகளைச் சுருக்கு (ZIP)` : 'PDF சுருக்கு'
-                      : files.length > 1 ? `Compress ${files.length} PDFs (ZIP)` : 'Compress PDF'}
+                      : files.length > 1 ? tr('Compress {count} PDFs (ZIP)', { count: files.length }) : tr('Compress PDF')}
                   </button>
                 ) : (
                   <ProcessingProgressBar
                     progress={progress}
                     statusText={statusText}
                     onCancel={handleCancel}
-                    cancelLabel={tamil ? 'ரத்து செய்' : 'Cancel'}
+                    cancelLabel={tamil ? 'ரத்து செய்' : tr('Cancel')}
                   />
                 )}
               </div>
@@ -540,7 +541,7 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
               to={tamil ? '/ta/unlock-pdf' : '/unlock-pdf'}
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-indigo-300 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
             >
-              {tamil ? 'PDF Unlock கருவியைத் திறக்கவும் →' : 'Open PDF Unlocker →'}
+              {tamil ? 'PDF Unlock கருவியைத் திறக்கவும் →' : tr('Open PDF Unlocker →')}
             </Link>
           </div>
         ) : null}
@@ -556,8 +557,8 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
                       ? `${targetKb} KB இலக்கை விடப் பெரிய கோப்புகள்: ${result.overTarget.join(', ')}. இவை ZIP-இல் சேர்க்கப்பட்டுள்ளன.`
                       : `வெளியீட்டு அளவு ${targetKb} KB இலக்கை விட அதிகம் (${result.resultBytes} bytes). தேவையற்ற பக்கங்களை நீக்கவும் அல்லது இலக்கு அளவை உயர்த்தவும்.`
                     : result.isZip
-                      ? `Above the ${targetKb} KB target: ${result.overTarget.join(', ')}. These files are included in the ZIP.`
-                      : `Output exceeds the ${targetKb} KB target (${result.resultBytes} bytes). Try removing pages or increasing the target.`}
+                      ? tr('Above the {target} KB target: {files}. These files are included in the ZIP.', { target: targetKb, files: result.overTarget.join(', ') })
+                      : tr('Output exceeds the {target} KB target ({bytes} bytes). Try removing pages or increasing the target.', { target: targetKb, bytes: result.resultBytes })}
                 </span>
               </div>
             ) : (
@@ -567,8 +568,8 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
                 labels={tamil ? { before: 'முன்பு', after: 'பிறகு', reset: 'மற்றொரு கோப்பைச் செயலாக்கவும்' } : null}
                 extraLabel={
                   result.mode === 'strong' && result.quality
-                    ? `JPEG ${result.quality}% • ${result.scale}x • ${result.pageCount} ${tamil ? 'பக்கம்' : 'page(s)'}`
-                    : `${result.pageCount} ${tamil ? (result.isZip ? 'கோப்பு' : 'பக்கம்') : result.isZip ? 'file(s)' : 'page(s)'}`
+                    ? `JPEG ${result.quality}% • ${result.scale}x • ${result.pageCount} ${tamil ? 'பக்கம்' : tr('page(s)')}`
+                    : `${result.pageCount} ${tamil ? (result.isZip ? 'கோப்பு' : 'பக்கம்') : tr(result.isZip ? 'file(s)' : 'page(s)')}`
                 }
                 onReset={resetAll}
               />
@@ -578,20 +579,20 @@ export function PdfCompressorTool({ defaultTargetKb = 200, tamil = false }) {
               <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">
                 {tamil
                   ? `ஒருமைப்பாடு சரிபார்க்கப்பட்டது: ${result.verification.pageCount} பக்கம் • ${result.verification.firstPageDimensions.widthPt}×${result.verification.firstPageDimensions.heightPt} pt${result.mode === 'light' ? ' • வெக்டர் எழுத்து பாதுகாக்கப்பட்டது' : ''}`
-                  : `Integrity verified: ${result.verification.pageCount} page(s) • ${result.verification.firstPageDimensions.widthPt}×${result.verification.firstPageDimensions.heightPt} pt${result.mode === 'light' ? ' • Vector text preserved' : ''}`}
+                  : `${tr('Integrity verified: {count} page(s) • {width}×{height} pt', { count: result.verification.pageCount, width: result.verification.firstPageDimensions.widthPt, height: result.verification.firstPageDimensions.heightPt })}${result.mode === 'light' ? ` • ${tr('Vector text preserved')}` : ''}`}
               </p>
             ) : null}
 
             {result.mode==='strong' && !result.isZip && <p className="text-sm" role="note">
               {tamil
                 ? `இலக்கு ${targetKb} KB · உண்மையான அளவு ${result.resultBytes} bytes · அடர்த்தி சுமார் ${Math.round(result.scale*72)} DPI. ${result.scale<1 || result.quality<45 ? 'சிறிய எழுத்துகள் மங்கலாக இருக்கலாம்; மூலக் கோப்புடன் ஒப்பிட்டுப் பார்க்கவும்.' : 'சமர்ப்பிக்கும் முன் சிறிய எழுத்துகளைச் சரிபார்க்கவும்.'} பக்கங்கள் படங்களாக மாற்றப்பட்டுள்ளதால் தேர்ந்தெடுக்கக்கூடிய எழுத்தும் ஊடாடும் புலங்களும் கிடைக்காது.`
-                : `Target ${targetKb} KB · Actual ${result.resultBytes} bytes · Render density about ${Math.round(result.scale*72)} DPI. ${result.scale<1 || result.quality<45 ? 'Fine print may be degraded. Compare the enlarged copy with the original.' : 'Verify the smallest characters before submitting.'} Pages are images. Selectable text and interactive fields are lost.`}
+                : `${tr('Target {target} KB · Actual {bytes} bytes · Render density about {dpi} DPI.', { target: targetKb, bytes: result.resultBytes, dpi: Math.round(result.scale*72) })} ${tr(result.scale<1 || result.quality<45 ? 'Fine print may be degraded. Compare the enlarged copy with the original.' : 'Verify the smallest characters before submitting.')} ${tr('Pages are images. Selectable text and interactive fields are lost.')}`}
             </p>}
             {!result.isZip && <PdfReview files={[result.blob]} output marksheet={marksheet} tamil={tamil}/>}
             <DownloadButton blob={result.blob} filename={result.filename} archive={result.isZip}>
               {tamil
                 ? result.isZip ? 'Batch ZIP பதிவிறக்கு' : 'சுருக்கப்பட்ட PDF பதிவிறக்கு'
-                : `Download ${result.isZip ? 'Batch ZIP' : 'Compressed PDF'}`}
+                : tr(result.isZip ? 'Download Batch ZIP' : 'Download Compressed PDF')}
             </DownloadButton>
           </div>
         ) : null}
