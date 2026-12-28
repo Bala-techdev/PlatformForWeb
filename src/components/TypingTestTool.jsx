@@ -163,7 +163,7 @@ export function TypingTestTool({ defaultLang = 'en', examMode = false, onTestRun
               </select>
             </div>
             <p className="text-amber-900 dark:text-amber-200">
-              Benchmark placeholder: <strong>{activePreset.targetWpm} WPM</strong> ({activePreset.keyDepressionsPerHour} KDPH) • Error tolerance {activePreset.maxErrorPercent}% — <em>{activePreset.note}</em>
+              Optional practice target (not an official exam requirement): <strong>{activePreset.targetWpm} WPM</strong> ({activePreset.keyDepressionsPerHour} KDPH) • Practice error ceiling {activePreset.maxErrorPercent}% — <em>{activePreset.note}</em>
             </p>
           </div>
         ) : null}

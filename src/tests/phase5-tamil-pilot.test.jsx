@@ -50,7 +50,14 @@ describe('Phase 5: Guarded Tamil Pilot (LOCALE_INDEX_ALLOWLIST)', () => {
     }
     expect(visible).toContain('இந்தக் கருவியைப் பயன்படுத்துவது எப்படி');
     expect(visible).toContain('உங்கள் சாதனத்திலேயே செயலாக்கப்படும்');
-    expect(visible).toContain('தாய்மொழி மதிப்பாய்விற்காக நிலுவையில் உள்ளது');
+    expect(visible).toContain(
+      'விண்ணப்பிக்கும் இணையதளத்தில் அனுமதிக்கப்பட்ட கோப்பு அளவைச் சரிபார்க்கவும். PDF கோப்பைச் சுருக்கிய பிறகு எழுத்துகள், புகைப்படங்கள் மற்றும் QR குறியீடுகள் தெளிவாக உள்ளனவா என்பதை உறுதிப்படுத்தவும்.'
+    );
+    expect(visible).not.toContain('தாய்மொழி மதிப்பாய்விற்காக நிலுவையில் உள்ளது');
+    expect(visible).not.toContain('(/compress-pdf-to-50kb)');
+    expect(visible).not.toContain('(/pdf-compressor)');
+    expect(taHtml).toContain('href="/ta/compress-pdf-to-50kb"');
+    expect(taHtml).toContain('href="/ta/pdf-compressor"');
   });
 
   it('evaluates all matching Cloudflare _headers rules with zero conflicting X-Robots-Tag directives', () => {

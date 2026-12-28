@@ -42,7 +42,7 @@ export default {
   ],
   decisionTable: {
     title: 'Worked Examples: Gross WPM vs. Net WPM in Hindi Practice',
-    subtitle: 'Illustrative session results from the browser typing evaluator.',
+    subtitle: 'Illustrative practice calculations from the browser typing evaluator — not official exam cutoffs.',
     columns: ['Session Scenario', 'Characters & Errors', 'Computed Result'],
     rows: [
       ['10-min Steady Practice', '1,550 chars, 6 wrong words', '31 Gross WPM, 96%+ accuracy -> ~30.4 Net WPM'],

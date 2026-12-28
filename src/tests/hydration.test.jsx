@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import App from '../App.jsx';
+import { extractLangFromPathname } from '../context/LanguageContext.jsx';
+import { isDirectory, prepare } from '../locales/runtime.js';
 
 function extractRootInnerHtml(filePath) {
   const html = fs.readFileSync(path.resolve(process.cwd(), filePath), 'utf8');
@@ -29,11 +31,16 @@ describe('Production SSR -> CSR Hydration Parity', () => {
     ['/ta/all-tools', 'dist/ta/all-tools/index.html'],
     ['/hi/all-tools', 'dist/hi/all-tools/index.html'],
     ['/hi/', 'dist/hi/index.html'],
+    ['/hi/pdf-compressor', 'dist/hi/pdf-compressor/index.html'],
+    ['/ta/pdf-compressor', 'dist/ta/pdf-compressor/index.html'],
+    ['/hi/pdf-merger', 'dist/hi/pdf-merger/index.html'],
+    ['/ta/image-to-pdf', 'dist/ta/image-to-pdf/index.html'],
     ['/ta/compress-pdf-to-100kb', 'dist/ta/compress-pdf-to-100kb/index.html'],
   ])('hydrates %s without React hydration mismatch errors', async (routePath, distRelPath) => {
     const distFile = path.resolve(process.cwd(), distRelPath);
     if (!fs.existsSync(distFile)) return;
 
+    await prepare(extractLangFromPathname(routePath) || 'en', isDirectory(routePath));
     const rootHtml = extractRootInnerHtml(distRelPath);
     expect(rootHtml).not.toContain('<!--$!-->');
     document.body.innerHTML = `<div id="root">${rootHtml}</div>`;

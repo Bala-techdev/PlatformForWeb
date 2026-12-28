@@ -115,6 +115,111 @@ Official policy anchors from the audit include Google's publisher-content and si
 - **Ad account:** CMP selection, publisher identity, site verification, and ad activation depend on the owner's AdSense account and intended regions.
 - **P1-3 — policy approval and operational facts:** Owner/legal reviewer must approve privacy wording and confirm actual Cloudflare log configuration/retention before representing it as final. No fixed log-retention period is claimed by code.
 
+## V3.3.1 Stage 1 — Final Pre-AdSense Editorial Quality, Accuracy and Trust Remediation
+
+Worktree: `/home/balatechdev/Projects/PlatformForWeb-v3-3-1` on branch `fix/v331-adsense-final-quality`, created from `origin/main` (`8bfcf5d818cfc4145d0117744173a85932f84aee`). All prior worktrees and checkpoints were preserved untouched.
+
+### Completed changes
+- **A. Tamil pilot editorial cleanup (`/ta/compress-pdf-to-100kb`):** Refined Tamil phrasing for natural readability by Tamil Nadu students; replaced the public translation-pending notice with the approved visitor guidance wording (`விண்ணப்பிக்கும் இணையதளத்தில் அனுமதிக்கப்பட்ட கோப்பு அளவைச் சரிபார்க்கவும். ...`); retained the internal `// TODO(human-review)` source marker until actual native sign-off; added clickable localized link support `{ to, label }` in `PageContentSections.jsx` so comparison table entries link directly to `/ta/compress-pdf-to-50kb` and `/ta/pdf-compressor` instead of displaying raw paths; clarified `Strong` vs `Light` compression modes and that reaching 100 KB depends on the source document, scan quality, and page count; preserved QR, readability, privacy, canonical, hreflang, sitemap, and `index, follow` signals.
+- **B. Typing test content accuracy:** Removed `"placeholder"` wording from `typingPassages.js`, `TypingTestTool.jsx`, and `studentToolContent.js`; explicitly distinguished optional user-configurable practice settings and illustrative calculations from official recruitment benchmarks in `typing-test.js` and `hindi-typing-test.js`. Typing engine behavior unchanged.
+- **C. Exam guidance & trust review:** Scanned priority exam datasets/guides (TNPSC, SSC, UPSC, IBPS, RRB, NEET, JEE) for unsupported guarantees or conflicting specifications — 0 unsupported `100% accepted` / `guaranteed` / hardcoded-spec claims found. No primary official PDFs were archived in this session, so `verifiedRules.json` remains strictly in F4 manual safe mode (`0/231` verified).
+- **D. Privacy & trust disclosures:** Aligned with Google AdSense Help Center required-content guidance (`1348695`). Added working links for the Google Privacy Policy (`https://policies.google.com/privacy`) and Digital Advertising Alliance opt-out choices (`https://optout.aboutads.info/`) alongside existing partner-sites, Google Ads Settings, and Cloudflare privacy links across English, Tamil, and Hindi. Updated `Last updated` on `/privacy-policy` to `2026-12-28`. Advertising, analytics, and ad consent signals remain disabled/denied; no CMP, ad scripts, or publisher IDs added.
+- **E. Changelog & trust content:** Replaced the thin placeholder changelog with dated, visitor-facing release notes grounded strictly in verified `origin/main` Git merges (`2026-12-28`, `2026-12-27`, `2026-12-26`, `2026-12-23`). Preserved `noindex`, removed internal jargon, and preserved working Gmail contact routing.
+- **Tests:** Updated `phase5-tamil-pilot.test.jsx`, `v3-1-seo-content.test.jsx`, and `p1-3-privacy-disclosure.test.jsx` to match the updated disclosures and clickable links; added `src/tests/v3-3-1-editorial-quality.test.jsx` (5 focused regression tests).
+
+### Verification (Node v24.21.0, `npm ci`)
+- `npm run build` / `check:rules`: PASS (591 prerendered routes, 119 sitemap URLs, 0/231 verified rules)
+- `npm test`: PASS (**82/82 test files, 506/506 tests**)
+- `npm run lint` (`check:rules` + `check:content`): PASS (0 errors)
+- `npm run qa`: PASS (all 10 QA crawl checks, 0 issues across 119 indexable URLs)
+- `npm run check:i18n`, `check:links` (0 broken/redirect/chain/orphan/>3 clicks), `check:schema` (1,656 JSON-LD blocks), `check:sitemap` (119 URLs), `check:duplicates` (0 duplicates, 0 shingles ≥70%, 0 SEO map issues), `check:placeholders` (591 routes, 0 issues), `check:parity` (171 registered, 26 exceptions, 591 HTML routes): all PASS
+- `npm audit --omit=dev`: 0 vulnerabilities
+- `git diff --check`: PASS
+- Generated HTML inspection: 0 issues across `/ta/compress-pdf-to-100kb`, `/typing-test`, `/hindi-typing-test`, `/privacy-policy`, `/ta/privacy-policy`, `/hi/privacy-policy`, and `/changelog`.
+
+### Evidence-needed list for P1-2 official exam rule verification (0/231)
+Primary official notification PDFs (with publication date, active cycle, relevant page numbers, and SHA-256 hash) are needed before marking any rule verified:
+1. TNPSC (OTR & Group IV active notification PDF from `tnpsc.gov.in`)
+2. SSC (CGL, CHSL, GD active notification PDFs from `ssc.gov.in`)
+3. UPSC (CSE/OTR active notification PDF from `upsc.gov.in`)
+4. IBPS (PO & Clerk active notification PDFs from `ibps.in`)
+5. RRB (NTPC & Group D active CEN PDFs from official RRB portals)
+6. NTA (NEET UG & JEE Main active information bulletins from `nta.ac.in` / `exams.nta.ac.in`)
+
+## V3.3.1 Stage 2 — Final Technical Cleanup, Performance and Browser Verification
+
+Status: completed locally on branch `fix/v331-adsense-final-quality` (uncommitted; no push, merge, deploy, or ad activation). All Stage 1 edits preserved.
+
+### Changes implemented
+- **Security & CSP (`public/_headers`, `src/tests/level24-production-hardening.test.jsx`):** Verified zero runtime references to `cdn.jsdelivr.net` (Tesseract.js v7 worker, WASM core, and `eng`/`tam`/`hin` traineddata are 100% self-hosted via `scripts/ocr-assets.mjs`). Removed `https://cdn.jsdelivr.net` from `connect-src` and added a regression assertion verifying it stays absent. Preserved `wasm-unsafe-eval`, `worker-src 'self' blob:`, `data:`, `blob:`, `camera=(self)`, `plausible.io` in `connect-src`, and existing ad/CMP origins while ads/analytics stay disabled.
+- **Performance (`src/styles/controls.css`, `src/components/ui/index.jsx`, `src/components/Layout.jsx`, `src/components/MobileBottomNav.jsx`, `src/locales/runtime.js`):** Extracted shared `.fz-tool*` and `.fz-badge*` CSS classes for `ToolCard` (171 cards per `/all-tools` page) without changing DOM semantics, crawler links, SSR, or hydration. Switched `featureRegistry.js` dynamic imports to static (preserving idle deferral in `Layout.jsx`) and returned statically imported `english` from `legacy.en` in `runtime.js` (keeping `ta`/`hi` lazy-loaded), removing client mixed-import warnings for both modules (3 SSR-bundle warnings remain for lazy PDF modules: `pdfJsLoader.js`, `pdfProcessor.js`, `pdfCompressorEngine.js`). Updated `src/tests/p2-2-all-tools-links.test.jsx` to match exact class token `fz-tool` instead of substring `fz-tool`.
+- **Sitemap build stability (`scripts/generate-seo-shells.mjs`):** Ordinary builds now always write `dist/sitemap.xml` and `dist/robots.txt`, and only overwrite tracked `public/sitemap.xml` / `public/robots.txt` when `UPDATE_PUBLIC_SITEMAP=1` is set or the file is missing. Verified `git diff public/sitemap.xml` stayed unchanged (68 lines from Stage 1) across rebuild.
+- **Hydration bug discovered & fixed (`src/entry-server.jsx`, `src/tests/hydration.test.jsx`):** Real headless Chromium caught React hydration crashes (`#425`, `#418`×4, `#422`) across non-directory Tamil and Hindi PDF routes (e.g., `/hi/pdf-compressor`, `/ta/pdf-compressor`, `/hi/pdf-merger`, `/ta/image-to-pdf`, `/hi/word-to-pdf`, `/hi/pdf-to-word`, `/hi/watermark-pdf`, `/hi/unlock-pdf`, `/hi/compress-pdf-to-50kb`, `/hi/compress-pdf-to-100kb`). Root cause: `entry-server.jsx` rendered `<LanguageProvider initialLanguage={initialLang}>` with default `directory={true}`, merging `home.json` over `catalog.json` during SSR while CSR used `isDirectory(location.pathname)` (`false`). Where `home.json` and `catalog.json` differed (e.g., `"How we verify rules"` in Hindi/Tamil), hydration failed and fell back to client rendering. Fixed by passing `directory={isDirectory(urlPath)}` in `entry-server.jsx`, and expanded `src/tests/hydration.test.jsx` to call `prepare(...)` matching `src/main.jsx` and cover `/hi/pdf-compressor`, `/ta/pdf-compressor`, `/hi/pdf-merger`, and `/ta/image-to-pdf`.
+
+### `/all-tools` HTML size measurements (before → after)
+- `dist/all-tools/index.html`: raw `480,397 → 339,762 B` (−140,635 B, −29.3%), gzip `29,744 → 27,528 B`, brotli `21,132 → 20,527 B`
+- `dist/ta/all-tools/index.html`: raw `552,965 → 412,330 B` (−140,635 B, −25.4%), gzip `27,916 → 26,006 B`, brotli `18,328 → 17,869 B`
+- `dist/hi/all-tools/index.html`: raw `522,573 → 381,938 B` (−140,635 B, −26.9%), gzip `27,087 → 24,900 B`, brotli `17,673 → 17,172 B`
+
+### Dependency audit
+- `npm audit --omit=dev`: **0 vulnerabilities**.
+- `npm audit`: **5 dev-only advisories** (1 moderate `@vitest/mocker`, 2 high `jsdom`/`parse5`, 2 critical `tinypool`/`vitest`). All require semver-major upgrades (`vitest@5.1.2`, `jsdom@31.3.0`); no `--force` or major migrations run. Exposure is dev/test-time only and excluded from `dist/`.
+
+### Real Chromium verification (headless Chromium against `dist/` with real CSP from `dist/_headers`)
+- **Route matrix:** **58/58** checks passed (29 routes × desktop `1280×800` & mobile `390×844`, including EN/TA/HI home & all-tools, English/Tamil/Hindi PDF tools, TNPSC/SSC exam kits, custom KB resizer, PDF merger, OCR, spreadsheet, typing test, privacy, contact, blog). Zero console errors, zero hydration warnings, zero page errors, zero horizontal overflow, zero error boundaries, zero failed local assets, zero forbidden ad/analytics/jsDelivr/cloudflareinsights requests.
+- **Interactive workflows (8/8 passed):**
+  - Language switch & persistence: `/` → `/ta` (`localStorage` persisted, reload redirected to `/ta`) → `/hi` (`document.documentElement.lang` updated).
+  - Consent & keyboard: Tab focused `<a>`; `Manage` → `Essential Only` saved `analytics: false, ads: false`.
+  - Tamil 100 KB pilot: new visitor guidance visible, old pending notice absent, clickable `/ta/compress-pdf-to-50kb` and `/ta/pdf-compressor` links present.
+  - Tamil PDF compression download: `sample-kyc-2page-compressed.pdf` (`101,570 B`).
+  - PDF merger download: `formzilo-merged.pdf` (`551,362 B`).
+  - Image resizer (`/custom-kb-resizer`) download: `formzilo-photo-413x531.jpg` (`50,008 B`).
+  - Typing test live stats: passed (`Gross WPM` and `Accuracy` rendered live).
+  - Spreadsheet (`/text-to-excel`) parse & `.xlsx` download: 9 editable grid cells populated, `formzilo-cleaned-data.xlsx` (`16,339 B`).
+  - OCR (`/image-to-text`): auto-ran locally, extracted `448` chars (`100%`), loaded 6 self-hosted `/assets` & `/ocr/v7-1/*` assets, 0 external requests, 0 CSP errors.
+
+### Verification suite (Node v24.21.0, `npm ci`)
+- `npm run build`: PASS (`591` prerendered routes, `119` canonical sitemap URLs, `0/231` verified rules; `public/sitemap.xml` diff unchanged).
+- `npm test`: `81/82` files (`507/510` tests) passed on full run; fixed exact-token class matcher in `src/tests/p2-2-all-tools-links.test.jsx`, then re-ran `p2-2-all-tools-links.test.jsx` (`3/3` PASS → **82/82 files, 510/510 tests** across both runs; full single-command rerun not repeated after the test-only edit).
+- `npm run lint`, `npm run qa`, `npm run check:i18n`, `npm run check:links`, `npm run check:schema` (`1,656` JSON-LD blocks), `npm run check:sitemap` (`119` URLs), `npm run check:duplicates`, `npm run check:placeholders`, `npm audit --omit=dev` (`0` vulnerabilities), `git diff --check`: all PASS.
+
+### Remaining genuine blockers & AdSense readiness concerns
+- **F4 exam verification (`0/231` verified):** No active primary official PDFs archived with source URL, cycle, page numbers, and SHA-256 hash; manual safe mode remains active.
+- **Native editorial review:** Tamil and Hindi translations (including `/ta/compress-pdf-to-100kb`) still await genuine human native-speaker sign-off (`// TODO(human-review)` retained).
+- **Duplicate/divergent locale keys across namespaces:** `common.json`, `catalog.json`, and `home.json` still contain several divergent translations for the same keys in `ta` and `hi` (e.g., `"How we verify rules"`, `"Merge PDFs"`, `"Compress PDF"`, `"All tools"`, `"Clear"`). SSR/CSR hydration now matches everywhere via `directory={isDirectory(urlPath)}`, but unifying shared-key wording would prevent subtle copy shifts when navigating client-side between `/` and tool pages.
+- **Owner/AdSense prerequisites:** Legal/owner approval of privacy policy text, actual Cloudflare log retention facts, CMP selection, publisher identity/ads.txt/verification, and separate decision before enabling ads or analytics.
+- **Dev dependency advisories:** 5 dev-only advisories (`vitest`/`tinypool`/`@vitest/mocker`/`jsdom`/`parse5`) remain until a planned major test-tooling upgrade.
+
+## V3.3.1 Stage 3 — Final Release Verification and GitHub Preparation
+
+Status: verified locally on branch `fix/v331-adsense-final-quality` against `origin/main` (`8bfcf5d818cfc4145d0117744173a85932f84aee`). Uncommitted; no push, merge, deploy, or AdSense application performed. All Stage 1 and Stage 2 changes preserved.
+
+### Changes completed
+- **Code & security review:** Reviewed full `git diff origin/main` across all modified and untracked files. Confirmed zero accidental deletions, zero weakened regression tests, zero secrets/credentials/env files, zero stray generated artifacts, and privacy copy consistent with browser-local processing and disabled ads/analytics.
+- **Locale consistency (`src/locales/{ta,hi}/{common,catalog,home}.json`):** Aligned 28 divergent shared keys (17 in Tamil across `common`/`catalog`/`home`, 11 in Hindi across `catalog`/`home`), bringing divergent shared keys across `en`/`ta`/`hi` to **0**. Used majority repo terminology (`PDF-ஐச் சுருக்கு`, `PDF-களை இணை`, `அனைத்துக் கருவிகள்`, `PDF संपीड़ित करें`, `PDF जोड़ें`, `விதிகளை எப்படிச் சரிபார்க்கிறோம்`, `हम नियम कैसे जाँचते हैं`) and kept `Clear` vs `Remove` distinct. All `// TODO(human-review)` markers preserved; no native approval claimed.
+- **Sitemap & build stability:** Verified all 8 changed `lastmod` values in `public/sitemap.xml` are genuine Git commit dates (`git log -1 --format=%cs`) from `origin/main` commits (`ab0395d`, `d14ba27`, `ddd1d80`). Confirmed ordinary `npm run build` left `public/sitemap.xml` and `public/robots.txt` byte-for-byte unchanged (SHA-256 identical) and matching `dist/sitemap.xml` and `dist/robots.txt` identically.
+
+### Final clean single-run verification (Node v24.21.0)
+- `npm run build`: **PASS** (`591` prerendered routes, `119` indexable canonical sitemap URLs, `0/231` verified rules; `public/sitemap.xml` and `public/robots.txt` unchanged).
+- `npm test`: **PASS — 82/82 test files, 510/510 tests** in one clean run (25.73s).
+- `npm run lint`: **PASS** (591 pre-rendered HTML files, 0 errors).
+- `npm run qa`: **PASS** (all QA crawl checks passed).
+- `npm run check:i18n`, `npm run check:links`, `npm run check:schema` (`1,656` JSON-LD blocks), `npm run check:sitemap` (`119` URLs), `npm run check:duplicates` (0 SEO map issues), `npm run check:placeholders` (591 routes, 0 issues), `npm audit --omit=dev` (`0` vulnerabilities), `git diff --check`: **all PASS**.
+- Prior Stage 2 real Chromium verification remains valid (`58/58` desktop/mobile route checks, all interactive workflows including PDF compress/merge, image resizer, `.xlsx` export, typing test, self-hosted OCR, consent, keyboard focus, and language switching; zero hydration/console/CSP/ad requests). Note: Chromium was not re-run after Stage 3 JSON string alignment; SSR/CSR hydration parity for those keys is verified by `src/tests/hydration.test.jsx` inside the 510/510 run.
+
+### Genuine release blockers vs future improvements
+- **Blockers for AdSense / verified-exam claims (NOT code blockers for merging V3.3.1):**
+  - F4 exam verification remains `0/231` (manual safe mode active); primary official notification PDFs with cycle, page numbers, and SHA-256 hashes must be archived before any rule is marked verified.
+  - Native Tamil and Hindi editorial sign-off remains pending (`// TODO(human-review)` retained).
+  - Owner/legal actions remain pending: approve privacy policy wording, confirm actual Cloudflare log retention facts, select CMP, configure publisher identity/`ads.txt`/site verification, and explicitly authorize any future ad/analytics activation.
+- **Future improvements (non-blocking):**
+  - Upgrade dev-only test tooling (`vitest@5.1.2`, `jsdom@31.3.0`) in a dedicated PR to clear the 5 dev-only advisories (0 production exposure).
+  - Optionally revisit the 3 remaining SSR-bundle mixed-import warnings for lazy PDF modules (`pdfJsLoader.js`, `pdfProcessor.js`, `pdfCompressorEngine.js`).
+
+### Release recommendation
+- **Code/PR release to `main` (ads & analytics kept disabled, F4 safe mode active): GO** — ready to commit and open PR after owner review.
+- **AdSense application / activating ads or claiming verified exam specs: NO-GO** until owner prerequisites, native review, and official exam evidence are completed.
+
 ## Exact next task
 
 P1-4C1 three-route verification: Node v24.21.0 `check:i18n` and production build passed; build retained 591 prerendered routes and 119 sitemap URLs. Seven focused localization/render/hydration tests and the focused JPEG DPI patch test passed. Exact source-copy scans across all six generated Tamil/Hindi pages found zero fallback matches in page-content modules or scoped component translation keys. `git diff --check` passed. Desktop/mobile visual preview is pending because local preview binding returned (`listen EPERM`); Node 22 parity and native review remain pending. No image input was supplied for an end-to-end crop/compress interaction check.

@@ -344,16 +344,23 @@ ${indexableCanonicalSitemapPaths
 </urlset>
 `;
 
+const updatePublicSeo = process.env.UPDATE_PUBLIC_SITEMAP === '1';
+const publicSitemapPath = path.join(rootDir, 'public', 'sitemap.xml');
 fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml);
-fs.writeFileSync(path.join(rootDir, 'public', 'sitemap.xml'), sitemapXml);
+if (updatePublicSeo || !fs.existsSync(publicSitemapPath)) {
+  fs.writeFileSync(publicSitemapPath, sitemapXml);
+}
 
 const robotsTxt = `User-agent: *
 Allow: /
 
 Sitemap: ${SITE_ORIGIN}/sitemap.xml
 `;
+const publicRobotsPath = path.join(rootDir, 'public', 'robots.txt');
 fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsTxt);
-fs.writeFileSync(path.join(rootDir, 'public', 'robots.txt'), robotsTxt);
+if (updatePublicSeo || !fs.existsSync(publicRobotsPath)) {
+  fs.writeFileSync(publicRobotsPath, robotsTxt);
+}
 
 // Ensure dist/_headers appends VITE_CONTACT_API_URL origin to CSP connect-src only when configured
 const headersSrcPath = path.join(rootDir, 'public', '_headers');

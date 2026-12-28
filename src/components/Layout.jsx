@@ -2,6 +2,7 @@ import { useCopy } from '../locales/useCopy.js';
 import { trackTool } from '../utils/analytics.js';
 import { activeCustomer, changeCustomer, inCustomerMode } from '../utils/customerSession.js';
 import { lazy, useEffect, useState } from 'react';
+import { recordFeatureUsage } from '../data/featureRegistry.js';
 import { ErrorBoundary } from './ErrorBoundary.jsx';
 import { ClientSuspense } from './ClientSuspense.jsx';
 import { flushSync } from 'react-dom';
@@ -98,13 +99,11 @@ export function Layout({ children }) {
     };
     const cancelScheduled = schedule(() => {
       if (cancelled) return;
-      import('../data/featureRegistry.js')
-        .then((m) => {
-          if (!cancelled) m.recordFeatureUsage(pathname);
-        })
-        .catch(() => {
-          // Non-blocking: usage tracking must never break navigation/rendering.
-        });
+      try {
+        recordFeatureUsage(pathname);
+      } catch {
+        // Non-blocking: usage tracking must never break navigation/rendering.
+      }
     });
     return () => {
       cancelled = true;

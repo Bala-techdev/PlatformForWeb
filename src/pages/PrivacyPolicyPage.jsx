@@ -70,7 +70,7 @@ export default function PrivacyPolicyPage() {
             Privacy Policy
           </h1>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Last updated: 2026-12-27
+            Last updated: 2026-12-28
           </p>
         </header>
 
@@ -113,6 +113,10 @@ export default function PrivacyPolicyPage() {
             {disclosure.ads}{' '}
             <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
               {disclosure.googleData}
+            </a>{' '}
+            ·{' '}
+            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+              {disclosure.googlePrivacyPolicy}
             </a>
           </p>
           <p>{disclosure.analytics}</p>
@@ -127,8 +131,13 @@ export default function PrivacyPolicyPage() {
             <button type="button" onClick={openManage} className="font-semibold text-indigo-600 underline dark:text-indigo-400">
               {t.consent?.manage || 'Cookie Preferences'}
             </button>{' '}
+            ·{' '}
             <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
               {disclosure.googleAdsSettings}
+            </a>{' '}
+            ·{' '}
+            <a href="https://optout.aboutads.info/" target="_blank" rel="noopener noreferrer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
+              {disclosure.daaOptOut}
             </a>
           </p>
           <p>{disclosure.regions}</p>

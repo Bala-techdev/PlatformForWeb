@@ -33,14 +33,73 @@ html { scroll-padding-block: 5.5rem 1rem; }
   border-color: var(--es-border);
   box-shadow: var(--es-shadow-sm);
   padding: var(--es-gap);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color var(--es-duration-fast, 150ms);
 }
 .fz-tool:is(:hover,:focus-within) { border-color: var(--es-focus); }
-.fz-tool h3 { font-size: 1rem; line-height: 1.45; }
-.fz-tool p { font-size: .875rem; color: var(--es-ink-muted); }
-.fz-tool button { flex: none; color: var(--es-ink-muted); margin: -.375rem; }
-.fz-tool button[aria-pressed="true"] { color: var(--es-warning-fg); }
-.fz-tool > :last-child { margin-top: .75rem; padding-top: .25rem; }
-.fz-tool > :last-child a { color: var(--es-teal); min-height: var(--es-target); font-size: .8125rem; }
+.fz-tool-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+.fz-tool-body { display: flex; flex-direction: column; gap: .5rem; }
+.fz-tool-link { display: block; }
+.fz-tool-link > h3 { margin-bottom: .25rem; }
+.fz-tool-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: .5rem;
+  flex: none;
+  color: var(--es-ink-muted);
+  margin: -.375rem;
+  transition: color 150ms;
+}
+.fz-tool-star:hover, .fz-tool-star[aria-pressed="true"] { color: var(--es-warning-fg); }
+.fz-tool h3 { font-size: 1rem; line-height: 1.45; font-weight: 700; color: var(--es-ink); }
+.fz-tool:hover h3 { color: var(--es-brand-600, #4f46e5); }
+.dark .fz-tool:hover h3 { color: #818cf8; }
+.fz-tool p {
+  font-size: .875rem;
+  line-height: 1.625;
+  color: var(--es-ink-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.fz-tool-cta {
+  margin-top: .75rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--es-border);
+  display: flex;
+  align-items: center;
+  font-size: .8125rem;
+  font-weight: 600;
+  color: var(--es-teal);
+}
+.fz-tool-cta > span, .fz-tool-cta > a {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  min-height: var(--es-target);
+}
+.fz-tool-cta > a:hover, .fz-tool-link:hover .fz-tool-cta > span { text-decoration: underline; }
+.fz-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  border-radius: 9999px;
+  border: 1px solid #c7d2fe;
+  background: #eef2ff;
+  color: #4338ca;
+  padding: .125rem .625rem;
+  font-size: 11px;
+  font-weight: 600;
+}
+.dark .fz-badge { border-color: #3730a3; background: rgb(30 27 75 / .6); color: #c7d2fe; }
+.fz-badge-new { border-color: #a7f3d0; background: #ecfdf5; color: #065f46; }
+.dark .fz-badge-new { border-color: #065f46; background: rgb(6 78 59 / .5); color: #a7f3d0; }
 .fz-dialog {
   margin: auto;
   color: var(--es-ink);

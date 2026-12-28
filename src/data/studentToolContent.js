@@ -1233,10 +1233,10 @@ export const STUDENT_TOOL_CONTENT = {
     ],
     limitationsTitle: 'Official Notification Reminder',
     limitations: [
-      'Exam boards update typing rules, half-mistake formulas, and backspace policies per cycle. Preset values are placeholders—verify with the official notification.',
+      'Exam boards update typing rules, half-mistake formulas, and backspace policies per cycle. Built-in presets are optional user-configurable practice settings, not official recruitment benchmarks—always confirm current rules in your active official notification.',
     ],
     faqs: [
-      { question: 'Are these official SSC or PSC exam benchmarks?', answer: 'No—presets are configurable practice placeholders. Always verify exact speed, KDPH, and error tolerance in your official exam notification.' },
+      { question: 'Are these official SSC or PSC exam benchmarks?', answer: 'No. These presets are optional, user-configurable practice settings for timed drills—not officially required recruitment benchmarks. Always confirm exact speed, KDPH, duration, and error tolerance in your active official exam notification.' },
       { question: 'Does it calculate Key Depressions Per Hour (KDPH)?', answer: 'Yes, live and final KDPH (`chars * 60 / minutes`) are displayed alongside WPM.' },
       { question: 'Can I paste my own practice passage?', answer: 'Yes.' },
       { question: 'Are ads hidden during the test?', answer: 'Yes.' },

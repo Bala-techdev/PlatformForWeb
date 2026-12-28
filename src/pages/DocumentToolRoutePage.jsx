@@ -127,11 +127,11 @@ export default function DocumentToolRoutePage({ toolPath }) {
     ? '100 KB PDF சுருக்கி – இலவசம் (தமிழ்) | Formzilo'
     : tx(tool.seoTitle);
   const effectiveSeoDescription = isTamil100KbPilot
-    ? 'உங்கள் உலாவியிலேயே PDF கோப்புகளை 100 KB-க்குள் இலவசமாக சுருக்கவும். சர்வர் பதிவேற்றம் இல்லை, QR மற்றும் எழுத்து தெளிவு சரிபார்ப்பு.'
+    ? 'உங்கள் உலாவியிலேயே PDF கோப்புகளை 100 KB இலக்கில் இலவசமாகச் சுருக்கவும். சர்வர் பதிவேற்றம் இல்லை; எழுத்து மற்றும் QR தெளிவைச் சரிபார்க்கவும்.'
     : tx(tool.seoDescription);
   const effectiveTitle = isTamil100KbPilot ? '100 KB PDF சுருக்கி – இலவசம்' : tx(tool.h1);
   const effectiveSubtitle = isTamil100KbPilot
-    ? '1–2 பக்க சான்றிதழ்கள், PAN/ஆதார் KYC மற்றும் உதவித்தொகை விண்ணப்பங்களுக்காக 100 KB இலக்கில் உங்கள் உலாவியிலேயே PDF கோப்புகளைச் சுருக்கலாம்.'
+    ? '1–2 பக்க சான்றிதழ்கள், PAN/ஆதார் KYC மற்றும் உதவித்தொகை விண்ணப்பங்களுக்கான PDF கோப்புகளை 100 KB இலக்கில் உலாவியிலேயே சுருக்கலாம். இறுதி அளவு மூல ஆவணம், தரம் மற்றும் பக்க எண்ணிக்கையைப் பொறுத்தது.'
     : tx(tool.subtitle);
   const schemas = buildDocumentToolJsonLd({
     name: effectiveTitle,

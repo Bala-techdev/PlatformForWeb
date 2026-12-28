@@ -129,7 +129,16 @@ export function PageContentSections({
                   <tr key={rIdx} className="text-slate-700 dark:text-slate-300">
                     {row.map((cell, cIdx) => (
                       <td key={cIdx} className={`px-3 py-2.5 ${cIdx === 0 ? 'font-semibold text-slate-900 dark:text-white' : ''}`}>
-                        {cell}
+                        {cell && typeof cell === 'object' && cell.to ? (
+                          <InternalLink
+                            to={cell.to}
+                            className="text-indigo-700 underline hover:text-indigo-800 dark:text-indigo-300 dark:hover:text-indigo-200"
+                          >
+                            {cell.label}
+                          </InternalLink>
+                        ) : (
+                          cell
+                        )}
                       </td>
                     ))}
                   </tr>

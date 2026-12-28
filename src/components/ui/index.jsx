@@ -98,13 +98,15 @@ export function Badge({ tone = 'neutral', className = '', children }) {
 
 export function ToolCard({ item, isFavourite = false, onToggleFavourite = null, singleLink = false }) {
   const tr = useCopy();
+  const title = tr.route(item.route, item.title);
+  const openLabel = tr('Open Tool: {title}', { title });
   return (
-    <Card className="fz-tool group flex flex-col justify-between transition-colors hover:border-indigo-300 dark:hover:border-indigo-700">
-      <div className="space-y-2">
-        <div className="flex items-start justify-between gap-2">
-          <Badge tone={item.status === 'new' ? 'success' : 'brand'}>
+    <Card className="fz-tool">
+      <div className="fz-tool-body">
+        <div className="fz-tool-head">
+          <span className={item.status === 'new' ? 'fz-badge fz-badge-new' : 'fz-badge'}>
             {item.status === 'new' ? tr("New") : tr(item.category)}
-          </Badge>
+          </span>
           {onToggleFavourite ? (
             <button
               type="button"
@@ -112,11 +114,9 @@ export function ToolCard({ item, isFavourite = false, onToggleFavourite = null, 
                 e.preventDefault();
                 onToggleFavourite(item.route);
               }}
-              aria-label={isFavourite ? tr('Remove {title} from favourites', { title: tr.route(item.route, item.title) }) : tr('Add {title} to favourites', { title: tr.route(item.route, item.title) })}
+              aria-label={isFavourite ? tr('Remove {title} from favourites', { title }) : tr('Add {title} to favourites', { title })}
               aria-pressed={isFavourite}
-              className={`inline-flex h-11 w-11 items-center justify-center rounded-lg transition-colors ${
-                isFavourite ? 'text-amber-500' : 'text-slate-400 hover:text-amber-500'
-              }`}
+              className="fz-tool-star"
             >
               <Star className={`h-4 w-4 ${isFavourite ? 'fill-amber-400' : ''}`} aria-hidden="true" />
             </button>
@@ -124,18 +124,14 @@ export function ToolCard({ item, isFavourite = false, onToggleFavourite = null, 
         </div>
         <DiscoveryLink
           to={item.href || item.route}
-          aria-label={singleLink ? tr('Open Tool: {title}', { title: tr.route(item.route, item.title) }) : undefined}
-          className="block space-y-1"
+          aria-label={singleLink ? openLabel : undefined}
+          className="fz-tool-link"
         >
-          <h3 className="text-sm font-bold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
-            {tr.route(item.route, item.title)}
-          </h3>
-          <p className="line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-            {tr.hint(item)}
-          </p>
+          <h3>{title}</h3>
+          <p>{tr.hint(item)}</p>
           {singleLink ? (
-            <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-semibold text-indigo-600 dark:border-slate-800 dark:text-indigo-400">
-              <span className="inline-flex items-center gap-1 hover:underline">
+            <div className="fz-tool-cta">
+              <span>
                 {tr("Open Tool")}
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
@@ -144,8 +140,8 @@ export function ToolCard({ item, isFavourite = false, onToggleFavourite = null, 
         </DiscoveryLink>
       </div>
       {!singleLink ? (
-        <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-semibold text-indigo-600 dark:border-slate-800 dark:text-indigo-400">
-          <DiscoveryLink to={item.href || item.route} aria-label={tr('Open Tool: {title}', { title: tr.route(item.route, item.title) })} className="inline-flex items-center gap-1 hover:underline">
+        <div className="fz-tool-cta">
+          <DiscoveryLink to={item.href || item.route} aria-label={openLabel}>
             <span>{tr("Open Tool")}</span>
             <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
           </DiscoveryLink>
