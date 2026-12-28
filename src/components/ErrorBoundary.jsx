@@ -1,4 +1,4 @@
-import { LanguageContext } from '../context/LanguageContext.jsx';
+import { LanguageContext, extractLangFromPathname } from '../context/LanguageContext.jsx';
 import { createCopy, getMessages } from '../locales/runtime.js';
 import { Component } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
@@ -19,15 +19,23 @@ export class ErrorBoundary extends Component {
   }
 
   componentDidCatch() {
-    // Error handled gracefully in fallback UI without remote reporting
+    // Helmet unmounts with the page and can remove the document language.
+    if (this.props.fullPage) document.documentElement.lang = this.fallbackLanguage();
+  }
+
+  fallbackLanguage() {
+    if (typeof window === 'undefined') return 'en';
+    return extractLangFromPathname(window.location.pathname) || 'en';
   }
 
   render() {
     if (this.state.hasError) {
-      const language = typeof document === 'undefined' ? 'en' : document.documentElement.lang;
+      if (this.props.fallback !== undefined) return this.props.fallback;
+      const language = this.context?.language || this.fallbackLanguage();
+      const Container = this.props.fullPage ? 'main' : 'div';
       const { tr } = this.context || getMessages(language, false) || createCopy('en', {});
       return (
-        <div className="mx-auto my-12 max-w-xl rounded-2xl border border-rose-200 bg-white p-6 text-center shadow-sm dark:border-rose-900 dark:bg-slate-900">
+        <Container className="mx-auto my-12 max-w-xl rounded-2xl border border-rose-200 bg-white p-6 text-center shadow-sm dark:border-rose-900 dark:bg-slate-900">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-950 dark:text-rose-300">
             <AlertTriangle className="h-6 w-6" aria-hidden="true" />
           </div>
@@ -59,7 +67,7 @@ export class ErrorBoundary extends Component {
               {tr("Back to Home")}
             </a>
           </div>
-        </div>
+        </Container>
       );
     }
 
