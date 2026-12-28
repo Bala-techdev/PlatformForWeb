@@ -1,49 +1,49 @@
 /**
- * Original typing passages (20 English, 10 Tamil, 10 Hindi) and configurable exam typing presets.
- * All preset benchmarks are illustrative placeholders — candidates must verify with the official notification.
+ * Original typing passages (20 English, 10 Tamil, 10 Hindi) and optional user-configurable practice settings.
+ * These are practice targets only, not officially required recruitment benchmarks — verify every active notice directly.
  */
 
 export const TYPING_DATA_META = {
-  source: 'Original passages authored for Formzilo; exam benchmarks are configurable placeholders.',
-  lastVerified: '2026-12-08',
+  source: 'Original passages authored for Formzilo; speed presets are optional user-configurable practice settings, not official exam benchmarks.',
+  lastVerified: '2026-12-28',
 };
 
 export const EXAM_TYPING_PRESETS = [
   {
     id: 'ssc-chsl-cgl',
-    name: 'SSC CGL / CHSL Typing Practice',
+    name: 'SSC CGL / CHSL Style Practice Drill',
     durationMinutes: 15,
     targetWpm: 35,
     keyDepressionsPerHour: 10500,
     maxErrorPercent: 5,
-    note: 'Verify exact typing speed, keystroke count, and error tolerance in the official SSC notification.',
+    note: 'Optional practice setting only — not an official benchmark. Confirm exact speed, keystroke count, duration, and error rules in your active SSC notification.',
   },
   {
     id: 'state-psc-junior',
-    name: 'State PSC / Junior Assistant Practice',
+    name: 'State PSC / Junior Assistant Style Drill',
     durationMinutes: 10,
     targetWpm: 30,
     keyDepressionsPerHour: 9000,
     maxErrorPercent: 5,
-    note: 'Verify exact regional or English typing rules in the official state PSC notice.',
+    note: 'Optional practice setting only — not an official benchmark. Confirm exact regional or English typing rules in your active state PSC notice.',
   },
   {
     id: 'rrb-ntpc-typing',
-    name: 'Railway / Clerk Skill Test Practice',
+    name: 'Railway / Clerk Skill Test Style Drill',
     durationMinutes: 10,
     targetWpm: 30,
     keyDepressionsPerHour: 9000,
     maxErrorPercent: 5,
-    note: 'Verify backspace rules and mistake calculation formula in the official RRB notification.',
+    note: 'Optional practice setting only — not an official benchmark. Confirm backspace rules and mistake calculation in your active RRB notification.',
   },
   {
     id: 'tamil-typist-practice',
-    name: 'Tamil Typist Practice (Unicode)',
+    name: 'Tamil Typist Style Drill (Unicode)',
     durationMinutes: 10,
     targetWpm: 25,
     keyDepressionsPerHour: 7500,
     maxErrorPercent: 5,
-    note: 'Verify whether your exam board tests physical typewriter, Bamini, or Tamil99 Unicode.',
+    note: 'Optional practice setting only — not an official benchmark. Confirm whether your active notice tests physical typewriter, Bamini, or Tamil99 Unicode.',
   },
 ];
 

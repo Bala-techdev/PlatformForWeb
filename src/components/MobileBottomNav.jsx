@@ -1,3 +1,4 @@
+import { clearFeatureActivity } from '../data/featureRegistry.js';
 import { useCopy } from '../locales/useCopy.js';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -129,10 +130,9 @@ export function MobileBottomNav() {
 
           <button
             type="button"
-            onClick={async () => {
+            onClick={() => {
               try {
-                const mod = await import('../data/featureRegistry.js');
-                mod.clearFeatureActivity();
+                clearFeatureActivity();
               } catch {
                 // Non-blocking; UI state still closes.
               }

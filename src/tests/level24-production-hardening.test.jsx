@@ -109,6 +109,7 @@ describe('Level 24 — Production Hardening', () => {
     expect(value('script-src')).toContain("'unsafe-inline'");
     expect(value('script-src')).toContain('https://pagead2.googlesyndication.com');
     expect(value('script-src')).not.toContain('plausible.io');
+    expect(value('connect-src')).not.toContain('cdn.jsdelivr.net');
     expect(value('connect-src')).toContain('https://plausible.io');
     expect(value('worker-src')).toContain('blob:');
     expect(value('img-src')).toContain('data:');

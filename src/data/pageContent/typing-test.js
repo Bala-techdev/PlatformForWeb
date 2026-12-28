@@ -42,10 +42,10 @@ export default {
   ],
   decisionTable: {
     title: 'Worked Examples: Gross WPM, Accuracy & Net WPM',
-    subtitle: 'Standard 5-character-per-word calculations used in the evaluator.',
+    subtitle: 'Illustrative practice calculations using standard 5-character-per-word math — not official exam cutoffs.',
     columns: ['Test Duration & Input', 'Errors', 'Computed Output'],
     rows: [
-      ['10 min • 1,750 chars (350 words)', '2 wrong words', '35.0 Gross WPM • 99.4% Accuracy • ~34.8 Net WPM (10,500 KDPH)'],
+      ['10 min • 1,750 chars (350 words)', '2 wrong words', '35.0 Gross WPM • 99.4% Accuracy • ~34.8 Net WPM (~10,500 KDPH)'],
       ['5 min • 1,000 chars (200 words)', '15 wrong words', '40.0 Gross WPM • 92.5% Accuracy • ~37.0 Net WPM'],
       ['1 min • 180 chars (36 words)', '0 wrong words', '36.0 Gross WPM • 100% Accuracy • 36.0 Net WPM'],
     ],

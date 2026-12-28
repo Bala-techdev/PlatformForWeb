@@ -41,7 +41,8 @@ afterEach(() => {
 describe('P1-3 privacy disclosures', () => {
   it('provides the complete disclosure set in English, Tamil, and Hindi', () => {
     const required = [
-      'heading', 'files', 'storage', 'ads', 'googleData', 'googleAdsSettings', 'cloudflareLink',
+      'heading', 'files', 'storage', 'ads', 'googleData', 'googlePrivacyPolicy',
+      'googleAdsSettings', 'daaOptOut', 'cloudflareLink',
       'analytics', 'hosting', 'choices', 'regions', 'retention', 'children',
       'storageHeading', 'storageUnavailable', 'ocrAssets', 'clearCache', 'clearAll',
       'clearPrompt', 'confirm', 'cancel', 'cacheCleared', 'cacheError', 'dataCleared',

@@ -1,8 +1,9 @@
 import { formatLocaleDate, formatLocaleNumber, toBcp47Locale } from '../utils/i18nHelpers.js';
+import english from '../data/translations.json?locale=en';
 
 const loaders = import.meta.glob('./{en,ta,hi}/*.json', { import: 'default' });
 const legacy = {
-  en: () => import('../data/translations.json?locale=en'),
+  en: async () => ({ default: english }),
   ta: () => import('../data/translations.json?locale=ta'),
   hi: () => import('../data/translations.json?locale=hi'),
 };

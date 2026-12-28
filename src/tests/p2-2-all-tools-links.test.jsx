@@ -21,7 +21,7 @@ describe('P2-2 All Tools card links', () => {
     const prefix = language === 'en' ? '' : `/${language}`;
     const cards = [];
     const walk = (node) => {
-      if (node.tagName === 'div' && (node.attrs || []).some(({ name, value }) => name === 'class' && value.includes('fz-tool'))) {
+      if (node.tagName === 'div' && (node.attrs || []).some(({ name, value }) => name === 'class' && value.split(/\s+/).includes('fz-tool'))) {
         cards.push(node);
       }
       for (const child of node.childNodes || []) walk(child);

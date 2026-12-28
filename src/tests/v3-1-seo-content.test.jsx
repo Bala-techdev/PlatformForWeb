@@ -15,7 +15,8 @@ describe('Formzilo V3.1 — Tamil PDF localization, OCR indexing, and redirects'
     expect(html).toContain('hrefLang="ta" href="https://formzilo.in/ta/compress-pdf-to-100kb"');
     expect(html).not.toMatch(/name="robots"[^>]*noindex/);
     expect(html).toContain('100 KB PDF சுருக்கி – இலவசம்');
-    expect(html).toContain('தாய்மொழி மதிப்பாய்விற்காக நிலுவையில் உள்ளது');
+    expect(html).toContain('விண்ணப்பிக்கும் இணையதளத்தில் அனுமதிக்கப்பட்ட கோப்பு அளவைச் சரிபார்க்கவும்.');
+    expect(html).not.toContain('தாய்மொழி மதிப்பாய்விற்காக நிலுவையில் உள்ளது');
 
     const rootIdx = html.search(/<div\b[^>]*\bid="root"[^>]*>/i);
     const bodyText = html

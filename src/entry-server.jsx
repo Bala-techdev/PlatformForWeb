@@ -11,6 +11,8 @@ import { Layout } from './components/Layout.jsx';
 import { AppRoutes } from './routes/AppRoutes.jsx';
 import { EXAMS, TOP_LEVEL_EXAM_ROUTES } from './data/exams.js';
 
+import { isDirectory } from './locales/runtime.js';
+
 export { prepare } from './locales/runtime.js';
 export { EXAMS, TOP_LEVEL_EXAM_ROUTES };
 
@@ -130,7 +132,7 @@ export function renderRouteHtml(urlPath) {
       <HelmetProvider context={helmetContext}>
         <ThemeProvider>
           <ConsentProvider>
-            <LanguageProvider initialLanguage={initialLang}>
+            <LanguageProvider initialLanguage={initialLang} directory={isDirectory(urlPath)}>
               <StaticRouter location={urlPath}>
                 <Layout>
                   <Suspense fallback={null}>
