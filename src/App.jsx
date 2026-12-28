@@ -86,7 +86,7 @@ export default function App() {
       <HelmetProvider>
         <ThemeProvider>
           <ConsentProvider>
-              <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+              <BrowserRouter>
                 <RoutedLanguageProvider>
                 <Layout>
                   <Suspense fallback={<PageFallback />}>

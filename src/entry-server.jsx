@@ -1,7 +1,7 @@
 import PdfHealthPage from './pages/PdfHealthPage.jsx';
 import { Suspense } from 'react';
 import { renderToString } from 'react-dom/server';
-import { StaticRouter } from 'react-router-dom/server';
+import { StaticRouter } from 'react-router';
 import { HelmetProvider } from 'react-helmet-async';
 import { LanguageProvider, extractLangFromPathname } from './context/LanguageContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
@@ -131,7 +131,7 @@ export function renderRouteHtml(urlPath) {
         <ThemeProvider>
           <ConsentProvider>
             <LanguageProvider initialLanguage={initialLang}>
-              <StaticRouter location={urlPath} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+              <StaticRouter location={urlPath}>
                 <Layout>
                   <Suspense fallback={null}>
                     <AppRoutes pages={SYNC_PAGES} />
