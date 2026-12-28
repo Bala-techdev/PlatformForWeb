@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { exportToCsvString, loadXlsx } from '../utils/dataCleaner.js';
+import { exportToCsvString, loadXlsx, parseSpreadsheetFile } from '../utils/dataCleaner.js';
 import {
   DATA_CLEANING_RECIPES,
   SHEET_SPLIT_TEMPLATES,
@@ -91,6 +91,15 @@ describe('Level 14: Document Productivity', () => {
     expect(wb.SheetNames).toEqual(['CSE', 'ECE']);
     expect(wb.Sheets.CSE.A2.v).toBe('00002');
     expect(wb.Sheets.CSE.A2.t).toBe('s');
+
+    const reopened = await parseSpreadsheetFile({
+      name: 'synthetic-roll-list.xlsx',
+      arrayBuffer: async () => bytes.slice().buffer,
+    });
+    expect(reopened.sheetNames).toEqual(['CSE', 'ECE']);
+    expect(reopened.sheetsData.CSE).toHaveLength(501);
+    expect(reopened.sheetsData.CSE[1]).toEqual(['00002', 'CSE', '1,00,000']);
+    expect(reopened.sheetsData.ECE[1]).toEqual(['00001', 'ECE', '1,00,000']);
   });
 
   it('flags PDF table uncertainty, saves cleaning recipes, and checks Word headings/warnings', () => {

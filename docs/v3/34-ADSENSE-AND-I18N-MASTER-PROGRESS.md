@@ -178,3 +178,8 @@ Merged 2,218 new Tamil and 2,218 new Hindi strings (6,018 catalog keys each, exa
 - The first full suite passed 495 of 499 tests. It found English portal categories and document-slot labels displaying internal catalog keys introduced in the V3.3 checkpoint. Restored readable English labels and strengthened the portal test to check F4 and official source metadata. Updated three stale assertions for translated F4 notes, localized privacy controls, and formatted image dimensions.
 - Final run on Node 24.21.0 built production first and passed all 499 tests in 80 files, with zero failures. Lint, `check:i18n`, `check:links`, `check:schema`, `check:sitemap`, `check:duplicates`, `check:placeholders`, and `git diff --check` passed. The built exam directory showed readable category and document labels in all three languages.
 - The build retained 591 routes and 119 sitemap URLs. The tracked sitemap matches the checkpoint, including intentional `lastmod` entries. F4 remains at 0/231 verified rules. Advertising and analytics remain disabled.
+
+## Production dependency security hotfix
+
+- Pinned React Router and React Router DOM to 7.18.8 and migrated the SSR router import to the v7 entry point. Pinned SheetJS CE 0.20.3 to the official CDN tarball and verified its published checksum and npm lockfile integrity. Spreadsheet parsing and export still run locally in the browser.
+- The production audit went from three advisories to zero. The Node 24.21.0 production build passed before all 499 unit tests in 80 files, including synthetic XLSX import and export, localized router navigation, and hydration. Lint, i18n, links, schema, sitemap, route parity, QA, and `git diff --check` passed. The build retained 591 routes, 119 sitemap URLs, and F4 at 0/231 verified rules.
