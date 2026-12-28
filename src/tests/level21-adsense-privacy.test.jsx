@@ -24,14 +24,14 @@ describe('Level 21: AdSense Readiness and Privacy', () => {
     vi.useRealTimers();
   });
 
-  it('keeps VITE_ADSENSE_CLIENT empty and public/ads.txt commented by default', () => {
+  it('keeps VITE_ADSENSE_CLIENT empty while verifying public/ads.txt ownership entry', () => {
     expect(ADSENSE_CLIENT).toBe('');
     const adsTxt = readFileSync(join(process.cwd(), 'public/ads.txt'), 'utf8');
     const activeLines = adsTxt
       .split(/\r?\n/)
       .map((l) => l.trim())
       .filter((l) => l && !l.startsWith('#'));
-    expect(activeLines).toEqual([]);
+    expect(activeLines).toEqual(['google.com, pub-7979282297356581, DIRECT, f08c47fec0942fa0']);
   });
 
   it('cancels deferred AdSense script injection when consent is revoked before timer fires', () => {
