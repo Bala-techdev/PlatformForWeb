@@ -17,6 +17,7 @@ import {
 import { joinPhotoAndSignature } from '../utils/imageProcessor.js';
 import { LanguageProvider } from '../context/LanguageContext.jsx';
 import { PortalDirectory } from '../components/PortalDirectory.jsx';
+import { prepare } from '../locales/runtime.js';
 import { readBinaryBytes } from '../utils/validation.js';
 import presetsData from '../data/presets.json';
 
@@ -299,7 +300,8 @@ describe('Phase 2 Features & Real-File Tests', () => {
     expect(loaded.getPageCount()).toBe(3);
   });
 
-  it('6. International Visa Presets render in PortalDirectory on mobile viewport with verified metadata', async () => {
+  it('6. International Visa Presets render in PortalDirectory on mobile viewport with official source metadata and F4 safe mode', async () => {
+    await prepare('en', false);
     Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 375 });
     const container = document.createElement('div');
     document.body.appendChild(container);
@@ -308,7 +310,7 @@ describe('Phase 2 Features & Real-File Tests', () => {
     await act(async () => {
       root.render(
         <HelmetProvider>
-          <LanguageProvider>
+          <LanguageProvider initialLanguage="en" directory={false}>
             <MemoryRouter>
               <PortalDirectory />
             </MemoryRouter>
@@ -331,6 +333,11 @@ describe('Phase 2 Features & Real-File Tests', () => {
     expect(text).toContain('UK Passport');
     expect(text).toContain('Schengen Visa');
     expect(text).toContain('Canada IRCC');
+    expect(text).not.toContain('portal-category:');
+    expect(text).not.toContain('document-slot:');
+    expect(text).toContain('photo: manual safe mode');
+    expect(container.querySelectorAll('[title="Unverified — confirm in active official notification"]'))
+      .toHaveLength(6);
 
     const intlPresets = presetsData.presets.filter((p) => p.category === 'International');
     expect(intlPresets).toHaveLength(6);

@@ -116,30 +116,34 @@ describe('SEO Completion: Tool Indexability, P2 Linking & Multilingual Canonical
     }
   });
 
-  it('sets denied Consent Mode v2 defaults and keeps ad_personalization denied on update', () => {
+  it('sets denied Consent Mode v2 defaults and keeps ads denied through local opt-in and withdrawal', () => {
+    const advertisingDenied = {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+    };
     window.dataLayer = [];
     delete window.gtag;
     ensureGoogleConsentDefaults();
     expect(typeof window.gtag).toBe('function');
     expect(window.dataLayer.length).toBeGreaterThanOrEqual(1);
 
-    const defaultArgs = Array.from(window.dataLayer[0]);
-    expect(defaultArgs[0]).toBe('consent');
-    expect(defaultArgs[1]).toBe('default');
-    expect(defaultArgs[2].ad_storage).toBe('denied');
-    expect(defaultArgs[2].ad_personalization).toBe('denied');
-    expect(defaultArgs[2].analytics_storage).toBe('denied');
+    const [defaultCommand, defaultAction, defaults] = Array.from(window.dataLayer[0]);
+    expect([defaultCommand, defaultAction]).toEqual(['consent', 'default']);
+    expect(defaults).toMatchObject({ ...advertisingDenied, analytics_storage: 'denied' });
 
     updateGoogleConsentMode({ ads: true, analytics: true });
-    const updateArgs = Array.from(window.dataLayer[window.dataLayer.length - 1]);
-    expect(updateArgs[0]).toBe('consent');
-    expect(updateArgs[1]).toBe('update');
-    expect(updateArgs[2].ad_storage).toBe('granted');
-    expect(updateArgs[2].ad_personalization).toBe('denied');
-    expect(updateArgs[2].analytics_storage).toBe('granted');
+    const [updateCommand, updateAction, update] = Array.from(window.dataLayer.at(-1));
+    expect([updateCommand, updateAction]).toEqual(['consent', 'update']);
+    expect(update).toMatchObject({ ...advertisingDenied, analytics_storage: 'granted' });
+    expect(loadAdSenseScriptIfConsented(true, document.body)).toBe(false);
+    expect(loadAdSenseScriptIfConsented(true, null)).toBe(false);
 
-    // Never loads AdSense without both consent and a configured client ID
-    expect(loadAdSenseScriptIfConsented(false, 'ca-pub-1234567890123456')).toBe(false);
-    expect(loadAdSenseScriptIfConsented(true, '')).toBe(false);
+    updateGoogleConsentMode({ ads: false, analytics: false });
+    const [withdrawalCommand, withdrawalAction, withdrawal] = Array.from(window.dataLayer.at(-1));
+    expect([withdrawalCommand, withdrawalAction]).toEqual(['consent', 'update']);
+    expect(withdrawal).toMatchObject({ ...advertisingDenied, analytics_storage: 'denied' });
+    expect(loadAdSenseScriptIfConsented(false, document.body)).toBe(false);
+    expect(document.querySelector('script[data-formzilo-adsense="true"]')).toBeNull();
   });
 });
