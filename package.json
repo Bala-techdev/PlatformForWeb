@@ -27,7 +27,8 @@
     "fill:exam": "node scripts/fill-exam.mjs",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "check:i18n": "node scripts/check-i18n.mjs"
   },
   "dependencies": {
     "docx": "^9.16.2",

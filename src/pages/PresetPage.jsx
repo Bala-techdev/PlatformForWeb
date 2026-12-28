@@ -1,4 +1,7 @@
+import { LOCALIZED_EXAM_GUIDES } from '../data/examRouteSlugs.js';
 import { useParams } from 'react-router-dom';
+import { useCopy } from '../locales/useCopy.js';
+import { useLanguage } from '../hooks/useLanguage.js';
 import { EXAMS, findExamBySlug } from '../data/exams.js';
 import { SeoHead } from '../components/SeoHead.jsx';
 import { ToolPageLayout } from '../components/ToolPageLayout.jsx';
@@ -13,6 +16,9 @@ import { getExamStructuredData, isExamContentComplete } from '../data/exams/inde
 import NotFoundPage from './NotFoundPage.jsx';
 
 export default function PresetPage({ forcedSlug = null }) {
+  const tr = useCopy();
+  const { t } = useLanguage();
+  const ui = t.examUi || {};
   const { slug: routeSlug } = useParams();
   const slug = forcedSlug || routeSlug;
   const exam = findExamBySlug(slug);
@@ -31,6 +37,11 @@ export default function PresetPage({ forcedSlug = null }) {
   const visibleFaqs = pageContent
     ? pageContent.faqs || []
     : guide?.faqs?.length ? guide.faqs : publicContent.FAQs;
+  const localizedFaqs = visibleFaqs.map((faq) => ({
+    ...faq,
+    question: tr(faq.question || faq.q || ''),
+    answer: tr(faq.answer || faq.a || ''),
+  })).filter((faq) => faq.question && faq.answer);
 
   const relatedExams = exam.relatedExamSlugs
     .map((s) => EXAMS.find((item) => item.slug === s))
@@ -56,35 +67,38 @@ export default function PresetPage({ forcedSlug = null }) {
 
   const hasSigSlot = Array.isArray(exam.slots) && exam.slots.some((s) => s.documentType === 'signature');
   const kitNoun = hasSigSlot ? 'Photo & Signature Resizer' : 'Photo Resizer';
+  const title = tr.route(exam.canonicalPath, `${exam.name} ${kitNoun}`);
+  const description = tr.hint({ route: exam.canonicalPath }, exam.seoDescription);
+  const manualSubtitle = tr('This preset is a preparation aid, not an official specification. Please confirm all exact requirements in the current official notification.');
   const structuredData = [
     {
       '@context': 'https://schema.org',
       '@type': 'WebApplication',
-      name: `${exam.name} ${kitNoun}`,
+      name: title,
       url: `${SITE_ORIGIN}${exam.canonicalPath}`,
       applicationCategory: 'UtilitiesApplication',
       operatingSystem: 'Any',
-      browserRequirements: 'Requires JavaScript and HTML5 Canvas',
-      description: rulesVerified
-        ? exam.seoDescription
-        : `${exam.name} browser-local photo and signature preparation tool. Please confirm exact requirements in the current official notification.`,
+      browserRequirements: LOCALIZED_EXAM_GUIDES.has(exam.slug)
+        ? tr('Requires JavaScript and HTML5 Canvas')
+        : 'Requires JavaScript and HTML5 Canvas',
+      description,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
     },
     {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+        { '@type': 'ListItem', position: 1, name: tr('Home'), item: `${SITE_ORIGIN}/` },
         {
           '@type': 'ListItem',
           position: 2,
-          name: 'All Exam Kits',
+          name: tr.route('/exam-kits', ui.allExamKits || 'All Exam Kits'),
           item: `${SITE_ORIGIN}/exam-kits`,
         },
         {
           '@type': 'ListItem',
           position: 3,
-          name: `${exam.name} ${kitNoun}`,
+          name: title,
           item: `${SITE_ORIGIN}${exam.canonicalPath}`,
         },
       ],
@@ -94,7 +108,7 @@ export default function PresetPage({ forcedSlug = null }) {
           {
             '@context': 'https://schema.org',
             '@type': 'FAQPage',
-            mainEntity: visibleFaqs.map((faq) => ({
+            mainEntity: localizedFaqs.map((faq) => ({
               '@type': 'Question',
               name: faq.question,
               acceptedAnswer: {
@@ -109,11 +123,11 @@ export default function PresetPage({ forcedSlug = null }) {
       ? [{
           '@context': 'https://schema.org',
           '@type': 'HowTo',
-          name: 'How to use this tool',
+          name: ui.howToTitle || tr('How to use this tool'),
           step: pageContent.steps.map((stepText, idx) => ({
             '@type': 'HowToStep',
             position: idx + 1,
-            text: stepText,
+            text: tr(stepText),
           })),
         }]
       : []),
@@ -124,8 +138,8 @@ export default function PresetPage({ forcedSlug = null }) {
   return (
     <>
       <SeoHead
-        title={exam.seoTitle}
-        description={exam.seoDescription}
+        title={`${title} | Formzilo`}
+        description={description}
         path={exam.canonicalPath}
         noindex={!examContentComplete || isNonCanonicalKitAlias}
         bypassContentGate={examContentComplete}
@@ -136,18 +150,17 @@ export default function PresetPage({ forcedSlug = null }) {
         toolId={`exam-${exam.slug}`}
         canonicalPath={exam.canonicalPath}
         backTo="/exam-kits"
-        backLabel="All Exam Kits"
+        backLabel={ui.allExamKits || tr('All Exam Kits')}
         badgeCategory={exam.category}
-        title={`${exam.name} ${kitNoun}`}
-        subtitle={rulesVerified
-          ? exam.verificationNote
-          : 'This preset is a preparation aid, not an official specification. Please confirm all exact requirements in the current official notification.'}
+        title={title}
+        subtitle={rulesVerified ? tr(exam.verificationNote) : manualSubtitle}
         verificationStatus={ruleSummary.overallStatus}
         notificationYear={exam.notificationYear}
         lastVerified={rulesVerified ? ruleSummary.rulesLastVerified : null}
         officialSourceUrl={exam.officialSourceUrl}
-        exam={{ ...exam, lastVerified: rulesVerified ? ruleSummary.rulesLastVerified : null }}
+        exam={{ ...exam, name: title, lastVerified: rulesVerified ? ruleSummary.rulesLastVerified : null }}
         pageContent={pageContent}
+        localizePageContent
         relatedExams={relatedExams}
         relatedToolLinks={[
           ...exam.relatedTools,
@@ -175,10 +188,10 @@ export default function PresetPage({ forcedSlug = null }) {
           className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6 space-y-3"
         >
           <h2 id="documents-required-heading" className="text-lg font-bold text-slate-900 dark:text-white">
-            Documents Required for {exam.name}
+            {tr('Documents Required for {name}', { name: exam.name })}
           </h2>
           <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-            Keep these core upload slots and supporting PDFs ready locally before starting your {exam.name} portal submission. Confirm exact category certificates in the active official notification.
+            {tr('Keep these core upload slots and supporting PDFs ready locally before starting your {name} portal submission. Confirm exact category certificates in the active official notification.', { name: exam.name })}
           </p>
           <ul className="grid gap-2.5 sm:grid-cols-2">
             {(exam.slots || []).map((slot) => (
@@ -186,19 +199,19 @@ export default function PresetPage({ forcedSlug = null }) {
                 key={slot.id}
                 className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs dark:border-slate-800 dark:bg-slate-800/40"
               >
-                <p className="font-semibold text-slate-900 dark:text-white">{slot.label}</p>
+                <p className="font-semibold text-slate-900 dark:text-white">{tr(slot.label)}</p>
                 <p className="mt-0.5 text-slate-600 dark:text-slate-300">
-                  {formatSafeSlotSummary(exam.slug, slot, verifiedRulesData)}
+                  {tr(formatSafeSlotSummary(exam.slug, slot, verifiedRulesData))}
                 </p>
               </li>
             ))}
             <li className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs dark:border-slate-800 dark:bg-slate-800/40">
-              <p className="font-semibold text-slate-900 dark:text-white">Government ID Proof (Aadhaar / PAN / Voter ID)</p>
-              <p className="mt-0.5 text-slate-600 dark:text-slate-300">Recommended PDF or JPG for portal verification</p>
+              <p className="font-semibold text-slate-900 dark:text-white">{tr('Government ID Proof (Aadhaar / PAN / Voter ID)')}</p>
+              <p className="mt-0.5 text-slate-600 dark:text-slate-300">{tr('Recommended PDF or JPG for portal verification')}</p>
             </li>
             <li className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs dark:border-slate-800 dark:bg-slate-800/40">
-              <p className="font-semibold text-slate-900 dark:text-white">Educational / Category Certificate PDF</p>
-              <p className="mt-0.5 text-slate-600 dark:text-slate-300">Consolidated PDF within portal size cap</p>
+              <p className="font-semibold text-slate-900 dark:text-white">{tr('Educational / Category Certificate PDF')}</p>
+              <p className="mt-0.5 text-slate-600 dark:text-slate-300">{tr('Consolidated PDF within portal size cap')}</p>
             </li>
           </ul>
         </section>

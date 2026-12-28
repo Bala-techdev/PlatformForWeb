@@ -1,7 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
-import { LanguageProvider } from './context/LanguageContext.jsx';
+import { RoutedLanguageProvider } from './context/LanguageContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { ConsentProvider } from './context/ConsentContext.jsx';
 import { ErrorBoundary } from './components/ErrorBoundary.jsx';
@@ -62,7 +62,10 @@ const LAZY_PAGES = {
   NotFoundPage: lazy(() => import('./pages/NotFoundPage.jsx')),
 };
 
+import { useCopy } from './locales/useCopy.js';
+
 function PageFallback() {
+  const tr = useCopy();
   return (
     <div
       className="min-h-[70vh] space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
@@ -72,7 +75,7 @@ function PageFallback() {
       <div className="h-6 w-2/3 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
       <div className="h-4 w-full animate-pulse rounded bg-slate-100 dark:bg-slate-800/70" />
       <div className="h-40 w-full animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800/60" />
-      <span className="sr-only">Loading tool workspace...</span>
+      <span className="sr-only">{tr("Loading tool workspace...")}</span>
     </div>
   );
 }
@@ -83,15 +86,15 @@ export default function App() {
       <HelmetProvider>
         <ThemeProvider>
           <ConsentProvider>
-            <LanguageProvider>
               <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                <RoutedLanguageProvider>
                 <Layout>
                   <Suspense fallback={<PageFallback />}>
                     <AppRoutes pages={LAZY_PAGES} />
                   </Suspense>
                 </Layout>
+                </RoutedLanguageProvider>
               </BrowserRouter>
-            </LanguageProvider>
           </ConsentProvider>
         </ThemeProvider>
       </HelmetProvider>

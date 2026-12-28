@@ -1,10 +1,11 @@
-import { Link } from 'react-router-dom';
+import { DiscoveryLink as Link } from '../components/DiscoveryLink.jsx';
 import { BookOpen, ExternalLink, Globe, ShieldCheck, Wrench } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
 import { Breadcrumbs } from '../components/ui/index.jsx';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
 import { CURATED_RESOURCES, OFFICIAL_PORTALS_DIRECTORY } from '../data/resources.js';
 import guidesData from '../data/guides.json';
+import { useCopy } from '../locales/useCopy.js';
 
 const APPLICANT_TOOLS = [
   { to: '/custom-kb-resizer', title: 'Custom KB Photo Resizer', desc: 'Resize any portrait or document scan to an exact KB target and pixel size.' },
@@ -16,6 +17,7 @@ const APPLICANT_TOOLS = [
 ];
 
 export default function ResourcesPage() {
+  const tr = useCopy();
   const studyMaterials = CURATED_RESOURCES.filter((r) => r.category !== 'official');
   const featuredGuides = (guidesData.guides || []).slice(0, 6);
 
@@ -53,13 +55,13 @@ export default function ResourcesPage() {
         <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Curated Official Links • Zero Hosted Third-Party PDFs</span>
+            <span>{tr('Curated Official Links • Zero Hosted Third-Party PDFs')}</span>
           </div>
           <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
-            Applicant Resources, Official Portals &amp; Free Study Links
+            {tr('Applicant Resources, Official Portals & Free Study Links')}
           </h1>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            Use this curated hub to jump straight to authentic Indian government examination portals, free official textbooks and mock tests, browser-local preparation tools, and step-by-step application guides. Formzilo never mirrors or hosts third-party government PDFs—every external link opens the original source directly.
+            {tr('Use this curated hub to jump straight to authentic Indian government examination portals, free official textbooks and mock tests, browser-local preparation tools, and step-by-step application guides. Formzilo never mirrors or hosts third-party government PDFs—every external link opens the original source directly.')}
           </p>
         </header>
 
@@ -68,13 +70,13 @@ export default function ResourcesPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Globe className="h-5 w-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">Official Portals</h2>
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">{tr('Official Portals')}</h2>
             </div>
             <Link
               to="/official-portals"
               className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
             >
-              Open Full Official Portals Directory →
+              {tr('Open Full Official Portals Directory →')}
             </Link>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -93,10 +95,10 @@ export default function ResourcesPage() {
                     {portal.name}
                     <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   </a>
-                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{portal.scope}</p>
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{tr(portal.scope)}</p>
                 </div>
                 <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
-                  Verified on {portal.verifiedOn}
+                  {tr('Verified on {date}', { date: portal.verifiedOn })}
                 </p>
               </div>
             ))}
@@ -108,7 +110,7 @@ export default function ResourcesPage() {
           <div className="flex items-center gap-2">
             <BookOpen className="h-5 w-5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
             <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-              Official Free Study Material &amp; Practice
+              {tr('Official Free Study Material & Practice')}
             </h2>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -123,14 +125,14 @@ export default function ResourcesPage() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-sm font-bold text-indigo-700 hover:underline dark:text-indigo-300"
                 >
-                  {item.name}
+                  {tr(item.name)}
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 </a>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                  {item.whyUseful}
+                  {tr(item.whyUseful)}
                 </p>
                 <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
-                  {item.isOfficial ? 'Official government/academic source' : 'Independent resource, not affiliated'} • Reviewed on {item.reviewedOn}
+                  {item.isOfficial ? tr('Official government/academic source') : tr('Independent resource, not affiliated')} • {tr('Reviewed on {date}', { date: item.reviewedOn })}
                 </p>
               </div>
             ))}
@@ -142,7 +144,7 @@ export default function ResourcesPage() {
           <div className="flex items-center gap-2">
             <Wrench className="h-5 w-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
             <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-              Tools for Applicants (100% Browser-Local)
+              {tr('Tools for Applicants (100% Browser-Local)')}
             </h2>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -152,8 +154,8 @@ export default function ResourcesPage() {
                 to={tool.to}
                 className="rounded-xl border border-slate-200 bg-slate-50 p-4 hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-indigo-700"
               >
-                <p className="text-sm font-bold text-slate-900 dark:text-white">{tool.title}</p>
-                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{tool.desc}</p>
+                <p className="text-sm font-bold text-slate-900 dark:text-white">{tr.route(tool.to, tool.title)}</p>
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{tr(tool.desc)}</p>
               </Link>
             ))}
           </div>
@@ -162,12 +164,12 @@ export default function ResourcesPage() {
         {/* 4. Guides */}
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white">Application &amp; Document Guides</h2>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white">{tr('Application & Document Guides')}</h2>
             <Link
               to="/blog"
               className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
             >
-              View All Guides →
+              {tr('View All Guides →')}
             </Link>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -177,9 +179,9 @@ export default function ResourcesPage() {
                 to={`/blog/${guide.slug}`}
                 className="rounded-xl border border-slate-200 bg-slate-50 p-4 hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-indigo-700"
               >
-                <p className="text-sm font-bold text-slate-900 dark:text-white">{guide.title}</p>
+                <p className="text-sm font-bold text-slate-900 dark:text-white">{tr.route(`/blog/${guide.slug}`, guide.title)}</p>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 line-clamp-2">
-                  {guide.summary}
+                  {tr.hint({ route: `/blog/${guide.slug}`, shortDescription: guide.summary })}
                 </p>
               </Link>
             ))}
@@ -189,38 +191,38 @@ export default function ResourcesPage() {
         {/* 5. Verification Methodology & FAQs */}
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4">
           <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-            How We Verify Official Portals &amp; Avoid Fake Recruitment Sites
+            {tr('How We Verify Official Portals & Avoid Fake Recruitment Sites')}
           </h2>
           <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            Every portal link listed in Formzilo&apos;s Resources and Official Portals directory is checked against three criteria before publication: (1) domain authenticity (<code>.gov.in</code>, <code>.nic.in</code>, <code>.ac.in</code>, or officially notified examination domains), (2) cross-referencing with published commission press notices and OTR login pages, and (3) recording the exact verification date directly on the card.
+            {tr('Every portal link listed in Formzilo’s Resources and Official Portals directory is checked against three criteria before publication: (1) domain authenticity')} (<code>.gov.in</code>, <code>.nic.in</code>, <code>.ac.in</code>, {tr('or officially notified examination domains), (2) cross-referencing with published commission press notices and OTR login pages, and (3) recording the exact verification date directly on the card.')}
           </p>
           <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            How to use this hub: start at <strong>Official Portals</strong> above to confirm the authentic recruitment website and download the active notification PDF, use <strong>Official Free Study Material</strong> (such as NCERT, SWAYAM, and archive question papers) for zero-cost syllabus preparation, and return to <strong>Tools for Applicants</strong> to resize your photograph, clean your signature, or compress certificate PDFs locally before logging back into the government portal. Fake lookalike recruitment blogs often copy government logos and charge extra fees or collect OTR passwords—always verify the domain in your browser&apos;s address bar before entering personal details or paying fees.
+            {tr('How to use this hub: start at')} <strong>{tr('Official Portals')}</strong> {tr('above to confirm the authentic recruitment website and download the active notification PDF, use')} <strong>{tr('Official Free Study Material & Practice')}</strong> {tr('(such as NCERT, SWAYAM, and archive question papers) for zero-cost syllabus preparation, and return to')} <strong>{tr('Tools for Applicants (100% Browser-Local)')}</strong> {tr('to resize your photograph, clean your signature, or compress certificate PDFs locally before logging back into the government portal. Fake lookalike recruitment blogs often copy government logos and charge extra fees or collect OTR passwords—always verify the domain in your browser’s address bar before entering personal details or paying fees.')}
           </p>
           <div className="space-y-2 pt-1">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">Frequently Asked Questions</h3>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">{tr('Frequently Asked Questions')}</h3>
             <details className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
               <summary className="cursor-pointer text-sm font-semibold text-slate-900 dark:text-white">
-                How often are portal links checked?
+                {tr('How often are portal links checked?')}
               </summary>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                Portal links are reviewed periodically and stamped with their most recent verification date. If a commission launches a new OTR subdomain (such as SSC or UPSC portal migrations), we update the directory link as soon as it is confirmed.
+                {tr('Portal links are reviewed periodically and stamped with their most recent verification date. If a commission launches a new OTR subdomain (such as SSC or UPSC portal migrations), we update the directory link as soon as it is confirmed.')}
               </p>
             </details>
             <details className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
               <summary className="cursor-pointer text-sm font-semibold text-slate-900 dark:text-white">
-                What should I do if a link is broken or changed?
+                {tr('What should I do if a link is broken or changed?')}
               </summary>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                Report the broken link via our <Link to="/contact" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Contact page</Link> along with the official agency homepage so we can verify and update it quickly.
+                {tr('Report the broken link via our')} <Link to="/contact" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">{tr.route('/contact', 'Contact page')}</Link> {tr('along with the official agency homepage so we can verify and update it quickly.')}
               </p>
             </details>
             <details className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
               <summary className="cursor-pointer text-sm font-semibold text-slate-900 dark:text-white">
-                Can I suggest an official portal or free textbook link?
+                {tr('Can I suggest an official portal or free textbook link?')}
               </summary>
               <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                Yes—send the official government or academic URL through our Contact page. Formzilo only lists authentic public sources and never hosts copyrighted third-party PDFs.
+                {tr('Yes—send the official government or academic URL through our Contact page. Formzilo only lists authentic public sources and never hosts copyrighted third-party PDFs.')}
               </p>
             </details>
           </div>

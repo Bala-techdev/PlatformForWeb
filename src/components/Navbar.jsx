@@ -1,5 +1,6 @@
+import { useCopy } from '../locales/useCopy.js';
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   ChevronDown,
   Globe,
@@ -12,7 +13,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../hooks/useLanguage.js';
 import { useTheme } from '../context/ThemeContext.jsx';
-import { extractLangFromPathname, withLangPrefix } from '../context/LanguageContext.jsx';
+import { withLangPrefix } from '../context/LanguageContext.jsx';
 const GlobalSearchModal = lazy(() => import('./GlobalSearchModal.jsx').then((m) => ({ default: m.GlobalSearchModal })));
 import { BrandLogo } from './ui/BrandLogo.jsx';
 import { NAV_TOOL_CATEGORIES } from '../data/navbarMenuData.js';
@@ -69,10 +70,10 @@ const MORE_TOOLS = [
 ];
 
 export function Navbar() {
+  const tr = useCopy();
   const { language, setLanguage, supportedLanguages, t } = useLanguage();
   const { isDark, toggleTheme } = useTheme();
   const location = useLocation();
-  const navigate = useNavigate();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
@@ -147,10 +148,6 @@ export function Navbar() {
 
   const handleLanguageChange = (nextLang) => {
     setLanguage(nextLang);
-    // If user is on a localized route prefix (/ta/... or /hi/...), keep URL aligned
-    if (extractLangFromPathname(location.pathname)) {
-      navigate(withLangPrefix(location.pathname, nextLang) + location.search + location.hash);
-    }
   };
 
   const navLinkClass = ({ isActive }) =>
@@ -188,7 +185,7 @@ export function Navbar() {
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-1 xl:flex" aria-label="Main navigation">
+          <nav className="hidden items-center gap-1 xl:flex" aria-label={tr("Main navigation")}>
             <div className="relative" ref={toolsMenuRef}>
               <button
                 type="button"
@@ -203,7 +200,7 @@ export function Navbar() {
                 onClick={() => setToolsMenuOpen((prev) => !prev)}
                 className="inline-flex min-h-[40px] items-center gap-1 rounded-lg px-2.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white"
               >
-                <span>Tools</span>
+                <span>{tr("Tools")}</span>
                 <ChevronDown
                   className={`h-4 w-4 transition-transform ${toolsMenuOpen ? 'rotate-180' : ''}`}
                   aria-hidden="true"
@@ -213,7 +210,7 @@ export function Navbar() {
               {toolsMenuOpen ? (
                 <div
                   role="menu"
-                  aria-label="Tools"
+                  aria-label={tr("Tools")}
                   onKeyDown={moveMenuFocus}
                   onBlur={event => {
                     if (!toolsMenuRef.current?.contains(event.relatedTarget)) setToolsMenuOpen(false);
@@ -222,9 +219,7 @@ export function Navbar() {
                 >
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5 dark:border-slate-800">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                        Workspaces &amp; Tools
-                      </span>
+                      <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{tr("Workspaces & Tools")}</span>
                       <NavLink
                         to={withLangPrefix("/flow", language)}
                         role="menuitem" tabIndex={-1}
@@ -247,14 +242,12 @@ export function Navbar() {
                       role="menuitem" tabIndex={-1}
                       onClick={() => setToolsMenuOpen(false)}
                       className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
-                    >
-                      Browse All Tools Directory &rarr;
-                    </NavLink>
+                    >{tr("Browse All Tools Directory →")}</NavLink>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     {NAV_TOOL_CATEGORIES.map((cat) => (
                       <div key={cat.id} className="rounded-xl bg-slate-50/70 p-2.5 dark:bg-slate-800/40 space-y-1.5">
-                        <p className="text-xs font-bold text-slate-900 dark:text-white">{cat.label}</p>
+                        <p className="text-xs font-bold text-slate-900 dark:text-white">{tr(cat.label)}</p>
                         <div className="space-y-1">
                           {cat.items.map((item) => (
                             <NavLink
@@ -264,7 +257,7 @@ export function Navbar() {
                               onClick={() => setToolsMenuOpen(false)}
                               className="block truncate rounded-md px-1.5 py-0.5 text-xs text-slate-600 hover:bg-white hover:text-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-indigo-400"
                             >
-                              {item.title}
+                              {tr.route(item.route, item.title)}
                             </NavLink>
                           ))}
                         </div>
@@ -277,7 +270,7 @@ export function Navbar() {
 
             {DESKTOP_NAV_ITEMS.map((item) => (
               <NavLink key={item.to} to={withLangPrefix(item.to, language)} end={item.end} className={navLinkClass}>
-                {t.nav[item.key] || (item.key === 'contact' ? 'Contact' : item.key)}
+                {t.nav[item.key] || (item.key === 'contact' ? tr("Contact") : item.key)}
               </NavLink>
             ))}
           </nav>
@@ -286,13 +279,13 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              aria-label="Search tools and exams"
-              title="Search (Ctrl+K)"
+              aria-label={tr("Search tools and exams")}
+              title={tr("Search (Ctrl+K)")}
               className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-slate-600 shadow-xs transition-colors hover:border-indigo-300 hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 sm:w-52 sm:justify-between sm:px-3 md:w-64"
             >
               <span className="inline-flex items-center gap-2 truncate">
                 <Search className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" aria-hidden="true" />
-                <span className="hidden truncate text-xs font-medium sm:inline">Search tools and exams</span>
+                <span className="hidden truncate text-xs font-medium sm:inline">{tr("Search tools and exams")}</span>
               </span>
               <kbd className="hidden rounded bg-white px-1.5 py-0.5 font-mono text-[10px] text-slate-500 shadow-xs dark:bg-slate-700 dark:text-slate-300 md:inline">
                 ⌘K
@@ -302,8 +295,8 @@ export function Navbar() {
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label={t.nav.darkModeToggle || 'Toggle dark mode'}
-              title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-label={t.nav.darkModeToggle || tr("Toggle dark mode")}
+              title={isDark ? tr("Switch to light mode") : tr("Switch to dark mode")}
               className="hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300 dark:hover:bg-slate-700 md:inline-flex"
             >
               {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
@@ -349,7 +342,7 @@ export function Navbar() {
         {mobileMenuOpen ? (
           <nav
             id="mobile-navigation"
-            aria-label="Mobile navigation"
+            aria-label={tr("Mobile navigation")}
             className="max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain border-t border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 xl:hidden"
           >
             <ul className="grid gap-1">
@@ -368,7 +361,7 @@ export function Navbar() {
                     }
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    {t.nav[item.key] || (item.key === 'contact' ? 'Contact' : item.key)}
+                    {t.nav[item.key] || (item.key === 'contact' ? tr("Contact") : item.key)}
                   </NavLink>
                 </li>
               ))}
@@ -381,10 +374,10 @@ export function Navbar() {
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
               >
                 {isDark ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
-                <span>{isDark ? 'Light Mode' : 'Dark Mode'}</span>
+                <span>{isDark ? tr("Light Mode") : tr("Dark Mode")}</span>
               </button>
 
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1" role="group" aria-label={tr("Language")}>
                 {supportedLanguages.map((code) => (
                   <button
                     key={code}
@@ -404,9 +397,7 @@ export function Navbar() {
             </div>
 
             <div className="mt-3 border-t border-slate-100 pt-3 dark:border-slate-800">
-              <p className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Studio &amp; Print Tools
-              </p>
+              <p className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">{tr("Studio & Print Tools")}</p>
               <ul className="grid gap-1 sm:grid-cols-2">
                 {MORE_TOOLS.map((tool) => (
                   <li key={tool.to}>
@@ -422,7 +413,7 @@ export function Navbar() {
                       }
                       onClick={() => setMobileMenuOpen(false)}
                     >
-                      {tool.label}
+                      {tr.route(tool.to, tool.label)}
                     </NavLink>
                   </li>
                 ))}

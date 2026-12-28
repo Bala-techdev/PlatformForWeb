@@ -133,6 +133,7 @@ export function estimateCenteredSubjectRatio(rgba, width, height) {
 export function evaluatePhotoAgainstExam(metrics, exam, options = {}) {
   const {
     safeMode = false,
+    translate = (text, values) => text.replace(/\{(\w+)\}/g, (match, key) => values[key] ?? match),
     manualTarget = null,
     verifiedRulesDoc = verifiedRulesData,
   } = options || {};
@@ -162,53 +163,58 @@ export function evaluatePhotoAgainstExam(metrics, exam, options = {}) {
     ? [
         {
           id: 'format',
-          label: `File Format (${activeTarget.outputFormat || 'JPG'})`,
+          label: translate('File Format ({format})', { format: activeTarget.outputFormat || 'JPG' }),
           pass: (activeTarget.outputFormat || 'JPG').toUpperCase() === 'PNG'
             ? metrics.mimeType === 'image/png'
             : metrics.isJpeg,
-          detail: metrics.isJpeg ? 'JPEG/JPG detected.' : `Uploaded ${metrics.mimeType || 'image'}.`,
-          fix: `Convert to ${(activeTarget.outputFormat || 'JPG').toUpperCase()} using the editor.`,
+          detail: metrics.isJpeg ? translate('JPEG/JPG detected.') : translate('Uploaded {format}.', { format: metrics.mimeType || translate('image') }),
+          fix: translate('Convert to {format} using the editor.', { format: (activeTarget.outputFormat || 'JPG').toUpperCase() }),
         },
         {
           id: 'kb',
-          label: `File Size (${activeTarget.minKB}–${activeTarget.maxKB} KB)`,
+          label: translate('File Size ({min}–{max} KB)', { min: activeTarget.minKB, max: activeTarget.maxKB }),
           pass: metrics.sizeKB >= activeTarget.minKB && metrics.sizeKB <= activeTarget.maxKB,
-          detail: `Current size: ${Number(metrics.sizeKB.toFixed(3))} KB.`,
-          fix: `Resize/compress to land inside ${activeTarget.minKB}–${activeTarget.maxKB} KB.`,
+          detail: translate('Current size: {size} KB.', { size: Number(metrics.sizeKB.toFixed(3)) }),
+          fix: translate('Resize/compress to land inside {min}–{max} KB.', { min: activeTarget.minKB, max: activeTarget.maxKB }),
         },
         {
           id: 'dimensions',
-          label: `Dimensions (${activeTarget.widthPx} × ${activeTarget.heightPx} px)`,
+          label: translate('Dimensions ({width} × {height} px)', { width: activeTarget.widthPx, height: activeTarget.heightPx }),
           pass:
             metrics.width === activeTarget.widthPx && metrics.height === activeTarget.heightPx,
-          detail: `Current: ${metrics.width} × ${metrics.height} px.`,
-          fix: `Crop and resize to ${activeTarget.widthPx} × ${activeTarget.heightPx} px.`,
+          detail: translate('Current: {width} × {height} px.', { width: metrics.width, height: metrics.height }),
+          fix: translate('Crop and resize to {width} × {height} px.', { width: activeTarget.widthPx, height: activeTarget.heightPx }),
         },
       ]
     : [
         {
           id: 'format',
-          label: 'File Format (Manual check required)',
+          label: translate('File Format (Manual check required)'),
           pass: null,
           status: 'manual',
-          detail: `Detected ${metrics.mimeType || (metrics.isJpeg ? 'image/jpeg' : 'unknown image')}. ${safety.mode === 'live-capture-only' ? 'Portal requires live capture instead of saved upload.' : 'No verified format rule loaded.'}`,
-          fix: 'Confirm required file format in the active official notification.',
+          detail: translate('Detected {format}. {note}', {
+            format: metrics.mimeType || (metrics.isJpeg ? 'image/jpeg' : translate('unknown image')),
+            note: translate(safety.mode === 'live-capture-only'
+              ? 'Portal requires live capture instead of saved upload.'
+              : 'No verified format rule loaded.'),
+          }),
+          fix: translate('Confirm required file format in the active official notification.'),
         },
         {
           id: 'kb',
-          label: 'File Size (Check active notice)',
+          label: translate('File Size (Check active notice)'),
           pass: null,
           status: 'manual',
-          detail: `Current size: ${Number(metrics.sizeKB.toFixed(3))} KB. Unverified/conflicting preset limits suppressed.`,
-          fix: 'Enter Min/Max KB from your active official notification to check this limit.',
+          detail: translate('Current size: {size} KB. Unverified/conflicting preset limits suppressed.', { size: Number(metrics.sizeKB.toFixed(3)) }),
+          fix: translate('Enter Min/Max KB from your active official notification to check this limit.'),
         },
         {
           id: 'dimensions',
-          label: 'Dimensions (Check active notice)',
+          label: translate('Dimensions (Check active notice)'),
           pass: null,
           status: 'manual',
-          detail: `Current: ${metrics.width} × ${metrics.height} px. Unverified/conflicting preset dimensions suppressed.`,
-          fix: 'Enter Width/Height (px) from your active official notification to check dimensions.',
+          detail: translate('Current: {width} × {height} px. Unverified/conflicting preset dimensions suppressed.', { width: metrics.width, height: metrics.height }),
+          fix: translate('Enter Width/Height (px) from your active official notification to check dimensions.'),
         },
       ];
 
@@ -216,33 +222,33 @@ export function evaluatePhotoAgainstExam(metrics, exam, options = {}) {
     ...targetChecks,
     {
       id: 'blur',
-      label: 'Sharpness (Blur Check)',
+      label: translate('Sharpness (Blur Check)'),
       pass: metrics.laplacianVariance >= 45,
-      detail: `Sharpness score: ${Math.round(metrics.laplacianVariance)} (guide threshold >= 45).`,
-      fix: 'Retake in bright light with steady focus if photo looks soft.',
+      detail: translate('Sharpness score: {score} (guide threshold >= 45).', { score: Math.round(metrics.laplacianVariance) }),
+      fix: translate('Retake in bright light with steady focus if photo looks soft.'),
     },
     {
       id: 'lighting',
-      label: 'Brightness & Contrast',
+      label: translate('Brightness & Contrast'),
       pass: metrics.meanBrightness >= 85 && metrics.meanBrightness <= 220 && metrics.contrastStdDev >= 28,
-      detail: `Brightness: ${metrics.meanBrightness}/255, Contrast: ${metrics.contrastStdDev}.`,
-      fix: 'Avoid harsh backlight or dark indoor lighting.',
+      detail: translate('Brightness: {brightness}/255, Contrast: {contrast}.', { brightness: metrics.meanBrightness, contrast: metrics.contrastStdDev }),
+      fix: translate('Avoid harsh backlight or dark indoor lighting.'),
     },
     {
       id: 'background',
-      label: 'Light Background & Low Shadows',
+      label: translate('Light Background & Low Shadows'),
       pass: metrics.isLightBackground && !metrics.shadowRisk,
-      detail: `Border brightness: ${metrics.meanBorderBrightness}/255, variation: ${metrics.borderStdDev}.`,
-      fix: 'Use a plain white or light wall, or clean with Photo Background Tools.',
+      detail: translate('Border brightness: {brightness}/255, variation: {variation}.', { brightness: metrics.meanBorderBrightness, variation: metrics.borderStdDev }),
+      fix: translate('Use a plain white or light wall, or clean with Photo Background Tools.'),
     },
     {
       id: 'framing',
-      label: 'Face / Centered Framing Guide',
+      label: translate('Face / Centered Framing Guide'),
       pass: metrics.faceDetected && metrics.centerOffsetRatio <= 0.22,
       detail: metrics.faceDetected
-        ? `Centered offset: ${Math.round(metrics.centerOffsetRatio * 100)}%`
-        : 'Face not clearly centered in upper-middle frame.',
-      fix: 'Center your face upright facing the camera.',
+        ? translate('Centered offset: {offset}%', { offset: Math.round(metrics.centerOffsetRatio * 100) })
+        : translate('Face not clearly centered in upper-middle frame.'),
+      fix: translate('Center your face upright facing the camera.'),
     },
   ];
 

@@ -1,3 +1,6 @@
+import { useCopy } from '../locales/useCopy.js';
+import { translateContent } from '../locales/translateContent.js';
+import { DiscoveryLink } from './DiscoveryLink.jsx';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -51,7 +54,11 @@ export function renderInlineCode(text) {
  * Renders What It Does, Step-by-Step instructions, Honest Limitations,
  * Mode Comparison table, Tips & Privacy, and an accessible FAQ Accordion.
  */
-export function ToolEditorialSection({ content }) {
+export function ToolEditorialSection({ content: sourceContent, localize = false }) {
+  const tr = useCopy();
+  const tx = localize ? tr : text => text;
+  const content = localize ? translateContent(sourceContent, tr) : sourceContent;
+  const InternalLink = localize ? DiscoveryLink : Link;
   const [openFaqIdx, setOpenFaqIdx] = useState(0);
 
   if (!content) return null;
@@ -62,7 +69,7 @@ export function ToolEditorialSection({ content }) {
         <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
           <div className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
             <Info className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-            <h2>{content.whyAndWhen ? 'Why & When to Use This Tool' : 'What This Tool Does'}</h2>
+            <h2>{content.whyAndWhen ? tx("Why & When to Use This Tool") : tx("What This Tool Does")}</h2>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
             {renderInlineCode(content.whyAndWhen || content.whatItDoes)}
@@ -74,15 +81,15 @@ export function ToolEditorialSection({ content }) {
         <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
           <div className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
             <Scale className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-            <h2>{content.comparisonTitle || 'Format & Feature Comparison'}</h2>
+            <h2>{content.comparisonTitle || tx('Format & Feature Comparison')}</h2>
           </div>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[460px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                  <th className="py-2.5 pr-4 font-semibold">Feature</th>
-                  <th className="py-2.5 pr-4 font-semibold">{content.inputLabel || 'Input'}</th>
-                  <th className="py-2.5 font-semibold">{content.outputLabel || 'Output'}</th>
+                  <th className="py-2.5 pr-4 font-semibold">{tx("Feature")}</th>
+                  <th className="py-2.5 pr-4 font-semibold">{content.inputLabel || tx('Input')}</th>
+                  <th className="py-2.5 font-semibold">{content.outputLabel || tx('Output')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -138,7 +145,7 @@ export function ToolEditorialSection({ content }) {
         <article className="rounded-2xl border border-rose-200 bg-rose-50/40 p-5 shadow-sm dark:border-rose-900/50 dark:bg-rose-950/20 sm:p-6">
           <div className="flex items-center gap-2 text-base font-semibold text-rose-950 dark:text-rose-200">
             <AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-400" aria-hidden="true" />
-            <h2>Common Mistakes to Avoid</h2>
+            <h2>{tx("Common Mistakes to Avoid")}</h2>
           </div>
           <ul className="mt-3 space-y-2 text-sm leading-relaxed text-rose-900/90 dark:text-rose-200/90">
             {content.commonMistakes.map((item) => (
@@ -155,7 +162,7 @@ export function ToolEditorialSection({ content }) {
         <article className="rounded-2xl border border-amber-200 bg-amber-50/50 p-5 shadow-sm dark:border-amber-900/60 dark:bg-amber-950/20 sm:p-6">
           <div className="flex items-center gap-2 text-base font-semibold text-amber-950 dark:text-amber-200">
             <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-            <h2>{content.limitationsTitle || 'Honest Limitations & Quality Notes'}</h2>
+            <h2>{content.limitationsTitle || tx('Honest Limitations & Quality Notes')}</h2>
           </div>
           <ul className="mt-3 space-y-2 text-sm leading-relaxed text-amber-900/90 dark:text-amber-200/90">
             {content.limitations.map((item) => (
@@ -172,15 +179,15 @@ export function ToolEditorialSection({ content }) {
         <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
           <div className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
             <Scale className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-            <h2>When to Use Which Mode</h2>
+            <h2>{tx("When to Use Which Mode")}</h2>
           </div>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[460px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                  <th className="py-2.5 pr-4 font-semibold">Mode</th>
-                  <th className="py-2.5 pr-4 font-semibold">Best For</th>
-                  <th className="py-2.5 font-semibold">Tradeoff</th>
+                  <th className="py-2.5 pr-4 font-semibold">{tx("Mode")}</th>
+                  <th className="py-2.5 pr-4 font-semibold">{tx("Best For")}</th>
+                  <th className="py-2.5 font-semibold">{tx("Tradeoff")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -203,7 +210,7 @@ export function ToolEditorialSection({ content }) {
         <article className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 shadow-sm dark:border-emerald-900/60 dark:bg-emerald-950/20 sm:p-6">
           <div className="flex items-center gap-2 text-base font-semibold text-emerald-900 dark:text-emerald-200">
             <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-            <h2>100% Browser-Local Privacy</h2>
+            <h2>{tx("100% Browser-Local Privacy")}</h2>
           </div>
           <p className="mt-2 text-sm leading-relaxed text-emerald-900/90 dark:text-emerald-200/90">
             {renderInlineCode(content.privacyExplanation)}
@@ -214,20 +221,16 @@ export function ToolEditorialSection({ content }) {
       {content.flowBanner ? (
         <article className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-indigo-200 bg-indigo-50/70 p-5 shadow-sm dark:border-indigo-900/60 dark:bg-indigo-950/30">
           <div className="space-y-1">
-            <p className="text-sm font-bold text-indigo-950 dark:text-indigo-200">
-              Need to process mixed images and PDFs together?
-            </p>
-            <p className="text-xs text-indigo-900/80 dark:text-indigo-300/90">
-              Try Formzilo Flow to crop, resize, convert, merge PDFs, and export a single ZIP privately in your browser.
-            </p>
+            <p className="text-sm font-bold text-indigo-950 dark:text-indigo-200">{tx("Need to process mixed images and PDFs together?") + " "}</p>
+            <p className="text-xs text-indigo-900/80 dark:text-indigo-300/90">{tx("Try Formzilo Flow to crop, resize, convert, merge PDFs, and export a single ZIP privately in your browser.") + " "}</p>
           </div>
-          <Link
+          <InternalLink
             to="/flow"
             className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
           >
-            <span>Try Formzilo Flow — Browser File Workspace</span>
+            <span>{tx("Try Formzilo Flow — Browser File Workspace")}</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
+          </InternalLink>
         </article>
       ) : null}
 
@@ -235,7 +238,7 @@ export function ToolEditorialSection({ content }) {
         <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
           <div className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
             <HelpCircle className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
-            <h2>Frequently Asked Questions</h2>
+            <h2>{tx("Frequently Asked Questions")}</h2>
           </div>
           <div className="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
             {content.faqs.map((faq, idx) => {

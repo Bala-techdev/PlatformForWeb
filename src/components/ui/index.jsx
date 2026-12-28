@@ -1,8 +1,9 @@
+import { useCopy } from '../../locales/useCopy.js';
 import { cloneElement, useEffect, useId, useRef, useState } from 'react';
 import { navigateTabs } from '../../utils/tabNavigation.js';
 import { FileDropZone } from '../FileDropZone.jsx';
 import { DiscoveryLink } from '../DiscoveryLink.jsx';
-import { Link } from 'react-router-dom';
+
 import { ChevronRight, Star, X } from 'lucide-react';
 import { EmptyIllustration } from './Illustrations.jsx';
 
@@ -13,6 +14,7 @@ export function Button({
   children,
   ...props
 }) {
+  const tr = useCopy();
   const variants = {
     primary: 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm',
     secondary:
@@ -31,21 +33,22 @@ export function Button({
       className={`fz-button inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors disabled:opacity-50 ${variants[variant] || variants.primary} ${sizes[size] || sizes.md} ${className}`}
       {...props}
     >
-      {children}
+      {tr(children)}
     </button>
   );
 }
 
 export function IconButton({ label, className = '', children, ...props }) {
+  const tr = useCopy();
   return (
     <button
       type="button"
-      aria-label={label}
-      title={label}
+      aria-label={tr(label)}
+      title={tr(label)}
       className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 ${className}`}
       {...props}
     >
-      {children}
+      {tr(children)}
     </button>
   );
 }
@@ -62,6 +65,7 @@ export function Card({ className = '', children, ...props }) {
 }
 
 export function Chip({ active = false, className = '', children, ...props }) {
+  const tr = useCopy();
   return (
     <button
       type="button"
@@ -73,7 +77,7 @@ export function Chip({ active = false, className = '', children, ...props }) {
       } ${className}`}
       {...props}
     >
-      {children}
+      {tr(children)}
     </button>
   );
 }
@@ -92,13 +96,14 @@ export function Badge({ tone = 'neutral', className = '', children }) {
   );
 }
 
-export function ToolCard({ item, isFavourite = false, onToggleFavourite = null }) {
+export function ToolCard({ item, isFavourite = false, onToggleFavourite = null, singleLink = false }) {
+  const tr = useCopy();
   return (
     <Card className="fz-tool group flex flex-col justify-between transition-colors hover:border-indigo-300 dark:hover:border-indigo-700">
       <div className="space-y-2">
         <div className="flex items-start justify-between gap-2">
           <Badge tone={item.status === 'new' ? 'success' : 'brand'}>
-            {item.status === 'new' ? 'New' : item.category}
+            {item.status === 'new' ? tr("New") : tr(item.category)}
           </Badge>
           {onToggleFavourite ? (
             <button
@@ -107,7 +112,7 @@ export function ToolCard({ item, isFavourite = false, onToggleFavourite = null }
                 e.preventDefault();
                 onToggleFavourite(item.route);
               }}
-              aria-label={isFavourite ? `Remove ${item.title} from favourites` : `Add ${item.title} to favourites`}
+              aria-label={isFavourite ? tr('Remove {title} from favourites', { title: tr.route(item.route, item.title) }) : tr('Add {title} to favourites', { title: tr.route(item.route, item.title) })}
               aria-pressed={isFavourite}
               className={`inline-flex h-11 w-11 items-center justify-center rounded-lg transition-colors ${
                 isFavourite ? 'text-amber-500' : 'text-slate-400 hover:text-amber-500'
@@ -117,56 +122,71 @@ export function ToolCard({ item, isFavourite = false, onToggleFavourite = null }
             </button>
           ) : null}
         </div>
-        <DiscoveryLink to={item.href || item.route} className="block space-y-1">
+        <DiscoveryLink
+          to={item.href || item.route}
+          aria-label={singleLink ? tr('Open Tool: {title}', { title: tr.route(item.route, item.title) }) : undefined}
+          className="block space-y-1"
+        >
           <h3 className="text-sm font-bold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
-            {item.title}
+            {tr.route(item.route, item.title)}
           </h3>
           <p className="line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-            {item.shortDescription}
+            {tr.hint(item)}
           </p>
+          {singleLink ? (
+            <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-semibold text-indigo-600 dark:border-slate-800 dark:text-indigo-400">
+              <span className="inline-flex items-center gap-1 hover:underline">
+                {tr("Open Tool")}
+                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+            </div>
+          ) : null}
         </DiscoveryLink>
       </div>
-      <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-semibold text-indigo-600 dark:border-slate-800 dark:text-indigo-400">
-        <DiscoveryLink to={item.href || item.route} aria-label={`Open Tool: ${item.title}`} className="inline-flex items-center gap-1 hover:underline">
-          <span>Open Tool</span>
-          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </DiscoveryLink>
-      </div>
+      {!singleLink ? (
+        <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-semibold text-indigo-600 dark:border-slate-800 dark:text-indigo-400">
+          <DiscoveryLink to={item.href || item.route} aria-label={tr('Open Tool: {title}', { title: tr.route(item.route, item.title) })} className="inline-flex items-center gap-1 hover:underline">
+            <span>{tr("Open Tool")}</span>
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </DiscoveryLink>
+        </div>
+      ) : null}
     </Card>
   );
 }
 
 export function ExamCard({ exam }) {
+  const tr = useCopy();
   return (
-    <Link
+    <DiscoveryLink
       to={exam.canonicalPath}
       className="fz-tool group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-700"
     >
       <div className="space-y-1.5">
         <span className="inline-block rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-          {exam.category}
+          {tr(exam.category)}
         </span>
         <h3 className="text-sm font-bold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
           {exam.name}
         </h3>
         <p className="line-clamp-1 text-xs text-slate-500 dark:text-slate-400">{exam.fullName}</p>
       </div>
-      <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-        Open Kit <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+      <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400">{tr("Open Kit")} <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
       </span>
-    </Link>
+    </DiscoveryLink>
   );
 }
 
 export function SectionHeader({ title, subtitle = '', action = null }) {
+  const tr = useCopy();
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
         <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
-          {title}
+          {tr(title)}
         </h2>
         {subtitle ? (
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{subtitle}</p>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{tr(subtitle)}</p>
         ) : null}
       </div>
       {action}
@@ -175,18 +195,19 @@ export function SectionHeader({ title, subtitle = '', action = null }) {
 }
 
 export function Breadcrumbs({ items = [] }) {
+  const tr = useCopy();
   if (!items.length) return null;
   return (
-    <nav aria-label="Breadcrumb" className="fz-crumbs flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+    <nav aria-label={tr("Breadcrumb")} className="fz-crumbs flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
       {items.map((item, idx) => (
-        <span key={item.label} className="inline-flex items-center gap-1.5">
+        <span key={tr.route(item.to, item.label)} className="inline-flex items-center gap-1.5">
           {idx > 0 ? <ChevronRight className="h-3 w-3" aria-hidden="true" /> : null}
           {item.to ? (
             <DiscoveryLink to={item.to} className="font-medium hover:text-indigo-600 dark:hover:text-indigo-400">
-              {item.label}
+              {tr.route(item.to, item.label)}
             </DiscoveryLink>
           ) : (
-            <span aria-current={idx === items.length - 1 ? 'page' : undefined} className="font-semibold text-slate-800 dark:text-slate-200">{item.label}</span>
+            <span aria-current={idx === items.length - 1 ? 'page' : undefined} className="font-semibold text-slate-800 dark:text-slate-200">{tr.route(item.to, item.label)}</span>
           )}
         </span>
       ))}
@@ -195,8 +216,9 @@ export function Breadcrumbs({ items = [] }) {
 }
 
 export function Tabs({ tabs = [], activeId, onChange, label, panelId }) {
+  const tr = useCopy();
   return (
-    <div role="tablist" aria-label={label} onKeyDown={navigateTabs} className="flex flex-wrap gap-2 border-b border-slate-200 pb-2 dark:border-slate-800">
+    <div role="tablist" aria-label={tr(label)} onKeyDown={navigateTabs} className="flex flex-wrap gap-2 border-b border-slate-200 pb-2 dark:border-slate-800">
       {tabs.map((tab) => (
         <button
           key={tab.id}
@@ -212,7 +234,7 @@ export function Tabs({ tabs = [], activeId, onChange, label, panelId }) {
               : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
           }`}
         >
-          {tab.label}
+          {tr(tab.label)}
         </button>
       ))}
     </div>
@@ -248,6 +270,7 @@ export function Accordion({ items = [], openIndex = 0, onToggle }) {
 }
 
 export function Modal({ isOpen, onClose, title, children, sheet = false }) {
+  const tr = useCopy();
   const ref = useRef(null);
   const heading = useId();
   useEffect(() => {
@@ -268,8 +291,8 @@ export function Modal({ isOpen, onClose, title, children, sheet = false }) {
       onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
       <div className="p-5">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 id={heading} className="text-base font-bold">{title}</h2>
-          <IconButton label={sheet ? 'Close sheet' : 'Close dialog'} onClick={onClose}>
+          <h2 id={heading} className="text-base font-bold">{tr(title)}</h2>
+          <IconButton label={sheet ? tr("Close sheet") : tr("Close dialog")} onClick={onClose}>
             <X className="h-4 w-4" aria-hidden="true" />
           </IconButton>
         </div>
@@ -284,6 +307,7 @@ export function BottomSheet(props) {
 }
 
 export function Tooltip({ text, children }) {
+  const tr = useCopy();
   const id = useId();
   const [dismissed, setDismissed] = useState(false);
   return (
@@ -298,12 +322,13 @@ export function Tooltip({ text, children }) {
       {cloneElement(children, {
         'aria-describedby': [children.props['aria-describedby'], id].filter(Boolean).join(' '),
       })}
-      <span id={id} role="tooltip" hidden={dismissed}>{text}</span>
+      <span id={id} role="tooltip" hidden={dismissed}>{tr(text)}</span>
     </span>
   );
 }
 
 export function Toast({ message, tone = 'info', onDismiss }) {
+  const tr = useCopy();
   if (!message) return null;
   const tones = {
     info: 'bg-slate-900 text-white dark:bg-slate-800',
@@ -315,9 +340,9 @@ export function Toast({ message, tone = 'info', onDismiss }) {
       role="status"
       className={`fz-toast fixed bottom-20 right-4 z-[70] flex items-center gap-3 rounded-xl px-4 py-2.5 text-xs font-semibold shadow-lg md:bottom-6 ${tones[tone] || tones.info}`}
     >
-      <span>{message}</span>
+      <span>{tr(message)}</span>
       {onDismiss ? (
-        <button type="button" onClick={onDismiss} aria-label="Dismiss notification" className="grid h-11 w-11 shrink-0 place-items-center">
+        <button type="button" onClick={onDismiss} aria-label={tr("Dismiss notification")} className="grid h-11 w-11 shrink-0 place-items-center">
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       ) : null}
@@ -326,11 +351,12 @@ export function Toast({ message, tone = 'info', onDismiss }) {
 }
 
 export function EmptyState({ title = 'No matches found', description = '', action = null }) {
+  const tr = useCopy();
   return (
     <Card className="py-10 text-center space-y-3">
       <EmptyIllustration />
-      <h3 className="text-base font-bold text-slate-900 dark:text-white">{title}</h3>
-      {description ? <p className="mx-auto max-w-md text-xs text-slate-600 dark:text-slate-300">{description}</p> : null}
+      <h3 className="text-base font-bold text-slate-900 dark:text-white">{tr(title)}</h3>
+      {description ? <p className="mx-auto max-w-md text-xs text-slate-600 dark:text-slate-300">{tr(description)}</p> : null}
       {action ? <div className="pt-2">{action}</div> : null}
     </Card>
   );
@@ -343,11 +369,12 @@ export function Skeleton({ className = 'h-6 w-full' }) {
 export { FileDropZone as DropZone };
 
 export function ProgressBar({ value = 0, label = '', name = 'File processing' }) {
+  const tr = useCopy();
   const pct = progressPercent(value);
   return (
     <div className="space-y-1">
-      {label && <div className="flex justify-between text-xs"><span>{label}</span><span>{pct}%</span></div>}
-      <div role="progressbar" aria-label={label || name} aria-valuenow={pct} className="fz-track">
+      {label && <div className="flex justify-between text-xs"><span>{tr(label)}</span><span>{pct}%</span></div>}
+      <div role="progressbar" aria-label={tr(label || name)} aria-valuenow={pct} className="fz-track">
         <div style={{ width: pct + '%' }} />
       </div>
     </div>
@@ -358,18 +385,21 @@ export function progressPercent(value) {
   return Number.isFinite(value) ? Math.min(100, Math.max(0, Math.round(value))) : 0;
 }
 
-export function Input({ className = '', ...props }) {
-  return <input className={`fz-input ${className}`} {...props} />;
+export function Input({ className = '', placeholder, title, 'aria-label': label, ...props }) {
+  const tr = useCopy();
+  return <input placeholder={tr(placeholder)} title={tr(title)} aria-label={tr(label)} className={`fz-input ${className}`} {...props} />;
 }
 
 export function FilterGroup({ label, children }) {
-  return <div role="group" aria-label={label} className="flex flex-wrap gap-2">{children}</div>;
+  const tr = useCopy();
+  return <div role="group" aria-label={tr(label)} className="flex flex-wrap gap-2">{children}</div>;
 }
 
 export function DataTable({ label, children }) {
+  const tr = useCopy();
   return (
-    <div className="fz-table overflow-x-auto" tabIndex={0} role="region" aria-label={label}>
-      <table aria-label={label} className="min-w-full divide-y divide-slate-200 text-xs dark:divide-slate-800">
+    <div className="fz-table overflow-x-auto" tabIndex={0} role="region" aria-label={tr(label)}>
+      <table aria-label={tr(label)} className="min-w-full divide-y divide-slate-200 text-xs dark:divide-slate-800">
         {children}
       </table>
     </div>
@@ -377,6 +407,7 @@ export function DataTable({ label, children }) {
 }
 
 export function StepIndicator({ steps = [], currentIndex = 0 }) {
+  const tr = useCopy();
   return (
     <ol className="flex flex-wrap items-center gap-2 text-xs">
       {steps.map((step, idx) => {
@@ -394,7 +425,7 @@ export function StepIndicator({ steps = [], currentIndex = 0 }) {
             }`}
           >
             <span>{idx + 1}.</span>
-            <span>{step}</span>
+            <span>{tr(step)}</span>
           </li>
         );
       })}

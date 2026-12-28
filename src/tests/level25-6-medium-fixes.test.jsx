@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it, beforeEach } from 'vitest';
+import translations from '../data/translations.json';
 import { LOCALE_INDEXING } from '../config/siteConfig.js';
 import { LOCALE_ACTION_MESSAGES, formatLocaleBytes, getLocaleMessages } from '../utils/i18nHelpers.js';
 import { clearAllLocalAppData, getOfflineCapabilityBadge } from '../utils/offlineManager.js';
@@ -32,8 +33,8 @@ describe('Level 25.6: Tool Entry Modes, Accessibility, Localization & Offline Co
     const navbar = fs.readFileSync(path.join(ROOT, 'src/components/Navbar.jsx'), 'utf8');
     const resume = fs.readFileSync(path.join(ROOT, 'src/components/ResumeMakerTool.jsx'), 'utf8');
 
-    expect(navbar).toContain('aria-label="Search tools and exams"');
-    expect(navbar).toContain('Search tools and exams');
+    expect(navbar).toContain('aria-label={tr("Search tools and exams")}');
+    expect(navbar).toContain('>{tr("Search tools and exams")}</span>');
     expect(resume).toContain('<h2 className="text-lg font-bold">{resume.name || \'Your Name\'}</h2>');
     expect(resume).toContain('<h3 className="border-b border-slate-200');
   });
@@ -66,8 +67,12 @@ describe('Level 25.6: Tool Entry Modes, Accessibility, Localization & Offline Co
     expect(pwa).not.toContain('window.location.reload()');
 
     expect(privacy).toContain('offlineManager.js');
-    expect(privacy).toContain('Clear application cache');
-    expect(privacy).toContain('Confirm clear');
+    expect(privacy).toContain('onClick={handleClearCachesOnly}');
+    expect(privacy).toContain('{disclosure.clearCache}');
+    expect(privacy).toContain('onClick={handleClearAllLocalData}');
+    expect(privacy).toContain('{disclosure.confirm}');
+    expect(translations.en.privacyDisclosure.clearCache).toBe('Clear application cache');
+    expect(translations.en.privacyDisclosure.confirm).toBe('Confirm clear');
     expect(privacy).toContain('OCR_PACK_INFO');
 
     const examBadge = getOfflineCapabilityBadge('exam-kits', false);

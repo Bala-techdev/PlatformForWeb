@@ -1,3 +1,5 @@
+import { useCopy } from '../locales/useCopy.js';
+import { translateImageMessage } from '../locales/imageMessages.js';
 import { useActiveWork } from '../hooks/useActiveWork.js';
 import {useSendFile} from './flow/SendFile.jsx';
 import {inkLossRisk} from '../utils/imageReview.js';
@@ -42,6 +44,7 @@ const DEFAULT_SETTINGS = {
  * stroke preservation, undo history, and reset controls.
  */
 export function SignatureCleanerTool() {
+  const tr = useCopy();
   const location = useLocation();
   const send = useSendFile();
   const inputId = useId();
@@ -247,12 +250,8 @@ export function SignatureCleanerTool() {
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">
-            Signature Background Cleaner (Canvas ImageData)
-          </h2>
-          <p className="mt-1 text-xs text-slate-600">
-            Converts shadows/grey paper to pure white while preserving thin dark ink strokes.
-          </p>
+          <h2 className="text-base font-semibold text-slate-900">{tr("Signature Background Cleaner (Canvas ImageData)") + " "}</h2>
+          <p className="mt-1 text-xs text-slate-600">{tr("Converts shadows/grey paper to pure white while preserving thin dark ink strokes.") + " "}</p>
         </div>
 
         {source ? (
@@ -262,17 +261,13 @@ export function SignatureCleanerTool() {
               onClick={() => fileInputRef.current?.click()}
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
             >
-              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-              Replace
-            </button>
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />{tr("Replace") + " "}</button>
             <button
               type="button"
               onClick={handleClear}
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50"
             >
-              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Clear
-            </button>
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />{tr("Clear") + " "}</button>
           </div>
         ) : null}
       </div>
@@ -280,7 +275,7 @@ export function SignatureCleanerTool() {
       <input
         ref={fileInputRef}
         id={inputId}
-        aria-label={source ? "Replace signature image" : undefined}
+        aria-label={source ? tr("Replace signature image") : undefined}
         type="file"
         accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif"
         onChange={handleFileSelected}
@@ -293,7 +288,7 @@ export function SignatureCleanerTool() {
           className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
         >
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" aria-hidden="true" />
-          <span>{error}</span>
+          <span>{translateImageMessage(error, tr)}</span>
         </div>
       ) : null}
 
@@ -310,18 +305,16 @@ export function SignatureCleanerTool() {
         >
           <UploadArt />
           <p className="mt-3 text-sm font-semibold text-slate-900 dark:text-white">
-            {busy ? 'Reading signature pixels...' : 'Upload, drop, or paste signature photo'}
+            {busy ? tr("Reading signature pixels...") : tr("Upload, drop, or paste signature photo")}
           </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            JPG, PNG, WebP, or HEIC/HEIF (or Ctrl+V paste). Runs 100% locally via Canvas ImageData.
-          </p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{tr("JPG, PNG, WebP, or HEIC/HEIF (or Ctrl+V paste). Runs 100% locally via Canvas ImageData.") + " "}</p>
           <BrowseAction />
         </label>
       ) : (
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Tabs label="Preview mode" activeId={viewMode} onChange={setViewMode} panelId={previewId}
+              <Tabs label={tr("Preview mode")} activeId={viewMode} onChange={setViewMode} panelId={previewId}
                 tabs={[
                   { id: 'split', label: 'Before / After' },
                   { id: 'after', label: 'Cleaned Only' },
@@ -329,26 +322,22 @@ export function SignatureCleanerTool() {
                 ]} />
 
               <span className="text-xs text-slate-600 dark:text-slate-300">
-                {outputStats?.width || source.width}&times;{outputStats?.height || source.height} px
-                &bull; {formatBytesToKb(source.fileSize)}
+                {outputStats?.width || source.width}&times;{outputStats?.height || source.height}{" " + tr("px •") + " "}{formatBytesToKb(source.fileSize)}
               </span>
             </div>
 
-            <BeforeAfterPreview id={previewId} label="Signature preview" mode={viewMode} original={
+            <BeforeAfterPreview id={previewId} label={tr("Signature preview")} mode={viewMode} original={
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                    Before (Original)
-                  </p>
+                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">{tr("Before (Original)") + " "}</p>
                   <img
                     src={source.previewUrl}
-                    alt="Original signature"
+                    alt={tr("Original signature")}
                     className="max-h-60 w-full rounded border border-slate-200 bg-white object-contain"
                   />
                 </div>
             }>
               <div className="rounded-xl border border-emerald-200 bg-emerald-50/30 p-3">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-emerald-700">
-                  After ({settings.transparent ? 'Transparent PNG' : 'Pure White Background'})
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-emerald-700">{tr("After (")}{settings.transparent ? tr("Transparent PNG") : tr("Pure White Background")})
                 </p>
                 <div
                   className="rounded border border-slate-200 p-1"
@@ -365,7 +354,7 @@ export function SignatureCleanerTool() {
                 >
                   <canvas
                     ref={afterCanvasRef}
-                    aria-label="Cleaned signature preview"
+                    aria-label={tr("Cleaned signature preview")}
                     className="max-h-60 w-full object-contain"
                   />
                 </div>
@@ -377,9 +366,7 @@ export function SignatureCleanerTool() {
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900">
-                  <Sparkles className="h-4 w-4 text-indigo-600" aria-hidden="true" />
-                  Cleaning Controls
-                </h3>
+                  <Sparkles className="h-4 w-4 text-indigo-600" aria-hidden="true" />{tr("Cleaning Controls") + " "}</h3>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
@@ -387,25 +374,19 @@ export function SignatureCleanerTool() {
                     onClick={handleUndo}
                     className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-40"
                   >
-                    <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Undo
-                  </button>
+                    <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />{tr("Undo") + " "}</button>
                   <button
                     type="button"
                     onClick={handleReset}
                     className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
                   >
-                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                    Reset
-                  </button>
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />{tr("Reset") + " "}</button>
                 </div>
               </div>
 
               <div>
                 <div className="flex justify-between text-xs text-slate-700 dark:text-slate-200">
-                  <label htmlFor="sig-strength" className="font-medium">
-                    Background Cleaning Strength
-                  </label>
+                  <label htmlFor="sig-strength" className="font-medium">{tr("Background Cleaning Strength") + " "}</label>
                   <span className="font-mono">{settings.strength}%</span>
                 </div>
                 <input
@@ -421,9 +402,7 @@ export function SignatureCleanerTool() {
 
               <div>
                 <div className="flex justify-between text-xs text-slate-700 dark:text-slate-200">
-                  <label htmlFor="sig-contrast" className="font-medium">
-                    Ink Contrast
-                  </label>
+                  <label htmlFor="sig-contrast" className="font-medium">{tr("Ink Contrast") + " "}</label>
                   <span className="font-mono">{settings.contrast.toFixed(2)}x</span>
                 </div>
                 <input
@@ -440,9 +419,7 @@ export function SignatureCleanerTool() {
 
               <div>
                 <div className="flex justify-between text-xs text-slate-700 dark:text-slate-200">
-                  <label htmlFor="sig-ink" className="font-medium">
-                    Thin Stroke Preservation
-                  </label>
+                  <label htmlFor="sig-ink" className="font-medium">{tr("Thin Stroke Preservation") + " "}</label>
                   <span className="font-mono">{settings.inkPreservation}%</span>
                 </div>
                 <input
@@ -460,7 +437,7 @@ export function SignatureCleanerTool() {
 
               <div className="space-y-2 rounded-lg border border-slate-200 bg-white p-3 dark:bg-slate-900 dark:border-slate-700">
                 <label className="flex cursor-pointer items-center justify-between min-h-[44px] text-xs font-medium text-slate-800 dark:text-slate-200">
-                  <span>Manual Threshold Cutoff</span>
+                  <span>{tr("Manual Threshold Cutoff")}</span>
                   <input
                     type="checkbox"
                     checked={settings.useCustomThreshold}
@@ -473,7 +450,7 @@ export function SignatureCleanerTool() {
                 {settings.useCustomThreshold ? (
                   <div>
                     <div className="flex justify-between text-xs text-slate-600 dark:text-slate-300">
-                      <label htmlFor="sig-threshold">Luminance Cutoff</label>
+                      <label htmlFor="sig-threshold">{tr("Luminance Cutoff")}</label>
                       <span className="font-mono">{settings.threshold}</span>
                     </div>
                     <input
@@ -491,7 +468,7 @@ export function SignatureCleanerTool() {
                 ) : null}
 
                 <label className="flex cursor-pointer items-center justify-between min-h-[44px] text-xs font-medium text-slate-800 dark:text-slate-200">
-                  <span>Auto-Crop Empty Paper Margins</span>
+                  <span>{tr("Auto-Crop Empty Paper Margins")}</span>
                   <input
                     type="checkbox"
                     checked={settings.autoCrop}
@@ -502,7 +479,7 @@ export function SignatureCleanerTool() {
                 {settings.autoCrop ? (
                   <div>
                     <div className="flex justify-between text-xs text-slate-600 dark:text-slate-300">
-                      <label htmlFor="sig-crop-pad">Crop Margin Padding (px)</label>
+                      <label htmlFor="sig-crop-pad">{tr("Crop Margin Padding (px)")}</label>
                       <span className="font-mono">{settings.cropPadding ?? 14} px</span>
                     </div>
                     <input
@@ -526,14 +503,12 @@ export function SignatureCleanerTool() {
                     className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-[11px] text-amber-900"
                   >
                     <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden="true" />
-                    <span>
-                      Aggressive cleaning settings may erase faint blue or thin signature strokes. Inspect the preview or raise Thin Ink Preservation before exporting.
-                    </span>
+                    <span>{tr("Aggressive cleaning settings may erase faint blue or thin signature strokes. Inspect the preview or raise Thin Ink Preservation before exporting.") + " "}</span>
                   </div>
                 ) : null}
 
                 <label className="flex cursor-pointer items-center justify-between min-h-[44px] text-xs font-medium text-slate-800 dark:text-slate-200">
-                  <span>Transparent Paper Output (PNG)</span>
+                  <span>{tr("Transparent Paper Output (PNG)")}</span>
                   <input
                     type="checkbox"
                     checked={settings.transparent}
@@ -546,9 +521,7 @@ export function SignatureCleanerTool() {
 
             <div className="space-y-2.5 border-t border-slate-200 pt-4">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-600">
-                  Target JPG Size Preset
-                </p>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-600">{tr("Target JPG Size Preset") + " "}</p>
                 <div className="mt-1.5 grid grid-cols-4 gap-1.5">
                   {[
                     { kb: 0, label: 'Auto' },
@@ -567,7 +540,7 @@ export function SignatureCleanerTool() {
                           : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                       }`}
                     >
-                      {opt.label}
+                      {tr(opt.label)}
                     </button>
                   ))}
                 </div>
@@ -579,7 +552,7 @@ export function SignatureCleanerTool() {
                 className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
-                {targetKb > 0 ? `Download Cleaned JPG (≤ ${targetKb} KB)` : 'Download Cleaned JPG'}
+                {targetKb > 0 ? tr('Download Cleaned JPG (≤ {size} KB)', { size: String(targetKb) }) : tr("Download Cleaned JPG")}
               </button>
               <button
                 type="button"
@@ -587,12 +560,8 @@ export function SignatureCleanerTool() {
                 onClick={() => handleDownload('png')}
                 className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
               >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                Download Cleaned PNG
-              </button>
-              <button type="button" disabled={busy} className="min-h-11 underline" onClick={()=>handleDownload('png',true)}>
-                Send cleaned PNG to signature slot in Joiner (leaves cleaner)
-              </button>
+                <Download className="h-4 w-4" aria-hidden="true" />{tr("Download Cleaned PNG") + " "}</button>
+              <button type="button" disabled={busy} className="min-h-11 underline" onClick={()=>handleDownload('png',true)}>{tr("Send cleaned PNG to signature slot in Joiner (leaves cleaner)") + " "}</button>
             </div>
           </div>
         </div>

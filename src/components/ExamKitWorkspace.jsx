@@ -1,5 +1,7 @@
 import { useActiveWork } from '../hooks/useActiveWork.js';
-import { useEffect, useRef, useState } from 'react';
+import { useCopy } from '../locales/useCopy.js';
+import { LanguageContext } from '../context/LanguageContext.jsx';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -57,6 +59,8 @@ function createEmptyManualDraft(slot) {
  *   getSlotSafeMode() automatically restores verified-official auto-prefill.
  */
 export function ExamKitWorkspace({ preset }) {
+  const tr = useCopy();
+  const language = useContext(LanguageContext)?.language || 'en';
   const { state: navigation } = useLocation();
   const [activeSlotId, setActiveSlotId] = useState(preset.slots[0]?.id || 'photo');
   const [zipBusy, setZipBusy] = useState(false);
@@ -262,7 +266,7 @@ export function ExamKitWorkspace({ preset }) {
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Document modes">
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label={tr('Document modes')}>
           {preset.slots.map((slot) => {
             const Icon = MODE_ICONS[slot.documentType] || Camera;
             const isActive = slot.id === activeSlot.id;
@@ -289,11 +293,11 @@ export function ExamKitWorkspace({ preset }) {
                 }`}
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
-                <span>{slot.label}</span>
+                <span>{tr(slot.label)}</span>
                 {passedTechnicalCheck ? (
                   <CheckCircle2
                     className="h-4 w-4 text-emerald-600"
-                    aria-label="Technical file check passed (confirm official rule)"
+                    aria-label={tr('Technical file check passed (confirm official rule)')}
                   />
                 ) : null}
               </button>
@@ -309,12 +313,12 @@ export function ExamKitWorkspace({ preset }) {
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
               {activeSafety.allowAutoPrefill
-                ? 'Open Slot in Custom Resizer'
-                : 'Open Manual Custom KB Resizer'}
+                ? tr('Open Slot in Custom Resizer')
+                : tr('Open Manual Custom KB Resizer')}
             </span>
           </Link>
           <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-            {preparedCount} of {preset.slots.length} files prepared
+            {tr('{count} of {total} files prepared', { count: preparedCount, total: preset.slots.length })}
           </span>
           {readyOutputs.length >= 2 ? (
             <button
@@ -324,13 +328,13 @@ export function ExamKitWorkspace({ preset }) {
               className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-60"
             >
               <Archive className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{zipBusy ? 'Zipping...' : `Download Kit ZIP (${readyOutputs.length})`}</span>
+              <span>{zipBusy ? tr('Zipping...') : tr('Download Kit ZIP ({count})', { count: readyOutputs.length })}</span>
             </button>
           ) : null}
         </div>
       </div>
 
-      {TAMIL_INSTRUCTIONS_BY_SLUG[preset.slug] ? (
+      {language === 'ta' && TAMIL_INSTRUCTIONS_BY_SLUG[preset.slug] ? (
         <p
           lang="ta"
           className="mb-4 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2.5 text-xs leading-relaxed text-indigo-900 dark:border-indigo-900/70 dark:bg-indigo-950/40 dark:text-indigo-200"
@@ -346,10 +350,10 @@ export function ExamKitWorkspace({ preset }) {
         >
           <p className="flex items-center gap-2 font-semibold">
             <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-            Live photograph capture required — static upload preset suppressed
+            {tr('Live photograph capture required — static upload preset suppressed')}
           </p>
           <p>
-            Use live capture inside the official portal when required. A saved photo cannot replace it. Other document slots remain available.
+            {tr('Use live capture inside the official portal when required. A saved photo cannot replace it. Other document slots remain available.')}
           </p>
           {preset.officialSourceUrl ? (
             <a
@@ -358,7 +362,7 @@ export function ExamKitWorkspace({ preset }) {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-semibold text-indigo-700 hover:underline dark:text-indigo-300"
             >
-              Open Official Portal
+              {tr('Open Official Portal')}
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           ) : null}
@@ -379,24 +383,24 @@ export function ExamKitWorkspace({ preset }) {
               ) : (
                 <Info className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
               )}
-              <span>{activeSafety.badgeLabel}</span>
+              <span>{tr(activeSafety.badgeLabel)}</span>
             </p>
-            <p className="text-slate-700 dark:text-slate-300">{activeSafety.reason}</p>
+            <p className="text-slate-700 dark:text-slate-300">{tr(activeSafety.reason)}</p>
             <p className="text-[11px] text-slate-600 dark:text-slate-400">
-              Safe mode does not prefill unverified {preset.name} pixel dimensions or KB ranges. Enter the values from your current official notification to open the local editor.
+              {tr('Safe mode does not prefill unverified {name} pixel dimensions or KB ranges. Enter the values from your current official notification to open the local editor.', { name: preset.name })}
             </p>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
-              Width (px) *
+              {tr('Width (px)')} *
               <input
                 type="number"
                 min={32}
                 max={4000}
                 step={1}
                 required
-                placeholder="e.g. from notice"
+                placeholder={tr('e.g. from notice')}
                 value={activeDraft.widthPx}
                 onChange={(e) =>
                   setManualDrafts((prev) => ({
@@ -408,14 +412,14 @@ export function ExamKitWorkspace({ preset }) {
               />
             </label>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
-              Height (px) *
+              {tr('Height (px)')} *
               <input
                 type="number"
                 min={32}
                 max={4000}
                 step={1}
                 required
-                placeholder="e.g. from notice"
+                placeholder={tr('e.g. from notice')}
                 value={activeDraft.heightPx}
                 onChange={(e) =>
                   setManualDrafts((prev) => ({
@@ -427,13 +431,13 @@ export function ExamKitWorkspace({ preset }) {
               />
             </label>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
-              Min KB
+              {tr('Min KB')}
               <input
                 type="number"
                 min={0}
                 max={10000}
                 step="any"
-                placeholder="Optional"
+                placeholder={tr('Optional')}
                 value={activeDraft.minKB}
                 onChange={(e) =>
                   setManualDrafts((prev) => ({
@@ -445,14 +449,14 @@ export function ExamKitWorkspace({ preset }) {
               />
             </label>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
-              Max KB *
+              {tr('Max KB')} *
               <input
                 type="number"
                 min={1}
                 max={10000}
                 step="any"
                 required
-                placeholder="e.g. from notice"
+                placeholder={tr('e.g. from notice')}
                 value={activeDraft.maxKB}
                 onChange={(e) =>
                   setManualDrafts((prev) => ({
@@ -464,13 +468,13 @@ export function ExamKitWorkspace({ preset }) {
               />
             </label>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
-              DPI
+              {tr('DPI')}
               <input
                 type="number"
                 min={72}
                 max={600}
                 step={1}
-                placeholder="Default 200"
+                placeholder={tr('Default 200')}
                 value={activeDraft.dpi}
                 onChange={(e) =>
                   setManualDrafts((prev) => ({
@@ -482,7 +486,7 @@ export function ExamKitWorkspace({ preset }) {
               />
             </label>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
-              Format
+              {tr('Format')}
               <select
                 value={activeDraft.outputFormat}
                 onChange={(e) =>
@@ -512,14 +516,14 @@ export function ExamKitWorkspace({ preset }) {
                 }
                 className="h-4 w-4 rounded border-slate-300 text-indigo-600"
               />
-              <span>My active notification asks for a Name &amp; Date strip on the photo</span>
+              <span>{tr('My active notification asks for a Name & Date strip on the photo')}</span>
             </label>
           ) : null}
 
           {activeErrors.length > 0 ? (
             <ul role="alert" className="list-disc space-y-0.5 pl-5 text-xs font-medium text-rose-700 dark:text-rose-300">
               {activeErrors.map((msg) => (
-                <li key={msg}>{msg}</li>
+                <li key={msg}>{tr(msg)}</li>
               ))}
             </ul>
           ) : null}
@@ -529,7 +533,7 @@ export function ExamKitWorkspace({ preset }) {
               type="submit"
               className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
             >
-              Apply Manual Requirements
+              {tr('Apply Manual Requirements')}
             </button>
             {preset.officialSourceUrl ? (
               <a
@@ -538,7 +542,7 @@ export function ExamKitWorkspace({ preset }) {
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
               >
-                Open Official Portal
+                {tr('Open Official Portal')}
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             ) : null}
@@ -549,27 +553,27 @@ export function ExamKitWorkspace({ preset }) {
           {!activeSafety.allowAutoPrefill ? (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
               <span>
-                Using your manual values:{' '}
+                {tr('Using your manual values:')}{' '}
                 <strong>
                   {appliedSpecForActive.widthPx}×{appliedSpecForActive.heightPx} px •{' '}
                   {appliedSpecForActive.minKB}–{appliedSpecForActive.maxKB} KB •{' '}
                   {appliedSpecForActive.dpi} DPI {appliedSpecForActive.outputFormat}
                 </strong>{' '}
-                (confirm against active official notice)
+                {tr('(confirm against active official notice)')}
               </span>
               <button
                 type="button"
                 onClick={handleResetManualSpec}
                 className="font-semibold text-indigo-700 hover:underline dark:text-indigo-300"
               >
-                Edit requirements
+                {tr('Edit requirements')}
               </button>
             </div>
           ) : null}
           <ImageEditorPanel
             transfer={navigation?.transfer}
             examSlug={preset.slug}
-            title={activeSlot.label}
+            title={tr(activeSlot.label)}
             documentType={activeSlot.documentType}
             targetWidthPx={appliedSpecForActive.widthPx}
             targetHeightPx={appliedSpecForActive.heightPx}
@@ -579,7 +583,7 @@ export function ExamKitWorkspace({ preset }) {
             outputFormat={appliedSpecForActive.outputFormat}
             requiresNameDate={appliedSpecForActive.requiresNameDate}
             allowStamp={activeSlot.documentType === 'photo'}
-            notes={activeSafety.allowAutoPrefill ? activeSlot.notes : activeSafety.reason}
+            notes={tr(activeSafety.allowAutoPrefill ? activeSlot.notes : activeSafety.reason)}
             filePrefix={`${preset.slug}-${activeSlot.documentType}`}
             state={activeState}
             onStateChange={updateActiveSlotState}

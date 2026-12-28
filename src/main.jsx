@@ -13,15 +13,21 @@ const appTree = (
   </StrictMode>
 );
 
+import { prepare, isDirectory } from './locales/runtime.js';
+import { extractLangFromPathname } from './context/LanguageContext.jsx';
+
 let root;
 installCustomerBoundary(() => root?.unmount(), loadOperatorPreferences().autoClearMinutes);
 
+prepare(extractLangFromPathname(location.pathname) || 'en', isDirectory(location.pathname)).then(() => {
 if (rootEl && rootEl.hasChildNodes()) {
   root = hydrateRoot(rootEl, appTree);
 } else if (rootEl) {
   root = createRoot(rootEl);
   root.render(appTree);
 }
+
+});
 
 if (
   typeof window !== 'undefined' &&

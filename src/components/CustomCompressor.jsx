@@ -6,6 +6,7 @@ import { useLocation } from 'react-router-dom';
 import { Check, Copy } from 'lucide-react';
 import { ImageEditorPanel, createInitialSlotState } from './ImageEditorPanel.jsx';
 import { buildCustomPresetQuery, parseCustomPresetQuery } from '../utils/customPresetQuery.js';
+import { useCopy } from '../locales/useCopy.js';
 
 const QUICK_MODES = [
   { id: 'photo', label: 'Passport Photo (3.5:4.5)', widthPx: 413, heightPx: 531, minKB: 20, maxKB: 50 },
@@ -26,6 +27,7 @@ export function CustomCompressor({
   defaultDpi = 200,
   defaultFormat = 'JPG',
 } = {}) {
+  const tr = useCopy();
   const location = useLocation();
   const initialFromUrl = parseCustomPresetQuery(
     location?.search || location?.hash || '',
@@ -130,11 +132,11 @@ export function CustomCompressor({
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-              Custom Target Settings &amp; Universal JPG Converter
+              {tr('Custom Target Settings & Universal JPG Converter')}
             </h2>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs text-slate-500 dark:text-slate-400">
-                Converts JPG, PNG, WebP, HEIC/HEIF &rarr; .{outputFormat.toLowerCase()}
+                {tr('Converts JPG, PNG, WebP, HEIC/HEIF to the selected JPG or PNG format.')}
               </span>
               <button
                 type="button"
@@ -163,12 +165,12 @@ export function CustomCompressor({
                 className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
               >
                 {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
-                <span>{copiedLink ? 'Preset Link Copied' : 'Copy Preset URL'}</span>
+                <span>{copiedLink ? tr('Preset Link Copied') : tr('Copy Preset URL')}</span>
               </button>
             </div>
           </div>
 
-          {manualLink && <input className="w-full" aria-label="Copy preset link" readOnly onFocus={e=>e.target.select()} value={manualLink}/>}
+          {manualLink && <input className="w-full" aria-label={tr('Copy preset link')} readOnly onFocus={e=>e.target.select()} value={manualLink}/>}
           <div className="flex flex-wrap gap-2">
             {QUICK_MODES.map((item) => (
               <button
@@ -181,7 +183,7 @@ export function CustomCompressor({
                     : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                 }`}
               >
-                {item.label}
+                {tr(item.label)}
               </button>
             ))}
           </div>
@@ -189,7 +191,7 @@ export function CustomCompressor({
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <label htmlFor="custom-width" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-                Width (px)
+                {tr('Width (px)')}
               </label>
               <input
                 id="custom-width"
@@ -207,7 +209,7 @@ export function CustomCompressor({
 
             <div>
               <label htmlFor="custom-height" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-                Height (px)
+                {tr('Height (px)')}
               </label>
               <input
                 id="custom-height"
@@ -225,7 +227,7 @@ export function CustomCompressor({
 
             <div>
               <label htmlFor="custom-min-kb" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-                Minimum KB
+                {tr('Minimum KB')}
               </label>
               <input
                 id="custom-min-kb"
@@ -240,7 +242,7 @@ export function CustomCompressor({
 
             <div>
               <label htmlFor="custom-max-kb" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-                Maximum KB
+                {tr('Maximum KB')}
               </label>
               <input
                 id="custom-max-kb"
@@ -262,12 +264,12 @@ export function CustomCompressor({
                 onChange={(e) => handleOriginalToggle(e.target.checked)}
                 className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
               />
-              <span>Keep uploaded image pixel dimensions (Universal JPG conversion)</span>
+              <span>{tr('Keep uploaded image pixel dimensions (Universal JPG conversion)')}</span>
             </label>
 
             {!matchOriginalSize && (
               <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                <span className="font-medium text-slate-600 dark:text-slate-300">Dimension Mode:</span>
+                <span className="font-medium text-slate-600 dark:text-slate-300">{tr('Dimension Mode:')}</span>
                 {[
                   { id: 'exact-pixel', label: 'Exact Pixel' },
                   { id: 'max-pixel', label: 'Max Fit (No Upscale)' },
@@ -283,7 +285,7 @@ export function CustomCompressor({
                         : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                     }`}
                   >
-                    {dm.label}
+                    {tr(dm.label)}
                   </button>
                 ))}
               </div>
@@ -294,7 +296,7 @@ export function CustomCompressor({
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
         <ImageEditorPanel
-          title="Custom JPG Processor"
+          title={tr('Custom JPG Processor')}
           documentType={mode === 'signature' ? 'signature' : mode === 'thumb' ? 'thumb' : 'photo'}
           targetWidthPx={effectiveDimensions.width}
           targetHeightPx={effectiveDimensions.height}
@@ -304,14 +306,14 @@ export function CustomCompressor({
           outputFormat={outputFormat}
           requiresNameDate={false}
           allowStamp={mode !== 'signature'}
-          notes="All decoding (including PNG, WebP, and HEIC/HEIF), cropping, stamping, and JPEG compression run locally in your browser."
+          notes={tr('All decoding (including PNG, WebP, and HEIC/HEIF), cropping, stamping, and JPEG compression run locally in your browser.')}
           filePrefix={`formzilo-${mode}-${effectiveDimensions.width}x${effectiveDimensions.height}`}
           state={editorState}
           onStateChange={updateEditorState}
           onDimensionsDetected={handleDimensionsDetected}
         />
         {editorState.source && !['thumb','signature'].includes(mode) &&
-          <Suspense fallback={<p>Loading presets…</p>}>
+          <Suspense fallback={<p>{tr('Loading presets…')}</p>}>
             <ExamPhotoExport key={editorState.source.previewUrl} source={editorState.source}/>
           </Suspense>}
       </section>

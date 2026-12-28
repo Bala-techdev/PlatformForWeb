@@ -1,3 +1,4 @@
+import { useCopy } from '../locales/useCopy.js';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Download, RefreshCw, WifiOff, X } from 'lucide-react';
@@ -29,11 +30,12 @@ const REASON_LABELS = {
   'customer-session': 'active customer session',
 };
 
-function formatWorkReasons(reasons) {
-  return reasons.map((r) => REASON_LABELS[r] || r).join(', ');
+function formatWorkReasons(reasons, tr) {
+  return reasons.map((r) => tr(REASON_LABELS[r] || r)).join(', ');
 }
 
 export function PwaStatusBar() {
+  const tr = useCopy();
   const { language, t } = useLanguage();
   const { pathname } = useLocation();
   const localeMsg = getLocaleMessages(language);
@@ -299,11 +301,11 @@ export function PwaStatusBar() {
           <div className="space-y-0.5">
             <p>
               {t.common?.offlineNotice || localeMsg.processing}{' '}
-              <span className="font-semibold">({offlineBadge.label})</span>
+              <span className="font-semibold">({tr(offlineBadge.label)})</span>
             </p>
             {offlineBadge.status === 'cached-stale-warning' ? (
               <p className="text-[11px] font-normal text-amber-900 dark:text-amber-200">
-                {CACHE_STALE_NOTICE}
+                {tr(CACHE_STALE_NOTICE)}
               </p>
             ) : null}
           </div>
@@ -318,20 +320,13 @@ export function PwaStatusBar() {
         >
           <div className="space-y-1">
             <span className="inline-flex items-center gap-2 font-medium">
-              <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />
-              A new version of Formzilo is ready. Finish or save your current work, then update.
-            </span>
+              <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />{tr("A new version of Formzilo is ready. Finish or save your current work, then update.")}</span>
             {queuedWhenSafe ? (
-              <p className="text-[11px] font-medium text-amber-950 dark:text-amber-100">
-                Update queued — will apply automatically once active work clears
-                {activeWorkReasons.length > 0 ? ` (${formatWorkReasons(activeWorkReasons)})` : ''}.
+              <p className="text-[11px] font-medium text-amber-950 dark:text-amber-100">{tr("Update queued — will apply automatically once active work clears")}{activeWorkReasons.length > 0 ? ` (${formatWorkReasons(activeWorkReasons, tr)})` : ''}.
               </p>
             ) : null}
             {confirmingActiveWork ? (
-              <p className="text-[11px] font-medium text-amber-950 dark:text-amber-100">
-                Active work detected
-                {activeWorkReasons.length > 0 ? ` (${formatWorkReasons(activeWorkReasons)})` : ''}. Updating will reload this tab and discard unsaved in-memory work.
-              </p>
+              <p className="text-[11px] font-medium text-amber-950 dark:text-amber-100">{tr("Active work detected")}{activeWorkReasons.length > 0 ? ` (${formatWorkReasons(activeWorkReasons, tr)})` : ''}{tr(". Updating will reload this tab and discard unsaved in-memory work.")}</p>
             ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -341,16 +336,12 @@ export function PwaStatusBar() {
                   type="button"
                   onClick={() => commitWorkerActivation(waitingWorker)}
                   className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-amber-800 px-3 py-1.5 font-semibold text-white hover:bg-amber-900"
-                >
-                  Update &amp; reload
-                </button>
+                >{tr("Update & reload")}</button>
                 <button
                   type="button"
                   onClick={() => setConfirmingActiveWork(false)}
                   className="inline-flex min-h-[38px] items-center rounded-lg border border-amber-300 px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:text-amber-200"
-                >
-                  Keep working
-                </button>
+                >{tr("Keep working")}</button>
               </>
             ) : queuedWhenSafe ? (
               <>
@@ -361,16 +352,12 @@ export function PwaStatusBar() {
                     setConfirmingActiveWork(true);
                   }}
                   className="inline-flex min-h-[38px] items-center rounded-lg bg-amber-800 px-3 py-1.5 font-semibold text-white hover:bg-amber-900"
-                >
-                  Update now
-                </button>
+                >{tr("Update now")}</button>
                 <button
                   type="button"
                   onClick={() => setQueuedWhenSafe(false)}
                   className="inline-flex min-h-[38px] items-center rounded-lg border border-amber-300 px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:text-amber-200"
-                >
-                  Cancel queued update
-                </button>
+                >{tr("Cancel queued update")}</button>
               </>
             ) : (
               <>
@@ -378,24 +365,18 @@ export function PwaStatusBar() {
                   type="button"
                   onClick={handleApplyUpdate}
                   className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-amber-700 px-3 py-1.5 font-semibold text-white hover:bg-amber-800"
-                >
-                  Update now
-                </button>
+                >{tr("Update now")}</button>
                 <button
                   type="button"
                   onClick={handleUpdateWhenSafe}
                   className="inline-flex min-h-[38px] items-center rounded-lg border border-amber-400 bg-white px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-100"
-                >
-                  Update when safe
-                </button>
+                >{tr("Update when safe")}</button>
                 <button
                   type="button"
                   onClick={() => setUpdateDismissed(true)}
-                  aria-label="Update later"
+                  aria-label={tr("Update later")}
                   className="inline-flex min-h-[38px] items-center rounded-lg border border-amber-300 px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:text-amber-200"
-                >
-                  Update later
-                </button>
+                >{tr("Update later")}</button>
               </>
             )}
           </div>
@@ -409,9 +390,7 @@ export function PwaStatusBar() {
             onClick={() => setUpdateDismissed(false)}
             className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
           >
-            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-            Update ready
-          </button>
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />{tr("Update ready")}</button>
         </div>
       ) : null}
 
@@ -423,14 +402,9 @@ export function PwaStatusBar() {
         >
           <div className="space-y-1">
             <span className="inline-flex items-center gap-2 font-medium">
-              <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />
-              A newer version of Formzilo was activated in another tab. Refresh when you are ready to load it here.
-            </span>
+              <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />{tr("A newer version of Formzilo was activated in another tab. Refresh when you are ready to load it here.")}</span>
             {confirmingActiveWork ? (
-              <p className="text-[11px] font-medium text-sky-950 dark:text-sky-100">
-                Active work detected
-                {activeWorkReasons.length > 0 ? ` (${formatWorkReasons(activeWorkReasons)})` : ''}. Refreshing will discard unsaved in-memory work in this tab.
-              </p>
+              <p className="text-[11px] font-medium text-sky-950 dark:text-sky-100">{tr("Active work detected")}{activeWorkReasons.length > 0 ? ` (${formatWorkReasons(activeWorkReasons, tr)})` : ''}{tr(". Refreshing will discard unsaved in-memory work in this tab.")}</p>
             ) : null}
           </div>
           <div className="flex items-center gap-2">
@@ -439,7 +413,7 @@ export function PwaStatusBar() {
               onClick={handleManualRefresh}
               className="inline-flex min-h-[38px] items-center rounded-lg bg-sky-700 px-3 py-1.5 font-semibold text-white hover:bg-sky-800"
             >
-              {confirmingActiveWork ? 'Refresh & discard' : 'Refresh page'}
+              {confirmingActiveWork ? tr("Refresh & discard") : tr("Refresh page")}
             </button>
             <button
               type="button"
@@ -449,7 +423,7 @@ export function PwaStatusBar() {
               }}
               className="inline-flex min-h-[38px] items-center rounded-lg border border-sky-300 px-2.5 py-1 font-semibold text-sky-900 hover:bg-sky-100 dark:border-sky-700 dark:text-sky-200"
             >
-              {confirmingActiveWork ? 'Keep working' : 'Dismiss'}
+              {confirmingActiveWork ? tr("Keep working") : tr("Dismiss")}
             </button>
           </div>
         </div>
@@ -457,22 +431,18 @@ export function PwaStatusBar() {
 
       {installPrompt && !dismissedInstall ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs text-indigo-900 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-200">
-          <span className="font-medium">
-            Install Formzilo on your device for instant offline exam photo &amp; PDF prep.
-          </span>
+          <span className="font-medium">{tr("Install Formzilo on your device for instant offline exam photo & PDF prep.")}</span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handleInstall}
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 font-semibold text-white hover:bg-indigo-700"
             >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              Install App
-            </button>
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />{tr("Install App")}</button>
             <button
               type="button"
               onClick={() => setDismissedInstall(true)}
-              aria-label="Dismiss install prompt"
+              aria-label={tr("Dismiss install prompt")}
               className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg text-indigo-700 hover:bg-indigo-100 dark:text-indigo-300 dark:hover:bg-indigo-900"
             >
               <X className="h-4 w-4" />

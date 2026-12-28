@@ -198,7 +198,21 @@ describe('Phase 4 QA: Stress, Edge Cases, Security, Legal & AdSense Checks', () 
     expect(text).toContain('not affiliated with, endorsed by, sponsored by');
     expect(text).toContain('Notification Verification Disclaimer');
     expect(text).toContain('100% Client-Side File Processing');
-    expect(text).toContain('DoubleClick');
+    const googleDisclosure = container.querySelector(
+      'a[href="https://policies.google.com/technologies/partner-sites"]',
+    );
+    expect(googleDisclosure.textContent).toContain('how Google uses information');
+    const advertising = googleDisclosure.closest('p').textContent;
+    expect(advertising).toContain('Advertising is disabled in this build');
+    expect(advertising).toContain('no AdSense code or ad requests are enabled');
+    expect(advertising).toContain('Formzilo does not set advertising cookies');
+    expect(advertising).toContain('Google and other disclosed advertising vendors may use cookies');
+    expect(advertising).toContain('personalize ads based on prior visits');
+    expect(advertising).toContain('The vendor list and choices must be provided before ads are enabled');
+    expect(container.querySelector('a[href="https://adssettings.google.com/"]').textContent)
+      .toBe('Google Ads Settings');
+    expect(container.querySelector('a[href="https://www.cloudflare.com/privacypolicy/"]').textContent)
+      .toBe('Cloudflare privacy policy');
     expect(text).toContain('Terms and Conditions');
     expect(text).toContain('Contact Us');
 

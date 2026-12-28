@@ -53,11 +53,13 @@ describe('Level 21: AdSense Readiness and Privacy', () => {
     expect(lastUpdate[2].ad_personalization).toBe('denied');
   });
 
-  it('keeps ad_personalization denied even when ads consent is granted locally', () => {
+  it('keeps all advertising consent signals denied even when the local panel says ads are accepted', () => {
     updateGoogleConsentMode({ ads: true, analytics: true });
     const lastUpdate = [...window.dataLayer].reverse().find((entry) => entry[0] === 'consent' && entry[1] === 'update');
-    expect(lastUpdate[2].ad_storage).toBe('granted');
+    expect(lastUpdate[2].ad_storage).toBe('denied');
+    expect(lastUpdate[2].ad_user_data).toBe('denied');
     expect(lastUpdate[2].ad_personalization).toBe('denied');
+    expect(lastUpdate[2].analytics_storage).toBe('granted');
   });
 
   it('does not auto-persist drawn signatures in SignPdfTool.jsx', () => {

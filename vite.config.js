@@ -3,7 +3,15 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig(({ isSsrBuild }) => ({
-  plugins: [react(), !isSsrBuild && ocrAssets(), {
+  plugins: [react(), {
+    // Keep the compatibility JSON as the sole source, but split its browser chunks.
+    name: 'formzilo-locale',
+    enforce: 'pre',
+    transform(source, id) {
+      const locale = id.match(/translations\.json\?locale=(en|ta|hi)$/)?.[1];
+      if (locale) return JSON.stringify(JSON.parse(source)[locale]);
+    },
+  }, !isSsrBuild && ocrAssets(), {
     name: 'preview-prerendered-routes',
     configurePreviewServer(server) {
       // Match directory indexes on direct visits and same-tab handoff refreshes.

@@ -1,3 +1,5 @@
+import { useCopy } from '../locales/useCopy.js';
+import { translateImageMessage } from '../locales/imageMessages.js';
 import { useActiveWork } from '../hooks/useActiveWork.js';
 import {liveOnly} from '../utils/imageReview.js';
 import { ValidationResult } from './ui/ToolControls.jsx';
@@ -26,6 +28,7 @@ import {
 } from '../utils/photoChecker.js';
 
 export function PhotoCheckerTool({ defaultExamSlug = 'tnpsc' }) {
+  const tr = useCopy();
   const navigate = useNavigate();
   const { language } = useLanguage();
   const [selectedSlug, setSelectedSlug] = useState(defaultExamSlug);
@@ -57,6 +60,9 @@ export function PhotoCheckerTool({ defaultExamSlug = 'tnpsc' }) {
     analysis &&
     evaluatePhotoAgainstExam(analysis.metrics, selectedExam, {
       safeMode: true,
+      translate: (message, values = {}) => tr(message, Object.fromEntries(
+        Object.entries(values).map(([key, value]) => [key, String(value)]),
+      )),
       manualTarget,
       verifiedRulesDoc: verifiedRulesData,
     });
@@ -160,15 +166,12 @@ export function PhotoCheckerTool({ defaultExamSlug = 'tnpsc' }) {
         <div className="flex items-start gap-2.5 rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 text-xs text-indigo-900 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-200">
           <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <p>
-            <strong>Guide Only:</strong> This on-device check estimates blur, lighting, background uniformity, dimensions, and KB size in your browser. It is not an official government portal validator.
-          </p>
+            <strong>{tr("Guide Only:")}</strong>{" " + tr("This on-device check estimates blur, lighting, background uniformity, dimensions, and KB size in your browser. It is not an official government portal validator.") + " "}</p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="checker-exam-select" className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
-              Select Target Exam Preset
-            </label>
+            <label htmlFor="checker-exam-select" className="block text-xs font-semibold text-slate-700 dark:text-slate-200">{tr("Select Target Exam Preset") + " "}</label>
             <select
               id="checker-exam-select"
               value={selectedSlug}
@@ -186,7 +189,7 @@ export function PhotoCheckerTool({ defaultExamSlug = 'tnpsc' }) {
           <div className="flex items-end">
             <label className="file-drop flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-indigo-300 bg-indigo-50/40 px-4 py-2.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 focus-within:ring-2 focus-within:ring-indigo-500 focus-within:ring-offset-2 dark:border-indigo-700 dark:bg-indigo-950/30 dark:text-indigo-300">
               <Upload className="h-4 w-4" aria-hidden="true" />
-              <span>{analyzing ? 'Analyzing on device...' : 'Upload Photo to Check'}</span>
+              <span>{analyzing ? tr("Analyzing on device...") : tr("Upload Photo to Check")}</span>
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
@@ -201,24 +204,23 @@ export function PhotoCheckerTool({ defaultExamSlug = 'tnpsc' }) {
           </div>
         </div>
 
-        {error ? <p role="alert" className="text-xs font-medium text-rose-600">{error}</p> : null}
+        {error ? <p role="alert" className="text-xs font-medium text-rose-600">{translateImageMessage(error, tr)}</p> : null}
 
-        {liveOnly(selectedSlug) && <p role="note">Use the official portal for live capture. These image checks are for reference only.</p>}
+        {liveOnly(selectedSlug) && <p role="note">{tr("Use the official portal for live capture. These image checks are for reference only.")}</p>}
         {!liveOnly(selectedSlug) && !slotSafety.allowAutoPrefill && (
           <div role="note" className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100 space-y-2">
             <p className="font-semibold">
-              {slotSafety.badgeLabel} — {selectedExam.name}
+              {tr(slotSafety.badgeLabel)} — {selectedExam.name}
             </p>
             <p>
-              {slotSafety.reason} Optionally enter your current official notification dimensions and KB limits below to run technical size checks.
-            </p>
+              {tr(slotSafety.reason)}{" " + tr("Optionally enter your current official notification dimensions and KB limits below to run technical size checks.") + " "}</p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               <input
                 type="number"
                 min={32}
                 max={4000}
-                aria-label="Manual Width (px)"
-                placeholder="Width px"
+                aria-label={tr("Manual Width (px)")}
+                placeholder={tr("Width px")}
                 value={manualDraft.widthPx}
                 onChange={(e) => setManualDraft((d) => ({ ...d, widthPx: e.target.value }))}
                 className="min-h-[38px] rounded-lg border border-amber-300 bg-white px-2.5 text-xs text-slate-900 dark:border-amber-700 dark:bg-slate-900 dark:text-white"
@@ -227,8 +229,8 @@ export function PhotoCheckerTool({ defaultExamSlug = 'tnpsc' }) {
                 type="number"
                 min={32}
                 max={4000}
-                aria-label="Manual Height (px)"
-                placeholder="Height px"
+                aria-label={tr("Manual Height (px)")}
+                placeholder={tr("Height px")}
                 value={manualDraft.heightPx}
                 onChange={(e) => setManualDraft((d) => ({ ...d, heightPx: e.target.value }))}
                 className="min-h-[38px] rounded-lg border border-amber-300 bg-white px-2.5 text-xs text-slate-900 dark:border-amber-700 dark:bg-slate-900 dark:text-white"
@@ -237,8 +239,8 @@ export function PhotoCheckerTool({ defaultExamSlug = 'tnpsc' }) {
                 type="number"
                 min={0}
                 max={10000}
-                aria-label="Manual Min KB"
-                placeholder="Min KB"
+                aria-label={tr("Manual Min KB")}
+                placeholder={tr("Min KB")}
                 value={manualDraft.minKB}
                 onChange={(e) => setManualDraft((d) => ({ ...d, minKB: e.target.value }))}
                 className="min-h-[38px] rounded-lg border border-amber-300 bg-white px-2.5 text-xs text-slate-900 dark:border-amber-700 dark:bg-slate-900 dark:text-white"
@@ -247,8 +249,8 @@ export function PhotoCheckerTool({ defaultExamSlug = 'tnpsc' }) {
                 type="number"
                 min={1}
                 max={10000}
-                aria-label="Manual Max KB"
-                placeholder="Max KB"
+                aria-label={tr("Manual Max KB")}
+                placeholder={tr("Max KB")}
                 value={manualDraft.maxKB}
                 onChange={(e) => setManualDraft((d) => ({ ...d, maxKB: e.target.value }))}
                 className="min-h-[38px] rounded-lg border border-amber-300 bg-white px-2.5 text-xs text-slate-900 dark:border-amber-700 dark:bg-slate-900 dark:text-white"
@@ -256,24 +258,24 @@ export function PhotoCheckerTool({ defaultExamSlug = 'tnpsc' }) {
             </div>
             {manualCheck && !manualCheck.valid ? (
               <p role="alert" className="text-[11px] font-medium text-rose-700 dark:text-rose-300">
-                {manualCheck.errors[0]}
+                {tr(manualCheck.errors[0])}
               </p>
             ) : null}
           </div>
         )}
-        {report && <p className="text-sm">{analysis.file.size} bytes · {analysis.metrics.width} × {analysis.metrics.height} px. {TECHNICAL_CHECK_DISCLAIMER}</p>}
+        {report && <p className="text-sm">{analysis.file.size}{" " + tr("bytes ·") + " "}{analysis.metrics.width} × {analysis.metrics.height}{" " + tr("px.") + " "}{tr(TECHNICAL_CHECK_DISCLAIMER)}</p>}
         {report ? (
           <div className="grid gap-6 border-t border-slate-100 pt-5 dark:border-slate-800 md:grid-cols-[180px_1fr]">
             <div className="space-y-3">
               {analysis.url ? (
                 <img
                   src={analysis.url}
-                  alt="Uploaded exam photograph preview"
+                  alt={tr("Uploaded exam photograph preview")}
                   className="w-full rounded-xl border border-slate-200 object-contain dark:border-slate-700"
                 />
               ) : null}
               <div className="rounded-xl bg-slate-100 p-3 text-center dark:bg-slate-800">
-                <p className="text-xs text-slate-500 dark:text-slate-400">Checks Passed</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{tr("Checks Passed")}</p>
                 <p className="text-lg font-bold text-slate-900 dark:text-white">
                   {report.passedCount} / {report.totalCount}
                 </p>
@@ -282,7 +284,7 @@ export function PhotoCheckerTool({ defaultExamSlug = 'tnpsc' }) {
                 to={selectedExam.canonicalPath}
                 className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-center text-xs font-semibold text-white hover:bg-indigo-700"
               >
-                <span>{liveOnly(selectedSlug) ? 'Other documents' : 'Fix & Resize'}</span>
+                <span>{liveOnly(selectedSlug) ? tr("Other documents") : tr("Fix & Resize")}</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
@@ -292,13 +294,13 @@ export function PhotoCheckerTool({ defaultExamSlug = 'tnpsc' }) {
                 navigate(withLangPrefix('/smart-fix', language), {
                   state: { transfer: offerFile(analysis.file, 'smart-fix') },
                 });
-              }}>Use this file in Smart Fix</button>
+              }}>{tr("Use this file in Smart Fix")}</button>
               {!liveOnly(selectedSlug) && selectedExam.slots[0]?.documentType === 'photo' && (
                 <button type="button" className="smart-fix-entry" onClick={() => {
                   navigate(withLangPrefix(selectedExam.canonicalPath, language), {
                     state: { transfer: offerFile(analysis.file, selectedExam.slug) },
                   });
-                }}>Open this photo in {selectedExam.name} editor</button>
+                }}>{tr("Open this photo in {exam} editor", { exam: selectedExam.name })}</button>
               )}
             </div>
             <div className="space-y-2.5">

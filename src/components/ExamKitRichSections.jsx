@@ -1,3 +1,5 @@
+import { LOCALIZED_EXAM_GUIDES } from '../data/examRouteSlugs.js';
+import { useCopy } from '../locales/useCopy.js';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EDITORIAL_BYLINE } from '../data/site.js';
@@ -71,8 +73,11 @@ export function ExamKitRichSections({
   hasPageContent = false,
   rulesVerified = false,
 }) {
+  const copy = useCopy();
+  const localize = LOCALIZED_EXAM_GUIDES.has(exam?.slug);
+  const tr = (key, vars) => localize ? copy(key, vars) : key?.replace(/\{(\w+)\}/g, (match, name) => vars?.[name] ?? match);
   const examData = safeExamGuide(rawData, rulesVerified);
-  const safeText = (txt) => sanitizeUnverifiedExamText(txt, rulesVerified);
+  const safeText = (txt) => tr(sanitizeUnverifiedExamText(txt, rulesVerified));
   const [tocOpen, setTocOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
 
@@ -146,12 +151,12 @@ export function ExamKitRichSections({
     <div className="space-y-6" data-exam-rich-sections>
       {/* Sticky / Collapsible On This Page Menu */}
       <nav
-        aria-label="On this page"
+        aria-label={tr('On this page')}
         className="sticky top-16 z-20 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/95"
       >
         <div className="flex items-center justify-between gap-2 sm:hidden">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-            On this page
+            {tr('On this page')}
           </span>
           <button
             type="button"
@@ -159,13 +164,13 @@ export function ExamKitRichSections({
             aria-expanded={tocOpen}
             className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-slate-200 px-2.5 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200"
           >
-            <span>{tocOpen ? 'Hide menu' : 'Jump to section'}</span>
+            <span>{tr(tocOpen ? 'Hide menu' : 'Jump to section')}</span>
             <ChevronDown className={`h-3.5 w-3.5 transition-transform ${tocOpen ? 'rotate-180' : ''}`} />
           </button>
         </div>
         <div className={`${tocOpen ? 'mt-2 flex' : 'hidden'} flex-wrap items-center gap-1.5 sm:flex`}>
           <span className="mr-1 hidden text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 sm:inline">
-            On this page:
+            {tr('On this page:')}
           </span>
           {tocItems.map((item) => (
             <a
@@ -174,7 +179,7 @@ export function ExamKitRichSections({
               onClick={() => setTocOpen(false)}
               className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300"
             >
-              {item.label}
+              {tr(item.label)}
             </a>
           ))}
         </div>
@@ -186,10 +191,10 @@ export function ExamKitRichSections({
         className="scroll-mt-28 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6"
       >
         <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-          {exam.name} Exam Snapshot
+          {tr('{exam} Exam Snapshot', { exam: exam.name })}
         </h2>
         <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-          Key overview of official portal and application requirements for {exam.name}.
+          {tr('Key overview of official portal and application requirements for {exam}.', { exam: exam.name })}
         </p>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs sm:text-sm">
@@ -197,7 +202,7 @@ export function ExamKitRichSections({
               {snapshotRows.map((row) => (
                 <tr key={row.label}>
                   <th className="w-44 py-2.5 pr-4 font-semibold text-slate-900 dark:text-white">
-                    {row.label}
+                    {tr(row.label)}
                   </th>
                   <td className="py-2.5 text-slate-700 dark:text-slate-300">
                     {row.verified ? (
@@ -214,7 +219,7 @@ export function ExamKitRichSections({
                           </a>
                           {row.secondaryUrl ? (
                             <span className="text-xs text-slate-500 dark:text-slate-400">
-                              (and{' '}
+                              {tr('(and')}{' '}
                               <a
                                 href={row.secondaryUrl}
                                 target="_blank"
@@ -228,11 +233,11 @@ export function ExamKitRichSections({
                           ) : null}
                         </span>
                       ) : (
-                        <span>{row.text}</span>
+                        <span>{tr(row.text)}</span>
                       )
                     ) : (
                       <span>
-                        {row.text}{' '}
+                        {tr(row.text)}{' '}
                         {row.source ? (
                           <a
                             href={row.source}
@@ -240,7 +245,7 @@ export function ExamKitRichSections({
                             rel="noopener noreferrer"
                             className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
                           >
-                            Official site
+                            {tr('Official site')}
                           </a>
                         ) : null}
                       </span>
@@ -259,17 +264,17 @@ export function ExamKitRichSections({
         className="scroll-mt-28 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6 space-y-3"
       >
         <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-          {exam.name} Eligibility &amp; Age Limit Overview
+          {tr('{exam} Eligibility & Age Limit Overview', { exam: exam.name })}
         </h2>
         <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
           {examData.eligibility?.age?.status === 'verified' && examData.eligibility?.age?.relaxationsSummary
             ? examData.eligibility.age.relaxationsSummary
-            : `Age cut-off dates, post-wise upper age limits, and category relaxations for ${exam.name} are governed strictly by the active recruitment notification.`}
+            : tr('Age cut-off dates, post-wise upper age limits, and category relaxations for {exam} are governed strictly by the active recruitment notification.', { exam: exam.name })}
         </p>
         {(examData.eligibility?.education?.status === 'verified' || examData.eligibility?.education?.isBaselineFact) &&
         examData.eligibility?.education?.value ? (
           <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-            <strong>Educational Qualification:</strong> {examData.eligibility.education.value}
+            <strong>{tr('Educational Qualification:')}</strong> {tr(examData.eligibility.education.value)}
           </p>
         ) : null}
         <div className="flex flex-wrap gap-3 pt-1">
@@ -277,7 +282,7 @@ export function ExamKitRichSections({
             to="/age-eligibility-calculator"
             className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
           >
-            Check Age Eligibility Calculator
+            {tr('Check Age Eligibility Calculator')}
           </Link>
           {officialSiteUrl ? (
             <a
@@ -286,7 +291,7 @@ export function ExamKitRichSections({
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
-              Confirm in Official Notification
+              {tr('Confirm in Official Notification')}
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           ) : null}
@@ -302,7 +307,7 @@ export function ExamKitRichSections({
           <div className="flex items-center gap-2">
             <ListChecks className="h-5 w-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-              How to Apply for {exam.name} (Document Upload Workflow)
+              {tr('How to Apply for {exam} (Document Upload Workflow)', { exam: exam.name })}
             </h2>
           </div>
           <ol className="space-y-3">
@@ -317,7 +322,7 @@ export function ExamKitRichSections({
                   </h3>
                   {step.usesTool ? (
                     <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
-                      Tool: {step.usesTool}
+                      {tr('Tool:')} {step.usesTool}
                     </span>
                   ) : null}
                 </div>
@@ -326,7 +331,7 @@ export function ExamKitRichSections({
                 </p>
                 {step.tip ? (
                   <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400">
-                    <strong>Tip:</strong> {safeText(step.tip)}
+                    <strong>{tr('Tip:')}</strong> {safeText(step.tip)}
                   </p>
                 ) : null}
               </li>
@@ -337,10 +342,10 @@ export function ExamKitRichSections({
               <ClipboardList className="mt-0.5 h-4 w-4 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
               <div>
                 <p className="text-xs font-bold text-emerald-950 dark:text-emerald-200">
-                  Documents to Keep Ready Before Starting
+                  {tr('Documents to Keep Ready Before Starting')}
                 </p>
                 <p className="text-xs text-emerald-900/90 dark:text-emerald-300/90">
-                  Photo ID proof, SSLC/qualifying mark sheets, community/category certificate (if applicable), fresh portrait, and white-paper signature.
+                  {tr('Photo ID proof, SSLC/qualifying mark sheets, community/category certificate (if applicable), fresh portrait, and white-paper signature.')}
                 </p>
               </div>
             </div>
@@ -348,7 +353,7 @@ export function ExamKitRichSections({
               to="/exam-checklist"
               className="inline-flex min-h-[40px] items-center rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
             >
-              Open Document Checklist
+              {tr('Open Document Checklist')}
             </Link>
           </div>
         </section>
@@ -363,12 +368,12 @@ export function ExamKitRichSections({
           <div className="flex items-center gap-2">
             <Calendar className="h-5 w-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-              {exam.name} Important Dates Timeline
+              {tr('{exam} Important Dates Timeline', { exam: exam.name })}
             </h2>
           </div>
           {notificationsData.lastUpdated ? (
             <span className="text-xs text-slate-500 dark:text-slate-400">
-              Last checked: {notificationsData.lastUpdated}
+              {tr('Last checked:')} {notificationsData.lastUpdated}
             </span>
           ) : null}
         </div>
@@ -385,11 +390,11 @@ export function ExamKitRichSections({
                   className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-800/50"
                 >
                   <div>
-                    <p className="text-sm font-semibold text-slate-900 dark:text-white">{titleText}</p>
+                    <p className="text-sm font-semibold text-slate-900 dark:text-white">{tr(titleText)}</p>
                     <p className="text-xs text-slate-600 dark:text-slate-300">
                       {hasVerifiedWindow
                         ? `Window: ${item.startDate || 'See notice'} to ${exportDate}`
-                        : item.lastDateNote || 'Dates are unconfirmed in catalog — check official portal or enter your cycle date in My Exams.'}
+                        : tr(item.lastDateNote) || 'Dates are unconfirmed in catalog — check official portal or enter your cycle date in My Exams.'}
                     </p>
                   </div>
                   {hasVerifiedWindow ? (
@@ -404,14 +409,14 @@ export function ExamKitRichSections({
                       }
                       className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-300"
                     >
-                      Save to calendar (.ics)
+                      {tr('Save to calendar (.ics)')}
                     </button>
                   ) : (
                     <Link
                       to="/my-exams"
                       className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                     >
-                      Track in My Exams
+                      {tr('Track in My Exams')}
                     </Link>
                   )}
                 </li>
@@ -438,11 +443,11 @@ export function ExamKitRichSections({
               </li>
             </ul>
             <p className="text-xs">
-              Track active application windows in our{' '}
+              {tr('Track active application windows in our')}{' '}
               <Link to="/exam-notifications" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
-                Live Exam Notifications Tracker
+                {tr('Live Exam Notifications Tracker')}
               </Link>{' '}
-              or confirm exact dates on{' '}
+              {tr('or confirm exact dates on')}{' '}
               <a
                 href="https://www.tnpsc.gov.in/"
                 target="_blank"
@@ -457,24 +462,24 @@ export function ExamKitRichSections({
         ) : (
           <div className="space-y-2.5 text-sm text-slate-700 dark:text-slate-300">
             <p>
-              {examData.annualCycleSummary ||
+              {tr(examData.annualCycleSummary) ||
                 `${exam.name} applications and document uploads follow the active schedule published on the official portal.`}
             </p>
             <p className="text-xs">
-              Track active application windows in our{' '}
+              {tr('Track active application windows in our')}{' '}
               <Link to="/exam-notifications" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
-                Live Exam Notifications Tracker
+                {tr('Live Exam Notifications Tracker')}
               </Link>
               {officialSiteUrl ? (
                 <>
-                  {' '}or confirm exact dates on{' '}
+                  {' '}{tr('or confirm exact dates on')}{' '}
                   <a
                     href={officialSiteUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
                   >
-                    the official portal
+                    {tr('the official portal')}
                   </a>
                 </>
               ) : null}
@@ -492,13 +497,13 @@ export function ExamKitRichSections({
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-              Useful Official {exam.name} Links
+              {tr('Useful Official {exam} Links', { exam: exam.name })}
             </h2>
             <Link
               to="/official-portals"
               className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
             >
-              Browse All Official Portals →
+              {tr('Browse All Official Portals →')}
             </Link>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -511,7 +516,7 @@ export function ExamKitRichSections({
                 className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50 p-3.5 hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-indigo-700"
               >
                 <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-700 dark:text-indigo-300">
-                  {link.label}
+                  {tr(link.label)}
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 </span>
                 <span className="mt-1 text-xs text-slate-600 dark:text-slate-300">{safeText(link.note)}</span>
@@ -530,7 +535,7 @@ export function ExamKitRichSections({
           <div className="flex items-center gap-2">
             <BookOpen className="h-5 w-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-              How to Approach {exam.name} Preparation
+              {tr('How to Approach {exam} Preparation', { exam: exam.name })}
             </h2>
           </div>
           <ul className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
@@ -543,12 +548,12 @@ export function ExamKitRichSections({
           </ul>
           {matchingGuide ? (
             <p className="pt-1 text-xs text-slate-600 dark:text-slate-400">
-              Related guide:{' '}
+              {tr('Related guide:')}{' '}
               <Link
                 to={`/blog/${matchingGuide.slug}`}
                 className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
               >
-                {matchingGuide.title}
+                {tr(matchingGuide.title)}
               </Link>
             </p>
           ) : null}
@@ -563,13 +568,13 @@ export function ExamKitRichSections({
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-              Curated Free Resources for {exam.name}
+              {tr('Curated Free Resources for {exam}', { exam: exam.name })}
             </h2>
             <Link
               to="/resources"
               className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
             >
-              All Curated Resources →
+              {tr('All Curated Resources →')}
             </Link>
           </div>
           <div className="space-y-3">
@@ -582,7 +587,7 @@ export function ExamKitRichSections({
               .map((group) => (
                 <div key={group.key}>
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    {group.title}
+                    {tr(group.title)}
                   </h3>
                   <ul className="mt-2 grid gap-2.5 sm:grid-cols-2">
                     {groupedResources[group.key].map((res) => (
@@ -596,12 +601,12 @@ export function ExamKitRichSections({
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-700 hover:underline dark:text-indigo-300"
                         >
-                          {res.name}
+                          {tr(res.name)}
                           <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         </a>
-                        <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{res.whyUseful}</p>
+                        <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{tr(res.whyUseful)}</p>
                         <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                          {res.isOfficial ? 'Official source' : 'Independent resource, not affiliated'} • Reviewed on {res.reviewedOn}
+                          {tr(res.isOfficial ? 'Official source' : 'Independent resource, not affiliated')} • {tr('Reviewed on')} {res.reviewedOn}
                         </p>
                       </li>
                     ))}
@@ -641,7 +646,7 @@ export function ExamKitRichSections({
           className="scroll-mt-28 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6 space-y-3"
         >
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            {exam.name} Portal Quirks &amp; Upload Notes
+            {tr('{exam} Portal Quirks & Upload Notes', { exam: exam.name })}
           </h2>
           <ul className="space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
             {examData.portalQuirks.map((quirk) => (
@@ -692,14 +697,14 @@ export function ExamKitRichSections({
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300">
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-          {EDITORIAL_BYLINE} •{' '}
+          {tr(EDITORIAL_BYLINE)} •{' '}
           <Link to="/how-we-verify" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
-            How we verify rules
+            {tr('How we verify rules')}
           </Link>
         </span>
         <span className="inline-flex items-center gap-1">
           <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
-          Always confirm on the official portal
+          {tr('Always confirm on the official portal')}
         </span>
       </div>
     </div>

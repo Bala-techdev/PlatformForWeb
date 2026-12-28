@@ -3,8 +3,10 @@
  * Used across exam kit, PDF, signature, and calculator pages to illustrate framing,
  * proportion, clarity, and date-reckoning concepts visually.
  */
+import { useCopy } from '../locales/useCopy.js';
 
 function DiagramSvg({ type }) {
+  const tr = useCopy();
   switch (type) {
     case 'tnpsc-photo-examples':
       return (
@@ -46,15 +48,15 @@ function DiagramSvg({ type }) {
 
     case 'upsc-triple-signature':
       return (
-        <svg viewBox="0 0 600 190" width="600" height="190" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label="UPSC triple signature layout diagram comparing even vertical spacing vs cramped signatures">
+        <svg viewBox="0 0 600 190" width="600" height="190" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label={tr('UPSC triple signature layout diagram comparing even vertical spacing vs cramped signatures')}>
           <g transform="translate(20,12)">
             <rect x="0" y="0" width="265" height="166" rx="10" fill="#ffffff" stroke="#10b981" strokeWidth="2" />
             <rect x="52" y="12" width="160" height="112" rx="4" fill="#ffffff" stroke="#cbd5e1" strokeDasharray="3 2" />
             <path d="M82 36 Q105 22 122 38 T175 34" fill="none" stroke="#0f172a" strokeWidth="2.2" strokeLinecap="round" />
             <path d="M82 68 Q105 54 122 70 T175 66" fill="none" stroke="#0f172a" strokeWidth="2.2" strokeLinecap="round" />
             <path d="M82 100 Q105 86 122 102 T175 98" fill="none" stroke="#0f172a" strokeWidth="2.2" strokeLinecap="round" />
-            <text x="132" y="140" textAnchor="middle" fontSize="10" fontWeight="700" fill="#047857">Accepted: 3 evenly spaced strokes</text>
-            <text x="132" y="154" textAnchor="middle" fontSize="8" fill="#475569">Black ink on unruled white paper</text>
+            <text x="132" y="140" textAnchor="middle" fontSize="10" fontWeight="700" fill="#047857">{tr('Accepted: 3 evenly spaced strokes')}</text>
+            <text x="132" y="154" textAnchor="middle" fontSize="8" fill="#475569">{tr('Black ink on unruled white paper')}</text>
           </g>
           <g transform="translate(315,12)">
             <rect x="0" y="0" width="265" height="166" rx="10" fill="#ffffff" stroke="#ef4444" strokeWidth="2" />
@@ -63,42 +65,42 @@ function DiagramSvg({ type }) {
             <line x1="52" y1="70" x2="212" y2="70" stroke="#94a3b8" strokeWidth="0.7" />
             <path d="M72 48 Q95 36 112 52 T165 48" fill="none" stroke="#475569" strokeWidth="1.4" />
             <path d="M75 58 Q98 46 115 62 T168 58" fill="none" stroke="#475569" strokeWidth="1.4" />
-            <text x="132" y="140" textAnchor="middle" fontSize="10" fontWeight="700" fill="#b91c1c">Rejected: Overlapping / faint / lined</text>
-            <text x="132" y="154" textAnchor="middle" fontSize="8" fill="#475569">Missing 3rd signature or grey shadow</text>
+            <text x="132" y="140" textAnchor="middle" fontSize="10" fontWeight="700" fill="#b91c1c">{tr('Rejected: Overlapping / faint / lined')}</text>
+            <text x="132" y="154" textAnchor="middle" fontSize="8" fill="#475569">{tr('Missing 3rd signature or grey shadow')}</text>
           </g>
         </svg>
       );
 
     case 'ssc-signature-proportion':
       return (
-        <svg viewBox="0 0 600 175" width="600" height="175" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label="SSC signature proportion comparison showing balanced horizontal stroke vs squashed or miniature signature">
+        <svg viewBox="0 0 600 175" width="600" height="175" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label={tr('SSC signature proportion comparison showing balanced horizontal stroke vs squashed or miniature signature')}>
           <g transform="translate(20,12)">
             <rect x="0" y="0" width="265" height="150" rx="10" fill="#ffffff" stroke="#10b981" strokeWidth="2" />
             <rect x="28" y="22" width="208" height="72" rx="4" fill="#ffffff" stroke="#cbd5e1" />
             <path d="M52 62 Q86 34 114 60 T178 52 Q196 46 210 62" fill="none" stroke="#0f172a" strokeWidth="2.6" strokeLinecap="round" />
-            <text x="132" y="114" textAnchor="middle" fontSize="10" fontWeight="700" fill="#047857">Accepted: Balanced 3:1 horizontal box</text>
-            <text x="132" y="130" textAnchor="middle" fontSize="8" fill="#475569">Fills ~75% width without touching edges</text>
+            <text x="132" y="114" textAnchor="middle" fontSize="10" fontWeight="700" fill="#047857">{tr('Accepted: Balanced 3:1 horizontal box')}</text>
+            <text x="132" y="130" textAnchor="middle" fontSize="8" fill="#475569">{tr('Fills ~75% width without touching edges')}</text>
           </g>
           <g transform="translate(315,12)">
             <rect x="0" y="0" width="265" height="150" rx="10" fill="#ffffff" stroke="#ef4444" strokeWidth="2" />
             <rect x="28" y="22" width="208" height="72" rx="4" fill="#f1f5f9" stroke="#cbd5e1" />
             <path d="M44 40 Q52 34 58 40 T72 38" fill="none" stroke="#64748b" strokeWidth="1.2" />
-            <text x="132" y="114" textAnchor="middle" fontSize="10" fontWeight="700" fill="#b91c1c">Rejected: Miniature / squashed</text>
-            <text x="132" y="130" textAnchor="middle" fontSize="8" fill="#475569">Uncropped A4 sheet makes ink tiny</text>
+            <text x="132" y="114" textAnchor="middle" fontSize="10" fontWeight="700" fill="#b91c1c">{tr('Rejected: Miniature / squashed')}</text>
+            <text x="132" y="130" textAnchor="middle" fontSize="8" fill="#475569">{tr('Uncropped A4 sheet makes ink tiny')}</text>
           </g>
         </svg>
       );
 
     case 'ibps-thumb-declaration':
       return (
-        <svg viewBox="0 0 600 185" width="600" height="185" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label="IBPS clean thumb impression and handwritten declaration layout diagram">
+        <svg viewBox="0 0 600 185" width="600" height="185" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label={tr('IBPS clean thumb impression and handwritten declaration layout diagram')}>
           <g transform="translate(20,12)">
             <rect x="0" y="0" width="265" height="160" rx="10" fill="#ffffff" stroke="#10b981" strokeWidth="2" />
             <rect x="88" y="14" width="88" height="88" rx="6" fill="#ffffff" stroke="#cbd5e1" />
             <ellipse cx="132" cy="58" rx="20" ry="28" fill="#1e293b" opacity="0.18" stroke="#1e293b" strokeWidth="1.5" />
             <path d="M120 48 Q132 38 144 48 M118 58 Q132 48 146 58 M120 68 Q132 58 144 68" fill="none" stroke="#0f172a" strokeWidth="1.5" />
-            <text x="132" y="124" textAnchor="middle" fontSize="10" fontWeight="700" fill="#047857">Clean Left Thumb Impression</text>
-            <text x="132" y="140" textAnchor="middle" fontSize="8" fill="#475569">Visible ridges, zero ink smudging</text>
+            <text x="132" y="124" textAnchor="middle" fontSize="10" fontWeight="700" fill="#047857">{tr('Clean Left Thumb Impression')}</text>
+            <text x="132" y="140" textAnchor="middle" fontSize="8" fill="#475569">{tr('Visible ridges, zero ink smudging')}</text>
           </g>
           <g transform="translate(315,12)">
             <rect x="0" y="0" width="265" height="160" rx="10" fill="#ffffff" stroke="#10b981" strokeWidth="2" />
@@ -106,37 +108,37 @@ function DiagramSvg({ type }) {
             <line x1="44" y1="36" x2="216" y2="36" stroke="#0f172a" strokeWidth="1.8" strokeDasharray="6 2" />
             <line x1="44" y1="54" x2="210" y2="54" stroke="#0f172a" strokeWidth="1.8" strokeDasharray="8 2" />
             <line x1="44" y1="72" x2="188" y2="72" stroke="#0f172a" strokeWidth="1.8" strokeDasharray="5 2" />
-            <text x="132" y="124" textAnchor="middle" fontSize="10" fontWeight="700" fill="#047857">Handwritten Declaration</text>
-            <text x="132" y="140" textAnchor="middle" fontSize="8" fill="#475569">Even margins, black ink, non-capital text</text>
+            <text x="132" y="124" textAnchor="middle" fontSize="10" fontWeight="700" fill="#047857">{tr('Handwritten Declaration')}</text>
+            <text x="132" y="140" textAnchor="middle" fontSize="8" fill="#475569">{tr('Even margins, black ink, non-capital text')}</text>
           </g>
         </svg>
       );
 
     case 'neet-face-coverage':
       return (
-        <svg viewBox="0 0 600 185" width="600" height="185" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label="NEET UG 80 percent face coverage guide comparing proper framing vs distant or cropped face">
+        <svg viewBox="0 0 600 185" width="600" height="185" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label={tr('NEET UG 80 percent face coverage guide comparing proper framing vs distant or cropped face')}>
           <g transform="translate(15,12)">
             <rect x="0" y="0" width="175" height="160" rx="10" fill="#ffffff" stroke="#10b981" strokeWidth="2" />
             <rect x="47" y="14" width="80" height="100" rx="4" fill="#ffffff" stroke="#cbd5e1" />
             <circle cx="87" cy="54" r="22" fill="#94a3b8" />
             <path d="M55 114 C55 86 119 86 119 114 Z" fill="#64748b" />
-            <text x="87" y="134" textAnchor="middle" fontSize="10" fontWeight="700" fill="#047857">80% Face Coverage</text>
-            <text x="87" y="148" textAnchor="middle" fontSize="8" fill="#475569">Both ears visible, white bg</text>
+            <text x="87" y="134" textAnchor="middle" fontSize="10" fontWeight="700" fill="#047857">{tr('80% Face Coverage')}</text>
+            <text x="87" y="148" textAnchor="middle" fontSize="8" fill="#475569">{tr('Both ears visible, white bg')}</text>
           </g>
           <g transform="translate(212,12)">
             <rect x="0" y="0" width="175" height="160" rx="10" fill="#ffffff" stroke="#ef4444" strokeWidth="2" />
             <rect x="47" y="14" width="80" height="100" rx="4" fill="#f8fafc" stroke="#cbd5e1" />
             <circle cx="87" cy="68" r="10" fill="#94a3b8" />
             <path d="M68 114 C68 92 106 92 106 114 Z" fill="#64748b" />
-            <text x="87" y="134" textAnchor="middle" fontSize="10" fontWeight="700" fill="#b91c1c">Too Much Headroom</text>
-            <text x="87" y="148" textAnchor="middle" fontSize="8" fill="#475569">Face under 50% of frame</text>
+            <text x="87" y="134" textAnchor="middle" fontSize="10" fontWeight="700" fill="#b91c1c">{tr('Too Much Headroom')}</text>
+            <text x="87" y="148" textAnchor="middle" fontSize="8" fill="#475569">{tr('Face under 50% of frame')}</text>
           </g>
           <g transform="translate(410,12)">
             <rect x="0" y="0" width="175" height="160" rx="10" fill="#ffffff" stroke="#ef4444" strokeWidth="2" />
             <rect x="47" y="14" width="80" height="100" rx="4" fill="#f8fafc" stroke="#cbd5e1" />
             <circle cx="87" cy="40" r="30" fill="#94a3b8" />
-            <text x="87" y="134" textAnchor="middle" fontSize="10" fontWeight="700" fill="#b91c1c">Too Close / Clipped</text>
-            <text x="87" y="148" textAnchor="middle" fontSize="8" fill="#475569">Ears or hair cropped out</text>
+            <text x="87" y="134" textAnchor="middle" fontSize="10" fontWeight="700" fill="#b91c1c">{tr('Too Close / Clipped')}</text>
+            <text x="87" y="148" textAnchor="middle" fontSize="8" fill="#475569">{tr('Ears or hair cropped out')}</text>
           </g>
         </svg>
       );
@@ -166,20 +168,20 @@ function DiagramSvg({ type }) {
 
     case 'signature-cleaner-before-after':
       return (
-        <svg viewBox="0 0 600 175" width="600" height="175" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label="Signature cleaner before and after showing grey shadowed phone scan converted to pure white background with crisp ink">
+        <svg viewBox="0 0 600 175" width="600" height="175" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label={tr("Signature cleaner before and after showing grey shadowed phone scan converted to pure white background with crisp ink")}>
           <g transform="translate(20,12)">
             <rect x="0" y="0" width="265" height="150" rx="10" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.5" />
             <rect x="28" y="20" width="208" height="76" rx="4" fill="#cbd5e1" />
             <path d="M54 64 Q88 38 118 62 T184 52 Q200 46 212 64" fill="none" stroke="#334155" strokeWidth="2.2" strokeLinecap="round" />
-            <text x="132" y="116" textAnchor="middle" fontSize="10" fontWeight="700" fill="#475569">Before: Grey Phone Shadow</text>
-            <text x="132" y="132" textAnchor="middle" fontSize="8" fill="#64748b">Uneven paper tone under indoor light</text>
+            <text x="132" y="116" textAnchor="middle" fontSize="10" fontWeight="700" fill="#475569">{tr("Before: Grey Phone Shadow")}</text>
+            <text x="132" y="132" textAnchor="middle" fontSize="8" fill="#64748b">{tr("Uneven paper tone under indoor light")}</text>
           </g>
           <g transform="translate(315,12)">
             <rect x="0" y="0" width="265" height="150" rx="10" fill="#ffffff" stroke="#10b981" strokeWidth="2" />
             <rect x="28" y="20" width="208" height="76" rx="4" fill="#ffffff" stroke="#e2e8f0" />
             <path d="M54 64 Q88 38 118 62 T184 52 Q200 46 212 64" fill="none" stroke="#0f172a" strokeWidth="2.6" strokeLinecap="round" />
-            <text x="132" y="116" textAnchor="middle" fontSize="10" fontWeight="700" fill="#047857">After: Pure #FFFFFF / Transparent</text>
-            <text x="132" y="132" textAnchor="middle" fontSize="8" fill="#475569">Crisp cursive strokes, zero grey haze</text>
+            <text x="132" y="116" textAnchor="middle" fontSize="10" fontWeight="700" fill="#047857">{tr("After: Pure #FFFFFF / Transparent")}</text>
+            <text x="132" y="132" textAnchor="middle" fontSize="8" fill="#475569">{tr("Crisp cursive strokes, zero grey haze")}</text>
           </g>
         </svg>
       );
@@ -204,35 +206,35 @@ function DiagramSvg({ type }) {
 
     case 'name-date-strip-examples':
       return (
-        <svg viewBox="0 0 600 185" width="600" height="185" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label="Name and date strip comparison showing crisp bottom band vs tiny text or chin overlap">
+        <svg viewBox="0 0 600 185" width="600" height="185" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label={tr("Name and date strip comparison showing crisp bottom band vs tiny text or chin overlap")}>
           <g transform="translate(15,12)">
             <rect x="0" y="0" width="175" height="160" rx="10" fill="#ffffff" stroke="#10b981" strokeWidth="2" />
             <rect x="47" y="12" width="80" height="102" rx="4" fill="#f8fafc" stroke="#cbd5e1" />
             <circle cx="87" cy="44" r="15" fill="#94a3b8" />
             <path d="M62 90 C62 70 112 70 112 90 Z" fill="#64748b" />
             <rect x="47" y="92" width="80" height="22" fill="#ffffff" stroke="#94a3b8" strokeWidth="0.75" />
-            <text x="87" y="102" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#0f172a">PRIYA DEVI R</text>
+            <text x="87" y="102" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#0f172a">{tr("PRIYA DEVI R")}</text>
             <text x="87" y="110" textAnchor="middle" fontSize="6" fill="#334155">15-12-2026</text>
-            <text x="87" y="134" textAnchor="middle" fontSize="10" fontWeight="700" fill="#047857">Accepted Strip</text>
-            <text x="87" y="148" textAnchor="middle" fontSize="8" fill="#475569">Crisp uppercase below collar</text>
+            <text x="87" y="134" textAnchor="middle" fontSize="10" fontWeight="700" fill="#047857">{tr("Accepted Strip")}</text>
+            <text x="87" y="148" textAnchor="middle" fontSize="8" fill="#475569">{tr("Crisp uppercase below collar")}</text>
           </g>
           <g transform="translate(212,12)">
             <rect x="0" y="0" width="175" height="160" rx="10" fill="#ffffff" stroke="#ef4444" strokeWidth="2" />
             <rect x="47" y="12" width="80" height="102" rx="4" fill="#f8fafc" stroke="#cbd5e1" />
             <circle cx="87" cy="48" r="16" fill="#94a3b8" />
             <rect x="47" y="56" width="80" height="22" fill="#ffffff" opacity="0.9" />
-            <text x="87" y="69" textAnchor="middle" fontSize="6" fontWeight="700" fill="#ef4444">COVERS CHIN</text>
-            <text x="87" y="134" textAnchor="middle" fontSize="10" fontWeight="700" fill="#b91c1c">Rejected: Overlap</text>
-            <text x="87" y="148" textAnchor="middle" fontSize="8" fill="#475569">Text floats over face/chin</text>
+            <text x="87" y="69" textAnchor="middle" fontSize="6" fontWeight="700" fill="#ef4444">{tr("COVERS CHIN")}</text>
+            <text x="87" y="134" textAnchor="middle" fontSize="10" fontWeight="700" fill="#b91c1c">{tr("Rejected: Overlap")}</text>
+            <text x="87" y="148" textAnchor="middle" fontSize="8" fill="#475569">{tr("Text floats over face/chin")}</text>
           </g>
           <g transform="translate(410,12)">
             <rect x="0" y="0" width="175" height="160" rx="10" fill="#ffffff" stroke="#ef4444" strokeWidth="2" />
             <rect x="47" y="12" width="80" height="102" rx="4" fill="#f1f5f9" stroke="#cbd5e1" />
             <circle cx="87" cy="44" r="15" fill="#94a3b8" />
             <rect x="47" y="96" width="80" height="18" fill="#ffffff" />
-            <text x="87" y="107" textAnchor="middle" fontSize="4.2" fill="#94a3b8">blurry 12-12-2026</text>
-            <text x="87" y="134" textAnchor="middle" fontSize="10" fontWeight="700" fill="#b91c1c">Rejected: Blurry</text>
-            <text x="87" y="148" textAnchor="middle" fontSize="8" fill="#475569">Over-compressed tiny font</text>
+            <text x="87" y="107" textAnchor="middle" fontSize="4.2" fill="#94a3b8">{tr("blurry 12-12-2026")}</text>
+            <text x="87" y="134" textAnchor="middle" fontSize="10" fontWeight="700" fill="#b91c1c">{tr("Rejected: Blurry")}</text>
+            <text x="87" y="148" textAnchor="middle" fontSize="8" fill="#475569">{tr("Over-compressed tiny font")}</text>
           </g>
         </svg>
       );
@@ -426,85 +428,85 @@ function DiagramSvg({ type }) {
 
     case 'batch-resizer-workflow':
       return (
-        <svg viewBox="0 0 600 175" width="600" height="175" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label="Batch resizer queue diagram showing 20 TNPSC photos with per-file override, error isolation, and ZIP output">
+        <svg viewBox="0 0 600 175" width="600" height="175" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label={tr('Batch resizer queue diagram showing 20 TNPSC photos with per-file override, error isolation, and ZIP output')}>
           <g transform="translate(18,14)">
             <rect x="0" y="0" width="215" height="146" rx="10" fill="#ffffff" stroke="#6366f1" strokeWidth="1.5" />
-            <text x="16" y="26" fontSize="9.5" fontWeight="700" fill="#3730a3">Batch Queue (20 Photos)</text>
+            <text x="16" y="26" fontSize="9.5" fontWeight="700" fill="#3730a3">{tr('Batch Queue (20 Photos)')}</text>
             <rect x="14" y="38" width="187" height="24" rx="5" fill="#ecfdf5" />
             <text x="22" y="53" fontSize="8" fill="#065f46">photo_01.jpg • 276×354 • 38 KB</text>
             <rect x="14" y="68" width="187" height="24" rx="5" fill="#eef2ff" />
-            <text x="22" y="83" fontSize="8" fill="#3730a3">photo_02.jpg • Override 42 KB</text>
+            <text x="22" y="83" fontSize="8" fill="#3730a3">{tr('photo_02.jpg • Override 42 KB')}</text>
             <rect x="14" y="98" width="187" height="24" rx="5" fill="#fef2f2" />
-            <text x="22" y="113" fontSize="8" fill="#991b1b">corrupt.jpg • Isolated (others OK)</text>
+            <text x="22" y="113" fontSize="8" fill="#991b1b">{tr('corrupt.jpg • Isolated (others OK)')}</text>
           </g>
           <path d="M244 87 L282 87" stroke="#4f46e5" strokeWidth="2.5" />
           <g transform="translate(290,14)">
             <rect x="0" y="0" width="290" height="146" rx="10" fill="#ffffff" stroke="#10b981" strokeWidth="2" />
-            <text x="145" y="32" textAnchor="middle" fontSize="10" fontWeight="700" fill="#047857">Single ZIP Export (Zero Uploads)</text>
+            <text x="145" y="32" textAnchor="middle" fontSize="10" fontWeight="700" fill="#047857">{tr('Single ZIP Export (Zero Uploads)')}</text>
             <text x="145" y="58" textAnchor="middle" fontSize="8.5" fill="#334155">formzilo-batch-2026.zip</text>
-            <text x="145" y="80" textAnchor="middle" fontSize="8" fill="#475569">├── photo_01.jpg (verified 20–50 KB)</text>
-            <text x="145" y="98" textAnchor="middle" fontSize="8" fill="#475569">├── photo_02.jpg (custom override)</text>
-            <text x="145" y="124" textAnchor="middle" fontSize="8" fill="#047857">Individual previews + per-file downloads</text>
+            <text x="145" y="80" textAnchor="middle" fontSize="8" fill="#475569">{tr('├── photo_01.jpg (verified 20–50 KB)')}</text>
+            <text x="145" y="98" textAnchor="middle" fontSize="8" fill="#475569">{tr('├── photo_02.jpg (custom override)')}</text>
+            <text x="145" y="124" textAnchor="middle" fontSize="8" fill="#047857">{tr('Individual previews + per-file downloads')}</text>
           </g>
         </svg>
       );
 
     case 'dpi-changer-properties':
       return (
-        <svg viewBox="0 0 600 170" width="600" height="170" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label="JPEG Properties Details comparison showing 72 DPI phone default before and 300 DPI patched JFIF header after">
+        <svg viewBox="0 0 600 170" width="600" height="170" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label={tr('JPEG Properties Details comparison showing 72 DPI phone default before and 300 DPI patched JFIF header after')}>
           <g transform="translate(20,12)">
             <rect x="0" y="0" width="255" height="145" rx="10" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.5" />
-            <text x="18" y="28" fontSize="9.5" fontWeight="700" fill="#475569">Before (Phone Default)</text>
-            <text x="18" y="52" fontSize="8.5" fill="#334155">Dimensions: 413 × 531 px</text>
-            <text x="18" y="72" fontSize="8.5" fontWeight="700" fill="#b91c1c">Horizontal / Vertical: 72 DPI</text>
-            <text x="18" y="92" fontSize="8.5" fill="#334155">File Size: 42.1 KB</text>
-            <text x="18" y="122" fontSize="8" fill="#b91c1c">Rejected by portals checking DPI tag</text>
+            <text x="18" y="28" fontSize="9.5" fontWeight="700" fill="#475569">{tr('Before (Phone Default)')}</text>
+            <text x="18" y="52" fontSize="8.5" fill="#334155">{tr('Dimensions: 413 × 531 px')}</text>
+            <text x="18" y="72" fontSize="8.5" fontWeight="700" fill="#b91c1c">{tr('Horizontal / Vertical: 72 DPI')}</text>
+            <text x="18" y="92" fontSize="8.5" fill="#334155">{tr('File Size: 42.1 KB')}</text>
+            <text x="18" y="122" fontSize="8" fill="#b91c1c">{tr('Rejected by portals checking DPI tag')}</text>
           </g>
           <path d="M284 84 L314 84" stroke="#4f46e5" strokeWidth="2.5" />
           <g transform="translate(324,12)">
             <rect x="0" y="0" width="255" height="145" rx="10" fill="#ffffff" stroke="#10b981" strokeWidth="2" />
-            <text x="18" y="28" fontSize="9.5" fontWeight="700" fill="#047857">After (JFIF APP0 Patched)</text>
-            <text x="18" y="52" fontSize="8.5" fill="#334155">Dimensions: 413 × 531 px (unchanged)</text>
-            <text x="18" y="72" fontSize="8.5" fontWeight="700" fill="#047857">Horizontal / Vertical: 300 DPI</text>
-            <text x="18" y="92" fontSize="8.5" fill="#334155">File Size: 42.1 KB (zero pixel loss)</text>
-            <text x="18" y="122" fontSize="8" fill="#047857">Passes Windows/Portal DPI checks</text>
+            <text x="18" y="28" fontSize="9.5" fontWeight="700" fill="#047857">{tr('After (JFIF APP0 Patched)')}</text>
+            <text x="18" y="52" fontSize="8.5" fill="#334155">{tr('Dimensions: 413 × 531 px (unchanged)')}</text>
+            <text x="18" y="72" fontSize="8.5" fontWeight="700" fill="#047857">{tr('Horizontal / Vertical: 300 DPI')}</text>
+            <text x="18" y="92" fontSize="8.5" fill="#334155">{tr('File Size: 42.1 KB (zero pixel loss)')}</text>
+            <text x="18" y="122" fontSize="8" fill="#047857">{tr('Passes Windows/Portal DPI checks')}</text>
           </g>
         </svg>
       );
 
     case 'photo-background-examples':
       return (
-        <svg viewBox="0 0 600 180" width="600" height="180" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label="Before and after portrait background cleanup to Pure White, Light Grey, and Studio Blue">
+        <svg viewBox="0 0 600 180" width="600" height="180" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label={tr("Before and after portrait background cleanup to Pure White, Light Grey, and Studio Blue")}>
           <g transform="translate(15,12)">
             <rect x="0" y="0" width="175" height="155" rx="10" fill="#ffffff" stroke="#94a3b8" />
             <rect x="47" y="14" width="80" height="98" rx="4" fill="#fef3c7" stroke="#cbd5e1" />
             <circle cx="87" cy="48" r="16" fill="#64748b" />
             <path d="M60 112 C60 82 114 82 114 112 Z" fill="#475569" />
-            <text x="87" y="132" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#475569">Before: Cream Wall</text>
-            <text x="87" y="146" textAnchor="middle" fontSize="8" fill="#64748b">Uneven indoor tint</text>
+            <text x="87" y="132" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#475569">{tr("Before: Cream Wall")}</text>
+            <text x="87" y="146" textAnchor="middle" fontSize="8" fill="#64748b">{tr("Uneven indoor tint")}</text>
           </g>
           <g transform="translate(212,12)">
             <rect x="0" y="0" width="175" height="155" rx="10" fill="#ffffff" stroke="#10b981" strokeWidth="2" />
             <rect x="47" y="14" width="80" height="98" rx="4" fill="#ffffff" stroke="#cbd5e1" />
             <circle cx="87" cy="48" r="16" fill="#64748b" />
             <path d="M60 112 C60 82 114 82 114 112 Z" fill="#475569" />
-            <text x="87" y="132" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#047857">Pure White (#FFFFFF)</text>
-            <text x="87" y="146" textAnchor="middle" fontSize="8" fill="#475569">NEET, UPSC, Passport, Visa</text>
+            <text x="87" y="132" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#047857">{tr("Pure White (#FFFFFF)")}</text>
+            <text x="87" y="146" textAnchor="middle" fontSize="8" fill="#475569">{tr("NEET, UPSC, Passport, Visa")}</text>
           </g>
           <g transform="translate(410,12)">
             <rect x="0" y="0" width="175" height="155" rx="10" fill="#ffffff" stroke="#0284c7" strokeWidth="2" />
             <rect x="47" y="14" width="80" height="98" rx="4" fill="#e0f2fe" stroke="#cbd5e1" />
             <circle cx="87" cy="48" r="16" fill="#64748b" />
             <path d="M60 112 C60 82 114 82 114 112 Z" fill="#475569" />
-            <text x="87" y="132" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#0369a1">Studio Blue / Light Grey</text>
-            <text x="87" y="146" textAnchor="middle" fontSize="8" fill="#475569">Manual touch-up brush</text>
+            <text x="87" y="132" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#0369a1">{tr("Studio Blue / Light Grey")}</text>
+            <text x="87" y="146" textAnchor="middle" fontSize="8" fill="#475569">{tr("Manual touch-up brush")}</text>
           </g>
         </svg>
       );
 
     case 'passport-sheet-layout':
       return (
-        <svg viewBox="0 0 600 175" width="600" height="175" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label="4x6 inch passport photo sheet layout showing 8 evenly spaced 35x45mm photos with thin cut guides">
+        <svg viewBox="0 0 600 175" width="600" height="175" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label={tr("4x6 inch passport photo sheet layout showing 8 evenly spaced 35x45mm photos with thin cut guides")}>
           <g transform="translate(115,12)">
             <rect x="0" y="0" width="370" height="150" rx="10" fill="#ffffff" stroke="#4f46e5" strokeWidth="2" />
             {[0, 1, 2, 3].map((c) =>
@@ -516,14 +518,14 @@ function DiagramSvg({ type }) {
                 </g>
               ))
             )}
-            <text x="185" y="140" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#3730a3">4×6 in Sheet (8 Copies • 35×45 mm • Cut Guides • 100% Actual Size)</text>
+            <text x="185" y="140" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#3730a3">{tr("4×6 in Sheet (8 Copies • 35×45 mm • Cut Guides • 100% Actual Size)")}</text>
           </g>
         </svg>
       );
 
     case 'photo-signature-joiner':
       return (
-        <svg viewBox="0 0 600 175" width="600" height="175" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label="Before and after diagram showing separate passport photo and signature joined vertically with margin and gap">
+        <svg viewBox="0 0 600 175" width="600" height="175" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50" role="img" aria-label={tr("Before and after diagram showing separate passport photo and signature joined vertically with margin and gap")}>
           <g transform="translate(24,14)">
             <rect x="0" y="0" width="105" height="90" rx="8" fill="#ffffff" stroke="#94a3b8" />
             <circle cx="52" cy="36" r="14" fill="#94a3b8" />
@@ -539,8 +541,8 @@ function DiagramSvg({ type }) {
             <path d="M153 86 C153 64 197 64 197 86 Z" fill="#64748b" />
             <line x1="138" y1="95" x2="212" y2="95" stroke="#6366f1" strokeDasharray="2 2" />
             <path d="M148 118 Q166 106 180 118 T204 114" fill="none" stroke="#0f172a" strokeWidth="2" />
-            <text x="64" y="80" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#047857">Vertical Join</text>
-            <text x="286" y="80" textAnchor="middle" fontSize="8.5" fill="#475569">Custom gap &amp; margin</text>
+            <text x="64" y="80" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#047857">{tr("Vertical Join")}</text>
+            <text x="286" y="80" textAnchor="middle" fontSize="8.5" fill="#475569">{tr("Custom gap & margin")}</text>
           </g>
         </svg>
       );
@@ -639,41 +641,41 @@ function DiagramSvg({ type }) {
 
     case 'custom-kb-comparison':
       return (
-        <svg viewBox="0 0 600 175" className="w-full h-auto rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/60" role="img" aria-label="Comparison of 20 KB vs 45 KB portrait clarity and transparent PNG vs white-flattened JPG signature">
+        <svg viewBox="0 0 600 175" className="w-full h-auto rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/60" role="img" aria-label={tr('Comparison of 20 KB vs 45 KB portrait clarity and transparent PNG vs white-flattened JPG signature')}>
           <rect x="0" y="0" width="600" height="175" fill="#f8fafc" rx="10" />
           <g transform="translate(18,18)">
             <rect x="0" y="0" width="132" height="139" rx="8" fill="#ffffff" stroke="#f59e0b" strokeWidth="1.5" />
-            <text x="66" y="18" textAnchor="middle" fontSize="9" fontWeight="700" fill="#92400e">Over-Compressed (19 KB)</text>
+            <text x="66" y="18" textAnchor="middle" fontSize="9" fontWeight="700" fill="#92400e">{tr('Over-Compressed (19 KB)')}</text>
             <rect x="34" y="28" width="64" height="72" rx="4" fill="#e2e8f0" stroke="#cbd5e1" />
             <circle cx="66" cy="52" r="13" fill="#94a3b8" />
             <path d="M44 92 C44 74 88 74 88 92 Z" fill="#94a3b8" />
-            <text x="66" y="114" textAnchor="middle" fontSize="8" fill="#b45309">Blocky artifacts / Under 20 KB</text>
-            <text x="66" y="128" textAnchor="middle" fontSize="8" fontWeight="700" fill="#d97706">Risk of rejection</text>
+            <text x="66" y="114" textAnchor="middle" fontSize="8" fill="#b45309">{tr('Blocky artifacts / Under 20 KB')}</text>
+            <text x="66" y="128" textAnchor="middle" fontSize="8" fontWeight="700" fill="#d97706">{tr('Risk of rejection')}</text>
           </g>
           <g transform="translate(164,18)">
             <rect x="0" y="0" width="132" height="139" rx="8" fill="#ecfdf5" stroke="#10b981" strokeWidth="1.5" />
-            <text x="66" y="18" textAnchor="middle" fontSize="9" fontWeight="700" fill="#065f46">Sweet Spot (38–45 KB)</text>
+            <text x="66" y="18" textAnchor="middle" fontSize="9" fontWeight="700" fill="#065f46">{tr('Sweet Spot (38–45 KB)')}</text>
             <rect x="34" y="28" width="64" height="72" rx="4" fill="#ffffff" stroke="#a7f3d0" />
             <circle cx="66" cy="52" r="13" fill="#334155" />
             <path d="M44 92 C44 74 88 74 88 92 Z" fill="#334155" />
-            <text x="66" y="114" textAnchor="middle" fontSize="8" fill="#047857">Sharp eyes &amp; edges</text>
-            <text x="66" y="128" textAnchor="middle" fontSize="8" fontWeight="700" fill="#059669">Inside 20–50 KB</text>
+            <text x="66" y="114" textAnchor="middle" fontSize="8" fill="#047857">{tr('Sharp eyes & edges')}</text>
+            <text x="66" y="128" textAnchor="middle" fontSize="8" fontWeight="700" fill="#059669">{tr('Inside 20–50 KB')}</text>
           </g>
           <g transform="translate(310,18)">
             <rect x="0" y="0" width="132" height="139" rx="8" fill="#fef2f2" stroke="#ef4444" strokeWidth="1.5" />
-            <text x="66" y="18" textAnchor="middle" fontSize="9" fontWeight="700" fill="#991b1b">Unflattened PNG → JPG</text>
+            <text x="66" y="18" textAnchor="middle" fontSize="9" fontWeight="700" fill="#991b1b">{tr('Unflattened PNG → JPG')}</text>
             <rect x="20" y="38" width="92" height="50" rx="4" fill="#0f172a" />
             <path d="M30 68 Q45 52 60 66 T95 62" fill="none" stroke="#1e293b" strokeWidth="2.5" />
-            <text x="66" y="108" textAnchor="middle" fontSize="8" fill="#dc2626">Alpha turns solid black</text>
-            <text x="66" y="122" textAnchor="middle" fontSize="8" fontWeight="700" fill="#b91c1c">REJECTED</text>
+            <text x="66" y="108" textAnchor="middle" fontSize="8" fill="#dc2626">{tr('Alpha turns solid black')}</text>
+            <text x="66" y="122" textAnchor="middle" fontSize="8" fontWeight="700" fill="#b91c1c">{tr('REJECTED')}</text>
           </g>
           <g transform="translate(456,18)">
             <rect x="0" y="0" width="126" height="139" rx="8" fill="#ecfdf5" stroke="#10b981" strokeWidth="1.5" />
-            <text x="63" y="18" textAnchor="middle" fontSize="9" fontWeight="700" fill="#065f46">White-Flattened JPG</text>
+            <text x="63" y="18" textAnchor="middle" fontSize="9" fontWeight="700" fill="#065f46">{tr('White-Flattened JPG')}</text>
             <rect x="18" y="38" width="90" height="50" rx="4" fill="#ffffff" stroke="#a7f3d0" />
             <path d="M28 68 Q42 52 57 66 T92 62" fill="none" stroke="#0f172a" strokeWidth="2.5" />
-            <text x="63" y="108" textAnchor="middle" fontSize="8" fill="#047857">Crisp ink on #FFFFFF</text>
-            <text x="63" y="122" textAnchor="middle" fontSize="8" fontWeight="700" fill="#059669">ACCEPTED</text>
+            <text x="63" y="108" textAnchor="middle" fontSize="8" fill="#047857">{tr('Crisp ink on #FFFFFF')}</text>
+            <text x="63" y="122" textAnchor="middle" fontSize="8" fontWeight="700" fill="#059669">{tr('ACCEPTED')}</text>
           </g>
         </svg>
       );

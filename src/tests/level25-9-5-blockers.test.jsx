@@ -129,7 +129,7 @@ describe('Level 25.9.5 — Active-work protection & TNPSC/Exam safe-mode suppres
     expect(pwa).toContain('Update later');
     expect(pwa).toContain('Update when safe');
     expect(pwa).toContain('Cancel queued update');
-    expect(pwa).toContain('Update &amp; reload');
+    expect(pwa).toContain('>{tr("Update & reload")}</button>');
     expect(pwa).toContain('Keep working');
     expect(pwa).not.toContain('window.location.reload()');
 

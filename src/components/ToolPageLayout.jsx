@@ -1,6 +1,7 @@
+import { LOCALIZED_EXAM_GUIDES } from '../data/examRouteSlugs.js';
 import { ToolWorkspace, WorkspaceBadge, workspaceCategory } from './ToolWorkspace.jsx';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { DiscoveryLink as Link } from './DiscoveryLink.jsx';
 import {
   AlertCircle,
   ArrowLeft,
@@ -25,6 +26,7 @@ import { PageContentSections } from './PageContentSections.jsx';
 import { ExamKitRichSections } from './ExamKitRichSections.jsx';
 import { HomePhotoSvgGuide } from './HomePhotoSvgGuide.jsx';
 import { getExamStructuredData } from '../data/exams/index.js';
+import { useCopy } from '../locales/useCopy.js';
 import { useLanguage } from '../hooks/useLanguage.js';
 import { getSlotSafeMode, safeExamGuide, sanitizeUnverifiedExamText } from '../utils/examSafeMode.js';
 import {
@@ -56,11 +58,14 @@ export function ToolPageLayout({
   relatedExams = [],
   toolEditorial = null,
   pageContent = null,
+  localizePageContent = false,
   relatedToolLinks = [],
   layoutLabels = null,
 }) {
   const { t } = useLanguage();
+  const tr = useCopy();
   const ui = t.examUi || {};
+  const localizeExamGuide = LOCALIZED_EXAM_GUIDES.has(exam?.slug);
   const [openFaq, setOpenFaq] = useState(0);
   const [categoryLinksOpen, setCategoryLinksOpen] = useState(true);
   const [reportOpen, setReportOpen] = useState(false);
@@ -131,7 +136,7 @@ export function ToolPageLayout({
       return (matched.length > 0 ? matched : guidesData.guides).slice(0, 3);
     }
     const matched = guidesData.guides.filter((g) => {
-      const hay = `${g.title} ${g.summary || ''} ${g.category || ''}`.toLowerCase();
+      const hay = `${tr.route('/blog/' + g.slug, g.title)} ${g.summary || ''} ${g.category || ''}`.toLowerCase();
       return topicTerms.some((term) => hay.includes(term));
     });
     return (matched.length > 0 ? matched : guidesData.guides).slice(0, 3);
@@ -155,9 +160,9 @@ export function ToolPageLayout({
           role="note"
           className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-200"
         >
-          Formzilo is independent. The official notification always decides.{' '}
+          {tr("Formzilo is independent. The official notification always decides.")}{' '}
           <Link to="/how-we-verify" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
-            How we verify rules
+            {tr("How we verify rules")}
           </Link>
         </div>
       ) : null}
@@ -168,7 +173,7 @@ export function ToolPageLayout({
           items={[
             { label: layoutLabels?.home || 'Home', to: '/' },
             ...(backTo && backTo !== '/' ? [{ label: backLabel, to: backTo }] : []),
-            { label: exam?.name || title },
+            { label: title },
           ]}
         />
 
@@ -177,17 +182,17 @@ export function ToolPageLayout({
           className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300"
         >
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{layoutLabels?.trustPill || '100% on-device — files never leave your browser'}</span>
+          <span>{layoutLabels?.trustPill || tr('100% on-device — files never leave your browser')}</span>
         </Link>
       </div>
 
       {/* Intro Header */}
       <header className="workspace-intro">
         <div className="flex flex-wrap items-center justify-center gap-3">
-          <WorkspaceBadge category={category}>{badgeCategory}</WorkspaceBadge>
+          <WorkspaceBadge category={category}>{layoutLabels?.badgeCategory || tr(badgeCategory)}</WorkspaceBadge>
           {lastVerified && (!exam || rulesVerified) ? (
             <span className="text-xs text-slate-500 dark:text-slate-400">
-              {AUTHOR_CONFIGURED ? `By ${AUTHOR_NAME} · ` : ''}Last verified: {lastVerified}
+              {AUTHOR_CONFIGURED ? tr('By {name}', { name: AUTHOR_NAME }) + ' · ' : ''}{tr('Last verified')}: {lastVerified}
             </span>
           ) : null}
         </div>
@@ -203,7 +208,7 @@ export function ToolPageLayout({
 
         {exam ? (
           <p className="mt-2.5 rounded-lg border border-amber-200/80 bg-amber-50/70 px-3 py-1.5 text-xs font-medium text-amber-900 dark:border-amber-900/70 dark:bg-amber-950/30 dark:text-amber-200">
-            Not affiliated with any government body or exam authority. Verify final specifications in the active official notification before uploading.
+            {tr("Not affiliated with any government body or exam authority. Verify final specifications in the active official notification before uploading.")}
           </p>
         ) : null}
 
@@ -245,7 +250,7 @@ export function ToolPageLayout({
             className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/60 space-y-3"
           >
             <p className="text-xs font-semibold text-slate-800 dark:text-slate-100">
-              Report an Outdated or Incorrect Rule for {exam.name}
+              {tr('Report an Outdated or Incorrect Rule for {name}', { name: exam.name })}
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
               <input
@@ -276,7 +281,7 @@ export function ToolPageLayout({
                 onClick={() => setReportOpen(false)}
                 className="min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-200/70 dark:text-slate-300"
               >
-                Cancel
+                {tr("Cancel")}
               </button>
             </div>
           </form>
@@ -292,11 +297,11 @@ export function ToolPageLayout({
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
               <Info className="h-3.5 w-3.5" aria-hidden="true" />
-              {exam.slug === 'tnpsc' || exam.slug === 'tnpsc-group-4'
-                ? 'Unverified OTR preset — manual safe mode'
+              {exam.slug === 'tnpsc-group-4' || exam.slug === 'tnpsc'
+                ? tr('Unverified OTR preset — manual safe mode')
                 : exam.category === 'International'
-                  ? 'Unverified portal preset — manual safe mode'
-                  : 'Unverified preparation preset — manual safe mode'}
+                  ? tr('Unverified portal preset — manual safe mode')
+                  : localizeExamGuide ? tr('Unverified preparation preset — manual safe mode') : 'Unverified preparation preset — manual safe mode'}
             </span>
             <a
               href={officialSourceUrl || exam.officialSourceUrl || 'https://formzilo.in/official-portals'}
@@ -304,7 +309,7 @@ export function ToolPageLayout({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
             >
-              Open Official Portal
+              {localizeExamGuide ? tr('Open Official Portal') : 'Open Official Portal'}
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
@@ -349,12 +354,12 @@ export function ToolPageLayout({
               <table className="w-full min-w-[600px] border-collapse text-left text-xs sm:text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-200">
-                    <th className="px-3 py-2.5 font-semibold">Document Type</th>
-                    <th className="px-3 py-2.5 font-semibold">Dimensions</th>
-                    <th className="px-3 py-2.5 font-semibold">File size</th>
-                    <th className="px-3 py-2.5 font-semibold">DPI / format</th>
-                    <th className="px-3 py-2.5 font-semibold">Name &amp; Date</th>
-                    <th className="px-3 py-2.5 font-semibold">Verification</th>
+                    <th className="px-3 py-2.5 font-semibold">{tr('Document Type')}</th>
+                    <th className="px-3 py-2.5 font-semibold">{tr('Dimensions')}</th>
+                    <th className="px-3 py-2.5 font-semibold">{tr('File size')}</th>
+                    <th className="px-3 py-2.5 font-semibold">{tr('DPI / format')}</th>
+                    <th className="px-3 py-2.5 font-semibold">{tr('Name & Date')}</th>
+                    <th className="px-3 py-2.5 font-semibold">{tr('Verification')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-slate-700 dark:divide-slate-800 dark:text-slate-300">
@@ -369,33 +374,33 @@ export function ToolPageLayout({
                         const dimensionText = rowVerified
                           ? `${rules.dimensions.value} ${rules.dimensions.unit || ''}`.trim()
                           : slotSafety.mode === 'live-capture-only'
-                            ? 'Live capture on portal'
+                            ? tr('Live capture on portal')
                             : slotSafety.auditStatus === 'CONFLICTING'
-                              ? 'Conflicting — check active notice'
-                              : 'Enter from active notice';
+                              ? tr('Conflicting — check active notice')
+                              : tr('Enter from active notice');
                         const sizeText = rowVerified
                           ? `${rules.fileSize.value} ${rules.fileSize.unit || ''}`.trim()
                           : slotSafety.mode === 'live-capture-only'
-                            ? 'Not applicable (live capture)'
+                            ? tr('Not applicable (live capture)')
                             : slotSafety.auditStatus === 'CONFLICTING'
-                              ? 'Conflicting — check active notice'
-                              : 'Enter from active notice';
+                              ? tr('Conflicting — check active notice')
+                              : tr('Enter from active notice');
                         const dpiFormatText = rowVerified
                           ? `${rules.dpiFormat.value} ${rules.dpiFormat.unit || ''}`.trim()
                           : slotSafety.mode === 'live-capture-only'
-                            ? 'Captured on portal'
-                            : 'Confirm in active notice';
+                            ? tr('Captured on portal')
+                            : tr('Confirm in active notice');
                         const nameDateText = rowVerified
                           ? slot.requiresNameDate
-                            ? 'Required (per verified notice)'
-                            : 'See verified notice'
+                            ? tr('Required (per verified notice)')
+                            : tr('See verified notice')
                           : slot.documentType === 'signature'
-                            ? 'Confirm ink & format in notice'
-                            : 'Confirm in active notice';
+                            ? tr('Confirm ink & format in notice')
+                            : tr('Confirm in active notice');
                         const badgeLabel = rowVerified
-                          ? 'Verified Official Rule'
-                          : slotSafety.badgeLabel;
-                        const rowNote = rowVerified ? slot.notes : slotSafety.reason;
+                          ? tr('Verified Official Rule')
+                          : tr(slotSafety.badgeLabel);
+                        const rowNote = rowVerified ? tr(slot.notes) : tr(slotSafety.reason);
                         const badgeTone = rowVerified
                           ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200'
                           : slotSafety.auditStatus === 'OUTDATED' || slotSafety.auditStatus === 'CONFLICTING'
@@ -405,7 +410,7 @@ export function ToolPageLayout({
                         return (
                           <>
                       <td className="px-3 py-3 font-medium text-slate-900 dark:text-white">
-                        {slot.label}
+                        {tr(slot.label)}
                         {rowNote ? (
                           <p className="mt-0.5 text-[11px] font-normal text-slate-500 dark:text-slate-400">
                             {rowNote}
@@ -430,7 +435,7 @@ export function ToolPageLayout({
               </table>
             </div>
             <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-              In conservative safe mode, unverified, outdated, and conflicting specifications are suppressed from automatic defaults. Always confirm final values in your active official notification or portal instructions before submitting.
+              {tr('In conservative safe mode, unverified, outdated, and conflicting specifications are suppressed from automatic defaults. Always confirm final values in your active official notification or portal instructions before submitting.')}
             </p>
           </section>
 
@@ -553,7 +558,7 @@ export function ToolPageLayout({
               {relevantGuides.length > 0 ? (
                 <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                   <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                    Related Step-by-Step Guides
+                    {tr("Related Step-by-Step Guides")}
                   </h2>
                   <ul className="mt-3 space-y-2">
                     {relevantGuides.map((g) => (
@@ -562,7 +567,7 @@ export function ToolPageLayout({
                           to={`/blog/${g.slug}`}
                           className="block rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold text-slate-800 hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-200"
                         >
-                          {g.title}
+                          {tr.route('/blog/' + g.slug, g.title)}
                         </Link>
                       </li>
                     ))}
@@ -581,7 +586,7 @@ export function ToolPageLayout({
                           to={rel.canonicalPath}
                           className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:border-indigo-700"
                         >
-                          <span>{rel.name} Kit</span>
+                          <span>{tr.route(rel.canonicalPath, `${rel.name} Kit`)}</span>
                           <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                         </Link>
                       </li>
@@ -600,6 +605,7 @@ export function ToolPageLayout({
       {pageContent ? (
         <PageContentSections
           content={pageContent}
+          localize={localizePageContent || ['custom-kb-resizer', 'batch-resizer', 'dpi-changer'].includes(toolId)}
           showRuleStatus={Boolean(exam)}
           rulesVerified={rulesVerified}
           rulesLastVerified={rulesVerified ? ruleSummary?.rulesLastVerified : null}
@@ -616,15 +622,15 @@ export function ToolPageLayout({
 
       {toolEditorial && !pageContent ? (
         <>
-          <ToolEditorialSection content={toolEditorial} />
-          {isPhotoOrSigTool ? <HomePhotoSvgGuide /> : null}
+          <ToolEditorialSection content={toolEditorial} localize={localizePageContent} />
+          {isPhotoOrSigTool ? <HomePhotoSvgGuide translate={localizePageContent ? tr : undefined} /> : null}
           {nextStepTools.length > 0 ? (
             <section className="rounded-2xl border border-slate-200 bg-indigo-50/50 p-5 shadow-sm dark:border-slate-800 dark:bg-indigo-950/20 sm:p-6">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                Next Step (100% Local Workflow)
+                {tr("Next Step (100% Local Workflow)")}
               </h2>
               <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                Continue preparing your application files directly in your browser without uploading anything.
+                {tr("Continue preparing your application files directly in your browser without uploading anything.")}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {nextStepTools.map((next) => (
@@ -633,7 +639,7 @@ export function ToolPageLayout({
                     to={next.to}
                     className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:border-indigo-800 dark:bg-slate-900 dark:text-indigo-300"
                   >
-                    <span>{next.label}</span>
+                    <span>{tr.route(next.to, next.label)}</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                 ))}
@@ -643,7 +649,7 @@ export function ToolPageLayout({
           {relevantGuides.length > 0 ? (
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                Related Step-by-Step Guides
+                {tr("Related Step-by-Step Guides")}
               </h2>
               <div className="mt-3 grid gap-2 sm:grid-cols-3">
                 {relevantGuides.map((g) => (
@@ -652,7 +658,7 @@ export function ToolPageLayout({
                     to={`/blog/${g.slug}`}
                     className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold text-slate-800 hover:border-indigo-300 hover:text-indigo-700 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-200"
                   >
-                    {g.title}
+                    {tr.route('/blog/' + g.slug, g.title)}
                   </Link>
                 ))}
               </div>
@@ -672,7 +678,7 @@ export function ToolPageLayout({
         <aside className="workspace-links rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="mb-2 flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              {layoutLabels?.relatedInCategory || 'Related in Category'}
+              {layoutLabels?.relatedInCategory || tr('Related in Category')}
             </span>
             <button
               type="button"
@@ -680,7 +686,7 @@ export function ToolPageLayout({
               onClick={() => setCategoryLinksOpen((v) => !v)}
               className="text-[11px] font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
             >
-              {categoryLinksOpen ? layoutLabels?.hide || 'Hide' : layoutLabels?.show || 'Show'}
+              {categoryLinksOpen ? layoutLabels?.hide || tr('Hide') : layoutLabels?.show || tr('Show')}
             </button>
           </div>
           {categoryLinksOpen ? (
@@ -691,7 +697,7 @@ export function ToolPageLayout({
                     to={sib.href || sib.route}
                     className="block rounded-lg px-2 py-1.5 text-slate-700 hover:bg-slate-50 hover:text-indigo-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-indigo-400"
                   >
-                    {sib.title}
+                    {tr.route(sib.href || sib.route, sib.title)}
                   </Link>
                 </li>
               ))}
@@ -702,7 +708,7 @@ export function ToolPageLayout({
 
       {/* Related Internal Links */}
       {relatedToolLinks.length > 0 ? (
-        <RelatedToolsBar title={layoutLabels?.relatedUtilities || 'Related Utilities'} links={relatedToolLinks} />
+        <RelatedToolsBar title={layoutLabels?.relatedUtilities || tr('Related Utilities')} links={relatedToolLinks} />
       ) : null}
     </div>
   );

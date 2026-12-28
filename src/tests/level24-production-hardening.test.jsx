@@ -85,6 +85,42 @@ describe('Level 24 — Production Hardening', () => {
     expect(headers).toContain('/ta/*\n  X-Robots-Tag: noindex, follow');
   });
 
+  it('keeps CSP capabilities scoped to actual integrations and avoids duplicate or expanded transport policy', () => {
+    const headers = fs.readFileSync(path.join(ROOT, 'public/_headers'), 'utf8');
+    const globalBlock = headers.split(/\n\s*\n/, 1)[0];
+    for (const header of [
+      'Strict-Transport-Security',
+      'X-Content-Type-Options',
+      'X-Frame-Options',
+      'Referrer-Policy',
+      'Permissions-Policy',
+      'Content-Security-Policy',
+    ]) {
+      expect(globalBlock.match(new RegExp(`^  ${header}:`, 'gm'))).toHaveLength(1);
+    }
+    const policy = headers.match(/^  Content-Security-Policy: (.+)$/m)?.[1];
+    expect(policy).toBeTruthy();
+    const directives = policy.split(';').map((part) => part.trim()).filter(Boolean);
+    const directiveNames = directives.map((part) => part.split(/\s+/, 1)[0]);
+    expect(new Set(directiveNames).size).toBe(directiveNames.length);
+
+    const value = (name) => directives.find((part) => part.startsWith(`${name} `)) || '';
+    expect(value('script-src')).toContain("'wasm-unsafe-eval'");
+    expect(value('script-src')).toContain("'unsafe-inline'");
+    expect(value('script-src')).toContain('https://pagead2.googlesyndication.com');
+    expect(value('script-src')).not.toContain('plausible.io');
+    expect(value('connect-src')).toContain('https://plausible.io');
+    expect(value('worker-src')).toContain('blob:');
+    expect(value('img-src')).toContain('data:');
+    expect(value('img-src')).toContain('blob:');
+    expect(value('frame-src')).toContain('https://fundingchoicesmessages.google.com');
+    expect(headers).toContain('Permissions-Policy: camera=(self), microphone=(), geolocation=(), interest-cohort=()');
+
+    const hsts = headers.match(/^  Strict-Transport-Security: (.+)$/m)?.[1];
+    expect(hsts).toBe('max-age=31536000');
+    expect(hsts).not.toMatch(/includeSubDomains|preload/i);
+  });
+
   it('maintains WCAG 2.2 AA reduced-motion, visible focus, touch targets, and hidden-input focus cue', () => {
     const tokensCss = fs.readFileSync(path.join(ROOT, 'src/styles/tokens.css'), 'utf8');
     const controlsCss = fs.readFileSync(path.join(ROOT, 'src/styles/controls.css'), 'utf8');

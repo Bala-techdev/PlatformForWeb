@@ -34,7 +34,8 @@ function findSsrEntryFile() {
 }
 
 const entryServerUrl = pathToFileURL(findSsrEntryFile()).href;
-const { renderRouteHtml, EXAMS, TOP_LEVEL_EXAM_ROUTES } = await import(entryServerUrl);
+const { prepare, renderRouteHtml, EXAMS, TOP_LEVEL_EXAM_ROUTES } = await import(entryServerUrl);
+await Promise.all(['en', 'ta', 'hi'].map(lang => prepare(lang, true)));
 
 const rawBaseHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
 // Inline the small compiled Tailwind stylesheet to eliminate render-blocking CSS round-trips on FCP/LCP.

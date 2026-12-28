@@ -618,7 +618,7 @@ export function pdfPresetForQuery(query) {
   return size ? FEATURE_BY_ROUTE.get(`/compress-pdf-to-${size[1]}kb`) : undefined;
 }
 
-export function searchRegistry(query = '', { category = 'all', tag = 'all', sort = 'popular' } = {}) {
+export function searchRegistry(query = '', { category = 'all', tag = 'all', sort = 'popular', tr } = {}) {
   const q = normalizeSearch(query);
   if (query.trim() && !q) return [];
   const [route, preset] = taskTarget(q);
@@ -627,7 +627,8 @@ export function searchRegistry(query = '', { category = 'all', tag = 'all', sort
   for (const item of FEATURE_REGISTRY) {
     if (category !== 'all' && item.category !== category) continue;
     if (tag !== 'all' && !item.tags?.includes(tag)) continue;
-    const score = !q ? 1 : item.route === route ? 100 : matchScore(searchIndex.get(item), q, tokens);
+    const localizedTitle = tr && q ? normalizeSearch(tr.route(item.route, item.title)) : '';
+    const score = !q ? 1 : item.route === route ? 100 : localizedTitle.includes(q) ? 90 : matchScore(searchIndex.get(item), q, tokens);
     if (!score) continue;
     const result = item.route === route && preset ? { ...item, href: route + preset } : item;
     matches.push({ result, score });

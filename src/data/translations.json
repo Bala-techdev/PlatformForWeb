@@ -8,6 +8,32 @@
       "badge": "100% Client-Side Processing",
       "statement": "All photos, signatures, thumb impressions, and PDFs are processed locally on your device. Nothing is ever uploaded to any server."
     },
+    "privacyDisclosure": {
+      "heading": "Advertising, analytics and your data",
+      "files": "Files selected in Formzilo’s browser tools are processed on your device. Those tools do not upload the selected file contents to Formzilo. This does not describe browser extensions or other software on your device.",
+      "storage": "Formzilo’s preference controls use browser local storage, not cookies. The site also uses browser cache storage for the offline app and public OCR assets. Saved preferences and tool data can remain until you delete them or your browser clears or evicts them. The controls below remove Formzilo-scoped storage keys and app caches; they do not clear downloads, backups, other websites’ data, or unrelated browser data.",
+      "ads": "Advertising is disabled in this build: no AdSense code or ad requests are enabled, and Formzilo does not set advertising cookies. If advertising is enabled later, Google and other disclosed advertising vendors may use cookies or similar technologies, including to personalize ads based on prior visits. The vendor list and choices must be provided before ads are enabled.",
+      "googleData": "Read how Google uses information from sites or apps that use its services.",
+      "googleAdsSettings": "Google Ads Settings",
+      "cloudflareLink": "Cloudflare privacy policy",
+      "analytics": "Plausible analytics are disabled in this build, so Formzilo sends no analytics events. If enabled later, events would require both an enabled configuration and your saved choice; the event payload is limited to selected tool identifiers and approved event categories, not files, filenames, entered values, or full page URLs. The analytics provider and its request metadata handling would be disclosed before activation.",
+      "hosting": "The hosting and delivery provider may process request metadata, such as IP address and technical request details, for delivery and security. Log retention depends on the active provider configuration and terms; Formzilo does not claim a fixed retention period here. See the provider’s privacy information.",
+      "choices": "Your saved preference is stored in this browser. Use Cookie Preferences in the site footer or this page to change or withdraw it. Withdrawal immediately disables analytics in this page and aborts pending analytics requests. Advertising remains disabled regardless of this choice. You can also manage Google ad personalization at Google Ads Settings if you encounter Google ads on other services.",
+      "regions": "This site’s preference panel is not a Google-certified consent management platform and does not establish legal compliance. Before serving personalized ads to visitors in the EEA, UK, or Switzerland, the publisher must use a Google-certified CMP integrated with the applicable current IAB Europe TCF requirements. No such CMP is configured here.",
+      "retention": "Formzilo does not receive the file contents processed by its browser-local tools. Saved browser data remains on this device until you clear it or the browser removes it. Use Clear all local data on this page to remove Formzilo-scoped saved keys and offline app caches. This does not erase hosting-provider logs or data held by other services.",
+      "storageHeading": "Browser storage controls",
+      "storageUnavailable": "Browser storage estimate unavailable in this context.",
+      "ocrAssets": "OCR language packs are loaded on demand from this website and do not contain uploaded files.",
+      "clearCache": "Clear application cache",
+      "clearAll": "Clear all local data on this device",
+      "clearPrompt": "Clear all Formzilo data on this device?",
+      "confirm": "Confirm clear",
+      "cancel": "Cancel",
+      "cacheCleared": "Offline application caches cleared. Saved preferences were kept.",
+      "cacheError": "Unable to clear offline caches in this browser context.",
+      "dataCleared": "All Formzilo saved browser data cleared. Unrelated browser data was preserved.",
+      "children": "Formzilo does not require registration or personal profiles, and its browser tools do not ask children to provide personal details. Standard hosting requests may include technical metadata as described above. This statement is not a legal age-assurance or compliance certification."
+    },
     "nav": {
       "home": "Home",
       "flow": "Flow",
@@ -62,7 +88,7 @@
     },
     "consent": {
       "title": "Privacy & Cookie Preferences",
-      "body": "Formzilo processes your photos and PDFs 100% inside your browser without uploads. With your consent, Plausible can count selected tool actions when enabled. Advertising is off.",
+      "body": "Formzilo processes selected files in your browser without uploading them to Formzilo. Advertising and Plausible analytics are currently disabled. This panel stores your choices locally; it does not activate either service or act as a certified advertising CMP.",
       "acceptAll": "Accept All",
       "essentialOnly": "Essential Only",
       "manage": "Manage",
@@ -76,6 +102,12 @@
         "seoDescription": "Free 100% browser-local PDF compressor (50/100/200 KB), ATS resume maker, OCR, Word/Excel converters, image resizer, and exam photo tools. Zero uploads.",
         "heroTitle": "Fix your files. Finish your application.",
         "heroSubtitle": "Compress PDFs to exact KB, build ATS resumes, convert Word/Excel/HEIC, run Hindi & Tamil OCR, and prepare exam or visa photos — zero server uploads.",
+        "faqs": [
+          { "question": "Are my photos, signatures, or PDFs uploaded to a server?", "answer": "No. Formzilo's browser tools process files locally on your device. The selected files are not sent to Formzilo servers." },
+          { "question": "Does Formzilo set 200 or 300 DPI metadata in JPG files?", "answer": "Yes. The JPEG DPI Changer and Exam Kits update the JPEG JFIF APP0 header with the selected 200 or 300 DPI value and verify the output bytes without changing pixel dimensions." },
+          { "question": "Why do exam portals reject photos below the minimum KB size?", "answer": "Exam portals can check both minimum and maximum file-size limits. Formzilo searches for a suitable output and reports when a file cannot reach the requested minimum size." },
+          { "question": "Can I use Formzilo on an Android or iPhone browser?", "answer": "Yes. The shared workspaces are designed for mobile touch controls. Some tools can work offline after their required app files have been cached." }
+        ],
         "pillarsTitle": "Built on Privacy & Accuracy",
         "pillars": [
           {
@@ -149,6 +181,32 @@
       "badge": "100% உலாவியில் மட்டும் செயலாக்கம்",
       "statement": "உங்கள் புகைப்படங்கள், கையொப்பங்கள் மற்றும் PDF கோப்புகள் உங்கள் சாதனத்திலேயே செயலாக்கப்படுகின்றன. எந்த சேவையகத்திற்கும் அனுப்பப்படாது."
     },
+    "privacyDisclosure": {
+      "heading": "விளம்பரம், பயன்பாட்டு அளவீடு மற்றும் உங்கள் தரவு",
+      "files": "Formzilo உலாவிக் கருவிகளில் நீங்கள் தேர்ந்தெடுக்கும் கோப்புகள் உங்கள் சாதனத்திலேயே செயலாக்கப்படுகின்றன. அந்தக் கோப்புகளின் உள்ளடக்கத்தை Formzilo சேவையகத்திற்கு இக்கருவிகள் பதிவேற்றாது. உங்கள் சாதனத்தில் உள்ள பிற மென்பொருள் அல்லது உலாவி நீட்சிகள் இதில் அடங்காது.",
+      "storage": "Formzilo விருப்பக் கட்டுப்பாடுகள் குக்கீகளை அல்ல, உலாவியின் உள்ளூர் சேமிப்பைப் பயன்படுத்துகின்றன. இணையமில்லா பயன்பாடு மற்றும் பொதுவான OCR கோப்புகளுக்கு உலாவிக் கேச்சும் பயன்படுத்தப்படுகிறது. சேமித்த விருப்பங்களும் கருவித் தரவும் நீங்கள் அழிக்கும் வரை அல்லது உலாவி நீக்கும் வரை இருக்கலாம். கீழுள்ள கட்டுப்பாடுகள் Formzilo தொடர்பான சேமிப்பையும் பயன்பாட்டுக் கேச்சையும் நீக்கும்; பதிவிறக்கங்கள், காப்புப் பிரதிகள், பிற தளத் தரவு அல்லது தொடர்பில்லாத உலாவித் தரவை நீக்காது.",
+      "ads": "இந்தப் பதிப்பில் விளம்பரங்கள் முடக்கப்பட்டுள்ளன: AdSense குறியீடும் விளம்பரக் கோரிக்கைகளும் இயக்கப்படவில்லை; Formzilo விளம்பரக் குக்கீகளை அமைக்காது. எதிர்காலத்தில் விளம்பரங்கள் இயக்கப்பட்டால், Google மற்றும் அறிவிக்கப்படும் பிற விளம்பர வழங்குநர்கள் முந்தைய வருகைகளின் அடிப்படையில் விளம்பரங்களைத் தனிப்பயனாக்க குக்கீகள் அல்லது ஒத்த தொழில்நுட்பங்களைப் பயன்படுத்தலாம். விளம்பரங்களை இயக்கும் முன் வழங்குநர் பட்டியலும் தேர்வுகளும் காட்டப்பட வேண்டும்.",
+      "googleData": "Google சேவைகளைப் பயன்படுத்தும் தளங்கள் அல்லது பயன்பாடுகளிலிருந்து கிடைக்கும் தகவலை Google எவ்வாறு பயன்படுத்துகிறது என்பதைப் படிக்கவும்.",
+      "googleAdsSettings": "Google விளம்பர அமைப்புகள்",
+      "cloudflareLink": "Cloudflare தனியுரிமைக் கொள்கை",
+      "analytics": "இந்தப் பதிப்பில் Plausible பயன்பாட்டு அளவீடு முடக்கப்பட்டுள்ளது; எனவே Formzilo அளவீட்டுத் தகவல்களை அனுப்பாது. பின்னர் இயக்கப்பட்டால், அமைப்பு இயக்கப்பட்டும் உங்கள் விருப்பம் பதிவுசெய்யப்பட்டும் இருந்தால்தான் நிகழ்வுகள் அனுப்பப்படும். அவை தேர்ந்தெடுக்கப்பட்ட கருவி அடையாளம் மற்றும் அனுமதிக்கப்பட்ட நிகழ்வு வகைகளுக்கு மட்டுமே கட்டுப்படுத்தப்படும்; கோப்புகள், கோப்புப் பெயர்கள், உள்ளீடுகள் அல்லது முழுப் பக்க URL அனுப்பப்படாது. இயக்குவதற்கு முன் வழங்குநரும் கோரிக்கைத் தகவல் கையாளுதலும் தெரிவிக்கப்படும்.",
+      "hosting": "தளத்தை வழங்கும் மற்றும் விநியோகிக்கும் நிறுவனம், சேவை வழங்கல் மற்றும் பாதுகாப்பிற்காக IP முகவரி, தொழில்நுட்ப கோரிக்கை விவரங்கள் போன்றவற்றைக் கையாளலாம். பதிவுகள் எவ்வளவு காலம் வைக்கப்படும் என்பது செயலில் உள்ள வழங்குநர் அமைப்புகளையும் விதிமுறைகளையும் பொறுத்தது; இங்கு குறிப்பிட்ட காலம் என Formzilo உறுதி அளிக்கவில்லை. வழங்குநரின் தனியுரிமைத் தகவலைப் பார்க்கவும்.",
+      "choices": "உங்கள் விருப்பம் இந்த உலாவியில் சேமிக்கப்படும். தள அடிப்பகுதியில் அல்லது இந்தப் பக்கத்தில் உள்ள குக்கீ விருப்பங்கள் மூலம் அதை மாற்றவும் அல்லது திரும்பப் பெறவும். திரும்பப் பெற்றதும் இந்தப் பக்கத்தில் பயன்பாட்டு அளவீடு உடனே நிறுத்தப்பட்டு நிலுவையில் உள்ள அளவீட்டுக் கோரிக்கைகள் ரத்து செய்யப்படும். இந்தத் தேர்வைப் பொருட்படுத்தாமல் விளம்பரங்கள் முடக்கப்பட்டுள்ளன. பிற Google சேவைகளில் விளம்பரங்கள் தெரிந்தால், Google Ads Settings-இல் அவற்றின் தனிப்பயனாக்கத்தை நிர்வகிக்கலாம்.",
+      "regions": "இந்தத் தளத்தின் விருப்பப் பலகை Google சான்றளித்த ஒப்புதல் மேலாண்மைத் தளம் அல்ல; இது சட்ட இணக்கத்தை உறுதி செய்வதில்லை. EEA, UK அல்லது சுவிட்சர்லாந்து பயனர்களுக்கு தனிப்பயன் விளம்பரங்களை வழங்கும் முன், பொருந்தும் தற்போதைய IAB Europe TCF தேவைகளுடன் இணைந்த Google சான்றளித்த CMP-ஐ தள உரிமையாளர் பயன்படுத்த வேண்டும். இங்கு அத்தகைய CMP அமைக்கப்படவில்லை.",
+      "retention": "உலாவியில் செயலாக்கப்படும் கோப்புகளின் உள்ளடக்கம் Formzilo-க்கு வராது. சேமித்த உலாவித் தரவு, நீங்கள் அழிக்கும் வரை அல்லது உலாவி நீக்கும் வரை இந்தச் சாதனத்தில் இருக்கும். இந்தப் பக்கத்தில் உள்ள அனைத்து உள்ளூர் தரவையும் அழி என்ற கட்டுப்பாடு Formzilo சேமிப்பையும் இணையமில்லா பயன்பாட்டுக் கேச்சையும் நீக்கும். இது வழங்குநரின் சேவையகப் பதிவுகளையோ பிற சேவைகளின் தரவையோ நீக்காது.",
+      "storageHeading": "உலாவிச் சேமிப்பு கட்டுப்பாடுகள்",
+      "storageUnavailable": "இந்தச் சூழலில் உலாவிச் சேமிப்பு மதிப்பீடு கிடைக்கவில்லை.",
+      "ocrAssets": "OCR மொழிக் கோப்புகள் தேவைக்கேற்ப இந்தத் தளத்திலிருந்து ஏற்றப்படும்; பதிவேற்றிய கோப்புகள் அவற்றில் சேராது.",
+      "clearCache": "பயன்பாட்டுக் கேச்சை அழி",
+      "clearAll": "இந்தச் சாதனத்தில் உள்ள உள்ளூர் தரவை அழி",
+      "clearPrompt": "இந்தச் சாதனத்தில் உள்ள Formzilo தரவு அனைத்தையும் அழிக்கவா?",
+      "confirm": "அழிப்பதை உறுதிசெய்",
+      "cancel": "ரத்து செய்",
+      "cacheCleared": "இணையமில்லா பயன்பாட்டுக் கேச் அழிக்கப்பட்டது. சேமித்த விருப்பங்கள் வைக்கப்பட்டன.",
+      "cacheError": "இந்த உலாவிச் சூழலில் இணையமில்லா கேச்சை அழிக்க முடியவில்லை.",
+      "dataCleared": "Formzilo சேமித்த உலாவித் தரவு அழிக்கப்பட்டது. தொடர்பில்லாத உலாவித் தரவு பாதுகாக்கப்பட்டது.",
+      "children": "Formzilo-வில் பதிவு அல்லது தனிப்பட்ட சுயவிவரம் தேவையில்லை; குழந்தைகள் தனிப்பட்ட விவரங்களை வழங்குமாறு உலாவிக் கருவிகள் கேட்பதில்லை. மேலே கூறியபடி, வழக்கமான ஹோஸ்டிங் கோரிக்கைகளில் தொழில்நுட்பத் தகவல்கள் இருக்கலாம். இது வயது சரிபார்ப்பு அல்லது சட்ட இணக்கச் சான்று அல்ல."
+    },
     "nav": {
       "home": "முகப்பு",
       "flow": "Flow",
@@ -156,7 +214,7 @@
       "examKits": "தேர்வு தொகுப்புகள்",
       "calculators": "கணிப்பான்கள்",
       "customKbResizer": "KB அளவு மாற்றி",
-      "imageToPdf": "படம் -> PDF",
+      "imageToPdf": "படம் → PDF",
       "pdfTools": "PDF கருவிகள்",
       "documentTools": "ஆவணக் கருவிகள்",
       "studentTools": "மாணவர் கருவிகள்",
@@ -203,7 +261,7 @@
     },
     "consent": {
       "title": "தனியுரிமை & குக்கீ விருப்பங்கள்",
-      "body": "Formzilo உங்கள் கோப்புகளை உலாவியிலேயே 100% செயலாக்குகிறது. உங்கள் அனுமதியுடன் மட்டும் Plausible தேர்ந்தெடுத்த கருவிச் செயல்களைக் கணக்கிடலாம். விளம்பரங்கள் முடக்கப்பட்டுள்ளன.",
+      "body": "Formzilo தேர்ந்தெடுக்கப்பட்ட கோப்புகளை உங்கள் உலாவியில் செயலாக்குகிறது; அவற்றை Formzilo-க்கு பதிவேற்றாது. விளம்பரங்களும் Plausible பயன்பாட்டு அளவீடும் தற்போது முடக்கப்பட்டுள்ளன. இந்தப் பலகை உங்கள் விருப்பங்களை உள்ளூரில் சேமிக்கும்; எந்தச் சேவையையும் இயக்காது, சான்றளிக்கப்பட்ட விளம்பர CMP-யாகவும் செயல்படாது.",
       "acceptAll": "அனைத்தையும் ஏற்கவும்",
       "essentialOnly": "அத்தியாவசியமானவை மட்டும்",
       "manage": "அமைப்புகள்",
@@ -217,6 +275,12 @@
         "seoDescription": "இந்திய தேர்வுகளுக்கான புகைப்படம், கையொப்பம் மற்றும் PDF கோப்புகளை உங்கள் உலாவியிலேயே 100% பாதுகாப்பாக தயார் செய்யுங்கள்.",
         "heroTitle": "தேர்வு புகைப்படம், கையொப்பம் & PDF-களை உங்கள் உலாவியிலேயே பாதுகாப்பாகத் தயார் செய்யுங்கள்",
         "heroSubtitle": "இந்திய தேர்வு இணையதளங்களுக்காக வடிவமைக்கப்பட்ட கைபேசி-முதல் கருவித் தொகுப்பு. உங்கள் கோப்புகள் சாதனத்தை விட்டு வெளியேறாது.",
+        "faqs": [
+          { "question": "என் புகைப்படங்கள், கையொப்பங்கள் அல்லது PDF சேவையகத்திற்கு பதிவேற்றப்படுமா?", "answer": "இல்லை. Formzilo உலாவிக் கருவிகள் கோப்புகளை உங்கள் சாதனத்திலேயே செயலாக்குகின்றன. தேர்ந்தெடுத்த கோப்புகள் Formzilo சேவையகங்களுக்கு அனுப்பப்படுவதில்லை." },
+          { "question": "JPG கோப்புகளில் 200 அல்லது 300 DPI விவரங்களை Formzilo அமைக்குமா?", "answer": "ஆம். JPEG DPI Changer மற்றும் Exam Kits தேர்ந்தெடுத்த 200 அல்லது 300 DPI மதிப்பை JPEG JFIF APP0 தலைப்பில் எழுதுகின்றன. பிக்சல் அளவை மாற்றாமல் வெளியீட்டு பைட்டுகளையும் சரிபார்க்கின்றன." },
+          { "question": "குறைந்தபட்ச KB அளவுக்குக் குறைவான புகைப்படங்களை தேர்வு தளங்கள் ஏன் நிராகரிக்கின்றன?", "answer": "தேர்வு தளங்கள் கோப்பின் குறைந்தபட்ச மற்றும் அதிகபட்ச அளவைச் சரிபார்க்கலாம். Formzilo பொருத்தமான வெளியீட்டைத் தேடி, கோப்பை வேண்டிய குறைந்தபட்ச அளவுக்கு கொண்டுவர முடியாவிட்டால் தெரிவிக்கும்." },
+          { "question": "Android அல்லது iPhone உலாவியில் Formzilo-ஐப் பயன்படுத்தலாமா?", "answer": "ஆம். பகிரப்பட்ட பணியிடங்கள் தொடுதிரை கட்டுப்பாடுகளுக்காக வடிவமைக்கப்பட்டுள்ளன. தேவையான பயன்பாட்டுக் கோப்புகள் கேச்சில் இருந்தால் சில கருவிகள் இணையமின்றியும் இயங்கலாம்." }
+        ],
         "pillarsTitle": "தனியுரிமை மற்றும் துல்லியத்தின் அடிப்படை",
         "pillars": [
           {
@@ -237,7 +301,7 @@
       },
       "examKits": {
         "seoTitle": "தேர்வு தொகுப்புகள் | Formzilo",
-        "seoDescription": "இந்திய தேர்வுகளுக்கான சரிபார்க்கப்பட்ட புகைப்படம் மற்றும் கையொப்ப அளவுகோல்கள்.",
+        "seoDescription": "இந்தியத் தேர்வுகளுக்கான புகைப்படம் மற்றும் கையொப்பத்தைத் தயாரிக்க, தற்போதைய அதிகாரப்பூர்வ அறிவிப்பில் உள்ள அளவுகளை நீங்களே உள்ளிடுங்கள்.",
         "heading": "தேர்வு தொகுப்புகள்",
         "description": "அதிகாரப்பூர்வ ஆதாரங்களுடன் கூடிய ஒரு-கிளிக் தேர்வு மற்றும் விசா அளவுகோல்கள்."
       },
@@ -248,9 +312,9 @@
         "description": "துல்லியமான KB சுருக்கம், பெயர் மற்றும் தேதி அச்சிடுதல், மற்றும் JPG மாற்றம்."
       },
       "imageToPdf": {
-        "seoTitle": "படம் -> PDF | Formzilo",
+        "seoTitle": "படம் → PDF | Formzilo",
         "seoDescription": "சான்றிதழ் படங்களை உங்கள் உலாவியிலேயே PDF-ஆக மாற்றி சுருக்குங்கள்.",
-        "heading": "படம் -> PDF",
+        "heading": "படம் → PDF",
         "description": "சான்றிதழ் படங்களை A4 PDF-ஆக மாற்றி துல்லியமான KB அளவுக்குள் சுருக்கும் கருவி."
       },
       "pdfTools": {
@@ -289,6 +353,32 @@
     "privacy": {
       "badge": "100% क्लाइंट-साइड प्रोसेसिंग",
       "statement": "आपकी सभी फ़ोटो, हस्ताक्षर, अंगूठे के निशान और PDF आपके डिवाइस पर ही प्रोसेस होते हैं। कोई भी फ़ाइल सर्वर पर नहीं भेजी जाती।"
+    },
+    "privacyDisclosure": {
+      "heading": "विज्ञापन, एनालिटिक्स और आपका डेटा",
+      "files": "Formzilo के ब्राउज़र टूल में चुनी गई फ़ाइलें आपके डिवाइस पर प्रोसेस होती हैं। ये टूल फ़ाइल की सामग्री Formzilo सर्वर पर अपलोड नहीं करते। इसमें आपके डिवाइस के ब्राउज़र एक्सटेंशन या दूसरे सॉफ़्टवेयर शामिल नहीं हैं।",
+      "storage": "Formzilo की प्राथमिकता सेटिंग कुकी के बजाय ब्राउज़र के लोकल स्टोरेज का उपयोग करती हैं। ऑफ़लाइन ऐप और सार्वजनिक OCR फ़ाइलों के लिए ब्राउज़र कैश भी उपयोग होता है। सहेजी गई प्राथमिकताएँ और टूल डेटा आपके हटाने तक या ब्राउज़र के साफ़/हटाने तक रह सकते हैं। नीचे के नियंत्रण Formzilo से जुड़ी स्टोरेज कुंजियाँ और ऐप कैश हटाते हैं; डाउनलोड, बैकअप, दूसरी साइटों का डेटा या असंबंधित ब्राउज़र डेटा नहीं।",
+      "ads": "इस बिल्ड में विज्ञापन बंद हैं: AdSense कोड और विज्ञापन अनुरोध चालू नहीं हैं, और Formzilo विज्ञापन कुकी सेट नहीं करता। भविष्य में विज्ञापन चालू होने पर Google और बताए गए अन्य विज्ञापन विक्रेता पिछली विज़िट के आधार पर विज्ञापन वैयक्तिकृत करने के लिए कुकी या समान तकनीक इस्तेमाल कर सकते हैं। विज्ञापन चालू करने से पहले विक्रेता सूची और विकल्प देने होंगे।",
+      "googleData": "पढ़ें कि Google अपनी सेवाओं का उपयोग करने वाली साइटों या ऐप से मिली जानकारी का उपयोग कैसे करता है।",
+      "googleAdsSettings": "Google विज्ञापन सेटिंग",
+      "cloudflareLink": "Cloudflare निजता नीति",
+      "analytics": "इस बिल्ड में Plausible एनालिटिक्स बंद हैं, इसलिए Formzilo एनालिटिक्स इवेंट नहीं भेजता। भविष्य में चालू होने पर इवेंट के लिए कॉन्फ़िगरेशन चालू होना और आपकी सहेजी हुई सहमति दोनों ज़रूरी होंगे। डेटा केवल चुने हुए टूल पहचान और स्वीकृत इवेंट श्रेणियों तक सीमित होगा; फ़ाइलें, फ़ाइल नाम, दर्ज की गई जानकारी या पूरा पेज URL नहीं भेजे जाएंगे। चालू करने से पहले प्रदाता और अनुरोध मेटाडेटा का उपयोग बताया जाएगा।",
+      "hosting": "होस्टिंग और डिलीवरी प्रदाता सेवा और सुरक्षा के लिए IP पता तथा तकनीकी अनुरोध विवरण जैसे मेटाडेटा प्रोसेस कर सकता है। लॉग कितने समय रखे जाते हैं, यह सक्रिय प्रदाता कॉन्फ़िगरेशन और शर्तों पर निर्भर करता है; Formzilo यहाँ कोई निश्चित अवधि का दावा नहीं करता। प्रदाता की निजता जानकारी देखें।",
+      "choices": "आपकी प्राथमिकता इसी ब्राउज़र में सहेजी जाती है। इसे साइट के फ़ुटर या इस पेज में कुकी प्राथमिकताएँ खोलकर बदलें या वापस लें। वापस लेने पर इस पेज में एनालिटिक्स तुरंत बंद हो जाते हैं और लंबित एनालिटिक्स अनुरोध रद्द होते हैं। इस विकल्प से विज्ञापन चालू नहीं होते। यदि आपको दूसरी Google सेवाओं पर विज्ञापन दिखें, तो Google Ads Settings में वैयक्तिकरण नियंत्रित करें।",
+      "regions": "इस साइट का प्राथमिकता पैनल Google-प्रमाणित सहमति प्रबंधन प्लेटफ़ॉर्म नहीं है और कानूनी अनुपालन का दावा नहीं करता। EEA, UK या स्विट्ज़रलैंड के लोगों को वैयक्तिकृत विज्ञापन दिखाने से पहले प्रकाशक को लागू मौजूदा IAB Europe TCF आवश्यकताओं से जुड़ा Google-प्रमाणित CMP इस्तेमाल करना होगा। यहाँ ऐसा CMP सेट अप नहीं है।",
+      "retention": "ब्राउज़र-लोकल टूल से प्रोसेस की गई फ़ाइलों की सामग्री Formzilo को नहीं मिलती। सहेजा गया ब्राउज़र डेटा आपके हटाने या ब्राउज़र के साफ़ करने तक डिवाइस पर रहता है। इस पेज का सभी स्थानीय डेटा मिटाएँ नियंत्रण Formzilo से जुड़ी सहेजी गई कुंजियाँ और ऑफ़लाइन ऐप कैश हटाता है। इससे होस्टिंग प्रदाता के लॉग या अन्य सेवाओं का डेटा नहीं मिटता।",
+      "storageHeading": "ब्राउज़र स्टोरेज नियंत्रण",
+      "storageUnavailable": "इस संदर्भ में ब्राउज़र स्टोरेज का अनुमान उपलब्ध नहीं है।",
+      "ocrAssets": "OCR भाषा फ़ाइलें ज़रूरत पड़ने पर इसी वेबसाइट से लोड होती हैं और इनमें अपलोड की गई फ़ाइलें शामिल नहीं होतीं।",
+      "clearCache": "ऐप कैश साफ़ करें",
+      "clearAll": "इस डिवाइस का सभी स्थानीय डेटा मिटाएँ",
+      "clearPrompt": "इस डिवाइस का Formzilo डेटा मिटाएँ?",
+      "confirm": "मिटाने की पुष्टि करें",
+      "cancel": "रद्द करें",
+      "cacheCleared": "ऑफ़लाइन ऐप कैश साफ़ हुआ। सहेजी गई प्राथमिकताएँ रखी गईं।",
+      "cacheError": "इस ब्राउज़र संदर्भ में ऑफ़लाइन कैश साफ़ नहीं हो सका।",
+      "dataCleared": "Formzilo का सहेजा ब्राउज़र डेटा मिटा दिया गया। असंबंधित ब्राउज़र डेटा सुरक्षित रहा।",
+      "children": "Formzilo में पंजीकरण या निजी प्रोफ़ाइल आवश्यक नहीं है, और इसके ब्राउज़र टूल बच्चों से निजी जानकारी नहीं माँगते। ऊपर बताए अनुसार सामान्य होस्टिंग अनुरोधों में तकनीकी मेटाडेटा हो सकता है। यह उम्र-जाँच या कानूनी अनुपालन का प्रमाण नहीं है।"
     },
     "nav": {
       "home": "होम",
@@ -344,7 +434,7 @@
     },
     "consent": {
       "title": "गोपनीयता और कुकी प्राथमिकताएं",
-      "body": "Formzilo आपकी फ़ोटो और PDF को बिना किसी सर्वर अपलोड के 100% ब्राउज़र में प्रोसेस करता है। आपकी सहमति से Plausible चुनिंदा टूल गतिविधियाँ गिन सकता है। विज्ञापन बंद हैं।",
+      "body": "Formzilo चुनी हुई फ़ाइलों को आपके ब्राउज़र में प्रोसेस करता है और उन्हें Formzilo पर अपलोड नहीं करता। विज्ञापन और Plausible एनालिटिक्स अभी बंद हैं। यह पैनल आपकी पसंद स्थानीय रूप से सहेजता है; इससे कोई सेवा चालू नहीं होती और यह प्रमाणित विज्ञापन CMP नहीं है।",
       "acceptAll": "सभी स्वीकार करें",
       "essentialOnly": "केवल आवश्यक",
       "manage": "प्रबंधित करें",
@@ -358,6 +448,12 @@
         "seoDescription": "भारतीय परीक्षाओं के लिए फ़ोटो, हस्ताक्षर, अंगूठे के निशान और PDF को 100% अपने ब्राउज़र में सुरक्षित रूप से तैयार करें।",
         "heroTitle": "परीक्षा फ़ोटो, हस्ताक्षर और PDF अपने ब्राउज़र में निजी रूप से तैयार करें",
         "heroSubtitle": "भारतीय परीक्षा पोर्टलों के लिए मोबाइल-फ़र्स्ट उपयोगिता मंच। आपकी हर फ़ाइल शुरुआत से अंत तक आपके डिवाइस पर रहती है।",
+        "faqs": [
+          { "question": "क्या मेरी फ़ोटो, हस्ताक्षर या PDF किसी सर्वर पर अपलोड होते हैं?", "answer": "नहीं। Formzilo के ब्राउज़र टूल फ़ाइलों को आपके डिवाइस पर ही प्रोसेस करते हैं। चुनी गई फ़ाइलें Formzilo सर्वर पर नहीं भेजी जातीं।" },
+          { "question": "क्या Formzilo JPG फ़ाइलों में 200 या 300 DPI मेटाडेटा सेट करता है?", "answer": "हाँ। JPEG DPI Changer और Exam Kits चुना गया 200 या 300 DPI मान JPEG JFIF APP0 हेडर में लिखते हैं। पिक्सेल आकार बदले बिना आउटपुट बाइट्स की जाँच भी करते हैं।" },
+          { "question": "न्यूनतम KB आकार से छोटी फ़ोटो परीक्षा पोर्टल क्यों अस्वीकार करते हैं?", "answer": "परीक्षा पोर्टल फ़ाइल के न्यूनतम और अधिकतम आकार दोनों जाँच सकते हैं। Formzilo उपयुक्त आउटपुट खोजता है और फ़ाइल को माँगे गए न्यूनतम आकार तक न पहुँचा पाने पर बताता है।" },
+          { "question": "क्या मैं Android या iPhone ब्राउज़र में Formzilo चला सकता हूँ?", "answer": "हाँ। साझा वर्कस्पेस मोबाइल टच नियंत्रणों के लिए बनाए गए हैं। ज़रूरी ऐप फ़ाइलें कैश हो जाने पर कुछ टूल ऑफ़लाइन भी चल सकते हैं।" }
+        ],
         "pillarsTitle": "गोपनीयता और सटीकता पर आधारित",
         "pillars": [
           {

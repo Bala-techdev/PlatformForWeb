@@ -40,7 +40,7 @@ export function cancelPendingAdSenseLoad() {
 
 /**
  * Sets Google Consent Mode v2 defaults (denied) before any Google tag executes.
- * Keeps ad_personalization denied until a Google-certified TCF v2.2 CMP is integrated.
+ * Advertising stays denied until owner-authorized ad code and a certified CMP are integrated.
  */
 export function ensureGoogleConsentDefaults() {
   if (typeof window === 'undefined' || consentDefaultsInitialized) {
@@ -63,19 +63,20 @@ export function ensureGoogleConsentDefaults() {
 }
 
 /**
- * Updates Google Consent Mode v2 from local ConsentBanner preferences.
- * Note: ad_personalization remains 'denied' until a certified TCF v2.2 CMP is active.
+ * Keeps Google advertising signals denied because local preferences cannot
+ * authorize ads. Analytics storage remains tied to the explicit local choice.
  */
-export function updateGoogleConsentMode({ ads = false, analytics = false } = {}) {
-  latestAdConsent = ads === true;
+export function updateGoogleConsentMode({ analytics = false } = {}) {
+  // The local preference panel is not a certified CMP and cannot authorize ads.
+  latestAdConsent = false;
   if (!latestAdConsent) {
     cancelPendingAdSenseLoad();
   }
   if (typeof window === 'undefined') return;
   ensureGoogleConsentDefaults();
   window.gtag('consent', 'update', {
-    ad_storage: latestAdConsent ? 'granted' : 'denied',
-    ad_user_data: latestAdConsent ? 'granted' : 'denied',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
     ad_personalization: 'denied',
     analytics_storage: analytics ? 'granted' : 'denied',
   });

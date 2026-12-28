@@ -1,3 +1,4 @@
+import { useCopy } from '../locales/useCopy.js';
 import { lazy } from 'react';
 import { ClientSuspense } from '../components/ClientSuspense.jsx';
 import { useParams } from 'react-router-dom';
@@ -26,19 +27,22 @@ const DocumentPackTool = lazy(() =>
   import('../components/DocumentPackTool.jsx').then((m) => ({ default: m.DocumentPackTool }))
 );
 
-function ToolSkeleton() {
+function ToolSkeleton({ label }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      Loading local browser tool...
+      {label}
     </div>
   );
 }
 
 export default function Phase3ToolRoutePage({ toolPath }) {
+  const tr = useCopy();
   const { exam: routeExamSlug } = useParams();
   const tool = findPhase3ToolByPath(toolPath);
   if (!tool) return <NotFoundPage />;
 
+  const localizePhase3 = tool.kind === 'photo-checker' || tool.kind === 'sign-pdf' || tool.kind === 'document-scanner';
+  const tx = localizePhase3 ? tr : text => text;
   const editorial = PHASE3_TOOL_CONTENT[tool.id] || null;
   const effectivePath = routeExamSlug ? `/document-pack/${routeExamSlug}` : tool.path;
   const pageContent = PAGE_CONTENT_BY_PATH[effectivePath] || null;
@@ -48,20 +52,20 @@ export default function Phase3ToolRoutePage({ toolPath }) {
 
   const visibleTitle = exam
     ? `${exam.name} Document Pack`
-    : tool.h1;
+    : tx(tool.h1);
   const seoTitle = exam
     ? `${exam.name} Document Pack ZIP Maker | Formzilo`
-    : tool.seoTitle;
+    : tx(tool.seoTitle);
   const seoDescription = exam
     ? `Prepare a browser-local ${exam.name} document pack with checklists and downloadable files. Files remain on your device.`
-    : tool.seoDescription;
+    : tx(tool.seoDescription);
 
   const relatedToolLinks = (tool.relatedPaths || []).map((p) => {
     const match = findPhase3ToolByPath(p);
     return {
       to: p,
       label: match ? match.name : p.replace(/^\//, '').replace(/-/g, ' '),
-      description: match ? match.subtitle : 'Open local browser utility.',
+      description: match ? tx(match.subtitle) : tx('Open local browser utility.'),
     };
   });
 
@@ -72,15 +76,15 @@ export default function Phase3ToolRoutePage({ toolPath }) {
       name: visibleTitle,
       url: `${SITE_ORIGIN}${effectivePath}`,
       applicationCategory: 'UtilitiesApplication',
-      operatingSystem: 'Any (Browser-Local)',
+      operatingSystem: tx('Any (Browser-Local)'),
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
     },
     {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
-        { '@type': 'ListItem', position: 2, name: 'Document & Photo Tools', item: `${SITE_ORIGIN}/document-tools` },
+        { '@type': 'ListItem', position: 1, name: tx('Home'), item: `${SITE_ORIGIN}/` },
+        { '@type': 'ListItem', position: 2, name: tx('Document & Photo Tools'), item: `${SITE_ORIGIN}/document-tools` },
         { '@type': 'ListItem', position: 3, name: visibleTitle, item: `${SITE_ORIGIN}${effectivePath}` },
       ],
     },
@@ -91,8 +95,8 @@ export default function Phase3ToolRoutePage({ toolPath }) {
             '@type': 'FAQPage',
             mainEntity: faqList.map((f) => ({
               '@type': 'Question',
-              name: f.question,
-              acceptedAnswer: { '@type': 'Answer', text: f.answer },
+              name: tx(f.question),
+              acceptedAnswer: { '@type': 'Answer', text: tx(f.answer) },
             })),
           },
         ]
@@ -132,17 +136,18 @@ export default function Phase3ToolRoutePage({ toolPath }) {
         toolId={`phase3-${tool.id}`}
         canonicalPath={effectivePath}
         backTo="/document-tools"
-        backLabel="Document & Photo Tools"
-        badgeCategory={tool.badge}
-        title={exam ? `${exam.name} Document Pack` : tool.h1}
+        backLabel={tx('Document & Photo Tools')}
+        badgeCategory={tx(tool.badge)}
+        title={visibleTitle}
         subtitle={exam
           ? `Build and download a local ${exam.name} document preparation pack.`
-          : tool.subtitle}
+          : tx(tool.subtitle)}
+        localizePageContent={localizePhase3}
         toolEditorial={editorial}
         pageContent={pageContent}
         relatedToolLinks={relatedToolLinks}
       >
-        <ClientSuspense fallback={<ToolSkeleton />}>{renderTool()}</ClientSuspense>
+        <ClientSuspense fallback={<ToolSkeleton label={tx('Loading local browser tool...')} />}>{renderTool()}</ClientSuspense>
       </ToolPageLayout>
     </>
   );

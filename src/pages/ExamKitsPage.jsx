@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { ChevronDown, ShieldCheck } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { DiscoveryLink as Link } from '../components/DiscoveryLink.jsx';
 import { SeoHead } from '../components/SeoHead.jsx';
 import { PortalDirectory } from '../components/PortalDirectory.jsx';
 import { ExamRequirementComparison } from '../components/ExamRequirementComparison.jsx';
 import { useLanguage } from '../hooks/useLanguage.js';
 import { EXAMS } from '../data/exams.js';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
+import { useCopy } from '../locales/useCopy.js';
 
 const HUB_FAQS = [
   {
@@ -37,6 +38,7 @@ const HUB_FAQS = [
 ];
 
 export default function ExamKitsPage() {
+  const tr = useCopy();
   const { t } = useLanguage();
   const page = t.pages.examKits;
   const [openFaq, setOpenFaq] = useState(0);
@@ -71,10 +73,10 @@ export default function ExamKitsPage() {
       '@type': 'FAQPage',
       mainEntity: HUB_FAQS.map((faq) => ({
         '@type': 'Question',
-        name: faq.question,
+        name: tr(faq.question),
         acceptedAnswer: {
           '@type': 'Answer',
-          text: faq.answer,
+          text: tr(faq.answer),
         },
       })),
     },
@@ -98,7 +100,7 @@ export default function ExamKitsPage() {
             {page.heading}
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-300">
-            Browser-local presets for Indian exams, government IDs, and international passport or visa photos. Formzilo is independent—the official notification always decides. Check each kit&apos;s status and official source link before submitting.
+            {tr('Browser-local presets for Indian exams, government IDs, and international passport or visa photos. Formzilo is independent—the official notification always decides. Check each kit’s status and official source link before submitting.')}
           </p>
         </header>
 
@@ -109,13 +111,13 @@ export default function ExamKitsPage() {
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5 dark:border-slate-800 dark:bg-slate-900">
           <div className="space-y-2">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-              How Exam &amp; Visa Kits Work — And How to Verify Presets
+              {tr('How Exam & Visa Kits Work — And How to Verify Presets')}
             </h2>
             <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              Each Formzilo Exam Kit gives you a manual browser-local workspace paired with direct links to the conducting authority’s official portal. Currently, zero of the 231 tracked exam rules are marked officially verified, so kits do not prefill unverified dimensions or file-size limits as authoritative defaults—you always confirm exact requirements in your active notification PDF and enter them directly.
+              {tr('Each Formzilo Exam Kit gives you a manual browser-local workspace paired with direct links to the conducting authority’s official portal. Currently, zero of the 231 tracked exam rules are marked officially verified, so kits do not prefill unverified dimensions or file-size limits as authoritative defaults—you always confirm exact requirements in your active notification PDF and enter them directly.')}
             </p>
             <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              How to choose between tools: open a dedicated Exam Kit above for authority-specific portal checklists (TNPSC, UPSC, SSC, IBPS, NEET, and more); use <Link to="/custom-kb-resizer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Custom KB Resizer</Link> for any unlisted recruitment board or university form; use <Link to="/photo-background" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Photo Background Tools</Link> if a home wall shows grey shadows; and use <Link to="/photo-signature-joiner" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Photo + Signature Joiner</Link> only when an active notice requests a combined image.
+              {tr('How to choose between tools: open a dedicated Exam Kit above for authority-specific portal checklists (TNPSC, UPSC, SSC, IBPS, NEET, and more); use')} <Link to="/custom-kb-resizer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">{tr.route('/custom-kb-resizer', 'Custom KB Resizer')}</Link> {tr('for any unlisted recruitment board or university form; use')} <Link to="/photo-background" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">{tr.route('/photo-background', 'Photo Background Tools')}</Link> {tr('if a home wall shows grey shadows; and use')} <Link to="/photo-signature-joiner" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">{tr.route('/photo-signature-joiner', 'Photo + Signature Joiner')}</Link> {tr('only when an active notice requests a combined image.')}
             </p>
           </div>
 
@@ -142,29 +144,29 @@ export default function ExamKitsPage() {
                 to={g.to}
                 className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-800/40"
               >
-                <p className="text-xs font-bold text-indigo-700 dark:text-indigo-300">{g.title}</p>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{g.desc}</p>
+                <p className="text-xs font-bold text-indigo-700 dark:text-indigo-300">{tr.route(g.to, g.title)}</p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">{tr.hint({ route: g.to, shortDescription: g.desc })}</p>
               </Link>
             ))}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">TNPSC Candidate Workflow</h3>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">{tr('TNPSC Candidate Workflow')}</h3>
               <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                Open the <Link to="/tnpsc-photo-resizer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">TNPSC Kit</Link>, verify current OTR requirements on tnpsc.gov.in, enter the active notice limits manually, and enable the optional Name &amp; Date strip only if your notice requests it.
+                {tr('Open the')} <Link to="/tnpsc-photo-resizer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">{tr.route('/tnpsc-photo-resizer', 'TNPSC Kit')}</Link>{tr(', verify current OTR requirements on tnpsc.gov.in, enter the active notice limits manually, and enable the optional Name & Date strip only if your notice requests it.')}
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">UPSC Candidate Workflow</h3>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">{tr('UPSC Candidate Workflow')}</h3>
               <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                Open the <Link to="/upsc-photo-resizer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">UPSC Kit</Link>, check whether your active cycle uses live capture or uploaded files on upsconline.nic.in, enter verified bounds manually, and inspect legibility at full zoom.
+                {tr('Open the')} <Link to="/upsc-photo-resizer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">{tr.route('/upsc-photo-resizer', 'UPSC Kit')}</Link>{tr(', check whether your active cycle uses live capture or uploaded files on upsconline.nic.in, enter verified bounds manually, and inspect legibility at full zoom.')}
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Passport &amp; Visa Workflow</h3>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">{tr('Passport & Visa Workflow')}</h3>
               <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                Switch to the International tab above for <Link to="/exam-kits/us-ds-160" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">US DS-160</Link>, UK Passport, Schengen, Canada IRCC, Australia, or UAE authority links, then prepare unedited captures with manual settings.
+                {tr('Switch to the International tab above for')} <Link to="/exam-kits/us-ds-160" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">US DS-160</Link>{tr(', UK Passport, Schengen, Canada IRCC, Australia, or UAE authority links, then prepare unedited captures with manual settings.')}
               </p>
             </div>
           </div>
@@ -172,7 +174,7 @@ export default function ExamKitsPage() {
 
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-            Frequently Asked Questions About Exam &amp; Visa Photo Kits
+            {tr('Frequently Asked Questions About Exam & Visa Photo Kits')}
           </h2>
           <div className="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
             {HUB_FAQS.map((faq, idx) => {
@@ -185,14 +187,14 @@ export default function ExamKitsPage() {
                     onClick={() => setOpenFaq(isOpen ? -1 : idx)}
                     className="flex min-h-[44px] w-full items-center justify-between gap-3 text-left text-sm font-semibold text-slate-900 hover:text-indigo-700 dark:text-white dark:hover:text-indigo-400"
                   >
-                    <span>{faq.question}</span>
+                    <span>{tr(faq.question)}</span>
                     <ChevronDown
                       className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${isOpen ? 'rotate-180' : ''}`}
                       aria-hidden="true"
                     />
                   </button>
                   <p hidden={!isOpen} className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                    {faq.answer}
+                    {tr(faq.answer)}
                   </p>
                 </div>
               );

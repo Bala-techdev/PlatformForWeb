@@ -15,8 +15,11 @@ import {
 } from './DocumentToolShell.jsx';
 import { convertDocxToPdf } from '../utils/wordToPdf.js';
 import { triggerBlobDownload } from '../utils/download.js';
+import { useCopy } from '../locales/useCopy.js';
+import { translatePdfMessage } from '../locales/pdfMessages.js';
 
 export function WordToPdfTool() {
+  const tr = useCopy();
   const [file, setFile] = useState(null);
   const [pageSize, setPageSize] = useState('a4');
   const [orientation, setOrientation] = useState('portrait');
@@ -40,12 +43,12 @@ export function WordToPdfTool() {
     const lower = chosen.name.toLowerCase();
     if (lower.endsWith('.doc')) {
       setError(
-        'Legacy binary .doc files are not supported. Please save your document as .docx in Word or Google Docs first.'
+        tr('Legacy binary .doc files are not supported. Please save your document as .docx in Word or Google Docs first.')
       );
       return;
     }
     if (!lower.endsWith('.docx')) {
-      setError('Unsupported file type. Please select a .docx Word document.');
+      setError(tr('Unsupported file type. Please select a .docx Word document.'));
       return;
     }
     setFile(chosen);
@@ -95,7 +98,7 @@ export function WordToPdfTool() {
       if (err?.code === 'CONVERSION_CANCELLED' || cancelledRef.current) {
         return;
       }
-      setError(err instanceof Error ? err.message : 'Unable to convert .docx to PDF.');
+      setError(translatePdfMessage(err instanceof Error ? err.message : 'Unable to convert .docx to PDF.', tr));
     } finally {
       setProcessing(false);
     }
@@ -112,13 +115,13 @@ export function WordToPdfTool() {
     <DocumentToolErrorBoundary>
       <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
         <DocumentPrivacyBanner />
-        <p role="note">Review page breaks, fonts, complex tables, headers and floating images before sharing. DOCX layout can shift or elements can be omitted.</p>
+        <p role="note">{tr('Review page breaks, fonts, complex tables, headers and floating images before sharing. DOCX layout can shift or elements can be omitted.')}</p>
         {result && <PdfReview output files={[result.blob]}/>}
 
         <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
           <span>
-            <strong>Best for simple documents:</strong> Text reports, resumes, essays, and formal letters convert with crisp selectable text. Complex layouts (floating text boxes, merged-cell tables, uncommon fonts) may reflow.
+            <strong>{tr('Best for simple documents:')}</strong> {tr('Text reports, resumes, essays, and formal letters convert with crisp selectable text. Complex layouts (floating text boxes, merged-cell tables, uncommon fonts) may reflow.')}
           </span>
         </div>
 
@@ -147,14 +150,14 @@ export function WordToPdfTool() {
                 onClick={resetAll}
                 className="min-h-[36px] text-xs font-semibold text-slate-600 hover:text-rose-600 dark:text-slate-300"
               >
-                Clear
+                {tr('Clear')}
               </button>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div>
                 <label htmlFor="wtp-pagesize" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Page Size
+                  {tr('Page Size')}
                 </label>
                 <select
                   id="wtp-pagesize"
@@ -162,14 +165,14 @@ export function WordToPdfTool() {
                   onChange={(e) => setPageSize(e.target.value)}
                   className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                 >
-                  <option value="a4">A4 (210 x 297 mm)</option>
-                  <option value="letter">US Letter (8.5 x 11 in)</option>
+                  <option value="a4">{tr('A4 (210 x 297 mm)')}</option>
+                  <option value="letter">{tr('US Letter (8.5 x 11 in)')}</option>
                 </select>
               </div>
 
               <div>
                 <label htmlFor="wtp-orient" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Orientation
+                  {tr('Orientation')}
                 </label>
                 <select
                   id="wtp-orient"
@@ -177,14 +180,14 @@ export function WordToPdfTool() {
                   onChange={(e) => setOrientation(e.target.value)}
                   className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                 >
-                  <option value="portrait">Portrait</option>
-                  <option value="landscape">Landscape</option>
+                  <option value="portrait">{tr('Portrait')}</option>
+                  <option value="landscape">{tr('Landscape')}</option>
                 </select>
               </div>
 
               <div>
                 <label htmlFor="wtp-margins" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Margins
+                  {tr('Margins')}
                 </label>
                 <select
                   id="wtp-margins"
@@ -192,15 +195,15 @@ export function WordToPdfTool() {
                   onChange={(e) => setMarginPt(Number(e.target.value))}
                   className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                 >
-                  <option value={36}>Narrow (0.5 in)</option>
-                  <option value={54}>Normal (0.75 in)</option>
-                  <option value={72}>Standard (1.0 in)</option>
+                  <option value={36}>{tr('Narrow (0.5 in)')}</option>
+                  <option value={54}>{tr('Normal (0.75 in)')}</option>
+                  <option value={72}>{tr('Standard (1.0 in)')}</option>
                 </select>
               </div>
 
               <div>
                 <label htmlFor="wtp-font" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Font Fallback
+                  {tr('Font Fallback')}
                 </label>
                 <select
                   id="wtp-font"
@@ -208,9 +211,9 @@ export function WordToPdfTool() {
                   onChange={(e) => setFontFamily(e.target.value)}
                   className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                 >
-                  <option value="helvetica">Helvetica / Sans-Serif</option>
-                  <option value="times">Times New Roman / Serif</option>
-                  <option value="courier">Courier / Monospace</option>
+                  <option value="helvetica">{tr('Helvetica / Sans-Serif')}</option>
+                  <option value="times">{tr('Times New Roman / Serif')}</option>
+                  <option value="courier">{tr('Courier / Monospace')}</option>
                 </select>
               </div>
             </div>
@@ -222,7 +225,7 @@ export function WordToPdfTool() {
                 onChange={(e) => setEmbedImages(e.target.checked)}
                 className="h-4 w-4 rounded border-slate-300 text-indigo-600"
               />
-              <span>Embed inline DOCX images into the PDF</span>
+              <span>{tr('Embed inline DOCX images into the PDF')}</span>
             </label>
 
             {!processing ? (
@@ -232,13 +235,13 @@ export function WordToPdfTool() {
                   onClick={handleConvert}
                   className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700 sm:w-auto"
                 >
-                  Convert DOCX to PDF
+                  {tr('Convert DOCX to PDF')}
                 </button>
               </div>
             ) : (
               <ProcessingProgressBar
                 progress={progress}
-                statusText="Converting DOCX to PDF..."
+                statusText={tr('Converting DOCX to PDF...')}
                 onCancel={() => {
                   cancelledRef.current = true;
                   setProcessing(false);
@@ -257,8 +260,8 @@ export function WordToPdfTool() {
               resultBytes={result.resultBytes}
               extraLabel={
                 result.renderMode === 'visual-fallback'
-                  ? `${result.blockCount} content blocks • Visual pages (non-selectable)`
-                  : `${result.blockCount} content blocks • Selectable text`
+                  ? tr('{count} content blocks • Visual pages (non-selectable)', { count: result.blockCount })
+                  : tr('{count} content blocks • Selectable text', { count: result.blockCount })
               }
               onReset={resetAll}
             />
@@ -271,12 +274,12 @@ export function WordToPdfTool() {
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                 <div className="space-y-1">
                   <p className="font-semibold">
-                    Visual fidelity export used
+                    {tr('Visual fidelity export used')}
                     {result.detectedScripts.length > 0 ? ` (${result.detectedScripts.join(', ')})` : ''}
                   </p>
                   <p>
-                    {result.limitations ||
-                      'Pages were rendered locally as high-resolution images using bundled SIL OFL Noto Sans fonts to keep Indic vowel signs and conjuncts intact. Text in these pages cannot be selected, copied, searched (Ctrl+F), or read directly by screen readers without OCR.'}
+                    {tr(result.limitations ||
+                      'Pages were rendered locally as high-resolution images using bundled SIL OFL Noto Sans fonts to keep Indic vowel signs and conjuncts intact. Text in these pages cannot be selected, copied, searched (Ctrl+F), or read directly by screen readers without OCR.')}
                   </p>
                 </div>
               </div>
@@ -284,7 +287,7 @@ export function WordToPdfTool() {
 
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
               <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Document Content Preview
+                {tr('Document Content Preview')}
               </p>
               <div
                 className="prose prose-sm max-h-64 overflow-y-auto rounded-lg border border-slate-200 bg-white p-4 text-xs text-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
@@ -298,7 +301,7 @@ export function WordToPdfTool() {
               className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
-              Download PDF ({formatBytesCompact(result.resultBytes)})
+              {tr('Download PDF ({size})', { size: formatBytesCompact(result.resultBytes) })}
             </button>
           </div>
         ) : null}

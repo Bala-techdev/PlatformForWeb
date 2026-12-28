@@ -109,7 +109,7 @@ describe('Phase 3 mobile performance, worker fallback & memory cleanup', () => {
     });
 
     expect(container.textContent).toContain('Large image detected');
-    expect(container.textContent).toContain('4000×3000 px');
+    expect(container.textContent).toContain('4,000×3,000 px');
     const heicLink = container.querySelector('a[href="/heic-to-jpg"]');
     expect(heicLink).not.toBeNull();
 

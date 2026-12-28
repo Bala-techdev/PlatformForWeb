@@ -14,6 +14,8 @@ import { createLocalWorkspace, runLocalTask } from '../utils/localTask.js';
 import { emptyRequirements, formats, parseRequirements } from '../utils/smartFix/requirements.js';
 import { reportFor, planFix } from '../utils/smartFix/report.js';
 import { inspectFile, fixFile } from '../utils/smartFix/process.js';
+import { useCopy } from '../locales/useCopy.js';
+import { translateSmartFixMessage, translateSmartFixRow } from '../locales/smartFixMessages.js';
 import './SmartFix.css';
 
 const fields = [
@@ -25,17 +27,18 @@ const fields = [
   ['pageRule','Page limit',['exact','min','max']], ['pages','PDF pages'],
 ];
 
-function Preview({ file, label }) {
+function Preview({ file, label, tr }) {
   return <figure>
     <figcaption>{label}</figcaption>
-    {file ? <img src={file.preview} alt={label + (file.pages ? ' PDF first page' : ' image')} /> :
-      <p>Check a copy to compare it here.</p>}
+    {file ? <img src={file.preview} alt={file.pages ? tr('{label} PDF first page', { label }) : tr('{label} image', { label })} /> :
+      <p>{tr('Check a copy to compare it here.')}</p>}
     {file && <p>{file.format.toUpperCase()} · {file.size.toLocaleString('en-US')} bytes · {file.pages
-      ? 'Page 1 of ' + file.pages : file.width + ' × ' + file.height + ' px'}</p>}
+      ? tr('Page 1 of {total}', { total: file.pages }) : file.width + ' × ' + file.height + ' px'}</p>}
   </figure>;
 }
 
 function Workspace() {
+  const tr = useCopy();
   const [workspace] = useState(createLocalWorkspace);
   const [file, setFile] = useState(null);
   const [source, setSource] = useState(null);
@@ -134,43 +137,43 @@ function Workspace() {
 
   return <div className="sf space-y-5">
     <section className="workspace-panel">
-      <h2>1. Choose a file</h2>
+      <h2>{tr('1. Choose a file')}</h2>
       <FileDropZone accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.webp,.png,.pdf"
         onFiles={files => select(files[0])} compact={Boolean(source)}
         label={source ? 'Replace file' : 'Drop a file, paste or browse'}
         hint="JPEG, PNG, WebP or PDF · 12 MB limit" />
-      <p>Local limits apply before processing. Images up to 6 megapixels and 4096 px per side. PDFs up to 20 pages, subject to a rendering memory limit.</p>
+      <p>{tr('Local limits apply before processing. Images up to 6 megapixels and 4096 px per side. PDFs up to 20 pages, subject to a rendering memory limit.')}</p>
       {file && <div className="flex flex-wrap items-center gap-3">
         <strong>{file.name}</strong>
-        {!source && !busy && <Button onClick={() => select(file)}>Retry inspection</Button>}
-        <Button variant="secondary" onClick={() => select(null)}>Remove file</Button>
+        {!source && !busy && <Button onClick={() => select(file)}>{tr('Retry inspection')}</Button>}
+        <Button variant="secondary" onClick={() => select(null)}>{tr('Remove file')}</Button>
       </div>}
-      {source?.warning && <p role="status">{source.warning}</p>}
+      {source?.warning && <p role="status">{translateSmartFixMessage(source.warning, tr)}</p>}
       {source && <div className="sf-summary">
         <span>{source.format.toUpperCase()} · {source.size.toLocaleString('en-US')} bytes · {source.pages
-          ? source.pages + ' page(s)' : source.width + ' × ' + source.height + ' px'}</span>
-        <a href="#sf-report">Review checks ↓</a>
+          ? tr('{count} page(s)', { count: source.pages }) : source.width + ' × ' + source.height + ' px'}</span>
+        <a href="#sf-report">{tr('Review checks ↓')}</a>
       </div>}
-      {!source && busy && <ProcessingProgressBar progress={progress} statusText={busy} onCancel={cancel} />}
-      {!source && <ToolErrorAlert error={error} />}
+      {!source && busy && <ProcessingProgressBar progress={progress} statusText={tr(busy)} onCancel={cancel} />}
+      {!source && <ToolErrorAlert error={error ? translateSmartFixMessage(error, tr) : ''} />}
     </section>
 
     <section className="workspace-panel">
-      <h2>2. Review the requirements</h2>
+      <h2>{tr('2. Review the requirements')}</h2>
       <fieldset disabled={Boolean(busy)}>
-        <label htmlFor="sf-request">Describe the issue or paste the portal instructions in English</label>
+        <label htmlFor="sf-request">{tr('Describe the issue or paste the portal instructions in English')}</label>
         <textarea id="sf-request" rows={3} maxLength={1500} value={description}
-          placeholder="Photograph must be JPG and 200 x 230 pixels. File must be between 20 KB and 50 KB."
+          placeholder={tr('Photograph must be JPG and 200 x 230 pixels. File must be between 20 KB and 50 KB.')}
           onChange={event => parse(event.target.value)} />
-        <p>Editing the text replaces the fields below. Only listed checks are applied. Blank means unspecified. 1 MB = 1024 KB. One KB = 1024 bytes.</p>
-        {warnings.length > 0 && <ul className="sf-warn">{warnings.map(note => <li key={note}>{note}</li>)}</ul>}
+        <p>{tr('Editing the text replaces the fields below. Only listed checks are applied. Blank means unspecified. 1 MB = 1024 KB. One KB = 1024 bytes.')}</p>
+        {warnings.length > 0 && <ul className="sf-warn">{warnings.map(note => <li key={note}>{translateSmartFixMessage(note, tr)}</li>)}</ul>}
         <div className="sf-fields">
           {fields.map(([key,label,options]) => {
             const props = { id: 'sf-' + key, value: requirements[key], onChange: event => edit(key,event.target.value) };
-            return <label key={key} htmlFor={props.id}>{label}
+            return <label key={key} htmlFor={props.id}>{tr(label)}
               {options ? <select {...props}>
-                {key !== 'pageRule' && <option value="">Unspecified</option>}
-                {options.map(value => <option key={value} value={value}>{value.toUpperCase()}</option>)}
+                {key !== 'pageRule' && <option value="">{tr('Unspecified')}</option>}
+                {options.map(value => <option key={value} value={value}>{['jpeg','png','webp','pdf'].includes(value) ? value.toUpperCase() : tr(value)}</option>)}
               </select> : <input {...props} type={key === 'ratio' ? 'text' : 'number'} min="0" step="any" />}
             </label>;
           })}
@@ -178,66 +181,70 @@ function Workspace() {
         {requirements.subject === 'signature' && requirements.background &&
           <label className="sf-check"><input type="checkbox" checked={clean} onChange={event => {
             invalidate(); setClean(event.target.checked);
-          }} /> Clean signature pixels to the selected background</label>}
-        <Button variant="secondary" onClick={() => parse('')}>Clear requirements</Button>
+          }} /> {tr('Clean signature pixels to the selected background')}</label>}
+        <Button variant="secondary" onClick={() => parse('')}>{tr('Clear requirements')}</Button>
       </fieldset>
     </section>
 
     {source && <section className="workspace-panel" id="sf-report" tabIndex={-1}>
-      <h2>3. Check and compare</h2>
+      <h2>{tr('3. Check and compare')}</h2>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Preview file={source} label="Original" /><Preview file={final} label="Final" />
+        <Preview file={source} label={tr('Original')} tr={tr} /><Preview file={final} label={tr('Final')} tr={tr} />
       </div>
-      <DataTable label="File validation report">
+      <DataTable label={tr('File validation report')}>
         <thead><tr>{['Requirement','Original value','Final value','Status','Explanation'].map(h =>
-          <th key={h} scope="col">{h}</th>)}</tr></thead>
-        <tbody>{rows.map(row => <tr key={row.name}>
-          <th scope="row">{row.name}</th><td>{row.original}{final && <small> ({row.originalStatus})</small>}</td>
-          <td>{row.final}</td><td><strong data-status={row.status}>{row.status}</strong></td><td>{row.explanation}</td>
-        </tr>)}</tbody>
+          <th key={h} scope="col">{tr(h)}</th>)}</tr></thead>
+        <tbody>{rows.map(rawRow => {
+          const row = translateSmartFixRow(rawRow, tr);
+          return <tr key={rawRow.name}>
+            <th scope="row">{row.name}</th><td>{row.original}{final && <small> ({row.originalStatusLabel})</small>}</td>
+            <td>{row.final}</td><td><strong data-status={row.status}>{row.statusLabel}</strong></td><td>{row.explanation}</td>
+          </tr>;
+        })}</tbody>
       </DataTable>
-      <p>Status describes the {final ? 'final file' : 'original file'}. Unknown means missing information or a check that needs human review.</p>
-      <h3>Recommended next steps</h3>
-      <ul className="list-disc pl-5">{plan.notes.map(note => <li key={note}>{note}</li>)}</ul>
-      {blocked && <ToolErrorAlert error={[...plan.errors, ...conflicts.map(key => 'Resolve ' + key + ' before continuing.')].join(' ')} />}
+      <p>{tr(final ? 'Status describes the final file. Unknown means missing information or a check that needs human review.' : 'Status describes the original file. Unknown means missing information or a check that needs human review.')}</p>
+      <h3>{tr('Recommended next steps')}</h3>
+      <ul className="list-disc pl-5">{plan.notes.map(note => <li key={note}>{translateSmartFixMessage(note, tr)}</li>)}</ul>
+      {blocked && <ToolErrorAlert error={[...plan.errors, ...conflicts.map(key => 'Resolve ' + key + ' before continuing.')].map(msg => translateSmartFixMessage(msg, tr)).join(' ')} />}
       {review && !blocked && !busy && <label className="sf-check">
         <input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} />
-        I reviewed the fields and limitations and approve the proposed changes to a copy.
+        {tr('I reviewed the fields and limitations and approve the proposed changes to a copy.')}
       </label>}
-      <ToolErrorAlert error={error} />
-      {busy && <ProcessingProgressBar progress={progress} statusText={busy} onCancel={cancel} />}
+      <ToolErrorAlert error={error ? translateSmartFixMessage(error, tr) : ''} />
+      {busy && <ProcessingProgressBar progress={progress} statusText={tr(busy)} onCancel={cancel} />}
       {!busy && <div className="flex flex-wrap gap-3">
         <Button disabled={blocked || (review && !confirmed)} onClick={apply}>
-          {final || error ? 'Retry' : plan.change ? 'Apply fixes and check' : 'Check unchanged copy'}
+          {tr(final || error ? 'Retry' : plan.change ? 'Apply fixes and check' : 'Check unchanged copy')}
         </Button>
         {final && <DownloadButton blob={final.file} filename={final.file.name}>
-          {final.failed ? 'Download non-matching copy' : 'Download checked copy'}
+          {tr(final.failed ? 'Download non-matching copy' : 'Download checked copy')}
         </DownloadButton>}
         {final && <SendFile file={final.file} to="flow" />}
       </div>}
-      {final && <p role="status" className={final.failed ? 'sf-warn' : ''}>{final.failed
+      {final && <p role="status" className={final.failed ? 'sf-warn' : ''}>{tr(final.failed
         ? 'One or more requirements failed. Review the report and adjust the settings before submission.'
-        : 'Copy reopened and checked. Review warnings, unknowns and readability before submitting.'}</p>}
+        : 'Copy reopened and checked. Review warnings, unknowns and readability before submitting.')}</p>}
     </section>}
   </div>;
 }
 
 export default function SmartFixPage() {
+  const tr = useCopy();
   return <div className="tool-page space-y-6" data-workspace="document">
-    <SeoHead path="/smart-fix" noindex title="Smart Fix — Check and Fix Images & PDFs | Formzilo"
-      description="Inspect a file locally, extract editable size and format requirements, preview changes and check the actual exported copy." />
-    <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'All tools', to: '/all-tools' }, { label: 'Smart Fix' }]} />
+    <SeoHead path="/smart-fix" noindex title={tr('Smart Fix — Check and Fix Images & PDFs | Formzilo')}
+      description={tr('Inspect a file locally, extract editable size and format requirements, preview changes and check the actual exported copy.')} />
+    <Breadcrumbs items={[{ label: tr('Home'), to: '/' }, { label: tr('All tools'), to: '/all-tools' }, { label: tr('Smart Fix') }]} />
     <header className="workspace-intro">
-      <WorkspaceBadge category="document">Local file check</WorkspaceBadge>
-      <h1 className="mt-3 font-bold">Formzilo Smart Fix</h1>
-      <p className="mt-3 max-w-2xl">Check an image or PDF against your requirements. Your files and instructions stay in this browser. A match cannot guarantee portal acceptance.</p>
+      <WorkspaceBadge category="document">{tr('Local file check')}</WorkspaceBadge>
+      <h1 className="mt-3 font-bold">{tr('Formzilo Smart Fix')}</h1>
+      <p className="mt-3 max-w-2xl">{tr('Check an image or PDF against your requirements. Your files and instructions stay in this browser. A match cannot guarantee portal acceptance.')}</p>
     </header>
     <ToolWorkspace category="document"><DocumentToolErrorBoundary><Workspace /></DocumentToolErrorBoundary></ToolWorkspace>
     <section className="sf-help">
-      <h2>When you need another tool</h2>
-      <p>Smart Fix uses local text rules. It cannot verify identity, decide official requirements, count faces, replace a photograph’s background or remove PDF pages.</p>
+      <h2>{tr('When you need another tool')}</h2>
+      <p>{tr('Smart Fix uses local text rules. It cannot verify identity, decide official requirements, count faces, replace a photograph’s background or remove PDF pages.')}</p>
       <div className="flex flex-wrap gap-4">{[['/flow','Flow workspace'],['/photo-checker','Photo checker'],['/signature-cleaner','Signature cleaner'],['/pdf-compressor','PDF page controls'],['/image-to-pdf','Image to PDF']].map(([path,label]) =>
-        <DiscoveryLink key={path} to={path}>{label}</DiscoveryLink>)}</div>
+        <DiscoveryLink key={path} to={path}>{tr(label)}</DiscoveryLink>)}</div>
     </section>
   </div>;
 }

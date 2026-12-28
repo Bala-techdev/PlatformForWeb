@@ -1,3 +1,4 @@
+import { useCopy } from '../locales/useCopy.js';
 import { trackTool } from '../utils/analytics.js';
 import { useEffect, useState } from 'react';
 import { ArrowRight, Star } from 'lucide-react';
@@ -23,25 +24,25 @@ const workflows = [
 ];
 
 export function HomeTasks() {
+  const tr = useCopy();
   return (
     <section aria-labelledby="tasks-heading" className="home-tasks">
-      <h2 id="tasks-heading">Recommended workflows</h2>
+      <h2 id="tasks-heading">{tr("Recommended workflows")}</h2>
       {workflows.map(([name, steps]) => (
-        <div key={name} className="task-row">
-          <h3>{name}</h3>
+        <div key={tr(name)} className="task-row">
+          <h3>{tr(name)}</h3>
           <ol>
             {steps.map(([path, text], i) => (
               <li key={path}>
                 {i > 0 && <ArrowRight aria-hidden="true" size={15} />}
-                <Link to={FEATURE_BY_ROUTE.get(path).route}>{text}</Link>
+                <Link to={FEATURE_BY_ROUTE.get(path).route}>{tr(text)}</Link>
               </li>
             ))}
           </ol>
         </div>
       ))}
       <p>
-        <Link to="/exam-kits">Exam kits</Link> include starter presets. Check the current official notice before submitting.
-        {' '}<Link to="/how-we-verify">How we verify rules</Link>
+        <Link to="/exam-kits">{tr("Exam kits")}</Link> {tr("include starter presets. Check the current official notice before submitting.")}{' '}<Link to="/how-we-verify">{tr("How we verify rules")}</Link>
       </p>
     </section>
   );
@@ -56,6 +57,7 @@ function readSettings() {
 }
 
 export function HomeActivity() {
+  const tr = useCopy();
   const [recent, setRecent] = useState([]);
   const [saved, setSaved] = useState([]);
   const [settings, setSettings] = useState([]);
@@ -74,31 +76,31 @@ export function HomeActivity() {
   return (
     <section className="home-tasks" aria-labelledby="activity-heading">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="activity-heading">Continue where you left off</h2>
+        <h2 id="activity-heading">{tr("Continue where you left off")}</h2>
         {(recent.length > 0 || settings.length > 0) && (
           <Button variant="secondary" onClick={() => {
             clearToolHistory();
             setRecent(getRecentRoutes());
             setSettings(readSettings());
-          }}>Clear local history</Button>
+          }}>{tr("Clear local history")}</Button>
         )}
       </div>
-      <p>Reopen a tool or review recent settings in this browser. Files must be selected again. Clearing history keeps favourites.</p>
+      <p>{tr("Reopen a tool or review recent settings in this browser. Files must be selected again. Clearing history keeps favourites.")}</p>
       {settings.length > 0 && <div className="task-row">
-        <h3>Recent settings</h3>
+        <h3>{tr("Recent settings")}</h3>
         <div className="flex flex-wrap gap-3">{settings.map(item => (
-          <Link key={item.path} to={item.path}>{item.label}{item.meta && ' (' + item.meta + ')'}</Link>
+          <Link key={item.path} to={item.path}>{tr.route(item.path, item.label)}{item.meta && ' (' + item.meta + ')'}</Link>
         ))}</div>
       </div>}
       {['Favourites', 'Recent tools'].map((name, i) => {
         const paths = tools.filter(path => saved.includes(path) === (i === 0));
-        return paths.length > 0 && <div key={name} className="task-row">
-          <h3>{name}</h3>
+        return paths.length > 0 && <div key={tr(name)} className="task-row">
+          <h3>{tr(name)}</h3>
           <ul>{paths.map(path => {
             const item = FEATURE_BY_ROUTE.get(path);
             const active = saved.includes(path);
             return <li key={path}>
-              <button type="button" aria-pressed={active} aria-label={'Favourite ' + item.title}
+              <button type="button" aria-pressed={active} aria-label={tr('Favourite {title}', { title: tr.route(item.route, item.title) })}
                 onClick={() => {
                   const next = toggleFavouriteRoute(path);
                   setSaved(next);
@@ -106,7 +108,7 @@ export function HomeActivity() {
                 }}>
                 <Star size={18} fill={active ? 'currentColor' : 'none'} aria-hidden="true" />
               </button>
-              <Link to={item.href || path}>{item.title}</Link>
+              <Link to={item.href || path}>{tr.route(item.route, item.title)}</Link>
             </li>;
           })}</ul>
         </div>;

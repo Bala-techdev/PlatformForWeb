@@ -12,8 +12,11 @@ import {
 } from './DocumentToolShell.jsx';
 import { pdfToImages } from '../utils/pdfCompressorEngine.js';
 import { triggerBlobDownload } from '../utils/download.js';
+import { useCopy } from '../locales/useCopy.js';
+import { translatePdfMessage } from '../locales/pdfMessages.js';
 
 export function PdfToImagesTool() {
+  const tr = useCopy();
   const [file, setFile] = useState(null);
   const [format, setFormat] = useState('jpeg');
   const [scale, setScale] = useState(1.5);
@@ -49,7 +52,7 @@ export function PdfToImagesTool() {
     const chosen = incoming[0];
     if (!chosen) return;
     if (chosen.type !== 'application/pdf' && !chosen.name.toLowerCase().endsWith('.pdf')) {
-      setError('Please select a valid .pdf file.');
+      setError(tr('Please select a valid .pdf file.'));
       return;
     }
     setFile(chosen);
@@ -73,13 +76,13 @@ export function PdfToImagesTool() {
         signal: controller.signal,
         onProgress: (p, txt) => {
           setProgress(p);
-          if (txt) setStatusText(txt);
+          if (txt) setStatusText(translatePdfMessage(txt, tr));
         },
       });
       setImages(out);
     } catch (err) {
-      if (err?.name === 'AbortError') setError('Conversion cancelled.');
-      else setError(err instanceof Error ? err.message : 'PDF conversion failed.');
+      if (err?.name === 'AbortError') setError(tr('Conversion cancelled.'));
+      else setError(translatePdfMessage(err instanceof Error ? err.message : 'PDF conversion failed.', tr));
     } finally {
       setProcessing(false);
       abortRef.current = null;
@@ -130,14 +133,14 @@ export function PdfToImagesTool() {
                 {file.name} ({formatBytesCompact(file.size)})
               </span>
               <button type="button" onClick={resetAll} className="font-semibold text-rose-600">
-                Process another file
+                {tr('Process another file')}
               </button>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
                 <label htmlFor="p2j-format" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Output Format
+                  {tr('Output Format')}
                 </label>
                 <select
                   id="p2j-format"
@@ -145,13 +148,13 @@ export function PdfToImagesTool() {
                   onChange={(e) => {clearImages();setFormat(e.target.value);}}
                   className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900"
                 >
-                  <option value="jpeg">JPG (Compact)</option>
-                  <option value="png">PNG (Lossless)</option>
+                  <option value="jpeg">{tr('JPG (Compact)')}</option>
+                  <option value="png">{tr('PNG (Lossless)')}</option>
                 </select>
               </div>
               <div>
                 <label htmlFor="p2j-scale" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Resolution Scale
+                  {tr('Resolution Scale')}
                 </label>
                 <select
                   id="p2j-scale"
@@ -159,21 +162,21 @@ export function PdfToImagesTool() {
                   onChange={(e) => {clearImages();setScale(Number(e.target.value));}}
                   className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900"
                 >
-                  <option value={1}>1.0x (Standard)</option>
-                  <option value={1.5}>1.5x (Sharp)</option>
-                  <option value={2}>2.0x (High Clarity)</option>
+                  <option value={1}>{tr('1.0x (Standard)')}</option>
+                  <option value={1.5}>{tr('1.5x (Sharp)')}</option>
+                  <option value={2}>{tr('2.0x (High Clarity)')}</option>
                 </select>
               </div>
               <div>
                 <label htmlFor="p2j-range" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Page Range (Optional)
+                  {tr('Page Range (Optional)')}
                 </label>
                 <input
                   id="p2j-range"
                   type="text"
                   value={pageRange}
                   onChange={(e) => {clearImages();setPageRange(e.target.value);}}
-                  placeholder="e.g. 1-3, 5 (blank = all)"
+                  placeholder={tr('e.g. 1-3, 5 (blank = all)')}
                   className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-900"
                 />
               </div>
@@ -185,7 +188,7 @@ export function PdfToImagesTool() {
                 onClick={handleConvert}
                 className="inline-flex min-h-[44px] items-center rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
               >
-                Convert PDF to {format.toUpperCase()}
+                {tr('Convert PDF to {format}', { format: format.toUpperCase() })}
               </button>
             ) : (
               <ProcessingProgressBar
@@ -203,7 +206,7 @@ export function PdfToImagesTool() {
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Rendered {images.length} page{images.length > 1 ? 's' : ''}
+                {tr(images.length > 1 ? 'Rendered {count} pages' : 'Rendered {count} page', { count: images.length })}
               </span>
               {images.length > 1 ? (
                 <button
@@ -212,7 +215,7 @@ export function PdfToImagesTool() {
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
                 >
                   <Archive className="h-4 w-4" aria-hidden="true" />
-                  Download All as ZIP
+                  {tr('Download All as ZIP')}
                 </button>
               ) : null}
             </div>
@@ -225,7 +228,7 @@ export function PdfToImagesTool() {
                 >
                   <img
                     src={img.url}
-                    alt={`Page ${img.pageNumber}`}
+                    alt={tr('Page {page}', { page: img.pageNumber })}
                     className="h-44 w-full rounded-lg bg-white object-contain"
                   />
                   <div className="mt-2.5 flex items-center justify-between text-xs">
@@ -238,7 +241,7 @@ export function PdfToImagesTool() {
                       className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-indigo-600 px-3 font-semibold text-white hover:bg-indigo-700"
                     >
                       <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                      Save
+                      {tr('Save')}
                     </button>
                   </div>
                 </div>

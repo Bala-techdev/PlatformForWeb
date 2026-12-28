@@ -12,6 +12,8 @@ import { createBatchZipBlob, runBatchResize } from '../utils/batchProcessor.js';
 import { triggerBlobDownload } from '../utils/download.js';
 import { formatBytesToKb } from '../utils/validation.js';
 import { numericPreferences, useNumericPreferences } from '../hooks/useNumericPreferences.js';
+import { useCopy } from '../locales/useCopy.js';
+import { translateImageMessage } from '../locales/imageMessages.js';
 
 const BATCH_SETTINGS_KEY = 'formzilo.batch.settings.v1';
 const LEGACY_BATCH_SETTINGS_KEY = 'examsnap.batch.settings.v1';
@@ -30,6 +32,7 @@ const BATCH_SETTINGS = {
  * remembers settings locally, and packages outputs into a ZIP using lazy-loaded JSZip.
  */
 export function BatchResizerTool() {
+  const tr = useCopy();
   const inputId = useId();
   const itemsRef = useRef([]);
   const abortControllerRef = useRef(null);
@@ -114,11 +117,11 @@ export function BatchResizerTool() {
 
   const handleRunBatch = async () => {
     if (items.length === 0) {
-      setError('Upload at least one image to start batch resizing.');
+      setError(tr('Upload at least one image to start batch resizing.'));
       return;
     }
     if (widthPx <= 0 || heightPx <= 0 || maxKB <= 0 || minKB < 0 || minKB > maxKB) {
-      setError('Please enter valid dimensions and KB target bounds.');
+      setError(tr('Please enter valid dimensions and KB target bounds.'));
       return;
     }
 
@@ -155,7 +158,7 @@ export function BatchResizerTool() {
       const zipRes = await createBatchZipBlob(items.filter(item=>item.status==='done' && item.output?.inRange));
       triggerBlobDownload(zipRes.blob, `formzilo-batch-${widthPx}x${heightPx}.zip`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create ZIP archive.');
+      setError(translateImageMessage(err instanceof Error ? err.message : 'Failed to create ZIP archive.', tr));
     } finally {
       setZipBusy(false);
     }
@@ -176,10 +179,10 @@ export function BatchResizerTool() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
           <div>
             <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-              Batch Dimensions &amp; KB Settings
+              {tr('Batch Dimensions & KB Settings')}
             </h2>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-              Applies common pixel size and KB target limits locally. Match the source aspect ratio to avoid stretching, or crop first in Custom KB Resizer. Expand any queued file below for per-file overrides.
+              {tr('Applies common pixel size and KB target limits locally. Match the source aspect ratio to avoid stretching, or crop first in Custom KB Resizer. Expand any queued file below for per-file overrides.')}
             </p>
             <button
               type="button"
@@ -189,7 +192,7 @@ export function BatchResizerTool() {
               }}
               className="mt-2 min-h-[32px] rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
             >
-              Reset Saved Settings
+              {tr('Reset Saved Settings')}
             </button>
           </div>
           {items.length > 0 ? (
@@ -200,7 +203,7 @@ export function BatchResizerTool() {
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 disabled:opacity-50"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Clear Batch ({items.length})
+              {tr('Clear Batch ({count})', { count: items.length })}
             </button>
           ) : null}
         </div>
@@ -208,7 +211,7 @@ export function BatchResizerTool() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label htmlFor="batch-w" className="block text-xs font-medium text-slate-700">
-              Width (px)
+              {tr('Width (px)')}
             </label>
             <input
               id="batch-w"
@@ -222,7 +225,7 @@ export function BatchResizerTool() {
           </div>
           <div>
             <label htmlFor="batch-h" className="block text-xs font-medium text-slate-700">
-              Height (px)
+              {tr('Height (px)')}
             </label>
             <input
               id="batch-h"
@@ -236,7 +239,7 @@ export function BatchResizerTool() {
           </div>
           <div>
             <label htmlFor="batch-min-kb" className="block text-xs font-medium text-slate-700">
-              Minimum KB
+              {tr('Minimum KB')}
             </label>
             <input
               id="batch-min-kb"
@@ -250,7 +253,7 @@ export function BatchResizerTool() {
           </div>
           <div>
             <label htmlFor="batch-max-kb" className="block text-xs font-medium text-slate-700">
-              Maximum KB
+              {tr('Maximum KB')}
             </label>
             <input
               id="batch-max-kb"
@@ -295,10 +298,10 @@ export function BatchResizerTool() {
         >
           <UploadArt />
           <p className="mt-2.5 text-sm font-semibold text-slate-900">
-            Drop or select multiple images for batch resize
+            {tr('Drop or select multiple images for batch resize')}
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            JPG, PNG, WebP, or HEIC/HEIF. Settings are remembered locally on your device.
+            {tr('JPG, PNG, WebP, or HEIC/HEIF. Settings are remembered locally on your device.')}
           </p>
           <BrowseAction multiple />
         </label>
@@ -315,8 +318,8 @@ export function BatchResizerTool() {
                 <Layers className="h-4 w-4" aria-hidden="true" />
                 <span>
                   {running
-                    ? `Processing (${completedCount}/${items.length})...`
-                    : `Process Batch (${items.length} file${items.length === 1 ? '' : 's'})`}
+                    ? tr('Processing ({completed}/{total})…', { completed: completedCount, total: items.length })
+                    : tr('Process Batch ({count} files)', { count: items.length })}
                 </span>
               </button>
 
@@ -326,7 +329,7 @@ export function BatchResizerTool() {
                   onClick={handleCancelBatch}
                   className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-rose-300 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-100"
                 >
-                  Stop Batch
+                  {tr('Stop Batch')}
                 </button>
               ) : null}
 
@@ -340,8 +343,8 @@ export function BatchResizerTool() {
                   <Archive className="h-4 w-4" aria-hidden="true" />
                   <span>
                     {zipBusy
-                      ? 'Building ZIP...'
-                      : `Download All as ZIP (${successCount})`}
+                      ? tr('Building ZIP…')
+                      : tr('Download All as ZIP ({count})', { count: successCount })}
                   </span>
                 </button>
               ) : null}
@@ -351,8 +354,8 @@ export function BatchResizerTool() {
               <div className="space-y-1.5">
                 <div className="flex flex-wrap justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
                   <span>
-                    Progress: {completedCount} / {items.length} ({successCount} done, {failedCount} failed{cancelledCount ? `, ${cancelledCount} cancelled` : ''})
-                    {currentItem ? ` • Current: ${currentItem.name}` : ''}
+                    {tr('Progress: {completed} / {total} ({done} done, {failed} failed)', { completed: completedCount, total: items.length, done: successCount, failed: failedCount })}{cancelledCount ? `, ${tr('{count} cancelled', { count: cancelledCount })}` : ''}
+                    {currentItem ? ` • ${tr('Current:')} ${currentItem.name}` : ''}
                   </span>
                   <span className="font-mono">{progressPct}%</span>
                 </div>
@@ -376,12 +379,12 @@ export function BatchResizerTool() {
                       {item.output?.previewUrl ? (
                         <img
                           src={item.output.previewUrl}
-                          alt={`Output preview for ${item.name}`}
+                          alt={tr('Output preview for {name}', { name: item.name })}
                           className="max-h-full max-w-full object-contain"
                         />
                       ) : (
                         <span className="text-[10px] font-medium uppercase text-slate-400">
-                          {item.status}
+                          {tr(item.status)}
                         </span>
                       )}
                     </div>
@@ -389,7 +392,7 @@ export function BatchResizerTool() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-xs font-semibold text-slate-900">{item.name}</p>
                       <p className="text-[11px] text-slate-500">
-                        Input: {formatBytesToKb(item.originalSize)}
+                        {tr('Input:')} {formatBytesToKb(item.originalSize)}
                       </p>
 
                       {item.status === 'done' && item.output ? (
@@ -407,24 +410,25 @@ export function BatchResizerTool() {
                             {item.output.actualKB} KB · {item.output.blob.size} bytes ({item.output.width}&times;{item.output.height})
                           </p>
                           {!item.output.inRange ? (
-                            <p className="text-amber-700">{item.output.message}</p>
+                            <p className="text-amber-700">{translateImageMessage(item.output.message, tr)}</p>
                           ) : null}
                         </div>
                       ) : null}
 
                       {item.status === 'error' ? (
-                        <p className="mt-1 text-[11px] font-medium text-rose-700">{item.error}</p>
+                        <p className="mt-1 text-[11px] font-medium text-rose-700">{translateImageMessage(item.error, tr)}</p>
                       ) : null}
 
                       <details className="mt-2 text-[11px] text-slate-600 dark:text-slate-300">
                         <summary className="cursor-pointer font-medium hover:text-indigo-600">
-                          Per-file override
+                          {tr('Per-file override')}
                         </summary>
                         <div className="mt-1.5 grid grid-cols-3 gap-1.5">
                           <input
                             type="number"
                             min={10}
-                            placeholder={`W (${widthPx})`}
+                            aria-label={tr('Width (px) for {name}', { name: item.name })}
+                            placeholder={`${tr('W')} (${widthPx})`}
                             value={item.override?.widthPx || ''}
                             onChange={(e) =>
                               updateItem(item.id, {
@@ -436,7 +440,8 @@ export function BatchResizerTool() {
                           <input
                             type="number"
                             min={10}
-                            placeholder={`H (${heightPx})`}
+                            aria-label={tr('Height (px) for {name}', { name: item.name })}
+                            placeholder={`${tr('H')} (${heightPx})`}
                             value={item.override?.heightPx || ''}
                             onChange={(e) =>
                               updateItem(item.id, {
@@ -448,6 +453,7 @@ export function BatchResizerTool() {
                           <input
                             type="number"
                             min={1}
+                            aria-label={tr('Maximum KB for {name}', { name: item.name })}
                             placeholder={`KB (${maxKB})`}
                             value={item.override?.maxKB || ''}
                             onChange={(e) =>
@@ -465,7 +471,7 @@ export function BatchResizerTool() {
                       type="button"
                       disabled={running}
                       onClick={() => removeItem(item.id)}
-                      aria-label={`Remove ${item.name}`}
+                      aria-label={tr('Remove {name}', { name: item.name })}
                       className="text-slate-400 hover:text-rose-600 disabled:opacity-40"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -481,7 +487,7 @@ export function BatchResizerTool() {
                       className="inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                     >
                       <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                      Download JPG
+                      {tr('Download JPG')}
                     </button>
                   ) : null}
                 </li>

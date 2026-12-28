@@ -27,7 +27,7 @@ export default {
   ],
   beforeUpload: [
     'Confirm your operating system Hindi Inscript keyboard is active before starting the timer.',
-    'Verify the required WPM, duration, and backspace rules in your official exam notification (TODO: verify exact skill-test notice on ssc.gov.in or your state board).',
+    'Requirements can vary by recruitment. Check the current official exam notification or recruitment portal for the required speed, duration, and backspace rules before using this practice test.',
     'Keep practice history locally in your browser—Formzilo never uploads your keystrokes.',
   ],
   mistakes: [

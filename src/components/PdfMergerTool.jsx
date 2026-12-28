@@ -15,12 +15,15 @@ import {
 import { inspectAndValidatePdf, mergePdfFiles, verifyPdfOutputIntegrity } from '../utils/pdfProcessor.js';
 import { triggerBlobDownload } from '../utils/download.js';
 import { formatBytesToKb } from '../utils/validation.js';
+import { useCopy } from '../locales/useCopy.js';
+import { translatePdfMessage } from '../locales/pdfMessages.js';
 
 /**
  * Browser-only PDF Merger powered by lazy-loaded pdf-lib.
  * Supports drag-and-drop file upload AND drag-to-reorder queue items.
  */
 export function PdfMergerTool() {
+  const tr = useCopy();
   const inputId = useId();
   const [files, setFiles] = useState([]); // Array<{ id, file, name, pageCount, sizeBytes }>
   const [dragIndex, setDragIndex] = useState(null);
@@ -62,7 +65,7 @@ export function PdfMergerTool() {
           pageRange: '',
         });
       } catch (err) {
-        errors.push(err instanceof Error ? err.message : `Invalid PDF: ${file.name}`);
+        errors.push(err instanceof Error ? translatePdfMessage(err.message, tr) : tr('Invalid PDF: {name}', { name: file.name }));
       }
     }
 
@@ -117,7 +120,7 @@ export function PdfMergerTool() {
 
   const handleMerge = async () => {
     if (files.length < 2) {
-      setError('Upload at least two PDF files to merge.');
+      setError(tr('Upload at least two PDF files to merge.'));
       return;
     }
 
@@ -134,7 +137,7 @@ export function PdfMergerTool() {
       }
       setResult({ ...merged, verification });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'PDF merge failed.');
+      setError(translatePdfMessage(err instanceof Error ? err.message : 'PDF merge failed.', tr));
     } finally {
       setMerging(false);
     }
@@ -150,10 +153,10 @@ export function PdfMergerTool() {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
           <h2 className="text-base font-semibold text-slate-900">
-            Merge PDF Files Locally (PDF-Lib)
+            {tr('Merge PDF Files Locally (PDF-Lib)')}
           </h2>
           <p className="mt-1 text-xs text-slate-600">
-            Combine mark sheets, admit cards, and certificates into one PDF without uploading files to any server.
+            {tr('Combine mark sheets, admit cards, and certificates into one PDF without uploading files to any server.')}
           </p>
         </div>
 
@@ -164,7 +167,7 @@ export function PdfMergerTool() {
             className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-            Clear All ({files.length})
+            {tr('Clear All ({count})', { count: files.length })}
           </button>
         ) : null}
       </div>
@@ -192,7 +195,7 @@ export function PdfMergerTool() {
                   to="/unlock-pdf"
                   className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-indigo-300 bg-white px-3 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50"
                 >
-                  Open PDF Unlocker &rarr;
+                  {tr('Open PDF Unlocker →')}
                 </Link>
               </div>
             ) : null}
@@ -212,10 +215,10 @@ export function PdfMergerTool() {
       >
         <UploadArt />
         <p className="mt-2.5 text-sm font-semibold text-slate-900">
-          Drop or add PDF files to merge
+          {tr('Drop or add PDF files to merge')}
         </p>
         <p className="mt-1 text-xs text-slate-500">
-          Select two or more PDFs. Drag rows or tap arrows to set exact order locally.
+          {tr('Select two or more PDFs. Drag rows or tap arrows to set exact order locally.')}
         </p>
         <BrowseAction multiple />
       </label>
@@ -225,10 +228,10 @@ export function PdfMergerTool() {
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-700">
             <span>
-              {files.length} PDF file{files.length === 1 ? '' : 's'} queued (drag rows to reorder)
+              {tr(files.length === 1 ? '{count} PDF file queued (drag rows to reorder)' : '{count} PDF files queued (drag rows to reorder)', { count: files.length })}
             </span>
             <span className="rounded-full bg-indigo-50 px-3 py-1 font-semibold text-indigo-700 border border-indigo-200 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
-              Total Pages: {totalPages} &bull; Combined Input: {formatBytesToKb(totalInputBytes)} (Est. output: ~{formatBytesToKb(Math.round(totalInputBytes * 0.95))})
+              {tr('Total Pages: {pages} • Combined Input: {input} (Est. output: ~{est})', { pages: totalPages, input: formatBytesToKb(totalInputBytes), est: formatBytesToKb(Math.round(totalInputBytes * 0.95)) })}
             </span>
           </div>
 
@@ -259,14 +262,14 @@ export function PdfMergerTool() {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-slate-900">{item.name}</p>
                     <p className="text-xs text-slate-500">
-                      {item.pageCount} page{item.pageCount === 1 ? '' : 's'} &bull;{' '}
+                      {tr(item.pageCount === 1 ? '{count} page' : '{count} pages', { count: item.pageCount })} &bull;{' '}
                       {formatBytesToKb(item.sizeBytes)}
                     </p>
                     <label className="mt-1.5 flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300">
-                      <span>Pages:</span>
+                      <span>{tr('Pages:')}</span>
                       <input
                         type="text"
-                        placeholder={`All (1-${item.pageCount})`}
+                        placeholder={tr('All (1-{count})', { count: item.pageCount })}
                         value={item.pageRange || ''}
                         onChange={(e) => {
                           const val = e.target.value;
@@ -286,7 +289,7 @@ export function PdfMergerTool() {
                     type="button"
                     disabled={idx === 0}
                     onClick={() => moveItem(idx, -1)}
-                    aria-label={`Move ${item.name} up`}
+                    aria-label={tr('Move {name} up', { name: item.name })}
                     className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40"
                   >
                     <ArrowUp className="h-4 w-4" aria-hidden="true" />
@@ -295,7 +298,7 @@ export function PdfMergerTool() {
                     type="button"
                     disabled={idx === files.length - 1}
                     onClick={() => moveItem(idx, 1)}
-                    aria-label={`Move ${item.name} down`}
+                    aria-label={tr('Move {name} down', { name: item.name })}
                     className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40"
                   >
                     <ArrowDown className="h-4 w-4" aria-hidden="true" />
@@ -303,7 +306,7 @@ export function PdfMergerTool() {
                   <button
                     type="button"
                     onClick={() => removeItem(item.id)}
-                    aria-label={`Remove ${item.name}`}
+                    aria-label={tr('Remove {name}', { name: item.name })}
                     className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-rose-600 hover:bg-rose-50"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -321,7 +324,7 @@ export function PdfMergerTool() {
               className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
             >
               <FileText className="h-4 w-4" aria-hidden="true" />
-              <span>{merging ? 'Merging PDFs locally...' : `Merge ${files.length} PDFs (${totalPages} Pages)`}</span>
+              <span>{merging ? tr('Merging PDFs locally...') : tr('Merge {count} PDFs ({pages} Pages)', { count: files.length, pages: totalPages })}</span>
             </button>
           </div>
 
@@ -331,14 +334,13 @@ export function PdfMergerTool() {
                 <div className="flex items-center gap-2 font-semibold">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
                   <span>
-                    {result.verified
+                    {tr(result.verified
                       ? 'Merged PDF Verified & Ready'
-                      : 'Merged PDF Generated (Verification Warning)'}
+                      : 'Merged PDF Generated (Verification Warning)')}
                   </span>
                 </div>
                 <p>
-                  Verified {result.pageCount} pages &bull; Final size: {result.actualKB} KB (
-                  {result.sizeBytes} bytes)
+                  {tr('Verified {pages} pages • Final size: {kb} KB ({bytes} bytes)', { pages: result.pageCount, kb: result.actualKB, bytes: result.sizeBytes })}
                   {result.verification?.firstPageDimensions
                     ? ` • ${result.verification.firstPageDimensions.widthPt}×${result.verification.firstPageDimensions.heightPt} pt`
                     : ''}
@@ -355,7 +357,7 @@ export function PdfMergerTool() {
                     id="merged-pdf-preview-heading"
                     className="text-sm font-semibold text-slate-900 dark:text-white"
                   >
-                    Preview merged PDF
+                    {tr('Preview merged PDF')}
                   </h3>
                   {resultPreviewUrl ? (
                     <a
@@ -364,19 +366,19 @@ export function PdfMergerTool() {
                       rel="noopener noreferrer"
                       className="inline-flex min-h-[40px] items-center rounded-lg px-3 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 dark:text-indigo-300 dark:hover:bg-slate-700"
                     >
-                      Open preview in new tab
+                      {tr('Open preview in new tab')}
                     </a>
                   ) : null}
                 </div>
                 {resultPreviewUrl ? (
                   <iframe
                     src={resultPreviewUrl}
-                    title="Merged PDF preview"
+                    title={tr('Merged PDF preview')}
                     className="h-[70vh] min-h-[420px] w-full bg-slate-100 dark:bg-slate-950"
                   />
                 ) : (
                   <p role="status" className="p-4 text-sm text-slate-600 dark:text-slate-300">
-                    Preparing PDF preview...
+                    {tr('Preparing PDF preview...')}
                   </p>
                 )}
               </section>
@@ -387,7 +389,7 @@ export function PdfMergerTool() {
                 className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-indigo-600 bg-white px-4 py-2.5 text-sm font-semibold text-indigo-700 hover:bg-indigo-50 sm:w-auto"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
-                Download Merged PDF ({result.actualKB} KB)
+                {tr('Download Merged PDF ({kb} KB)', { kb: result.actualKB })}
               </button>
             </div>
           ) : null}

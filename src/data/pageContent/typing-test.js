@@ -26,7 +26,7 @@ export default {
     },
   ],
   beforeUpload: [
-    'Verify the exact WPM, KDPH, duration, and error-allowance rules in your official exam notification (TODO: confirm official skill-test guidelines on ssc.gov.in or your recruitment portal).',
+    'Requirements can vary by recruitment. Check the current official exam notification or recruitment portal for the required speed, duration, and error rules before using this practice test.',
     'Disable browser auto-correct or grammar extensions during practice so your raw accuracy is measured honestly.',
     'Check that your physical keyboard layout matches the exam standard (US/India QWERTY).',
   ],

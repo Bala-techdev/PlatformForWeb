@@ -23,6 +23,36 @@ describe('Phase 5: Guarded Tamil Pilot (LOCALE_INDEX_ALLOWLIST)', () => {
     expect(headers).toContain('/ta/compress-pdf-to-100kb\n  ! X-Robots-Tag\n  X-Robots-Tag: index, follow');
   });
 
+  it('renders the Tamil pilot controls and editorial content without English UI fallback', () => {
+    const taHtml = readFileSync(resolve(process.cwd(), 'dist/ta/compress-pdf-to-100kb/index.html'), 'utf8');
+    const body = taHtml.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] || taHtml;
+    const visible = body
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<svg[\s\S]*?<\/svg>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/\s+/g, ' ');
+
+    for (const phrase of [
+      'Compress PDF',
+      'Drop PDF file(s) here or tap to select',
+      'Strong Mode',
+      'Light Mode',
+      'Target File Size Preset',
+      'Custom KB',
+      'Compress PDF',
+      'Before you upload',
+      'Check pages',
+      'Share this tool',
+    ]) {
+      expect(visible).not.toContain(phrase);
+    }
+    expect(visible).toContain('இந்தக் கருவியைப் பயன்படுத்துவது எப்படி');
+    expect(visible).toContain('உங்கள் சாதனத்திலேயே செயலாக்கப்படும்');
+    expect(visible).toContain('தாய்மொழி மதிப்பாய்விற்காக நிலுவையில் உள்ளது');
+  });
+
   it('evaluates all matching Cloudflare _headers rules with zero conflicting X-Robots-Tag directives', () => {
     const raw = readFileSync(resolve(process.cwd(), 'dist/_headers'), 'utf8');
     const rules = [];

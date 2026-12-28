@@ -4,8 +4,10 @@ import { EXAMS } from '../data/exams.js';
 import verifiedRules from '../data/verifiedRules.json';
 import ruleChanges from '../data/ruleChanges.json';
 import { buildExamRequirementRecord, compareExamRequirements, validateExamRequirementRecord } from '../utils/examRequirementSchema.js';
+import { useCopy } from '../locales/useCopy.js';
 
 export function ExamRequirementComparison({ defaultA = 'tnpsc', defaultB = 'upsc' }) {
+  const tr = useCopy();
   const [slugA, setSlugA] = useState(defaultA);
   const [slugB, setSlugB] = useState(defaultB);
 
@@ -32,17 +34,17 @@ export function ExamRequirementComparison({ defaultA = 'tnpsc', defaultB = 'upsc
       <div className="flex flex-wrap items-center gap-2">
         <ArrowLeftRight className="h-5 w-5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
         <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-          Compare Exam &amp; Application Kit Requirements
+          {tr('Compare Exam & Application Kit Requirements')}
         </h2>
       </div>
-      {!safeToCompare && <p role="alert">One of these records failed a data consistency check. Compare the official notifications before using these settings.</p>}
+      {!safeToCompare && <p role="alert">{tr('One of these records failed a data consistency check. Compare the official notifications before using these settings.')}</p>}
       <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-        Side-by-side comparison generated directly from Formzilo preset records. Always confirm active limits on the linked official portal.
+        {tr('Side-by-side comparison generated directly from Formzilo preset records. Always confirm active limits on the linked official portal.')}
       </p>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
-          First Exam / Portal
+          {tr('First Exam / Portal')}
           <select
             value={slugA}
             onChange={(e) => setSlugA(e.target.value)}
@@ -56,7 +58,7 @@ export function ExamRequirementComparison({ defaultA = 'tnpsc', defaultB = 'upsc
           </select>
         </label>
         <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
-          Second Exam / Portal
+          {tr('Second Exam / Portal')}
           <select
             value={slugB}
             onChange={(e) => setSlugB(e.target.value)}
@@ -75,7 +77,7 @@ export function ExamRequirementComparison({ defaultA = 'tnpsc', defaultB = 'upsc
         <table className="w-full min-w-[540px] border-collapse text-left text-xs sm:text-sm">
           <thead className="bg-slate-50 text-slate-700 dark:bg-slate-800/70 dark:text-slate-200">
             <tr>
-              <th className="px-3 py-2.5 font-semibold">Requirement</th>
+              <th className="px-3 py-2.5 font-semibold">{tr('Requirement')}</th>
               <th className="px-3 py-2.5 font-semibold">{recA?.examination}</th>
               <th className="px-3 py-2.5 font-semibold">{recB?.examination}</th>
             </tr>
@@ -83,7 +85,7 @@ export function ExamRequirementComparison({ defaultA = 'tnpsc', defaultB = 'upsc
           <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
             {rows.map((row) => (
               <tr key={row.label}>
-                <td className="px-3 py-2.5 font-medium text-slate-700 dark:text-slate-300">{row.label}</td>
+                <td className="px-3 py-2.5 font-medium text-slate-700 dark:text-slate-300">{tr('comparison-row:' + row.label)}</td>
                 <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">
                   {row.label === 'Official URL' && row.a.startsWith('http') ? (
                     <a href={row.a} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-indigo-600 hover:underline dark:text-indigo-400">

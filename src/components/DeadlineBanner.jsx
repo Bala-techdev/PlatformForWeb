@@ -1,10 +1,12 @@
+import { useCopy } from '../locales/useCopy.js';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { DiscoveryLink as Link } from './DiscoveryLink.jsx';
 import { BellRing, X } from 'lucide-react';
 import { EXAM_NOTIFICATIONS } from '../data/notifications.js';
 import { getClosingSoonSavedExams, loadSavedExams } from '../utils/examTracker.js';
 
 export function DeadlineBanner() {
+  const tr = useCopy();
   const [closingSoon, setClosingSoon] = useState([]);
   const [dismissed, setDismissed] = useState(false);
 
@@ -34,18 +36,15 @@ export function DeadlineBanner() {
           <BellRing className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" aria-hidden="true" />
           <span>
             <strong>
-              {closingSoon.length} saved {closingSoon.length === 1 ? 'exam closes' : 'exams close'} within 3 days:
-            </strong>{' '}
+              {closingSoon.length} {tr("saved")} {closingSoon.length === 1 ? tr("exam closes") : tr("exams close")} {tr("within 3 days:")}</strong>{' '}
             {closingSoon.map((item) => item.exam).join(', ')}.{' '}
-            <Link to="/my-exams" className="font-semibold underline">
-              Open My Exams Tracker
-            </Link>
+            <Link to="/my-exams" className="font-semibold underline">{tr("Open My Exams Tracker")}</Link>
           </span>
         </div>
         <button
           type="button"
           onClick={() => setDismissed(true)}
-          aria-label="Dismiss deadline reminder"
+          aria-label={tr("Dismiss deadline reminder")}
           className="rounded p-1 hover:bg-amber-200/60 dark:hover:bg-amber-900"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
