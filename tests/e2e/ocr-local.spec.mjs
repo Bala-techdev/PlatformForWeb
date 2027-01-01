@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import JSZip from 'jszip';
 import { PDFDocument } from 'pdf-lib';
 import { test, expect } from '@playwright/test';
 import { createServer } from 'node:http';
@@ -61,6 +63,11 @@ async function fixture(page, text) {
 async function open(page,path) {
   files.length=0;
   page.on('pageerror',e=>failures.push(e.message.slice(0,180)));
+  page.on('console',message=>{
+    if (message.type()==='error' && /hydrat|minified react error/i.test(message.text())) {
+      failures.push(message.text().slice(0,180));
+    }
+  });
   page.context().on('request',req=>{
     const url = new URL(req.url());
     if (url.protocol.startsWith('http') && (url.origin !== origin || req.method() !== 'GET')) {
@@ -167,4 +174,137 @@ test('first essential-only choice during PDF hydration preserves the OCR workspa
   await page.waitForLoadState('networkidle');
   await expect(page.locator('input[type=file]').first()).toBeAttached();
   expect(errors).toEqual([]);
+});
+
+const markers = ['APPLE', 'BRAVO', 'CHARLIE', 'DELTA', 'EAGLE', 'FOREST', 'GARDEN', 'HARBOR', 'ISLAND', 'JUNGLE', 'KITTEN'];
+
+async function scannedPdf(page, words) {
+  const doc=await PDFDocument.create();
+  for (const word of words) {
+    const input=await fixture(page,word ? `AUDIT MARKER ${word}` : '');
+    const image=await doc.embedPng(input.buffer);
+    doc.addPage([600,110]).drawImage(image,{x:0,y:0,width:600,height:110});
+  }
+  return {name:'scans.pdf',mimeType:'application/pdf',buffer:Buffer.from(await doc.save())};
+}
+
+async function downloadContent(page, kind, label) {
+  const [download]=await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button',{name:label || `Download .${kind}`,exact:true}).click(),
+  ]);
+  const raw=await readFile(await download.path());
+  const content=kind==='docx' ? await (await JSZip.loadAsync(raw)).file('word/document.xml').async('string') : raw.toString('utf8');
+  return {content, name:download.suggestedFilename()};
+}
+
+function verifyOrder(content, words) {
+  const observed=[...content.matchAll(/AUDIT MARKER ([A-Z]+)/g)].map(match=>match[1]);
+  expect(observed).toEqual(words);
+}
+
+for (const [kind,width] of [['images',1366],['images',390],['PDF',1366],['PDF',390]]) {
+  test(`OCR integrity ${kind} at ${width}px: reject 11, recognize and export all 10 in order`,async({page})=>{
+    test.setTimeout(65000);
+    await page.setViewportSize({width,height:width===390 ? 844 : 900});
+    await open(page,'image-to-text');
+    const picker=page.locator('input[type=file]').first();
+    const build=async words=>kind==='PDF' ? scannedPdf(page,words) :
+      Promise.all(words.map(word=>fixture(page,`AUDIT MARKER ${word}`)));
+    await picker.setInputFiles(await build(markers));
+    await expect(page.getByRole('alert')).toContainText(kind==='PDF' ? 'This PDF has 11 pages. The limit is 10 pages per PDF.' : 'Select at most 10 files.');
+    await expect(page.getByRole('status')).toContainText('Accepted files: 0');
+    await expect(page.locator('#ocr-output')).toHaveValue('');
+    await expect(page.getByRole('button',{name:'Download .txt'})).toBeDisabled();
+    expect(files).toEqual([]);
+    const accepted=markers.slice(0,10);
+    const started=performance.now();
+    await picker.setInputFiles(await build(accepted));
+    await expect(page.getByRole('status')).toContainText('Completed: 10',{timeout:35000});
+    const extracted=await page.locator('#ocr-output').inputValue();
+    verifyOrder(extracted,accepted);
+    expect(extracted).toContain(kind==='PDF' ? 'File 1, page 10' : 'File 10, page 1');
+    for(const format of ['txt','docx']){
+      const downloaded=await downloadContent(page,format);
+      expect(downloaded.name).toBe(`extracted-text.${format}`);
+      verifyOrder(downloaded.content,accepted);
+      if(format==='txt') expect(downloaded.content).toBe(extracted);
+    }
+    await expect.poll(()=>page.workers().filter(worker=>worker.url().includes('/ocr/')).length).toBe(0);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    console.log(`${kind} at ${width}px: TXT and DOCX verified after ${Math.round(performance.now()-started)}ms`);
+  });
+}
+
+test('OCR invalid mixed selection and drag/drop preserve the previous result',async({page})=>{
+  await open(page,'image-to-text');
+  const picker=page.locator('input[type=file]').first();
+  const valid=await fixture(page,'AUDIT MARKER APPLE');
+  await picker.setInputFiles(valid);
+  await expect(page.locator('#ocr-output')).toHaveValue(/APPLE/);
+  const original=await page.locator('#ocr-output').inputValue();
+  await picker.setInputFiles([
+    valid,
+    {name:'unsupported.txt',mimeType:'text/plain',buffer:Buffer.from('unsupported')},
+    {name:'empty.png',mimeType:'image/png',buffer:Buffer.alloc(0)},
+    {name:'corrupt.png',mimeType:'image/png',buffer:Buffer.from('corrupt')},
+    {name:'corrupt.pdf',mimeType:'application/pdf',buffer:Buffer.from('corrupt')},
+  ]);
+  const alert=page.getByRole('alert');
+  for(const reason of ['Unsupported file type','This file is empty','Could not decode this image','Could not read this PDF']){
+    await expect(alert).toContainText(reason);
+  }
+  await expect(page.locator('#ocr-output')).toHaveValue(original);
+  expect((await downloadContent(page,'txt')).content).toBe(original);
+  const transfer=await page.evaluateHandle(()=>{
+    const transfer=new DataTransfer();
+    for(let i=0;i<12;i+=1) transfer.items.add(new File(['a'],'duplicate.png',{type:'image/png'}));
+    return transfer;
+  });
+  await page.locator('.ocr-select').dispatchEvent('drop',{dataTransfer:transfer});
+  await expect(alert).toContainText('Select at most 10 files.');
+  await expect(page.locator('#ocr-output')).toHaveValue(original);
+  await page.getByRole('button',{name:'Reset OCR'}).click();
+  await expect(page.locator('#ocr-output')).toHaveValue('');
+  await picker.setInputFiles(valid);
+  await expect(page.locator('#ocr-output')).toHaveValue(original);
+});
+
+for(const path of ['image-to-text','pdf-to-word']) test(`OCR partial output marks the blank middle page in ${path}`,async({page})=>{
+  await open(page,path);
+  await page.locator('input[type=file]').first().setInputFiles(await scannedPdf(page,['APPLE','','JUNGLE']));
+  const word=path==='pdf-to-word';
+  if(word) await page.getByRole('button',{name:'Run Local OCR'}).click();
+  const confirm=page.getByRole('checkbox',{name:'I understand that this OCR export will be incomplete.'});
+  await expect(confirm).toBeVisible({timeout:20000});
+  const label=word ? 'Download Editable DOCX' : 'Download .docx';
+  await expect(page.getByRole('button',{name:label,exact:true})).toBeDisabled();
+  await confirm.check();
+  const downloaded=await downloadContent(page,'docx',label);
+  expect(downloaded.name).toMatch(/-partial\.docx$/);
+  expect(downloaded.content).toContain('Partial OCR result.');
+  expect(downloaded.content).toMatch(/page 2|Page 2/);
+  expect(downloaded.content).toContain('No readable text.');
+  verifyOrder(downloaded.content,['APPLE','JUNGLE']);
+  if(!word){
+    const plain=await downloadContent(page,'txt');
+    expect(plain.name).toBe('extracted-text-partial.txt');
+    expect(plain.content).toContain('File 1, page 2');
+    verifyOrder(plain.content,['APPLE','JUNGLE']);
+  }
+});
+
+test('OCR cancellation during page processing accounts for the rest and cleans up before retry',async({page})=>{
+  await open(page,'image-to-text');
+  const inputs=await Promise.all(markers.slice(0,10).map(word=>fixture(page,`AUDIT MARKER ${word}`)));
+  await page.locator('input[type=file]').first().setInputFiles(inputs);
+  await expect(page.getByText(/^Completed: [1-9]$/)).toBeVisible();
+  await page.getByRole('button',{name:'Cancel OCR'}).click();
+  const status=page.getByRole('status');
+  await expect(status).toContainText('OCR cancelled.');
+  await expect(status).toContainText(/Cancelled: [1-9]/);
+  await expect.poll(()=>page.workers().filter(worker=>worker.url().includes('/ocr/')).length).toBe(0);
+  await page.getByRole('button',{name:'Retry OCR'}).click();
+  await expect(status).toContainText('Completed: 10',{timeout:20000});
+  verifyOrder((await downloadContent(page,'txt')).content,markers.slice(0,10));
 });

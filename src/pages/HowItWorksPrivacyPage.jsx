@@ -1,27 +1,21 @@
 import { inCustomerMode, changeCustomer } from '../utils/customerSession.js';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { DiscoveryLink as Link } from '../components/DiscoveryLink.jsx';
+import { useCopy } from '../locales/useCopy.js';
+import { clearAllLocalAppData } from '../utils/offlineManager.js';
 import { CheckCircle2, Lock, Network, ShieldCheck, Trash2, WifiOff } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead.jsx';
 import { SITE_ORIGIN } from '../config/siteConfig.js';
 
 export default function HowItWorksPrivacyPage() {
-  const [cleared, setCleared] = useState(false);
+  const tr = useCopy();
+  const [clearResult, setClearResult] = useState(null);
 
-  const handleClearLocal = () => {
+  const handleClearLocal = async () => {
     if (inCustomerMode()) return changeCustomer(false);
-    try {
-      const keys = [];
-      for (let i = 0; i < window.localStorage.length; i += 1) {
-        const k = window.localStorage.key(i);
-        if (k && (k.startsWith('formzilo') || k.startsWith('exam'))) keys.push(k);
-      }
-      keys.forEach((k) => window.localStorage.removeItem(k));
-      window.dispatchEvent(new Event('formzilo:consent-cleared'));
-      setCleared(true);
-    } catch {
-      // Ignore
-    }
+    const result = await clearAllLocalAppData({ includeCaches: false });
+    window.dispatchEvent(new Event('formzilo:consent-cleared'));
+    setClearResult(result);
   };
 
   return (
@@ -71,8 +65,8 @@ export default function HowItWorksPrivacyPage() {
             <ol className="list-decimal space-y-2 pl-5 text-sm text-slate-700 dark:text-slate-300">
               <li>Open any Formzilo tool (for example, Custom KB Resizer or Compress Aadhaar PDF).</li>
               <li>Press <code>F12</code> (or <code>Ctrl+Shift+I</code> / <code>Cmd+Option+I</code>) and open the <strong>Network</strong> tab.</li>
-              <li>Click the <strong>Clear</strong> icon in Network, then drop a photo or PDF and process it.</li>
-              <li>Watch the Network list: you will see <strong>zero</strong> <code>POST</code> or file-upload requests leaving your browser.</li>
+              <li>{tr('Clear the Network list, then process a synthetic photo or PDF.')}</li>
+              <li>{tr('Inspect request payloads for file contents. Requests for public site assets, such as OCR language packs, can appear while processing stays on your device.')}</li>
             </ol>
           </article>
 
@@ -87,10 +81,10 @@ export default function HowItWorksPrivacyPage() {
             <ol className="list-decimal space-y-2 pl-5 text-sm text-slate-700 dark:text-slate-300">
               <li>Open a tool page while online so its files finish loading once.</li>
               <li>Turn on <strong>Airplane Mode</strong> (or switch DevTools Network to <strong>Offline</strong>).</li>
-              <li>Select an image or PDF and compress, crop, or convert it—it still completes normally because no server is involved.</li>
+              <li>{tr('Try a file operation after the tool and its required assets are cached. Offline support varies by tool and browser storage.')}</li>
             </ol>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Note: Scanned-PDF OCR downloads its selected language pack (English, Tamil, or Hindi) once when you first trigger OCR, then caches it locally for offline reuse.
+              {tr('OCR downloads public engine and language files on demand. Your browser can cache them for offline use.')}
             </p>
           </article>
         </section>
@@ -111,11 +105,11 @@ export default function HowItWorksPrivacyPage() {
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-              <span><strong>One-Click Wipe:</strong> Resume drafts, typing history, checklists, and theme preferences saved in your browser storage stay only on your device and can be wiped below anytime.</span>
+              <span>{tr('The button below clears Formzilo’s saved local settings and tool data. Use the Privacy Policy to also clear offline app files.')}</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-              <span><strong>No Account or Telemetry Uploads:</strong> Formzilo does not ask for sign-in, phone numbers, or Aadhaar details, and does not send image pixels, PDF pages, or typed answers to any remote backend.</span>
+              <span>{tr('Browser tools process your selected files on your device. See the Privacy Policy for information about hosting and performance measurement.')}</span>
             </li>
           </ul>
           <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
@@ -129,13 +123,13 @@ export default function HowItWorksPrivacyPage() {
               className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-800 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
-              {inCustomerMode() ? 'End customer session' : 'Clear all local data'}
+              {tr(inCustomerMode() ? 'End customer session' : 'Clear saved Formzilo data')}
             </button>
-            {cleared ? (
-              <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                Cleared all Formzilo saved entries on this browser.
+            {clearResult && (
+              <span role={clearResult.ok ? 'status' : 'alert'} className="text-xs font-semibold">
+                {tr(clearResult.ok ? 'Saved Formzilo data cleared. Offline app files were kept.' : 'Could not clear all saved Formzilo data. Try again in your browser settings.')}
               </span>
-            ) : null}
+            )}
             <Link
               to="/privacy-policy"
               className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"

@@ -1,4 +1,5 @@
 import { createLocalOcr } from './localOcr.js';
+import { withOcrPdf, withOcrPdfPage } from './ocrBatch.js';
 import { destroyPdfJsDocument, loadPdfJs } from './pdfJsLoader.js';
 
 let docxPromise = null;
@@ -126,7 +127,10 @@ export function clusterTextItemsIntoBlocks(items, pageNumber = 1) {
  */
 export async function extractPdfStructure(pdfBytes, { signal, onProgress } = {}) {
   const pdfjs = await loadPdfJs();
+  checkAborted(signal);
   const loadingTask = pdfjs.getDocument({ data: pdfBytes.slice() });
+  const stop = () => loadingTask.destroy().catch(() => {});
+  signal?.addEventListener('abort', stop, { once: true });
   let pdfDoc;
   try {
     pdfDoc = await loadingTask.promise;
@@ -163,6 +167,7 @@ export async function extractPdfStructure(pdfBytes, { signal, onProgress } = {})
     const isScanned = totalChars < Math.max(15, pageCount * 15);
     return { pageCount, pages, totalChars, isScanned };
   } finally {
+    signal?.removeEventListener('abort', stop);
     await destroyPdfJsDocument(pdfDoc, loadingTask);
   }
 }
@@ -175,87 +180,74 @@ export async function runPdfOcr(
   pdfBytes,
   { lang = 'eng', accuracyMode = 'fast', signal, onProgress } = {}
 ) {
-  const pdfjs = await loadPdfJs();
-  const worker = await createLocalOcr(lang, signal, (status, pct) => {
-    if (status !== 'recognizing text') onProgress?.(5, `${status} (${lang}) ${pct}%`);
-  });
-
-  try {
-    const loadingTask = pdfjs.getDocument({ data: pdfBytes.slice() });
-    const stop = () => loadingTask.destroy().catch(() => {});
-    signal?.addEventListener('abort', stop, { once: true });
-    let pdfDoc;
+  return withOcrPdf(pdfBytes.slice(), signal, async pdfDoc => {
+    const pageCount = pdfDoc.numPages;
+    const scale = accuracyMode === 'accurate' ? 2.2 : 1.5;
+    const pages = [];
+    let worker;
     try {
-      checkAborted(signal);
-      pdfDoc = await loadingTask.promise;
-      if (await pdfDoc.getPermissions()) throw new Error('Open a permitted copy with the current password first.');
-      const pageCount = pdfDoc.numPages;
-      const scale = accuracyMode === 'accurate' ? 2.2 : 1.5;
-      const pages = [];
-
       for (let p = 1; p <= pageCount; p += 1) {
         checkAborted(signal);
         onProgress?.(
           Math.round(10 + ((p - 1) / pageCount) * 85),
           `Running OCR on page ${p} of ${pageCount}...`
         );
-        const page = await pdfDoc.getPage(p);
-        const canvas = document.createElement('canvas');
-        try {
-          const vp = page.getViewport({ scale });
-          canvas.width = Math.max(1, Math.round(vp.width));
-          canvas.height = Math.max(1, Math.round(vp.height));
-          const ctx = canvas.getContext('2d');
-          if (!ctx) throw new Error('Unable to prepare a canvas for local OCR.');
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          await page.render({ canvasContext: ctx, viewport: vp }).promise;
-
-          const {
-            data: { text, confidence },
-          } = await worker.recognize(canvas);
-
-          const cleanText = String(text || '').trim();
-          const blocks = cleanText
-            .split(/\n{2,}/)
-            .map((para) => para.trim())
-            .filter(Boolean)
-            .map((para) => ({ type: 'paragraph', text: para, pageNumber: p }));
-
-          pages.push({
-            pageNumber: p,
-            blocks,
-            plainText: cleanText, ocr: true, confidence,
-            charCount: cleanText.length,
-          });
-        } finally {
-          canvas.width = 0;
-          canvas.height = 0;
-          page.cleanup?.();
+        if (!worker) {
+          try {
+            worker = await createLocalOcr(lang, signal);
+          } catch (error) {
+            checkAborted(signal);
+            if (!pages.some(page => page.plainText)) throw error;
+            for (let missing = p; missing <= pageCount; missing += 1) {
+              pages.push({
+                pageNumber: missing, blocks: [], plainText: '', ocr: true, charCount: 0,
+                ocrIssue: 'OCR could not process this page.',
+              });
+            }
+            break;
+          }
         }
+        let data;
+        try {
+          data = await withOcrPdfPage(pdfDoc, p, scale, signal, async canvas => {
+            try {
+              return (await worker.recognize(canvas)).data;
+            } catch (error) {
+              worker.terminate();
+              worker = null;
+              throw error;
+            }
+          });
+        } catch {
+          checkAborted(signal);
+        }
+        const cleanText = String(data?.text || '').trim();
+        const blocks = cleanText.split(/\n{2,}/)
+          .map(para => para.trim()).filter(Boolean)
+          .map(text => ({ type: 'paragraph', text, pageNumber: p }));
+        pages.push({
+          pageNumber: p, blocks, plainText: cleanText, ocr: true, confidence: data?.confidence,
+          charCount: cleanText.length,
+          ocrIssue: cleanText ? null : data ? 'No readable text. Check the scan.' : 'OCR could not process this page.',
+        });
       }
-
-      checkAborted(signal);
-      if (!pages.some(page => page.plainText.trim())) throw new Error('No text detected. Check the language and scan quality.');
-      onProgress?.(100, 'OCR completed');
-      return { pageCount, pages, isScanned: true };
     } finally {
-      signal?.removeEventListener('abort', stop);
-      await destroyPdfJsDocument(pdfDoc, loadingTask);
+      worker?.terminate();
     }
-  } finally {
-    await worker.terminate();
-  }
+    checkAborted(signal);
+    if (!pages.some(page => page.plainText)) throw new Error('No text detected. Check the language and scan quality.');
+    return { pageCount, pages, isScanned: true };
+  });
 }
 
 /**
  * Build an editable .docx Blob from edited page texts or structured blocks using `docx`.
  */
-export async function buildDocxFromPages(pages, { title = 'Converted Document' } = {}) {
+export async function buildDocxFromPages(pages, { title = 'Converted Document', notice = [] } = {}) {
   const { Document, HeadingLevel, Packer, Paragraph, Table, TableCell, TableRow, TextRun, WidthType } =
     await loadDocxLib();
 
-  const children = [];
+  const children = notice.map(line => new Paragraph({ children: [new TextRun({ text: line, bold: true })] }));
   for (let i = 0; i < pages.length; i += 1) {
     const page = pages[i];
     // If user edited plainText directly, parse lines cleanly; otherwise use structured blocks

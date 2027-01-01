@@ -116,3 +116,21 @@ test('personal grants never activate tracking or advertising for a customer', as
   }
   expect(requests).toEqual(expected);
 });
+
+test('privacy guide clears only saved Formzilo keys and explains the remaining offline data', async ({ page }) => {
+  await page.goto('/how-it-works-privacy/');
+  await page.getByRole('button', { name: 'Essential Only', exact: true }).click();
+  await page.evaluate(() => {
+    localStorage.setItem('exam-unrelated-preference', 'synthetic');
+    localStorage.setItem('formzilo.level1b-test', 'synthetic');
+  });
+  await expect(page.getByText(/Requests for public site assets, such as OCR language packs/)).toBeVisible();
+  await page.getByRole('button', { name: 'Clear saved Formzilo data', exact: true }).click();
+  await expect(page.getByText('Saved Formzilo data cleared. Offline app files were kept.')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => [
+    localStorage.getItem('exam-unrelated-preference'),
+    localStorage.getItem('formzilo.level1b-test'),
+    localStorage.getItem('formzilo.consent.v1'),
+  ])).toEqual(['synthetic', null, null]);
+  await expect(page.getByRole('button', { name: 'Essential Only', exact: true })).toBeVisible();
+});

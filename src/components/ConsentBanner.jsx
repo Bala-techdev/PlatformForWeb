@@ -71,7 +71,7 @@ export function ConsentBanner() {
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/60">
                 <p className="text-xs font-bold text-slate-900 dark:text-white">{tr("Essential Local Storage (Always Active)")}</p>
-                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{tr("Stores language, dark mode, recent preset settings, and checklist ticks locally. Zero tracking or uploads.")}</p>
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{tr("Stores language, dark mode, recent presets and checklist choices in this browser.")}</p>
               </div>
 
               <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3 hover:border-indigo-300 dark:border-slate-800 dark:hover:border-indigo-700">
@@ -105,6 +105,7 @@ export function ConsentBanner() {
               </label>
             </div>
 
+            <p className="text-xs text-slate-600 dark:text-slate-300">{labels.hostingNotice}</p>
             <div className="flex flex-wrap items-center justify-end gap-2">
               <button
                 type="button"
@@ -144,7 +145,7 @@ export function ConsentBanner() {
                     className="font-semibold text-indigo-600 underline hover:text-indigo-700 dark:text-indigo-400"
                   >{tr("Privacy Policy")}</Link>
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">{tr("Optional services are currently disabled. This panel is not a Google-certified advertising CMP.")}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{labels.hostingNotice}</p>
               </div>
             </div>
 
