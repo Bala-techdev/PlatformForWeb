@@ -1,7 +1,7 @@
 import React from 'react';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { describe, expect, it, afterEach } from 'vitest';
+import { describe, expect, it, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -11,6 +11,7 @@ import {
 } from '../utils/adScriptLoader.js';
 import { ConsentProvider, useConsent } from '../context/ConsentContext.jsx';
 import { getAnalyticsConsentState } from '../utils/analytics.js';
+import { clearAllLocalAppData } from '../utils/offlineManager.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -36,6 +37,7 @@ afterEach(() => {
   container?.remove();
   container = null;
   localStorage.removeItem('formzilo.consent.v1');
+  vi.unstubAllGlobals();
 });
 
 describe('P1-3 privacy disclosures', () => {
@@ -43,16 +45,30 @@ describe('P1-3 privacy disclosures', () => {
     const required = [
       'heading', 'files', 'storage', 'ads', 'googleData', 'googlePrivacyPolicy',
       'googleAdsSettings', 'daaOptOut', 'cloudflareLink',
-      'analytics', 'hosting', 'choices', 'regions', 'retention', 'children',
+      'analytics', 'hosting', 'performance', 'choices', 'regions', 'retention', 'children',
       'storageHeading', 'storageUnavailable', 'ocrAssets', 'clearCache', 'clearAll',
-      'clearPrompt', 'confirm', 'cancel', 'cacheCleared', 'cacheError', 'dataCleared',
+      'clearPrompt', 'confirm', 'cancel', 'cacheCleared', 'cacheError', 'dataCleared', 'dataClearError',
     ];
     for (const locale of ['en', 'ta', 'hi']) {
       const content = translations[locale].privacyDisclosure;
       for (const key of required) expect(content[key], `${locale}.${key}`).toBeTruthy();
+      expect(content.performance).toContain('Cloudflare Web Analytics');
+      expect(content.choices).toBeTruthy();
+      expect(translations[locale].consent.hostingNotice).toContain('Cloudflare');
     }
+    expect(translations.en.privacyDisclosure.performance).toContain('is disabled');
+    expect(translations.ta.privacyDisclosure.performance).toContain('முடக்கப்பட்டுள்ளது');
+    expect(translations.hi.privacyDisclosure.performance).toContain('बंद है');
     expect(translations.ta.privacyDisclosure.regions).toContain('சான்றளித்த');
     expect(translations.hi.privacyDisclosure.regions).toContain('प्रमाणित');
+  });
+
+  it('reports incomplete local data clearing when cache storage fails', async () => {
+    localStorage.setItem('formzilo.consent.v1', '{"decided":true,"analytics":true}');
+    vi.stubGlobal('caches', { keys: async () => { throw new Error('Cache storage unavailable'); } });
+    const result = await clearAllLocalAppData();
+    expect(result).toMatchObject({ ok: false, removedKeys: 1, deletedCaches: 0 });
+    expect(localStorage.getItem('formzilo.consent.v1')).toBeNull();
   });
 
   it('does not enable advertising signals or mount AdSense from local preferences', () => {

@@ -34,25 +34,26 @@ export function PdfToWordTool() {
   const [error, setError] = useState('');
   const [docxBlob, setDocxBlob] = useState(null);
 
+  const [confirmed, setConfirmed] = useState(false);
   const abortRef = useRef(null);
-  useEffect(() => () => abortRef.current?.abort(), []);
+  const exportVersion = useRef(0);
+  const omissions = extracted?.pages.filter(page => page.ocrIssue || !page.editedText.trim()) || [];
+  const canExport = extracted?.pages.some(page => page.editedText.trim()) && (!omissions.length || confirmed);
+  useEffect(() => () => {
+    abortRef.current?.abort();
+    exportVersion.current += 1;
+  }, []);
 
   const handleFilesSelected = async (incoming) => {
-    setError('');
-    setDocxBlob(null);
-    setExtracted(null);
+    if (abortRef.current || !incoming.length) return;
     const chosen = incoming[0];
-    if (!chosen) return;
-    if (chosen.type !== 'application/pdf' && !chosen.name.toLowerCase().endsWith('.pdf')) {
-      setError(tr('Unsupported file type. Please choose a valid .pdf document.'));
+    if (incoming.length !== 1 || chosen.size === 0 ||
+        (chosen.type !== 'application/pdf' && !/\.pdf$/i.test(chosen.name))) {
+      setError(tr('Choose one non-empty PDF file.'));
       return;
     }
-
-    setFile(chosen);
-    const buf = await chosen.arrayBuffer();
-    const bytes = new Uint8Array(buf);
-    setPdfBytes(bytes);
-
+    exportVersion.current += 1;
+    setError('');
     setProcessing(true);
     setProgress(15);
     setStatusText(tr('Inspecting PDF text layer...'));
@@ -60,6 +61,7 @@ export function PdfToWordTool() {
     abortRef.current = controller;
 
     try {
+      const bytes = new Uint8Array(await chosen.arrayBuffer());
       const data = await extractPdfStructure(bytes, {
         signal: controller.signal,
         onProgress: (p, txt) => {
@@ -67,6 +69,11 @@ export function PdfToWordTool() {
           if (txt) setStatusText(translatePdfMessage(txt, tr));
         },
       });
+      controller.signal.throwIfAborted();
+      setFile(chosen);
+      setPdfBytes(bytes);
+      setDocxBlob(null);
+      setConfirmed(false);
       setExtracted({
         ...data,
         pages: data.pages.map((p) => ({ ...p, editedText: p.plainText })),
@@ -88,7 +95,8 @@ export function PdfToWordTool() {
   };
 
   const handleRunOcr = async () => {
-    if (!pdfBytes) return;
+    if (!pdfBytes || abortRef.current) return;
+    exportVersion.current += 1;
     setError('');
     setDocxBlob(null);
     setProcessing(true);
@@ -107,6 +115,8 @@ export function PdfToWordTool() {
           if (txt) setStatusText(translatePdfMessage(txt, tr));
         },
       });
+      controller.signal.throwIfAborted();
+      setConfirmed(false);
       setExtracted({
         ...data,
         pages: data.pages.map((p) => ({ ...p, editedText: p.plainText })),
@@ -124,7 +134,9 @@ export function PdfToWordTool() {
   };
 
   const updatePageText = (pageNumber, newText) => {
+    exportVersion.current += 1;
     setDocxBlob(null);
+    setConfirmed(false);
     setExtracted((prev) => {
       if (!prev) return prev;
       return {
@@ -137,22 +149,31 @@ export function PdfToWordTool() {
   };
 
   const handleBuildDocx = async () => {
-    if (!extracted || !file) return;
+    if (!canExport || !file || abortRef.current) return;
+    const version = exportVersion.current;
     setError('');
     try {
+      const notice = omissions.length ? [
+        tr('Partial OCR result. Review missing pages before using this output.'),
+        ...omissions.map(page => tr('Page {page}', { page: page.pageNumber }) + ' · ' + tr(page.ocrIssue || 'No readable text. Check the scan.')),
+      ] : [];
       const blob = await buildDocxFromPages(extracted.pages, {
         title: file.name.replace(/\.pdf$/i, ''),
+        notice,
       });
+      if (version !== exportVersion.current) return;
       setDocxBlob(blob);
-      const outName = `${file.name.replace(/\.pdf$/i, '')}.docx`;
+      const outName = `${file.name.replace(/\.pdf$/i, '')}${notice.length ? '-partial' : ''}.docx`;
       triggerBlobDownload(blob, outName);
     } catch (err) {
-      setError(translatePdfMessage(err instanceof Error ? err.message : 'Failed to build .docx file.', tr));
+      if (version === exportVersion.current) setError(translatePdfMessage(err instanceof Error ? err.message : 'Failed to build .docx file.', tr));
     }
   };
 
   const resetAll = () => {
     abortRef.current?.abort();
+    exportVersion.current += 1;
+    setConfirmed(false);
     setFile(null);
     setPdfBytes(null);
     setExtracted(null);
@@ -176,7 +197,7 @@ export function PdfToWordTool() {
 
         <FileDropZone
           accept=".pdf,application/pdf"
-          multiple={false}
+          multiple
           enablePaste={false}
           onFiles={handleFilesSelected}
           label="Drop a PDF file here or tap to select"
@@ -305,7 +326,7 @@ export function PdfToWordTool() {
                     {tr('Page {page}', { page: p.pageNumber })}
                   </label>
                   {(!p.editedText.trim() || p.ocr || extracted.isScanned || /[�□]|\S{40}/u.test(p.editedText)) &&
-                    <p><mark>{tr('Review page {page}', { page: p.pageNumber })} · {p.ocr && Number.isFinite(p.confidence) ? `${tr('OCR confidence {percent}%.', { percent: Math.round(p.confidence) })} ` : ''}{tr(p.editedText.trim() ? 'Possible recognition or spacing errors. Compare names and numbers.' : 'No readable text. Check the scan.')}</mark></p>}
+                    <p><mark>{tr('Review page {page}', { page: p.pageNumber })} · {p.ocr && Number.isFinite(p.confidence) ? `${tr('OCR confidence {percent}%.', { percent: Math.round(p.confidence) })} ` : ''}{tr(p.ocrIssue || (p.editedText.trim() ? 'Possible recognition or spacing errors. Compare names and numbers.' : 'No readable text. Check the scan.'))}</mark></p>}
                   <textarea
                     id={`pdf-word-page-${p.pageNumber}`}
                     rows={6}
@@ -327,9 +348,22 @@ export function PdfToWordTool() {
               />
             ) : null}
 
+            {omissions.length > 0 && (
+              <div className="space-y-2 text-sm">
+                <p role="status">{tr('Partial OCR result. Review missing pages before using this output.')}</p>
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" checked={confirmed} onChange={event => {
+                    exportVersion.current += 1;
+                    setConfirmed(event.target.checked);
+                  }} />
+                  {tr('I understand that this OCR export will be incomplete.')}
+                </label>
+              </div>
+            )}
             <div className="flex flex-wrap gap-3">
               <button
                 type="button"
+                disabled={!canExport}
                 onClick={handleBuildDocx}
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
               >

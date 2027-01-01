@@ -11,6 +11,7 @@ export const OCR_BATCH_LIMITS = {
   maxFileBytes: 20 * 1024 * 1024, // 20 MB per file
   defaultPdfScale: 1.8,
   maxCanvasDimension: 3200,
+  maxImagePixels: 24_000_000,
 };
 
 export const OCR_CONFIDENCE_EXPLANATION =

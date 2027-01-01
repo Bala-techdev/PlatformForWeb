@@ -2,8 +2,9 @@ import { useActiveWork } from '../hooks/useActiveWork.js';
 import { UploadArt } from './ToolWorkspace.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Copy, Download, FileText, Upload } from 'lucide-react';
-import { createLocalOcr } from '../utils/localOcr.js';
-import { destroyPdfJsDocument, loadPdfJs } from '../utils/pdfJsLoader.js';
+import { useCopy } from '../locales/useCopy.js';
+import { triggerBlobDownload } from '../utils/download.js';
+import { inspectOcrBatch, runOcrBatch } from '../utils/ocrBatch.js';
 import {
   OCR_BATCH_LIMITS,
   OCR_CONFIDENCE_EXPLANATION,
@@ -18,199 +19,174 @@ const LANG_OPTIONS = [
   { id: 'eng+hin', label: 'English + Hindi' },
 ];
 
+const labels = {
+  queued: 'Queued',
+  processing: 'Processing',
+  completed: 'Completed',
+  failed: 'Failed',
+  skipped: 'Skipped',
+  cancelled: 'Cancelled',
+};
+const phases = {
+  validating: 'Checking selected OCR files and pages…',
+  processing: 'Running OCR locally…',
+  rejected: 'Selection rejected. No files from this selection were processed.',
+  complete: 'OCR complete. Review low-confidence words before copying or exporting.',
+  partial: 'OCR finished with missing pages. Review the partial result.',
+  cancelled: 'OCR cancelled.',
+  failed: 'OCR did not produce a result. Check the page details and retry.',
+};
+
 export function OcrTool({ defaultLang = 'eng' }) {
+  const tr = useCopy();
   const [lang, setLang] = useState(defaultLang);
-  const [progressPct, setProgressPct] = useState(0);
-  const [statusMsg, setStatusMsg] = useState('');
-  const [running, setRunning] = useState(false);
+  const [attempt, setAttempt] = useState(null);
+  const [result, setResult] = useState(null);
   const [text, setText] = useState('');
-  const [error, setError] = useState('');
-  const [copied, setCopied] = useState(false);
   const [previewUrl, setPreviewUrl] = useState('');
-  const [confidenceReport, setConfidenceReport] = useState(null);
+  const [copied, setCopied] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+  const [exportError, setExportError] = useState('');
   const [useRegion, setUseRegion] = useState(false);
   const [region, setRegion] = useState({ xPct: 0, yPct: 0, wPct: 100, hPct: 100 });
-  useActiveWork('ocr-tool', Boolean(running || text || previewUrl), running ? 'processing' : 'ocr-result');
-
-  useEffect(() => {
-    return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-    };
-  }, [previewUrl]);
-
-  const cropImageSource = async (file) => {
-    if (!useRegion || (region.xPct === 0 && region.yPct === 0 && region.wPct === 100 && region.hPct === 100)) {
-      return file;
-    }
-    const url = URL.createObjectURL(file);
-    try {
-      const img = await new Promise((resolve, reject) => {
-        const el = new Image();
-        el.onload = () => resolve(el);
-        el.onerror = () => reject(new Error('Could not decode image for region OCR.'));
-        el.src = url;
-      });
-      const sx = Math.max(0, Math.floor((img.naturalWidth * Math.max(0, Math.min(95, Number(region.xPct) || 0))) / 100));
-      const sy = Math.max(0, Math.floor((img.naturalHeight * Math.max(0, Math.min(95, Number(region.yPct) || 0))) / 100));
-      const sw = Math.max(1, Math.min(img.naturalWidth - sx, Math.floor((img.naturalWidth * Math.max(5, Math.min(100, Number(region.wPct) || 100))) / 100)));
-      const sh = Math.max(1, Math.min(img.naturalHeight - sy, Math.floor((img.naturalHeight * Math.max(5, Math.min(100, Number(region.hPct) || 100))) / 100)));
-      const canvas = document.createElement('canvas');
-      canvas.width = sw;
-      canvas.height = sh;
-      canvas.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
-      return canvas;
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-  };
-
   const task = useRef(null);
   const retryFiles = useRef([]);
-  useEffect(() => () => task.current?.abort(), []);
+  const exportVersion = useRef(0);
+  const running = attempt?.phase === 'validating' || attempt?.phase === 'processing';
+  const pages = attempt?.pages || [];
+  const totals = Object.keys(labels).map(status => ({
+    status, count: pages.filter(page => page.status === status).length,
+  }));
+  const confidenceReport = result?.confidence;
+  const skipped = result?.pages.filter(page => page.status !== 'completed') || [];
+  const partial = skipped.length > 0;
+  const canExport = !running && Boolean(text.trim()) && (!partial || confirmed);
+  useActiveWork('ocr-tool', Boolean(running || text || previewUrl || retryFiles.current.length), running ? 'processing' : 'ocr-result');
 
-  const runOcrOnImageSources = async (sources, signal) => {
-    const worker = await createLocalOcr(lang, signal, (status, pct) => {
-      if (status !== 'recognizing text') setStatusMsg(status + ' (' + lang + ')');
-      setProgressPct(pct);
-    });
+  useEffect(() => () => {
+    task.current?.abort();
+    exportVersion.current += 1;
+  }, []);
 
-    try {
-      const outputs = [];
-      const allWords = [];
-      for (let i = 0; i < sources.length; i += 1) {
-        setStatusMsg(`Recognizing page ${i + 1} of ${sources.length}...`);
-        const res = await worker.recognize(sources[i]);
-        outputs.push(res.data.text.trim());
-        if (Array.isArray(res.data.words)) allWords.push(...res.data.words);
-      }
-      signal.throwIfAborted();
-      if (!outputs.some(Boolean)) throw new Error('No text detected. Check the language or use a clearer image.');
-      setText(outputs.filter(Boolean).join('\n\n--- Page Break ---\n\n'));
-      setConfidenceReport(allWords.length > 0 ? classifyOcrWords(allWords, 75) : null);
-      retryFiles.current = [];
-      setStatusMsg('OCR complete. Review low-confidence words before copying or exporting.');
-      setProgressPct(100);
-    } finally {
-      await worker.terminate();
-    }
+  useEffect(() => () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
+
+  const pageLabel = ({ fileNumber, pageNumber }) => tr('File {file}, page {page}', { file: fileNumber, page: pageNumber });
+  const fileLabel = file => tr('File {file}', { file });
+
+  const invalidateExport = () => {
+    exportVersion.current += 1;
+    setCopied(false);
+    setExportError('');
   };
 
-  const handleFiles = async (fileList) => {
-    const files = Array.from(fileList || []).slice(0, OCR_BATCH_LIMITS.maxFiles);
+  const handleFiles = async fileList => {
+    const files = Array.from(fileList || []);
     if (!files.length || task.current) return;
+    invalidateExport();
     retryFiles.current = [];
-    setText('');
-    setStatusMsg('');
-    setConfidenceReport(null);
-    setPreviewUrl('');
-    if (files.some((f) => f.size > OCR_BATCH_LIMITS.maxFileBytes)) {
-      setError(`Each file must be under ${Math.round(OCR_BATCH_LIMITS.maxFileBytes / (1024 * 1024))} MB to stay within browser memory limits.`);
-      return;
-    }
     const controller = new AbortController();
     const { signal } = controller;
     task.current = controller;
-    retryFiles.current = files;
-    setError('');
-    setRunning(true);
-    setProgressPct(0);
-    const sources = [];
-    setStatusMsg('Loading OCR engine...');
+    const initial = { fileCount: files.length, pageCount: 0, accepted: 0 };
+    let state = initial;
+    setAttempt({ ...state, phase: 'validating' });
     try {
-      const firstImage = files.find((f) => f.type.startsWith('image/'));
-      if (firstImage) setPreviewUrl(URL.createObjectURL(firstImage));
+      const { entries, issues } = await inspectOcrBatch(files, signal);
+      signal.throwIfAborted();
+      state = { ...initial, pageCount: entries.reduce((sum, entry) => sum + entry.pages, 0) };
+      if (issues.length) {
+        setAttempt({ ...state, phase: 'rejected', issues });
+        return;
+      }
 
-      for (const file of files) {
-        signal.throwIfAborted();
-        if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
-          setStatusMsg('Rendering PDF pages locally...');
-          const pdfjs = await loadPdfJs();
-          const buf = new Uint8Array(await file.arrayBuffer());
-          signal.throwIfAborted();
-          const loading = pdfjs.getDocument({ data: buf });
-          const stop = () => loading.destroy().catch(() => {});
-          signal.addEventListener('abort', stop, { once: true });
-          let doc;
-          try {
-            doc = await loading.promise;
-            if (await doc.getPermissions()) throw new Error('Use an authorized, unrestricted PDF for OCR.');
-            const maxPages = Math.min(doc.numPages, OCR_BATCH_LIMITS.maxPagesPerPdf);
-            for (let p = 1; p <= maxPages; p += 1) {
-              signal.throwIfAborted();
-              const page = await doc.getPage(p);
-              try {
-                const vp = page.getViewport({ scale: OCR_BATCH_LIMITS.defaultPdfScale });
-                if (Math.max(vp.width, vp.height) > OCR_BATCH_LIMITS.maxCanvasDimension) {
-                  throw new Error('Page too large for OCR. Try a smaller PDF.');
-                }
-                const canvas = document.createElement('canvas');
-                canvas.width = vp.width;
-                canvas.height = vp.height;
-                sources.push(canvas);
-                await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-              } finally {
-                page.cleanup?.();
-              }
-            }
-          } finally {
-            signal.removeEventListener('abort', stop);
-            await destroyPdfJsDocument(doc, loading);
-          }
-        } else {
-          sources.push(await cropImageSource(file));
-        }
+      state = { ...state, accepted: files.length };
+      const firstImage = entries.find(entry => !entry.pdf);
+      setPreviewUrl(firstImage ? URL.createObjectURL(files[firstImage.fileNumber - 1]) : '');
+      setResult(null);
+      setText('');
+      setConfirmed(false);
+      setAttempt({ ...state, phase: 'processing' });
+      const output = await runOcrBatch(files, entries, {
+        lang,
+        signal,
+        region: useRegion ? region : null,
+        onProgress: current => {
+          if (!signal.aborted) setAttempt({ ...state, phase: 'processing', pages: current });
+        },
+      });
+      const completed = output.pages.filter(page => page.status === 'completed');
+      const phase = output.cancelled ? 'cancelled'
+        : completed.length === output.pages.length ? 'complete'
+        : completed.length ? 'partial' : 'failed';
+      if (completed.length) {
+        const segments = output.pages.map(page => {
+          const body = page.status === 'completed' ? page.text : tr(page.reason || labels[page.status]);
+          return output.pages.length > 1 ? pageLabel(page) + '\n' + body : body;
+        });
+        setText(segments.join('\n\n--- ' + tr('Page Break') + ' ---\n\n'));
+        setResult({
+          pages: output.pages,
+          confidence: output.words.length ? classifyOcrWords(output.words, 75) : null,
+        });
       }
-      await runOcrOnImageSources(sources, signal);
-    } catch (err) {
-      setProgressPct(0);
-      setStatusMsg('');
-      setError(signal.aborted ? 'OCR cancelled.' : err instanceof Error ? err.message : 'Could not read the document. Please retry.');
+      if (phase === 'cancelled' || phase === 'failed') retryFiles.current = files;
+      setAttempt({ ...state, phase, pages: output.pages, engineError: output.engineError });
+    } catch {
+      if (signal.aborted) retryFiles.current = files;
+      setAttempt({ ...state, phase: signal.aborted ? 'cancelled' : 'failed' });
     } finally {
-      for (const source of sources) {
-        if (source instanceof HTMLCanvasElement) source.width = source.height = 0;
-      }
       task.current = null;
-      setRunning(false);
     }
   };
 
+  const reset = () => {
+    invalidateExport();
+    retryFiles.current = [];
+    setAttempt(null);
+    setResult(null);
+    setPreviewUrl('');
+    setText('');
+    setConfirmed(false);
+  };
+
+  const exportText = () => {
+    if (!partial) return text;
+    const omissions = skipped.map(page => pageLabel(page) + ' · ' + tr(page.reason || labels[page.status]));
+    return [tr('Partial OCR result. Review missing pages before using this output.'), ...omissions, '', text].join('\n');
+  };
+
   const handleCopy = async () => {
-    if (!text) return;
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
+    if (!canExport) return;
+    const version = exportVersion.current;
+    try {
+      await navigator.clipboard.writeText(exportText());
+      if (version === exportVersion.current) setCopied(true);
+    } catch {
+      if (version === exportVersion.current) setExportError(tr('Could not copy OCR text. Try downloading it instead.'));
+    }
   };
 
   const downloadTxt = () => {
-    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'extracted-text.txt';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+    if (!canExport) return;
+    triggerBlobDownload(new Blob([exportText()], { type: 'text/plain;charset=utf-8' }),
+      partial ? 'extracted-text-partial.txt' : 'extracted-text.txt');
   };
 
   const downloadDocx = async () => {
-    const { Document, Packer, Paragraph, TextRun } = await import('docx');
-    const paragraphs = text.split(/\r?\n/).map(
-      (line) =>
-        new Paragraph({
-          children: [new TextRun(line)],
-        })
-    );
-    const doc = new Document({ sections: [{ children: paragraphs }] });
-    const blob = await Packer.toBlob(doc);
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'extracted-text.docx';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+    if (!canExport) return;
+    const version = exportVersion.current;
+    const content = exportText();
+    const filename = partial ? 'extracted-text-partial.docx' : 'extracted-text.docx';
+    try {
+      const { Document, Packer, Paragraph, TextRun } = await import('docx');
+      const paragraphs = content.split(/\r?\n/).map(line => new Paragraph({ children: [new TextRun(line)] }));
+      const blob = await Packer.toBlob(new Document({ sections: [{ children: paragraphs }] }));
+      if (version === exportVersion.current) triggerBlobDownload(blob, filename);
+    } catch {
+      if (version === exportVersion.current) setExportError(tr('Could not build the OCR DOCX file. Try downloading TXT.'));
+    }
   };
 
   return (
@@ -236,11 +212,20 @@ export function OcrTool({ defaultLang = 'eng' }) {
             </select>
           </div>
 
-          <div className="ocr-select">
+          <div
+            className="ocr-select"
+            onDragOver={event => {
+              if (event.dataTransfer.types.includes('Files')) event.preventDefault();
+            }}
+            onDrop={event => {
+              event.preventDefault();
+              handleFiles(event.dataTransfer.files);
+            }}
+          >
             <UploadArt />
             <label className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700">
               <Upload className="h-4 w-4" aria-hidden="true" />
-              <span>{running ? 'Extracting Text...' : 'Upload Image or Scanned PDF'}</span>
+              <span>{tr(running ? 'Extracting Text...' : 'Choose or drop images or scanned PDFs')}</span>
               <input
                 type="file"
                 accept="image/*,application/pdf"
@@ -257,26 +242,51 @@ export function OcrTool({ defaultLang = 'eng' }) {
         </div>
 
         <p className="text-sm">Files stay on this device. Offline OCR needs a previously cached engine and selected language. Browser storage can be cleared.</p>
-        {running && <button type="button" className="min-h-11 underline" onClick={() => task.current?.abort()}>Cancel OCR</button>}
-        {!running && error && retryFiles.current.length > 0 && (
-          <button type="button" className="min-h-11 underline" onClick={() => handleFiles(retryFiles.current)}>Retry OCR</button>
-        )}
-        {running || statusMsg ? (
-          <div role="status" className="space-y-1.5 text-sm">
-            <div className="flex justify-between text-slate-600 dark:text-slate-300">
-              <span>{statusMsg}</span>
-              <span>{progressPct}%</span>
+        <div className="flex flex-wrap gap-3">
+          {running && <button type="button" className="min-h-11 underline" onClick={() => task.current?.abort()}>{tr('Cancel OCR')}</button>}
+          {!running && retryFiles.current.length > 0 && (
+            <button type="button" className="min-h-11 underline" onClick={() => handleFiles(retryFiles.current)}>{tr('Retry OCR')}</button>
+          )}
+          {!running && attempt && <button type="button" className="min-h-11 underline" onClick={reset}>{tr('Reset OCR')}</button>}
+        </div>
+        {attempt && (
+          <div className="space-y-2 text-sm">
+            <div role="status">
+              <p>{tr(phases[attempt.phase])}</p>
+              <p>{tr('Selected files: {files}. Pages identified: {pages}. Accepted files: {accepted}.', {
+                files: attempt.fileCount, pages: attempt.pageCount, accepted: attempt.accepted,
+              })}</p>
+              {pages.length > 0 && (
+                <ul className="flex flex-wrap gap-x-3">
+                  {totals.map(({ status, count }) => <li key={status}>{tr(labels[status])}: {tr('{value}', { value: count })}</li>)}
+                </ul>
+              )}
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
-              <div
-                className="h-full bg-indigo-600 transition-all"
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
+            {attempt.issues?.length > 0 && (
+              <div role="alert">
+                {result && <p>{tr('Your previous OCR result is still available.')}</p>}
+                <ul className="list-disc space-y-1 ps-5">
+                  {attempt.issues.map(({ fileNumber, message, vars }) => (
+                    <li key={fileNumber || message}>{fileNumber && fileLabel(fileNumber) + ' · '}{tr(message, vars)}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {attempt.engineError && <p role="alert">{tr(attempt.engineError)}</p>}
+            {pages.length > 0 && (
+              <details open={pages.some(page => ['failed', 'skipped', 'cancelled'].includes(page.status))}>
+                <summary className="cursor-pointer">{tr('OCR page details')}</summary>
+                <ol className="max-h-48 list-none overflow-auto">
+                  {pages.map(page => (
+                    <li key={page.fileNumber + '-' + page.pageNumber}>
+                      {pageLabel(page)} · {tr(labels[page.status])}{page.reason && ' · ' + tr(page.reason)}
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            )}
           </div>
-        ) : null}
-
-        {error ? <p role="alert" className="text-sm font-medium text-rose-700 dark:text-rose-300">{error}</p> : null}
+        )}
 
         <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs dark:border-slate-800 dark:bg-slate-800/40">
           <label className="inline-flex cursor-pointer items-center gap-2 font-medium text-slate-700 dark:text-slate-200">
@@ -305,7 +315,13 @@ export function OcrTool({ defaultLang = 'eng' }) {
             </div>
           ) : null}
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            {OCR_CONFIDENCE_EXPLANATION} Batch limit: up to {OCR_BATCH_LIMITS.maxFiles} files, {OCR_BATCH_LIMITS.maxPagesPerPdf} PDF pages/file, 20 MB/file.
+            {OCR_CONFIDENCE_EXPLANATION}{' '}
+            {tr('OCR limits: {files} files per selection, {pages} pages per PDF, {bytes} MB per file and {pixels} megapixels per image.', {
+              files: OCR_BATCH_LIMITS.maxFiles,
+              pages: OCR_BATCH_LIMITS.maxPagesPerPdf,
+              bytes: OCR_BATCH_LIMITS.maxFileBytes / 1024 ** 2,
+              pixels: OCR_BATCH_LIMITS.maxImagePixels / 1_000_000,
+            })}
           </p>
         </div>
 
@@ -326,17 +342,15 @@ export function OcrTool({ defaultLang = 'eng' }) {
           </div>
         ) : null}
 
-        <div className={`grid gap-4 ${previewUrl ? 'lg:grid-cols-2' : ''}`}>
-          {previewUrl ? (
+        <div className={previewUrl ? 'grid gap-4 lg:grid-cols-2' : ''}>
+          {previewUrl && (
             <div className="space-y-2">
-              <span className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
-                Original Preview
-              </span>
-              <div className="overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-2 max-h-[320px] dark:border-slate-700 dark:bg-slate-800">
+              <span className="block text-xs font-semibold text-slate-700 dark:text-slate-200">Original Preview</span>
+              <div className="max-h-80 overflow-auto rounded-xl border border-slate-200">
                 <img src={previewUrl} alt="Uploaded source document preview" className="max-w-full rounded" />
               </div>
             </div>
-          ) : null}
+          )}
           <div className="space-y-2">
             <label htmlFor="ocr-output" className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
               Extracted Text (Editable)
@@ -345,40 +359,60 @@ export function OcrTool({ defaultLang = 'eng' }) {
               id="ocr-output"
               rows={10}
               value={text}
-              onChange={(e) => setText(e.target.value)}
+              disabled={running}
+              onChange={event => {
+                invalidateExport();
+                setText(event.target.value);
+              }}
               placeholder="Recognized English, Tamil, or Hindi text will appear here..."
-              className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
             />
           </div>
         </div>
 
+        {partial && (
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={confirmed}
+              disabled={running}
+              onChange={event => {
+                invalidateExport();
+                setConfirmed(event.target.checked);
+              }}
+            />
+            {tr('I understand that this OCR export will be incomplete.')}
+          </label>
+        )}
+        {exportError && <p role="alert">{exportError}</p>}
+
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            disabled={!text}
+            disabled={!canExport}
             onClick={handleCopy}
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200"
           >
             <Copy className="h-4 w-4" aria-hidden="true" />
-            <span>{copied ? 'Copied!' : 'Copy Text'}</span>
+            <span>{tr(copied ? 'Copied!' : 'Copy Text')}</span>
           </button>
           <button
             type="button"
-            disabled={!text}
+            disabled={!canExport}
             onClick={downloadTxt}
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200"
           >
             <FileText className="h-4 w-4" aria-hidden="true" />
-            <span>Download .txt</span>
+            <span>{tr('Download .txt')}</span>
           </button>
           <button
             type="button"
-            disabled={!text}
+            disabled={!canExport}
             onClick={downloadDocx}
             className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
-            <span>Download .docx</span>
+            <span>{tr('Download .docx')}</span>
           </button>
         </div>
       </section>

@@ -452,5 +452,5 @@ export async function clearAllLocalAppData({ includeCaches = true } = {}) {
     }
   }
   const cacheResult = includeCaches ? await clearFormziloCaches() : { ok: true, deleted: 0 };
-  return { ok: true, removedKeys, deletedCaches: cacheResult.deleted };
+  return { ok: cacheResult.ok, removedKeys, deletedCaches: cacheResult.deleted };
 }

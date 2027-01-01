@@ -18,9 +18,8 @@ export default function PrivacyPolicyPage() {
   const { openManage } = useConsent();
   const { language, t } = useLanguage();
   const disclosure = t.privacyDisclosure;
-  const [clearedLocal, setClearedLocal] = useState(false);
   const [confirmClearData, setConfirmClearData] = useState(false);
-  const [cacheMessage, setCacheMessage] = useState('');
+  const [storageMessage, setStorageMessage] = useState(null);
   const [storageEst, setStorageEst] = useState({ supported: false, usageBytes: 0, quotaBytes: 0, percentUsed: 0 });
 
   const refreshStorageEstimate = async () => {
@@ -32,25 +31,23 @@ export default function PrivacyPolicyPage() {
   }, []);
 
   const handleClearCachesOnly = async () => {
-    setCacheMessage('');
+    setStorageMessage(null);
     const result = await clearFormziloCaches();
     if (typeof navigator !== 'undefined' && navigator.serviceWorker?.controller) {
       navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_CACHES' });
     }
-    setCacheMessage(result.ok ? disclosure.cacheCleared : disclosure.cacheError);
+    setStorageMessage({ ok: result.ok, text: result.ok ? disclosure.cacheCleared : disclosure.cacheError });
     await refreshStorageEstimate();
   };
 
   const handleClearAllLocalData = async () => {
     if (inCustomerMode()) return changeCustomer(false);
-    const res = await clearAllLocalAppData({ includeCaches: true });
-    if (res.ok) {
-      window.dispatchEvent(new Event('formzilo:consent-cleared'));
-      setClearedLocal(true);
-      setConfirmClearData(false);
-      setCacheMessage(disclosure.dataCleared);
-      await refreshStorageEstimate();
-    }
+    setStorageMessage(null);
+    const result = await clearAllLocalAppData({ includeCaches: true });
+    window.dispatchEvent(new Event('formzilo:consent-cleared'));
+    setConfirmClearData(false);
+    setStorageMessage({ ok: result.ok, text: result.ok ? disclosure.dataCleared : disclosure.dataClearError });
+    await refreshStorageEstimate();
   };
 
   return (
@@ -120,6 +117,7 @@ export default function PrivacyPolicyPage() {
             </a>
           </p>
           <p>{disclosure.analytics}</p>
+          <p>{disclosure.performance}</p>
           <p>
             {disclosure.hosting}{' '}
             <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400">
@@ -142,7 +140,7 @@ export default function PrivacyPolicyPage() {
           </p>
           <p>{disclosure.regions}</p>
           <p>{disclosure.retention}</p>
-          <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs dark:border-slate-700 dark:bg-slate-800/50">
+          <div id="browser-storage" className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs dark:border-slate-700 dark:bg-slate-800/50">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
               {disclosure.storageHeading}
             </h3>
@@ -202,16 +200,14 @@ export default function PrivacyPolicyPage() {
                 </button>
               )}
             </div>
-            {cacheMessage ? (
-              <p role="status" className="font-semibold text-emerald-700 dark:text-emerald-300">
-                {cacheMessage}
+            {storageMessage && (
+              <p
+                role={storageMessage.ok ? 'status' : 'alert'}
+                className={storageMessage.ok ? 'font-semibold text-emerald-700 dark:text-emerald-300' : 'font-semibold text-rose-700 dark:text-rose-300'}
+              >
+                {storageMessage.text}
               </p>
-            ) : null}
-            {clearedLocal ? (
-              <p role="status" className="font-semibold text-emerald-700 dark:text-emerald-300">
-                {disclosure.dataCleared}
-              </p>
-            ) : null}
+            )}
           </div>
         </section>
 

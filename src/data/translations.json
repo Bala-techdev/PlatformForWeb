@@ -18,14 +18,14 @@
       "googleAdsSettings": "Google Ads Settings",
       "daaOptOut": "Digital Advertising Alliance opt-out choices (aboutads.info)",
       "cloudflareLink": "Cloudflare privacy policy",
-      "analytics": "Plausible analytics are disabled in this build, so Formzilo sends no analytics events. If enabled later, events would require both an enabled configuration and your saved choice; the event payload is limited to selected tool identifiers and approved event categories, not files, filenames, entered values, or full page URLs. The analytics provider and its request metadata handling would be disclosed before activation.",
+      "analytics": "Plausible tool analytics are disabled. If enabled later, events would require both an enabled configuration and your saved choice. Events would be limited to approved actions and tool identifiers; they would exclude files, filenames, entered values, and full page URLs.",
       "hosting": "The hosting and delivery provider may process request metadata, such as IP address and technical request details, for delivery and security. Log retention depends on the active provider configuration and terms; Formzilo does not claim a fixed retention period here. See the provider’s privacy information.",
-      "choices": "Your saved preference is stored in this browser. Use Cookie Preferences in the site footer or this page to change or withdraw it. Withdrawal immediately disables analytics in this page and aborts pending analytics requests. Advertising remains disabled regardless of this choice. You can also manage Google ad personalization at Google Ads Settings if you encounter Google ads on other services.",
-      "regions": "This site’s preference panel is not a Google-certified consent management platform and does not establish legal compliance. Before serving personalized ads to visitors in the EEA, UK, or Switzerland, the publisher must use a Google-certified CMP integrated with the applicable current IAB Europe TCF requirements. No such CMP is configured here.",
+      "choices": "Your saved preference is stored in this browser. Use Cookie Preferences in the footer or on this page to change or withdraw it. Withdrawal stops future optional Formzilo tool analytics and cancels pending requests from that integration. Advertising stays disabled.",
+      "regions": "This preference panel is not a Google-certified consent management platform. Google requires publishers using its ad products to use a Google-certified CMP integrated with the IAB Transparency and Consent Framework when serving ads in the EEA, UK or Switzerland. Formzilo has no such CMP configured.",
       "retention": "Formzilo does not receive the file contents processed by its browser-local tools. Saved browser data remains on this device until you clear it or the browser removes it. Use Clear all local data on this page to remove Formzilo-scoped saved keys and offline app caches. This does not erase hosting-provider logs or data held by other services.",
       "storageHeading": "Browser storage controls",
       "storageUnavailable": "Browser storage estimate unavailable in this context.",
-      "ocrAssets": "OCR language packs are loaded on demand from this website and do not contain uploaded files.",
+      "ocrAssets": "The OCR engine and language packs are public assets downloaded from this site on demand. They may be cached for offline use and do not include your files",
       "clearCache": "Clear application cache",
       "clearAll": "Clear all local data on this device",
       "clearPrompt": "Clear all Formzilo data on this device?",
@@ -33,8 +33,10 @@
       "cancel": "Cancel",
       "cacheCleared": "Offline application caches cleared. Saved preferences were kept.",
       "cacheError": "Unable to clear offline caches in this browser context.",
-      "dataCleared": "All Formzilo saved browser data cleared. Unrelated browser data was preserved.",
-      "children": "Formzilo does not require registration or personal profiles, and its browser tools do not ask children to provide personal details. Standard hosting requests may include technical metadata as described above. This statement is not a legal age-assurance or compliance certification."
+      "dataCleared": "Formzilo’s saved settings and offline app caches were cleared. Unrelated browser data was preserved.",
+      "children": "Formzilo does not require registration or personal profiles, and its browser tools do not ask children to provide personal details. Standard hosting requests may include technical metadata as described above. This statement is not a legal age-assurance or compliance certification.",
+      "performance": "Cloudflare Web Analytics browser performance measurement is disabled on Formzilo’s hosted site. Cloudflare still provides site delivery and security.",
+      "dataClearError": "Formzilo could not clear all saved settings and offline files. Try again or clear this site’s data in your browser settings."
     },
     "nav": {
       "home": "Home",
@@ -90,13 +92,14 @@
     },
     "consent": {
       "title": "Privacy & Cookie Preferences",
-      "body": "Formzilo processes selected files in your browser without uploading them to Formzilo. Advertising and Plausible analytics are currently disabled. This panel stores your choices locally; it does not activate either service or act as a certified advertising CMP.",
+      "body": "Formzilo processes selected files on your device. Advertising and Plausible tool analytics are disabled. Your choices are saved in this browser.",
       "acceptAll": "Accept All",
       "essentialOnly": "Essential Only",
       "manage": "Manage",
       "savePreferences": "Save Preferences",
       "analyticsLabel": "Privacy-friendly tool analytics",
-      "adsLabel": "Advertising & AdSense cookies"
+      "adsLabel": "Advertising & AdSense cookies",
+      "hostingNotice": "Cloudflare provides site delivery and security. Browser performance measurement is disabled."
     },
     "pages": {
       "home": {
@@ -193,14 +196,14 @@
       "googleAdsSettings": "Google விளம்பர அமைப்புகள்",
       "daaOptOut": "Digital Advertising Alliance விளம்பர விலகல் தேர்வுகள் (aboutads.info)",
       "cloudflareLink": "Cloudflare தனியுரிமைக் கொள்கை",
-      "analytics": "இந்தப் பதிப்பில் Plausible பயன்பாட்டு அளவீடு முடக்கப்பட்டுள்ளது; எனவே Formzilo அளவீட்டுத் தகவல்களை அனுப்பாது. பின்னர் இயக்கப்பட்டால், அமைப்பு இயக்கப்பட்டும் உங்கள் விருப்பம் பதிவுசெய்யப்பட்டும் இருந்தால்தான் நிகழ்வுகள் அனுப்பப்படும். அவை தேர்ந்தெடுக்கப்பட்ட கருவி அடையாளம் மற்றும் அனுமதிக்கப்பட்ட நிகழ்வு வகைகளுக்கு மட்டுமே கட்டுப்படுத்தப்படும்; கோப்புகள், கோப்புப் பெயர்கள், உள்ளீடுகள் அல்லது முழுப் பக்க URL அனுப்பப்படாது. இயக்குவதற்கு முன் வழங்குநரும் கோரிக்கைத் தகவல் கையாளுதலும் தெரிவிக்கப்படும்.",
+      "analytics": "Plausible கருவிப் பயன்பாட்டு அளவீடு முடக்கப்பட்டுள்ளது. எதிர்காலத்தில் இயக்கப்பட்டால், அமைப்பு இயக்கப்பட்டிருப்பதும் உங்கள் விருப்பம் சேமிக்கப்பட்டிருப்பதும் அவசியம். அனுமதிக்கப்பட்ட செயல்களும் கருவி அடையாளங்களும் மட்டுமே அனுப்பப்படும்; கோப்புகள், கோப்புப் பெயர்கள், உள்ளிட்ட மதிப்புகள் மற்றும் முழுப் பக்க URL ஆகியவை அனுப்பப்படாது.",
       "hosting": "தளத்தை வழங்கும் மற்றும் விநியோகிக்கும் நிறுவனம், சேவை வழங்கல் மற்றும் பாதுகாப்பிற்காக IP முகவரி, தொழில்நுட்ப கோரிக்கை விவரங்கள் போன்றவற்றைக் கையாளலாம். பதிவுகள் எவ்வளவு காலம் வைக்கப்படும் என்பது செயலில் உள்ள வழங்குநர் அமைப்புகளையும் விதிமுறைகளையும் பொறுத்தது; இங்கு குறிப்பிட்ட காலம் என Formzilo உறுதி அளிக்கவில்லை. வழங்குநரின் தனியுரிமைத் தகவலைப் பார்க்கவும்.",
-      "choices": "உங்கள் விருப்பம் இந்த உலாவியில் சேமிக்கப்படும். தள அடிப்பகுதியில் அல்லது இந்தப் பக்கத்தில் உள்ள குக்கீ விருப்பங்கள் மூலம் அதை மாற்றவும் அல்லது திரும்பப் பெறவும். திரும்பப் பெற்றதும் இந்தப் பக்கத்தில் பயன்பாட்டு அளவீடு உடனே நிறுத்தப்பட்டு நிலுவையில் உள்ள அளவீட்டுக் கோரிக்கைகள் ரத்து செய்யப்படும். இந்தத் தேர்வைப் பொருட்படுத்தாமல் விளம்பரங்கள் முடக்கப்பட்டுள்ளன. பிற Google சேவைகளில் விளம்பரங்கள் தெரிந்தால், Google Ads Settings-இல் அவற்றின் தனிப்பயனாக்கத்தை நிர்வகிக்கலாம்.",
-      "regions": "இந்தத் தளத்தின் விருப்பப் பலகை Google சான்றளித்த ஒப்புதல் மேலாண்மைத் தளம் அல்ல; இது சட்ட இணக்கத்தை உறுதி செய்வதில்லை. EEA, UK அல்லது சுவிட்சர்லாந்து பயனர்களுக்கு தனிப்பயன் விளம்பரங்களை வழங்கும் முன், பொருந்தும் தற்போதைய IAB Europe TCF தேவைகளுடன் இணைந்த Google சான்றளித்த CMP-ஐ தள உரிமையாளர் பயன்படுத்த வேண்டும். இங்கு அத்தகைய CMP அமைக்கப்படவில்லை.",
+      "choices": "உங்கள் விருப்பம் இந்த உலாவியில் சேமிக்கப்படும். தளத்தின் அடிப்பகுதியில் அல்லது இந்தப் பக்கத்தில் உள்ள குக்கீ விருப்பங்கள் மூலம் அதை மாற்றலாம் அல்லது திரும்பப் பெறலாம். திரும்பப் பெற்றால் Formzilo-வின் விருப்பக் கருவிப் பயன்பாட்டு அளவீடு நிறுத்தப்படும்; அந்தச் சேவையின் நிலுவைக் கோரிக்கைகள் ரத்துசெய்யப்படும். விளம்பரங்கள் தொடர்ந்து முடக்கப்பட்டிருக்கும்.",
+      "regions": "இந்த விருப்பப் பலகை Google சான்றளித்த ஒப்புதல் மேலாண்மைத் தளம் அல்ல. EEA, UK அல்லது சுவிட்சர்லாந்தில் Google விளம்பரங்களை வழங்கும் வெளியீட்டாளர்கள், IAB Transparency and Consent Framework உடன் இணைந்த Google சான்றளித்த CMP-ஐப் பயன்படுத்த வேண்டும். Formzilo-வில் அத்தகைய CMP அமைக்கப்படவில்லை.",
       "retention": "உலாவியில் செயலாக்கப்படும் கோப்புகளின் உள்ளடக்கம் Formzilo-க்கு வராது. சேமித்த உலாவித் தரவு, நீங்கள் அழிக்கும் வரை அல்லது உலாவி நீக்கும் வரை இந்தச் சாதனத்தில் இருக்கும். இந்தப் பக்கத்தில் உள்ள அனைத்து உள்ளூர் தரவையும் அழி என்ற கட்டுப்பாடு Formzilo சேமிப்பையும் இணையமில்லா பயன்பாட்டுக் கேச்சையும் நீக்கும். இது வழங்குநரின் சேவையகப் பதிவுகளையோ பிற சேவைகளின் தரவையோ நீக்காது.",
       "storageHeading": "உலாவிச் சேமிப்பு கட்டுப்பாடுகள்",
       "storageUnavailable": "இந்தச் சூழலில் உலாவிச் சேமிப்பு மதிப்பீடு கிடைக்கவில்லை.",
-      "ocrAssets": "OCR மொழிக் கோப்புகள் தேவைக்கேற்ப இந்தத் தளத்திலிருந்து ஏற்றப்படும்; பதிவேற்றிய கோப்புகள் அவற்றில் சேராது.",
+      "ocrAssets": "OCR இயந்திரமும் மொழித் தொகுப்புகளும் தேவைக்கேற்ப இந்தத் தளத்திலிருந்து பதிவிறக்கப்படும் பொதுக் கோப்புகள். இணையமில்லா பயன்பாட்டிற்காக அவை கேச்சில் சேமிக்கப்படலாம்; உங்கள் கோப்புகள் அவற்றில் சேராது",
       "clearCache": "பயன்பாட்டுக் கேச்சை அழி",
       "clearAll": "இந்தச் சாதனத்தில் உள்ள உள்ளூர் தரவை அழி",
       "clearPrompt": "இந்தச் சாதனத்தில் உள்ள Formzilo தரவு அனைத்தையும் அழிக்கவா?",
@@ -208,8 +211,10 @@
       "cancel": "ரத்து செய்",
       "cacheCleared": "இணையமில்லா பயன்பாட்டுக் கேச் அழிக்கப்பட்டது. சேமித்த விருப்பங்கள் வைக்கப்பட்டன.",
       "cacheError": "இந்த உலாவிச் சூழலில் இணையமில்லா கேச்சை அழிக்க முடியவில்லை.",
-      "dataCleared": "Formzilo சேமித்த உலாவித் தரவு அழிக்கப்பட்டது. தொடர்பில்லாத உலாவித் தரவு பாதுகாக்கப்பட்டது.",
-      "children": "Formzilo-வில் பதிவு அல்லது தனிப்பட்ட சுயவிவரம் தேவையில்லை; குழந்தைகள் தனிப்பட்ட விவரங்களை வழங்குமாறு உலாவிக் கருவிகள் கேட்பதில்லை. மேலே கூறியபடி, வழக்கமான ஹோஸ்டிங் கோரிக்கைகளில் தொழில்நுட்பத் தகவல்கள் இருக்கலாம். இது வயது சரிபார்ப்பு அல்லது சட்ட இணக்கச் சான்று அல்ல."
+      "dataCleared": "Formzilo-வின் சேமித்த அமைப்புகளும் இணையமில்லா பயன்பாட்டுக் கேச்சும் அழிக்கப்பட்டன. தொடர்பில்லாத உலாவித் தரவு பாதுகாக்கப்பட்டது.",
+      "children": "Formzilo-வில் பதிவு அல்லது தனிப்பட்ட சுயவிவரம் தேவையில்லை; குழந்தைகள் தனிப்பட்ட விவரங்களை வழங்குமாறு உலாவிக் கருவிகள் கேட்பதில்லை. மேலே கூறியபடி, வழக்கமான ஹோஸ்டிங் கோரிக்கைகளில் தொழில்நுட்பத் தகவல்கள் இருக்கலாம். இது வயது சரிபார்ப்பு அல்லது சட்ட இணக்கச் சான்று அல்ல.",
+      "performance": "Formzilo இணையதளத்தில் Cloudflare Web Analytics உலாவிச் செயல்திறன் அளவீடு முடக்கப்பட்டுள்ளது. தளத்தை வழங்கும் பணியையும் பாதுகாப்பையும் Cloudflare தொடர்ந்து வழங்குகிறது.",
+      "dataClearError": "சேமித்த அமைப்புகள் மற்றும் இணையமில்லா பயன்பாட்டுக் கோப்புகள் அனைத்தையும் Formzilo-வால் அழிக்க முடியவில்லை. மீண்டும் முயலவும் அல்லது உலாவி அமைப்புகளில் இந்தத் தளத்தின் தரவை அழிக்கவும்."
     },
     "nav": {
       "home": "முகப்பு",
@@ -265,13 +270,14 @@
     },
     "consent": {
       "title": "தனியுரிமை & குக்கீ விருப்பங்கள்",
-      "body": "Formzilo தேர்ந்தெடுக்கப்பட்ட கோப்புகளை உங்கள் உலாவியில் செயலாக்குகிறது; அவற்றை Formzilo-க்கு பதிவேற்றாது. விளம்பரங்களும் Plausible பயன்பாட்டு அளவீடும் தற்போது முடக்கப்பட்டுள்ளன. இந்தப் பலகை உங்கள் விருப்பங்களை உள்ளூரில் சேமிக்கும்; எந்தச் சேவையையும் இயக்காது, சான்றளிக்கப்பட்ட விளம்பர CMP-யாகவும் செயல்படாது.",
+      "body": "Formzilo தேர்ந்தெடுத்த கோப்புகளை உங்கள் சாதனத்திலேயே செயலாக்குகிறது. விளம்பரங்களும் Plausible கருவிப் பயன்பாட்டு அளவீடும் முடக்கப்பட்டுள்ளன. உங்கள் விருப்பங்கள் இந்த உலாவியில் சேமிக்கப்படும்.",
       "acceptAll": "அனைத்தையும் ஏற்கவும்",
       "essentialOnly": "அத்தியாவசியமானவை மட்டும்",
       "manage": "அமைப்புகள்",
       "savePreferences": "சேமி",
       "analyticsLabel": "தனியுரிமை நட்பு பகுப்பாய்வு",
-      "adsLabel": "விளம்பரம் & AdSense குக்கீகள்"
+      "adsLabel": "விளம்பரம் & AdSense குக்கீகள்",
+      "hostingNotice": "தளத்தை வழங்கும் பணியையும் பாதுகாப்பையும் Cloudflare வழங்குகிறது. உலாவிச் செயல்திறன் அளவீடு முடக்கப்பட்டுள்ளது."
     },
     "pages": {
       "home": {
@@ -368,14 +374,14 @@
       "googleAdsSettings": "Google विज्ञापन सेटिंग",
       "daaOptOut": "Digital Advertising Alliance ऑप्ट-आउट विकल्प (aboutads.info)",
       "cloudflareLink": "Cloudflare निजता नीति",
-      "analytics": "इस बिल्ड में Plausible एनालिटिक्स बंद हैं, इसलिए Formzilo एनालिटिक्स इवेंट नहीं भेजता। भविष्य में चालू होने पर इवेंट के लिए कॉन्फ़िगरेशन चालू होना और आपकी सहेजी हुई सहमति दोनों ज़रूरी होंगे। डेटा केवल चुने हुए टूल पहचान और स्वीकृत इवेंट श्रेणियों तक सीमित होगा; फ़ाइलें, फ़ाइल नाम, दर्ज की गई जानकारी या पूरा पेज URL नहीं भेजे जाएंगे। चालू करने से पहले प्रदाता और अनुरोध मेटाडेटा का उपयोग बताया जाएगा।",
+      "analytics": "Plausible के टूल एनालिटिक्स बंद हैं। भविष्य में इन्हें चालू करने पर कॉन्फ़िगरेशन चालू होना और आपकी पसंद सहेजी होना, दोनों ज़रूरी होंगे। इवेंट केवल स्वीकृत कार्रवाइयों और टूल की पहचान तक सीमित होंगे। फ़ाइलें, फ़ाइल नाम, दर्ज की गई जानकारी और पूरे पेज के URL इसमें शामिल नहीं होंगे।",
       "hosting": "होस्टिंग और डिलीवरी प्रदाता सेवा और सुरक्षा के लिए IP पता तथा तकनीकी अनुरोध विवरण जैसे मेटाडेटा प्रोसेस कर सकता है। लॉग कितने समय रखे जाते हैं, यह सक्रिय प्रदाता कॉन्फ़िगरेशन और शर्तों पर निर्भर करता है; Formzilo यहाँ कोई निश्चित अवधि का दावा नहीं करता। प्रदाता की निजता जानकारी देखें।",
-      "choices": "आपकी प्राथमिकता इसी ब्राउज़र में सहेजी जाती है। इसे साइट के फ़ुटर या इस पेज में कुकी प्राथमिकताएँ खोलकर बदलें या वापस लें। वापस लेने पर इस पेज में एनालिटिक्स तुरंत बंद हो जाते हैं और लंबित एनालिटिक्स अनुरोध रद्द होते हैं। इस विकल्प से विज्ञापन चालू नहीं होते। यदि आपको दूसरी Google सेवाओं पर विज्ञापन दिखें, तो Google Ads Settings में वैयक्तिकरण नियंत्रित करें।",
-      "regions": "इस साइट का प्राथमिकता पैनल Google-प्रमाणित सहमति प्रबंधन प्लेटफ़ॉर्म नहीं है और कानूनी अनुपालन का दावा नहीं करता। EEA, UK या स्विट्ज़रलैंड के लोगों को वैयक्तिकृत विज्ञापन दिखाने से पहले प्रकाशक को लागू मौजूदा IAB Europe TCF आवश्यकताओं से जुड़ा Google-प्रमाणित CMP इस्तेमाल करना होगा। यहाँ ऐसा CMP सेट अप नहीं है।",
+      "choices": "आपकी पसंद इसी ब्राउज़र में सहेजी जाती है। इसे बदलने या वापस लेने के लिए फ़ुटर या इस पेज में कुकी प्राथमिकताएँ खोलें। पसंद वापस लेने पर Formzilo के आगे के वैकल्पिक टूल एनालिटिक्स रुक जाते हैं और उस सेवा के लंबित अनुरोध रद्द हो जाते हैं। विज्ञापन बंद रहते हैं।",
+      "regions": "यह प्राथमिकता पैनल Google-प्रमाणित सहमति प्रबंधन प्लेटफ़ॉर्म नहीं है। Google के विज्ञापन उत्पादों का इस्तेमाल करके EEA, UK या स्विट्ज़रलैंड में विज्ञापन दिखाने वाले प्रकाशकों को IAB Transparency and Consent Framework के साथ एकीकृत Google-प्रमाणित CMP इस्तेमाल करना होता है। Formzilo पर ऐसा कोई CMP सेट अप नहीं है।",
       "retention": "ब्राउज़र-लोकल टूल से प्रोसेस की गई फ़ाइलों की सामग्री Formzilo को नहीं मिलती। सहेजा गया ब्राउज़र डेटा आपके हटाने या ब्राउज़र के साफ़ करने तक डिवाइस पर रहता है। इस पेज का सभी स्थानीय डेटा मिटाएँ नियंत्रण Formzilo से जुड़ी सहेजी गई कुंजियाँ और ऑफ़लाइन ऐप कैश हटाता है। इससे होस्टिंग प्रदाता के लॉग या अन्य सेवाओं का डेटा नहीं मिटता।",
       "storageHeading": "ब्राउज़र स्टोरेज नियंत्रण",
       "storageUnavailable": "इस संदर्भ में ब्राउज़र स्टोरेज का अनुमान उपलब्ध नहीं है।",
-      "ocrAssets": "OCR भाषा फ़ाइलें ज़रूरत पड़ने पर इसी वेबसाइट से लोड होती हैं और इनमें अपलोड की गई फ़ाइलें शामिल नहीं होतीं।",
+      "ocrAssets": "OCR इंजन और भाषा पैक सार्वजनिक फ़ाइलें हैं जो ज़रूरत पड़ने पर इसी साइट से डाउनलोड होती हैं। इन्हें ऑफ़लाइन उपयोग के लिए कैश किया जा सकता है और इनमें आपकी फ़ाइलें शामिल नहीं होतीं",
       "clearCache": "ऐप कैश साफ़ करें",
       "clearAll": "इस डिवाइस का सभी स्थानीय डेटा मिटाएँ",
       "clearPrompt": "इस डिवाइस का Formzilo डेटा मिटाएँ?",
@@ -383,8 +389,10 @@
       "cancel": "रद्द करें",
       "cacheCleared": "ऑफ़लाइन ऐप कैश साफ़ हुआ। सहेजी गई प्राथमिकताएँ रखी गईं।",
       "cacheError": "इस ब्राउज़र संदर्भ में ऑफ़लाइन कैश साफ़ नहीं हो सका।",
-      "dataCleared": "Formzilo का सहेजा ब्राउज़र डेटा मिटा दिया गया। असंबंधित ब्राउज़र डेटा सुरक्षित रहा।",
-      "children": "Formzilo में पंजीकरण या निजी प्रोफ़ाइल आवश्यक नहीं है, और इसके ब्राउज़र टूल बच्चों से निजी जानकारी नहीं माँगते। ऊपर बताए अनुसार सामान्य होस्टिंग अनुरोधों में तकनीकी मेटाडेटा हो सकता है। यह उम्र-जाँच या कानूनी अनुपालन का प्रमाण नहीं है।"
+      "dataCleared": "Formzilo की सहेजी गई सेटिंग और ऑफ़लाइन ऐप कैश साफ़ कर दिए गए। असंबंधित ब्राउज़र डेटा सुरक्षित रहा।",
+      "children": "Formzilo में पंजीकरण या निजी प्रोफ़ाइल आवश्यक नहीं है, और इसके ब्राउज़र टूल बच्चों से निजी जानकारी नहीं माँगते। ऊपर बताए अनुसार सामान्य होस्टिंग अनुरोधों में तकनीकी मेटाडेटा हो सकता है। यह उम्र-जाँच या कानूनी अनुपालन का प्रमाण नहीं है।",
+      "performance": "Formzilo की होस्ट की गई साइट पर Cloudflare Web Analytics का ब्राउज़र प्रदर्शन मापन बंद है। साइट की डिलीवरी और सुरक्षा Cloudflare के ज़रिए जारी हैं।",
+      "dataClearError": "Formzilo सभी सहेजी गई सेटिंग और ऑफ़लाइन फ़ाइलें नहीं हटा सका। फिर कोशिश करें या ब्राउज़र सेटिंग में इस साइट का डेटा साफ़ करें।"
     },
     "nav": {
       "home": "होम",
@@ -440,13 +448,14 @@
     },
     "consent": {
       "title": "गोपनीयता और कुकी प्राथमिकताएं",
-      "body": "Formzilo चुनी हुई फ़ाइलों को आपके ब्राउज़र में प्रोसेस करता है और उन्हें Formzilo पर अपलोड नहीं करता। विज्ञापन और Plausible एनालिटिक्स अभी बंद हैं। यह पैनल आपकी पसंद स्थानीय रूप से सहेजता है; इससे कोई सेवा चालू नहीं होती और यह प्रमाणित विज्ञापन CMP नहीं है।",
+      "body": "Formzilo चुनी हुई फ़ाइलें आपके डिवाइस पर प्रोसेस करता है। विज्ञापन और Plausible के टूल एनालिटिक्स बंद हैं। आपकी पसंद इस ब्राउज़र में सहेजी जाती है।",
       "acceptAll": "सभी स्वीकार करें",
       "essentialOnly": "केवल आवश्यक",
       "manage": "प्रबंधित करें",
       "savePreferences": "पसंद सहेजें",
       "analyticsLabel": "गोपनीयता-अनुकूल टूल एनालिटिक्स",
-      "adsLabel": "विज्ञापन व AdSense कुकीज़"
+      "adsLabel": "विज्ञापन व AdSense कुकीज़",
+      "hostingNotice": "Cloudflare साइट की डिलीवरी और सुरक्षा संभालता है। ब्राउज़र प्रदर्शन मापन बंद है।"
     },
     "pages": {
       "home": {
